@@ -659,7 +659,17 @@ class AdbPackageManager {
           .map((l) => l.trim())
           .lastWhere((l) => _component.hasMatch(l), orElse: () => '');
       if (comp.isEmpty || comp.startsWith('android/')) return null; // chooser
-      return comp.split('/').first;
+      final pkg = comp.split('/').first;
+      if (pkg == launcherPkg) return pkg;
+      // 1.3.201: Google TV keeps launcherx as the HOME app; ours comes up through the Home-key
+      // service (or, where the firmware drops that, the launcher's own watch). The tab said
+      // «Google TV» there while ours opened on every Home (Xiaomi MiTV-AFKR0, Android 14).
+      try {
+        if (await _homeKeyBound(adb)) return launcherPkg;
+        final watch = await adb.shell('dumpsys activity services $launcherPkg/.HomeWatch 2>/dev/null');
+        if (watch.contains('HomeWatch') && watch.contains('app=ProcessRecord')) return launcherPkg;
+      } catch (_) {}
+      return pkg;
     } finally {
       adb.close();
     }
