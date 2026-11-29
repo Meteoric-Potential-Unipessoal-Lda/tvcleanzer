@@ -1067,7 +1067,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
             // «Витрина» with only the favourites on the first screen; ▼ brings the rest (a
             // Grundig owner: the other apps crowded the showcase)
-            if (prefs.appsBelow() && favShelf != null) pushBelow(favShelf, favShelf, firstRow, false);
+            if (prefs.appsBelow() && favShelf != null) pushBelow(favShelf, favShelf, firstRow, prefs.favBottom());
+        } else if (prefs.appsBelow() && prefs.favBottom() && favShelf != null) {
+            // 1.81: every other app hidden — no apps to push, the favourites still go low
+            pushBelow(favShelf, favShelf, null, true);
         }
         if (inputsPos == Prefs.INPUTS_BOTTOM) addInputs(page);
         if (apps.isEmpty()) {
@@ -1979,6 +1982,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                         : appsBox != null ? appsBox : firstRow,
                         prefs.favBottom());
             }
+        } else if (!kids && prefs.appsBelow() && prefs.favBottom() && favShelf != null) {
+            // 1.81: VlV (TCL Smart TV Pro) hid every app outside the favourites: with no grid
+            // nothing was laid out below and «избранное внизу» never moved the shelf
+            pushBelow(favTitle != null && favTitle.getVisibility() == View.VISIBLE ? favTitle : favShelf,
+                    favShelf, null, true);
         }
 
         if (!kids && inputsPos == Prefs.INPUTS_BOTTOM) addInputs(page);
@@ -3058,19 +3066,21 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
      * art came in later) and the shelf sometimes jumped down «for no reason» (an owner's report).
      */
     private void pushBelow(final View favTop, final View favShelf, final View appsTop, final boolean favBottom) {
-        if (appsTop == null) return;
+        // 1.81: no apps below (all hidden) — only the favourites go low, watched on the shelf
+        final View anchor = appsTop != null ? appsTop : favShelf;
+        if (anchor == null) return;
         final int[] extra = {0, 0}; // added to favTop / appsTop top margins
         final int[] told = {0}; // 1.77: «избранное внизу» lines in the report (TCL owner: it stayed up)
-        appsTop.getViewTreeObserver().addOnGlobalLayoutListener(
+        anchor.getViewTreeObserver().addOnGlobalLayoutListener(
                 new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
             @Override public void onGlobalLayout() {
-                if (!appsTop.isAttachedToWindow()) {
-                    appsTop.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                if (!anchor.isAttachedToWindow()) {
+                    anchor.getViewTreeObserver().removeOnGlobalLayoutListener(this);
                     return;
                 }
                 ScrollView sc = scroll;
                 int screenH = sc != null && sc.getHeight() > 0 ? sc.getHeight() : getResources().getDisplayMetrics().heightPixels;
-                if (appsTop.getHeight() == 0) return;
+                if (anchor.getHeight() == 0) return;
                 int fe = 0;
                 if (favBottom && favTop != null && favShelf != null && favShelf.getHeight() > 0) {
                     int baseBottom = favShelf.getBottom() - extra[0];
@@ -3082,14 +3092,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                             : favShelf.getTop() + "-" + favShelf.getBottom() + " in " + favShelf.getParent().getClass().getSimpleName())
                             + ", top " + (favTop == favShelf ? "shelf" : "title") + ", lift " + fe + " (had " + extra[0] + ")");
                 }
-                int baseTop = appsTop.getTop() - extra[0] - extra[1];
-                int ae = Math.max(0, screenH + Ui.dp(HomeActivity.this, 26) - (baseTop + fe));
                 if (Math.abs(fe - extra[0]) > 1 && favTop != null) {
                     LinearLayout.LayoutParams fl = (LinearLayout.LayoutParams) favTop.getLayoutParams();
                     fl.topMargin += fe - extra[0];
                     extra[0] = fe;
                     favTop.setLayoutParams(fl);
                 }
+                if (appsTop == null) return;
+                int baseTop = appsTop.getTop() - extra[0] - extra[1];
+                int ae = Math.max(0, screenH + Ui.dp(HomeActivity.this, 26) - (baseTop + fe));
                 if (Math.abs(ae - extra[1]) > 1) {
                     LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) appsTop.getLayoutParams();
                     lp.topMargin += ae - extra[1];

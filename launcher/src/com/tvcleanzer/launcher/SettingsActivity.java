@@ -193,10 +193,12 @@ public class SettingsActivity extends Activity {
                         prefs.favAlign(), prefs::setFavAlign);
             }
         } else if (prefs.style() == Prefs.STYLE_SHOWCASE) {
+            // 1.81: «избранное внизу» in the showcase too (Алексей Бойко, Haier: it stayed up there)
+            int place = !prefs.appsBelow() ? 0 : prefs.favBottom() ? 2 : 1;
             addChoice(skin, T.t("Приложения на главном"), new String[]{T.t("Сразу под избранным"),
-                    T.t("На втором экране (кнопка ▼)")}, prefs.appsBelow() ? 1 : 0, i -> {
-                prefs.setAppsBelow(i == 1);
-                prefs.setFavBottom(false);
+                    T.t("На втором экране (кнопка ▼)"), T.t("На втором экране, избранное внизу")}, place, i -> {
+                prefs.setAppsBelow(i > 0);
+                prefs.setFavBottom(i == 2);
             });
         }
         addChoice(skin, T.t("Источники (ТВ, HDMI)"), new String[]{T.t("Вверху"), T.t("Внизу"), T.t("Скрыты")},

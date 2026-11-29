@@ -492,7 +492,7 @@ public class HomeKeyService extends AccessibilityService {
             return volTwice == 1;
         }
         if (e.getAction() != KeyEvent.ACTION_DOWN) return false;
-        if (e.getRepeatCount() == 0) { volRepeats = 0; volSteps = 0; handler.removeCallbacks(volSettle); }
+        if (e.getRepeatCount() == 0) { volRepeats = 0; volSteps = 0; volTaps++; handler.removeCallbacks(volSettle); }
         if (e.getRepeatCount() > 0) {
             volRepeats++;
             stopVolRepeat(); // the remote repeats by itself: one step per repeat
@@ -553,6 +553,12 @@ public class HomeKeyService extends AccessibilityService {
             int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC), now = am.getStreamVolume(AudioManager.STREAM_MUSIC);
             int was = volIdle;
             volIdle = now;
+            // 1.81: judged on one tap alone. Two quick taps settle once and moved two steps the
+            // ordinary way, which read as «the TV steps twice»: Volume was then kept by us and a
+            // plain tap did nothing — only holding moved it (Арик, 1.3.198 / launcher 1.76).
+            int taps = volTaps;
+            volTaps = 0;
+            if (taps != 1) return;
             if (tap && tapsLogged < 8) {
                 tapsLogged++;
                 log("volume tap: " + was + "→" + now + " of " + max + " (kept by us: " + (volTwice == 1) + ")");
@@ -575,6 +581,8 @@ public class HomeKeyService extends AccessibilityService {
 
     private boolean volLogged;
     private int volRepeats, volSteps;
+    /** 1.81: presses since the last settle check. */
+    private int volTaps;
     /** 1.73: the shortest time between two of our volume steps. */
     private static final long VOL_GAP = 140;
     /** 1.74: the shortest plain tap of the Volume key seen (ms; 0 = none yet). */
