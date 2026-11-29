@@ -857,7 +857,7 @@ class AdbPackageManager {
   Future<String?> _frontPackage(AdbClient adb) async {
     final pkg = RegExp(r'\s([A-Za-z0-9_.]+)/[A-Za-z0-9_.$]+');
     final out = await adb.shell('dumpsys activity activities 2>/dev/null | '
-        'grep -m2 -E "mResumedActivity|topResumedActivity|^ *ResumedActivity:"');
+        'grep -m2 -E "mResumedActivity|topResumedActivity|^ *Resumed(Activity)?:"');
     final m = pkg.firstMatch(out);
     if (m != null) return m.group(1);
     final win = await adb.shell('dumpsys window 2>/dev/null | grep -m2 -E "mCurrentFocus|mFocusedApp"');
