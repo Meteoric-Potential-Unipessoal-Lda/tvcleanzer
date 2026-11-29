@@ -47,14 +47,16 @@ public class HomeWatch extends Service {
     /** Starts the watch where it is needed and can work; safe to call often. */
     static void ensure(Context c) {
         try {
-            if (HomeKeyService.running != null) return;
             if (android.os.Build.VERSION.SDK_INT < 26) return; // no such boxes seen; keeps it simple
+            // 1.82: on a Xiaomi with its own HOME the watch starts while the service still runs and
+            // waits (see tick): the service is dropped in the TV's sleep, when nothing could start it
+            if (HomeKeyService.running != null && !xiaomiStockHome(c)) return;
             if (on) return;
             // 1.77: say why the watch stays off (Yandex TV, Yandex services 3.375.6: the Home-key
             // service thrown out in seconds, and no «watch:» line at all in the report)
             String why = !Mouse.canOverlay(c) ? "no overlay permission"
                     : !usageAllowed(c) ? "no usage access"
-                    : !isHomeApp(c) ? "not the HOME app"
+                    : !isHomeApp(c) && !xiaomiStockHome(c) ? "not the HOME app"
                     : stockHomes(c, null, null).isEmpty() ? "no other home" : null;
             if (why != null) {
                 if (!why.equals(lastWhy)) HomeKeyService.log("watch: off, " + why);
@@ -69,6 +71,23 @@ public class HomeWatch extends Service {
     }
 
     private static String lastWhy;
+
+    /** 1.82: a Xiaomi whose firmware keeps HOME on its own screen (Chinese MiTV-MFTR0, Android 11:
+     *  HOME allow-list, our launcher never the HOME app). Off and on from the remote is a sleep
+     *  there: the TV woke on PatchWall with the Home-key service dropped, and only a full reboot
+     *  brought ours (an owner: «если просто включить-выключить слетает, reboot — нормально»).
+     *  The watch opens ours over it, as on the boxes it was made for. */
+    static boolean xiaomiStockHome(Context c) {
+        if (!Prefs.xiaomi()) return false;
+        try {
+            Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+            ResolveInfo ri = c.getPackageManager().resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY);
+            String pkg = ri != null && ri.activityInfo != null ? ri.activityInfo.packageName : "";
+            return pkg.startsWith("com.mitv.") || pkg.startsWith("com.xiaomi.");
+        } catch (Throwable t) {
+            return false;
+        }
+    }
 
     static boolean usageAllowed(Context c) {
         try {

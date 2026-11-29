@@ -1079,5 +1079,8 @@
 "Launcher settings: hold OK on “TV settings”",
 "Check for updates",
 "You have the latest version",
-"This is report text, not a command. Paste a single command."
+"This is report text, not a command. Paste a single command.",
+"Live wallpaper is heavy for this TV",
+"This TV has {0} MB of memory. A video on the home screen takes another 150–200 MB, and the TV may start to lag. A photo suits it better.",
+"Set it anyway"
 ]

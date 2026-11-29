@@ -597,6 +597,22 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
   }
 
   Future<void> _pickLiveWall() async {
+    // 1.3.203: a 1 GB TV (MiTV-MSSP0, 907 MB) lost ~200 MB to the video and lagged: asked first
+    final ram = widget.tv.ramMb;
+    if (ram > 0 && ram < 1300) {
+      final go = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: Text(tr('Живые обои тяжёлые для этого телевизора')),
+          content: Text(tr('У телевизора {0} МБ памяти. Видео на главном экране займёт ещё 150–200 МБ, и телевизор может начать тормозить. Для него лучше фото.', [ram])),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Отмена'))),
+            TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Всё равно поставить'))),
+          ],
+        ),
+      );
+      if (go != true || !mounted) return;
+    }
     XFile? v;
     try {
       v = await ImagePicker().pickVideo(source: ImageSource.gallery);

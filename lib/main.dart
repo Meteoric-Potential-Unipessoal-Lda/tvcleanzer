@@ -23,7 +23,13 @@ Future<void> main() async {
         .take(3)
         .map((l) => l.replaceAll(RegExp(r'^#\d+\s+'), '').trim())
         .join(' ← ');
-    AppLog.error('ui', '${d.exceptionAsString()}${where.isEmpty ? '' : ' @ $where'}');
+    // 1.3.203: no frame of ours in the stack («type 'bool' is not a subtype of type 'double?'»,
+    // MiTV-MFTR0 owner, 1.3.201): what Flutter itself says it was doing, and the first frame
+    final ctx = [d.library, d.context?.toDescription()].whereType<String>().where((s) => s.isNotEmpty).join(', ');
+    final first = (d.stack?.toString() ?? '').split('\n').firstWhere((l) => l.trim().isNotEmpty, orElse: () => '')
+        .replaceAll(RegExp(r'^#\d+\s+'), '').trim();
+    final at = where.isNotEmpty ? where : first;
+    AppLog.error('ui', '${d.exceptionAsString()}${ctx.isEmpty ? '' : ' ($ctx)'}${at.isEmpty ? '' : ' @ $at'}');
     FlutterError.presentError(d);
   };
   ErrorWidget.builder = (d) => Container(
