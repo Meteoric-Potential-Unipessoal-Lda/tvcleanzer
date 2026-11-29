@@ -850,10 +850,18 @@ class AdbPackageManager {
     return out.split('\n').map((l) => l.trim()).lastWhere((l) => _component.hasMatch(l), orElse: () => '');
   }
 
+  /// What is on screen. Xiaomi MiTV-MZTU0 (Android 14) prints only «ResumedActivity:», neither
+  /// mResumedActivity nor topResumedActivity: front was always null there, so «Сделать главным»
+  /// said «телевизор не даёт» while ours was on screen, and the launcher never auto-updated
+  /// («waits: null is on screen», 1.3.201). The focused window is the last resort.
   Future<String?> _frontPackage(AdbClient adb) async {
-    final out = await adb.shell('dumpsys activity activities 2>/dev/null | grep -m2 -E "mResumedActivity|topResumedActivity"');
-    final m = RegExp(r'\s([A-Za-z0-9_.]+)/[A-Za-z0-9_.$]+').firstMatch(out);
-    return m?.group(1);
+    final pkg = RegExp(r'\s([A-Za-z0-9_.]+)/[A-Za-z0-9_.$]+');
+    final out = await adb.shell('dumpsys activity activities 2>/dev/null | '
+        'grep -m2 -E "mResumedActivity|topResumedActivity|^ *ResumedActivity:"');
+    final m = pkg.firstMatch(out);
+    if (m != null) return m.group(1);
+    final win = await adb.shell('dumpsys window 2>/dev/null | grep -m2 -E "mCurrentFocus|mFocusedApp"');
+    return pkg.firstMatch(win)?.group(1);
   }
 
   /// Home key -> is our launcher in front? Two tries (some TVs take a moment).
