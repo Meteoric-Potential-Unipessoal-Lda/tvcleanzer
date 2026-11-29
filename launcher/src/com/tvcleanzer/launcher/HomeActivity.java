@@ -1976,13 +1976,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
             // "Apps on the second screen": the first screen shows only the top and favourites,
             // the grid starts just below it (▼ scrolls down to it)
-            if (!kids && prefs.appsBelow()) {
+            // 1.82: not on the «all apps» screen of «Часы и док» (showGrid): there every app is
+            // the point, and the tiles' «на втором экране» pushed them down (Максим)
+            if (!kids && !showGrid && prefs.appsBelow()) {
                 View favTop = favTitle != null && favTitle.getVisibility() == View.VISIBLE ? favTitle : favShelf;
                 pushBelow(favTop, favShelf, appsTitle.getVisibility() == View.VISIBLE ? appsTitle
                         : appsBox != null ? appsBox : firstRow,
                         prefs.favBottom());
             }
-        } else if (!kids && prefs.appsBelow() && prefs.favBottom() && favShelf != null) {
+        } else if (!kids && !showGrid && prefs.appsBelow() && prefs.favBottom() && favShelf != null) {
             // 1.81: VlV (TCL Smart TV Pro) hid every app outside the favourites: with no grid
             // nothing was laid out below and «избранное внизу» never moved the shelf
             pushBelow(favTitle != null && favTitle.getVisibility() == View.VISIBLE ? favTitle : favShelf,
