@@ -1002,6 +1002,10 @@ class AdbPackageManager {
     // 1.3.138: «draw over other apps» lets the launcher open itself after a boot where the firmware
     // drops our service (be311 / com.master.t972), and the plain mouse pointer needs it anyway
     await adb.shell('appops set $launcherPkg SYSTEM_ALERT_WINDOW allow 2>&1');
+    // 1.3.204: kept out of battery saving — a Chinese MiTV-MFTR0 force-stopped the launcher in its
+    // sleep (report: «stopped true», the Home-key service off) and woke on PatchWall
+    await adb.shell('dumpsys deviceidle whitelist +$launcherPkg >/dev/null 2>&1; '
+        'cmd appops set $launcherPkg RUN_ANY_IN_BACKGROUND allow 2>&1');
     // Bluetooth pill (0.63): what is connected needs BLUETOOTH_CONNECT on Android 12+
     if (sdk >= 31) {
       await adb.shell('pm grant $launcherPkg android.permission.BLUETOOTH_CONNECT 2>&1');
