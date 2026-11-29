@@ -2264,11 +2264,21 @@ class AdbPackageManager {
                   'grep -m1 -E "mResumedActivity|topResumedActivity|ResumedActivity"'))
               ?.group(1) ??
           '?';
+      // 1.3.204: the window in focus too — a pop-up (an ad over the browser, the owner's MiTV-MZTU0)
+      // is a window, not an activity, and «on screen» named only the browser under it
+      final win = RegExp(r'Window\{\S+ \S+ ([^}\s]+)')
+              .firstMatch(await sh('dumpsys window 2>/dev/null | grep -m1 mCurrentFocus'))
+              ?.group(1) ??
+          '';
+      // shown only when it is not the activity itself: a dialog / pop-up / another app's overlay
+      final winNote = win.isEmpty || (win.contains('/') && win.split('/').first == front.split('/').first)
+          ? ''
+          : '; window: $win';
       return '--- launcher $v ---\nservice: on $acc, running $bound, boot ${up ~/ 60} min ago, keeper ${grant == '0' ? 'no' : 'yes'}, '
           'accessibility $accOn, stopped $stopped\n'
           'wall: photo ${st['wallpaper'] ?? '?'}, video ${st['liveWall'] ?? '?'} (on ${st['liveWallOn'] ?? '?'}), '
           'dim ${st['wallDim'] ?? '?'}, style ${st['style'] ?? '?'}\n'
-          'home: ${home.isEmpty ? '?' : home}; on screen: $front\n'
+          'home: ${home.isEmpty ? '?' : home}; on screen: $front$winNote\n'
           '${lines.join('\n')}\n'
           '${crash.isEmpty ? '' : '--- system ---\n${crash.join('\n')}\n'}';
     } catch (e) {
