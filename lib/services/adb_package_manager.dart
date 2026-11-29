@@ -970,6 +970,7 @@ class AdbPackageManager {
     onStep?.call(tr('Делаем главным экраном…'));
     await _keepGuardLog(adb);
     await _healUnsafePins(adb);
+    await _healGoogleTvHome(adb);
     await _finishSetup(adb);
     if (sdk >= 29) {
       final r = await adb.shell('cmd role add-role-holder android.app.role.HOME $launcherPkg 2>&1');
@@ -1150,7 +1151,10 @@ class AdbPackageManager {
     if (googleTv && !googleTvHard) {
       AppLog.error('google tv home', 'Home stays on launcherx (service bound: ${await _homeKeyBound(adb)})');
       await _logHomeService(adb);
-      return LauncherBind.needsGoogleTvHard;
+      // Where HDMI lives in launcherx the hard way is never taken: asking «Закрепить надёжно?»
+      // there only re-ran the pinning (CHiQ AI PONT, Android 14, 1.3.198: the owner pressed it
+      // again and again while the TV sat on Google's recovery screen).
+      return inputsInHome ? LauncherBind.failed : LauncherBind.needsGoogleTvHard;
     }
     return LauncherBind.failed;
   }
@@ -1302,6 +1306,23 @@ class AdbPackageManager {
       await adb.shell(keep.isEmpty ? 'rm -f $_firmwareHomesFile' : "echo '${keep.join(' ')}' > $_firmwareHomesFile");
     } catch (e) {
       AppLog.error('heal', e);
+    }
+  }
+
+  /// Google TV whose Home falls to setupwraith's RecoveryActivity: Google TV Home (launcherx)
+  /// is off or broken, and that screen spins on black and then restarts the TV (CHiQ AI PONT,
+  /// Android 14, 1.3.198: «чёрный экран, крутит заставку и зависает», then a reboot). With our
+  /// hard pinning both are off and Home resolves to ours, so this never undoes it.
+  Future<void> _healGoogleTvHome(AdbClient adb) async {
+    try {
+      final res = await _resolvedHome(adb);
+      if (!res.startsWith('com.google.android.tungsten.setupwraith/')) return;
+      const lx = 'com.google.android.apps.tv.launcherx';
+      final st = (await adb.shell('pm list packages -d 2>/dev/null | grep -c "$lx\$"')).trim();
+      AppLog.error('google tv home', 'Home falls to $res (launcherx disabled: ${st != '0'}): switching launcherx back on');
+      await adb.shell('pm install-existing $lx >/dev/null 2>&1; pm enable $lx 2>&1');
+    } catch (e) {
+      AppLog.error('google tv home', e);
     }
   }
 
