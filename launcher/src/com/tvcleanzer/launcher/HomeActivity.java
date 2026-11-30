@@ -202,6 +202,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     protected void onResume() {
         super.onResume();
         HomeWatch.coverOff(); // 1.79: the picture of us over the stock home has done its job
+        // 1.84: back on ours — the stock home opened on purpose is over (where the Home-key
+        // service does not run, nothing else cleared it and the watch would leave it for good)
+        if (HomeKeyService.running == null) HomeKeyService.allowedStockPkg = null;
         if (aside) return;
         resumed = true;
         // a start that reached the screen and lived a few seconds is a good one (short: a box that

@@ -201,6 +201,20 @@ public class HomeWatch extends Service {
         since = lastTs + 1;
         frontPkg = lastPkg;
         if (!homePkgs.contains(lastPkg)) return;
+        // 1.84: the owner opened the TV's own home from our launcher, or an input (Руслан, Yandex
+        // TV: «вернуться на главную Яндекса» froze under our picture, and the PlayStation on HDMI —
+        // shown by Yandex's home — was covered by ours). The Home-key service has both rules; the
+        // watch had neither.
+        if (lastPkg.equals(HomeKeyService.allowedStockPkg)) {
+            if (!lastPkg.equals(leftFor)) HomeKeyService.log("watch: " + lastPkg + " opened from us, left");
+            leftFor = lastPkg;
+            return;
+        }
+        leftFor = null;
+        if (SystemClock.uptimeMillis() < HomeKeyService.quietUntil) {
+            HomeKeyService.log("watch: " + lastPkg + " came up after an input was opened from us, left");
+            return;
+        }
         if (lastCls != null && !homeClasses.isEmpty() && !homeClasses.contains(lastCls)) {
             // its settings, search etc.: left alone; named once, to learn the home's other screens
             if (skipped.add(lastCls)) HomeKeyService.log("watch: " + lastPkg + "/" + lastCls + " is not its home screen, left");
@@ -304,6 +318,7 @@ public class HomeWatch extends Service {
     }
 
     private String frontPkg;
+    private String leftFor;
     private long openedAt;
 
     private final Runnable again = new Runnable() {
