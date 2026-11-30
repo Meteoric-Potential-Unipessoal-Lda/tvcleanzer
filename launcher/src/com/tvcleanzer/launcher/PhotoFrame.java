@@ -219,9 +219,14 @@ final class PhotoFrame {
         FrameLayout.LayoutParams ilp = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
                 clockOnly ? Gravity.TOP | Gravity.START : Gravity.BOTTOM | Gravity.START);
+        // 1.83: inside the TV's safe area on every side — a projector (Руслан) crops the picture's
+        // edges, and the time and weather at 5 % / 7 % were cut off at the bottom left
         if (!clockOnly) {
-            ilp.leftMargin = Math.round(screenW * 0.05f);
-            ilp.bottomMargin = Math.round(screenH * 0.07f);
+            ilp.leftMargin = Math.round(screenW * 0.07f);
+            ilp.bottomMargin = Math.round(screenH * 0.11f);
+        } else {
+            ilp.leftMargin = Math.round(screenW * 0.06f);
+            ilp.topMargin = Math.round(screenH * 0.08f);
         }
         root.addView(info, ilp);
         return root;
