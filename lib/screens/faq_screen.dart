@@ -148,7 +148,12 @@ class _FaqScreenState extends State<FaqScreen> {
                   children: [
                     Align(
                       alignment: Alignment.centerLeft,
+                      // 1.3.204: its own storage key. The answer's scroll offset (a double) was read
+                      // back from the tile's slot, where ExpansionTile keeps its open/closed bool:
+                      // every answer showed «Ошибка на экране» («type 'bool' is not a subtype of
+                      // type 'double?'», 1.3.201)
                       child: SelectableText(i.a,
+                          key: PageStorageKey('a:${i.q}'),
                           style: const TextStyle(color: AppColors.fgMid, fontSize: 13.5, height: 1.5)),
                     ),
                   ],
