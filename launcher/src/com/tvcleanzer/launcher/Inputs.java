@@ -148,6 +148,21 @@ final class Inputs {
         }
     }
 
+    /** 1.83: the TV's own tuner, not an app's. VLC and VK Video register «channel preview»
+     *  inputs that Android types as tuners too; VLC came first on a MiTV-MSSP1, and «ТВ» tried
+     *  to open it — the player fell back to the last HDMI (Рустем: «ТВ» stayed on HDMI 1, while
+     *  the passthrough of the MediaTek tuner, HW0 or HW5, switched to the antenna at once). */
+    private static boolean realTuner(Context c, TvInputInfo info) {
+        if (ours(c, info) || info.isPassthroughInput() || info.getType() != TvInputInfo.TYPE_TUNER) return false;
+        try {
+            android.content.pm.ServiceInfo si = info.getServiceInfo();
+            return si != null && si.applicationInfo != null
+                    && (si.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     static List<Item> load(Context c) {
         List<Item> out = new ArrayList<>();
         boolean tuner = false;
@@ -158,7 +173,7 @@ final class Inputs {
                 for (TvInputInfo info : tim.getTvInputList()) {
                     if (ours(c, info)) continue; // 1.43: TclInput
                     if (!info.isPassthroughInput()) {
-                        if (info.getType() == TvInputInfo.TYPE_TUNER) {
+                        if (realTuner(c, info)) {
                             tuner = true;
                             if (tunerId == null) tunerId = info.getId();
                         }
@@ -187,7 +202,7 @@ final class Inputs {
             TvInputManager tim = (TvInputManager) c.getSystemService(Context.TV_INPUT_SERVICE);
             if (tim != null) for (TvInputInfo info : tim.getTvInputList()) {
                 if (ours(c, info)) continue;
-                if (!info.isPassthroughInput() && info.getType() == TvInputInfo.TYPE_TUNER) { tunerId = info.getId(); break; }
+                if (realTuner(c, info)) { tunerId = info.getId(); break; }
             }
         } catch (Throwable ignored) {}
         return tv(c, tuner || tunerId != null, tunerId);

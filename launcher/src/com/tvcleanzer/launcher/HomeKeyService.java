@@ -659,9 +659,20 @@ public class HomeKeyService extends AccessibilityService {
         lastKeyCode = code;
         // 1.66: any other key ends our own Volume stepping (its UP may never have come)
         if (code != KeyEvent.KEYCODE_VOLUME_UP && code != KeyEvent.KEYCODE_VOLUME_DOWN) stopVolRepeat();
+        // 1.83: the rest of a press just learned (its repeats and UP) stays ours. The Mi key's UP
+        // reached the Home path once learning was over: the app picker came up and the launcher
+        // jumped home at once (Рустем, MiTV-MSSP1: «вылетает в лаунчер»)
+        if (code == learnedKey && SystemClock.uptimeMillis() - learnedAt < 3000) {
+            if (e.getAction() == KeyEvent.ACTION_UP) learnedKey = -1;
+            return true;
+        }
         KeyLearn l = learn;
         if (l != null && remappable(code)) {
-            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) l.key(code);
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
+                learnedKey = code;
+                learnedAt = SystemClock.uptimeMillis();
+                l.key(code);
+            }
             return true;
         }
         String app = keyMap.get(code);
@@ -736,6 +747,9 @@ public class HomeKeyService extends AccessibilityService {
         return true; // consume both down and up
     }
 
+    /** 1.83: the key whose press was just learned, until its UP. */
+    private int learnedKey = -1;
+    private long learnedAt;
     private static final long DOUBLE_HOME_MS = 450;
     private boolean homeHeld;
     private long lastHomeUp;
