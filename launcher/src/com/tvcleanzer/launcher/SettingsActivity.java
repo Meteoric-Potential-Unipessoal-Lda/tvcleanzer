@@ -323,7 +323,12 @@ public class SettingsActivity extends Activity {
         // The owner's choice is kept apart from the phone's keyFilter (volSmooth): Google TV models
         // with their home switched off kept the filter whatever was chosen here (Xiaomi MSSP owners).
         // 1.85: named for what it really switches — catching keys is all or nothing on Android
-        addToggle(skin, T.t("Громкость при зажатии"), !HomeKeyService.volumeFiltered(this, prefs), T.t("Плавно, как у телевизора"), T.t("Шагами, ведёт лаунчер"), v -> {
+        // 1.87: the row says what really happens — with mapped keys the filter stays on and the
+        // volume steps whatever is chosen (a MiTV-MOEU1 with 7 mapped keys: the row read «как у
+        // телевизора», the volume went a step a press)
+        addToggle(skin, T.t("Громкость при зажатии"), !HomeKeyService.volumeFiltered(this, prefs),
+                prefs.keyMap().isEmpty() ? T.t("Плавно, как у телевизора") : T.t("Шагами: мешают назначенные кнопки"),
+                T.t("Шагами, ведёт лаунчер"), v -> {
             prefs.setVolSmooth(v);
             if (!v) prefs.setKeyFilter(true);
             else prefs.setKeyFilter(false);

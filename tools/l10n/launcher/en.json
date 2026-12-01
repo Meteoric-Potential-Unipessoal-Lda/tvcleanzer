@@ -250,5 +250,6 @@
 "Лаунчер ловит кнопки пульта: работают «Источник», ⚙ и двойное «Домой». Громкость при зажатии идёт шагами": "The launcher catches the remote's keys: Input, ⚙ and double Home work. Held volume moves in steps",
 "Громкость снова плавная, как у телевизора. Нужны кнопка «Источник» или двойное «Домой» — настройки лаунчера → «Громкость при зажатии» → «Ведёт лаунчер»": "Volume is smooth again, as on the TV. Need the Input key or double Home? Launcher settings → “Volume when held” → “Launcher handles it”",
 "Плавно, как у телевизора": "Smooth, like the TV",
-"Шагами, ведёт лаунчер": "In steps, launcher handles it"
+"Шагами, ведёт лаунчер": "In steps, launcher handles it",
+"Шагами: мешают назначенные кнопки": "In steps: mapped keys are in the way"
 }
