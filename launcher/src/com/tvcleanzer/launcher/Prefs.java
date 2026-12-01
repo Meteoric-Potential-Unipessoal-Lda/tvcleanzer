@@ -346,6 +346,9 @@ final class Prefs {
     int volTwice()           { return sp.getInt("volTwice", -1); }
     void setVolTwice(int v)  { sp.edit().putInt("volTwice", v).apply(); }
     void setVolSmooth(boolean v) { sp.edit().putBoolean(VOL_SMOOTH, v).apply(); }
+    /** 1.85: the one-time word about the volume going back to the TV. */
+    boolean keysHintShown()  { return sp.getBoolean("keysHint185", false); }
+    void setKeysHintShown()  { sp.edit().putBoolean("keysHint185", true).apply(); }
     static boolean xiaomi() {
         String m = android.os.Build.MANUFACTURER;
         return m != null && m.toLowerCase(java.util.Locale.ROOT).contains("xiaomi");

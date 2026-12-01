@@ -79,7 +79,7 @@ public class HomeKeyService extends AccessibilityService {
             // key ever reached the filter)
             android.accessibilityservice.AccessibilityServiceInfo back = getServiceInfo();
             boolean on = back != null && (back.flags & flag) != 0;
-            log("key filter " + want + (on == want ? "" : " — the TV holds " + on)
+            log("key filter " + want + " [" + Policy.keys(this, p).why + "]" + (on == want ? "" : " — the TV holds " + on)
                     + ", can filter: " + (back != null && (back.getCapabilities() & 8) != 0));
         } catch (Throwable t) {
             log("key filter: " + t);
@@ -96,11 +96,8 @@ public class HomeKeyService extends AccessibilityService {
      *  home is off (1.77).
      *  Owners on Haier MatrixTV, Sony Bravia, DEXP, Xiaomi asked for it in the chat. */
     static boolean volumeFiltered(Context c, Prefs p) {
-        if (p.volSmoothSet()) return !p.volSmooth() && (p.keyFilter() || stockHomeOff(c));
-        // 1.77: Xiaomi too once its stock home is off (MiTV-MOOQ0 pinned hard: the remote's Source
-        // key worked on the stock home, dead on ours — nobody else answers it then)
-        if (Prefs.xiaomi()) return stockHomeOff(c);
-        return featureHomeOn(c) || stockHomeOff(c) || googleTvHomeOn(c);
+        // 1.85: decided in one place, per platform, with the reason ([Policy.keys])
+        return Policy.keys(c, p).on;
     }
 
     /** Google TV with its home on: the HOME role never sticks to us there and the window path

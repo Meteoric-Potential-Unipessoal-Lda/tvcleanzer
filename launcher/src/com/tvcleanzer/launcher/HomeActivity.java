@@ -217,6 +217,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (nowPlaying != null) nowPlaying.resume();
         showBattery();
         HomeWatch.ensure(this); // 1.39: be311 / com.master.t972 — the box drops the Home-key service
+        // 1.85: said once where the default went back to the TV's own volume
+        if (!prefs.keysHintShown()) {
+            prefs.setKeysHintShown();
+            if (Policy.volumeBackToTv(this, prefs)) {
+                Toast.makeText(this, T.t("Громкость снова плавная, как у телевизора. Нужны кнопка «Источник» или двойное «Домой» — настройки лаунчера → «Громкость при зажатии» → «Ведёт лаунчер»"),
+                        Toast.LENGTH_LONG).show();
+            }
+            HomeKeyService hs = HomeKeyService.running;
+            if (hs != null) hs.updateKeyFilter();
+        }
         KeeperJob.schedule(this); // 1.50: a force stop (an update) cancels it
         if (blockDay != null) { main.removeCallbacks(blockDateTick); main.post(blockDateTick); }
         if (prefs.nextSkinIfDue()) dirty = true; // «Автосмена темы»
