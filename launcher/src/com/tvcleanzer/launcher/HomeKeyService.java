@@ -566,21 +566,21 @@ public class HomeKeyService extends AccessibilityService {
             // A TCL (Android 11) whose volume is not on the music stream sat at a bound here, the
             // check below never ran, and every short press was swallowed for good (Y1: «при
             // коротком нажатии вообще не реагирует, при зажатии через секунду-две»).
+            // 2 = settled for good: keeping was tried and did nothing, so this TV's taps are its
+            // own business. Its report (1.83): «a tap moved 45→42 … kept by us now», two seconds
+            // later «a kept tap changed nothing — passed on», and round again: the TV steps by
+            // three, which read as «steps twice» each time, and every other tap was swallowed.
             if (volTwice == 1 && d == 0) {
-                volTwice = 0;
-                new Prefs(this).setVolTwice(0);
-                log("volume: a kept tap changed nothing — passed on to the TV again");
+                volTwice = 2;
+                new Prefs(this).setVolTwice(2);
+                log("volume: a kept tap changed nothing — left to the TV for good");
                 return;
             }
             if (now <= 0 || now >= max || was <= 0 || was >= max) return;
-            if (volTwice != 1 && d >= 2) {
+            if (volTwice != 1 && volTwice != 2 && d >= 2) {
                 volTwice = 1;
                 new Prefs(this).setVolTwice(1);
                 log("volume: a tap moved " + was + "→" + now + " — the TV takes Volume before the filter too; kept by us now");
-            } else if (volTwice == 1 && d == 0) {
-                volTwice = 0;
-                new Prefs(this).setVolTwice(0);
-                log("volume: a kept tap changed nothing — passed on to the TV again");
             }
         } catch (Throwable t) {
             android.util.Log.w("TVCleanzerVol", "settle: " + t);
