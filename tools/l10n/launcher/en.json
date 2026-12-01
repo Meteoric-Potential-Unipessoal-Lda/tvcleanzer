@@ -248,5 +248,7 @@
 "Если «Домой» перестанет открывать лаунчер, верните «Ведёт лаунчер»": "If Home stops opening the launcher, set it back to «Launcher handles it»",
 "Громкость плавная. «Источник», ⚙ и двойное «Домой» на нашем экране могут не работать. Если «Домой» перестанет открывать лаунчер, верните «Ведёт лаунчер»": "Volume is smooth. Input, ⚙ and double Home may not work on our screen. If Home stops opening the launcher, switch back to “Launcher handles it”",
 "Лаунчер ловит кнопки пульта: работают «Источник», ⚙ и двойное «Домой». Громкость при зажатии идёт шагами": "The launcher catches the remote's keys: Input, ⚙ and double Home work. Held volume moves in steps",
-"Громкость снова плавная, как у телевизора. Нужны кнопка «Источник» или двойное «Домой» — настройки лаунчера → «Громкость при зажатии» → «Ведёт лаунчер»": "Volume is smooth again, as on the TV. Need the Input key or double Home? Launcher settings → “Volume when held” → “Launcher handles it”"
+"Громкость снова плавная, как у телевизора. Нужны кнопка «Источник» или двойное «Домой» — настройки лаунчера → «Громкость при зажатии» → «Ведёт лаунчер»": "Volume is smooth again, as on the TV. Need the Input key or double Home? Launcher settings → “Volume when held” → “Launcher handles it”",
+"Плавно, как у телевизора": "Smooth, like the TV",
+"Шагами, ведёт лаунчер": "In steps, launcher handles it"
 }
