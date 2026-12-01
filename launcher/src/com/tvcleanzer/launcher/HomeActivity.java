@@ -1632,7 +1632,20 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     // ── UI ──────────────────────────────────────────────────────────────────
 
+    private int buildsTold;
+
     private void build() {
+        // 1.86: who rebuilt the home, in the report (the first is the start; the rest are what a
+        // lost press or a «мерцание раз в 5–10 секунд» would come from)
+        if (buildsTold < 10) {
+            buildsTold++;
+            try {
+                StackTraceElement[] st = new Throwable().getStackTrace();
+                StringBuilder who = new StringBuilder();
+                for (int k = 1; k < Math.min(4, st.length); k++) who.append(k > 1 ? " < " : "").append(st[k].getMethodName()).append(':').append(st[k].getLineNumber());
+                HomeKeyService.log("home built #" + buildsTold + ": " + who);
+            } catch (Throwable ignored) {}
+        }
         blockDay = null;
         blockDate = null;
         main.removeCallbacks(blockDateTick);
