@@ -1215,6 +1215,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /** First Home after a boot: open the app chosen to start with the TV (once per boot). */
+    private int rebuildsTold;
+
     private void maybeAutostart() {
         String pkg = prefs.autostart();
         if (pkg.isEmpty() || prefs.kids() || android.os.SystemClock.elapsedRealtime() > 5 * 60 * 1000L) return;
@@ -1276,6 +1278,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             return;
         }
         if (quietOrder && (Prefs.ORDER.equals(key) || Prefs.FAVORITES.equals(key))) return;
+        // 1.86: the launcher's own notes change nothing on the screen. Every one of them rebuilt
+        // the whole home — all tiles made anew, focus put back — and a press that fell into the
+        // rebuild was lost (MiTV-MOEU1: «OK не срабатывает с первого нажатия», three rebuilds a
+        // minute in the report; the same on a Xiaomi A50, «чаще всего на главном экране»).
+        if (key != null && (key.equals("volTwice") || key.equals("volTwice185") || key.equals("keysHint185")
+                || key.equals("serviceWanted") || key.equals(Prefs.PREV_DREAM))) return;
+        if (rebuildsTold < 6) { rebuildsTold++; HomeKeyService.log("home rebuilt: setting " + key + (resumed ? "" : " (on return)")); }
         // A new city: fetch its weather right away.
         if (Prefs.W_CITY.equals(key) && resumed) main.post(this::refreshWeather);
         // Settings screen or the phone app changed something.
