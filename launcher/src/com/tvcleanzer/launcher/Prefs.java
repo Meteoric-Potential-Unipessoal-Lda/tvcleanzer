@@ -343,7 +343,12 @@ final class Prefs {
     boolean volSmooth()      { return sp.getBoolean(VOL_SMOOTH, false); }
     /** 1.75: the TV changes the volume itself before our key filter sees the key, and again
      *  when the filter passes it on (TCL 55C745: «два деления»): -1 not known, 0 no, 1 yes. */
-    int volTwice()           { return sp.getInt("volTwice", -1); }
+    int volTwice() {
+        // 1.85: learned anew once — before 1.81 two quick taps were read as «the TV steps twice»
+        // and the wrong answer stayed in the settings (short presses dead on a TCL)
+        if (!sp.contains("volTwice185")) sp.edit().remove("volTwice").putBoolean("volTwice185", true).apply();
+        return sp.getInt("volTwice", -1);
+    }
     void setVolTwice(int v)  { sp.edit().putInt("volTwice", v).apply(); }
     void setVolSmooth(boolean v) { sp.edit().putBoolean(VOL_SMOOTH, v).apply(); }
     /** 1.85: the one-time word about the volume going back to the TV. */

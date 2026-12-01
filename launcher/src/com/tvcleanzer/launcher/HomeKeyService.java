@@ -560,8 +560,19 @@ public class HomeKeyService extends AccessibilityService {
                 tapsLogged++;
                 log("volume tap: " + was + "→" + now + " of " + max + " (kept by us: " + (volTwice == 1) + ")");
             }
-            if (!tap || was < 0 || now <= 0 || now >= max || was <= 0 || was >= max) return;
+            if (!tap || was < 0) return;
             int d = Math.abs(now - was);
+            // 1.85: a kept tap that changed nothing gives Volume back whatever the level reads.
+            // A TCL (Android 11) whose volume is not on the music stream sat at a bound here, the
+            // check below never ran, and every short press was swallowed for good (Y1: «при
+            // коротком нажатии вообще не реагирует, при зажатии через секунду-две»).
+            if (volTwice == 1 && d == 0) {
+                volTwice = 0;
+                new Prefs(this).setVolTwice(0);
+                log("volume: a kept tap changed nothing — passed on to the TV again");
+                return;
+            }
+            if (now <= 0 || now >= max || was <= 0 || was >= max) return;
             if (volTwice != 1 && d >= 2) {
                 volTwice = 1;
                 new Prefs(this).setVolTwice(1);
