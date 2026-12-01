@@ -154,6 +154,12 @@ final class Inputs {
      *  the passthrough of the MediaTek tuner, HW0 or HW5, switched to the antenna at once). */
     private static boolean realTuner(Context c, TvInputInfo info) {
         if (ours(c, info) || info.isPassthroughInput() || info.getType() != TvInputInfo.TYPE_TUNER) return false;
+        // 1.85: nor a screen receiver. TCL ships AirPlay as a system input typed as a tuner; it
+        // came first on a 55C6K and «ТВ» opened AirPlay instead of the channels (two owners
+        // the day 1.83 went out).
+        String id = String.valueOf(info.getId()).toLowerCase(java.util.Locale.ROOT);
+        for (String no : new String[]{"airplay", "cast", "mirror", "miracast", "dlna", "homekit"})
+            if (id.contains(no)) return false;
         try {
             android.content.pm.ServiceInfo si = info.getServiceInfo();
             return si != null && si.applicationInfo != null
