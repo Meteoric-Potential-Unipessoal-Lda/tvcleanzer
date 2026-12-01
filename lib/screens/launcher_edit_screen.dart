@@ -599,7 +599,8 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
   Future<void> _pickLiveWall() async {
     // 1.3.203: a 1 GB TV (MiTV-MSSP0, 907 MB) lost ~200 MB to the video and lagged: asked first
     final ram = widget.tv.ramMb;
-    if (ram > 0 && ram < 1300) {
+    // 1.3.207: up to 2 GB — a MiTV-MOOQ0 (1798 MB) with a 4K clip froze whole, ADB included
+    if (ram > 0 && ram < 2000) {
       final go = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(

@@ -189,8 +189,11 @@ public class SettingsActivity extends Activity {
                 prefs.setFavBottom(i == 2);
             });
             if (prefs.favCols() == 0) {
-                addChoice(skin, T.t("Рамка избранного"), new String[]{T.t("Во всю ширину"), T.t("Слева"), T.t("По центру")},
-                        prefs.favAlign(), prefs::setFavAlign);
+                // 1.86: two choices. «Слева» has been drawn in the middle since 1.62 and the row
+                // offered a choice that changed nothing (owners: «два других ничего не меняют»)
+                addChoice(skin, T.t("Рамка избранного"), new String[]{T.t("Во всю ширину"), T.t("По центру")},
+                        prefs.favAlign() == Prefs.FAV_FULL ? 0 : 1,
+                        v -> prefs.setFavAlign(v == 0 ? Prefs.FAV_FULL : Prefs.FAV_CENTER));
             }
         } else if (prefs.style() == Prefs.STYLE_SHOWCASE) {
             // 1.81: «избранное внизу» in the showcase too (Алексей Бойко, Haier: it stayed up there)
