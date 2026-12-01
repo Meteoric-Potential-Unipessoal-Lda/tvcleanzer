@@ -2155,7 +2155,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 tv.setLetterSpacing(0.02f);
                 tv.setShadowLayer(Ui.dp(this, 6), 0, Ui.dp(this, 1), 0x55000000);
             }
-            days.addView(blockDay);
+            // 1.86: with its own width. Added without params a line in a column is match_parent and
+            // the column does not count it: the block was as wide as the date, and a day longer than
+            // the date was cut («воскрес…», «понедел…» — five owners on 29–30.11)
+            days.addView(blockDay, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             LinearLayout.LayoutParams dl2 = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             dl2.topMargin = Ui.dp(this, 4);

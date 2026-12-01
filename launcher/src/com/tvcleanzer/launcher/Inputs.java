@@ -36,7 +36,30 @@ final class Inputs {
         Intent std = intent(i);
         if (i.open == null) {
             PackageManager pm = c.getPackageManager();
-            if (pm.queryIntentActivities(std, 0).isEmpty()) {
+            // 1.86: the TV's own player, not whatever installed app says it views such an address.
+            // ES Explorer took the request on a HARPER 75Q850TS (MediaTek, Android 11): its windows
+            // flashed at every input, and with it removed came «Не удалось открыть HDMI».
+            java.util.List<android.content.pm.ResolveInfo> all = pm.queryIntentActivities(std, 0);
+            String sys = null;
+            for (android.content.pm.ResolveInfo ri : all) {
+                if (ri.activityInfo != null && ri.activityInfo.applicationInfo != null
+                        && (ri.activityInfo.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0) {
+                    sys = ri.activityInfo.packageName;
+                    break;
+                }
+            }
+            if (sys != null) {
+                try { c.startActivity(new Intent(std).setPackage(sys)); return true; } catch (Throwable ignored) {}
+            } else {
+                // nobody of the TV's own answers: its known players by name, then as before
+                for (String pkg : LIVE_TV) {
+                    Intent t = new Intent(std).setPackage(pkg);
+                    try {
+                        if (pm.resolveActivity(t, 0) != null) { c.startActivity(t); return true; }
+                    } catch (Throwable ignored) {}
+                }
+            }
+            if (sys == null) {
                 // Nobody answers the standard "view an input" (TCL G10: only Google TV's home
                 // could open HDMI, our tiles bounced back). Hand the same request to the TV's
                 // own player by name: TCL's TVActivity takes it (VIV, Smart TV Pro, tested).
@@ -56,6 +79,8 @@ final class Inputs {
             // key picks one, and nobody answers the standard request there («Не удалось открыть
             // Кабельное ТВ», Dexp U43G9000CG, Android 9). Refused → we fall through as before.
             {"com.yandex.tv.live", "com.yandex.tv.live.playback.SourcePlaybackActivity"},
+            // 1.86, untested: MediaTek's Live TV, the player of HARPER / Dexp and other MTK sets
+            {"com.mediatek.wwtv.tvcenter", "com.mediatek.wwtv.tvcenter.nav.TurnkeyUiMainActivity"},
     };
 
     private static Intent directPlayer(Context c, android.net.Uri data) {
