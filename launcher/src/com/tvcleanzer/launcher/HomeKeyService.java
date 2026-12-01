@@ -79,7 +79,8 @@ public class HomeKeyService extends AccessibilityService {
             // key ever reached the filter)
             android.accessibilityservice.AccessibilityServiceInfo back = getServiceInfo();
             boolean on = back != null && (back.flags & flag) != 0;
-            log("key filter " + want + " [" + Policy.keys(this, p).why + "]" + (on == want ? "" : " — the TV holds " + on)
+            log("key filter " + want + " [" + (learn != null ? "a key is being learned" : !keyMap.isEmpty() && !Policy.keys(this, p).on
+                    ? "mapped keys " + keyMap.size() + "; else " + Policy.keys(this, p).why : Policy.keys(this, p).why) + "]" + (on == want ? "" : " — the TV holds " + on)
                     + ", can filter: " + (back != null && (back.getCapabilities() & 8) != 0));
         } catch (Throwable t) {
             log("key filter: " + t);

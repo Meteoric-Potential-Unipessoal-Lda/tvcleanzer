@@ -327,6 +327,13 @@ public class SettingsActivity extends Activity {
             prefs.setKeysHintShown();
             HomeKeyService s = HomeKeyService.running;
             if (s != null) s.updateKeyFilter();
+            // 1.85: mapped keys keep the filter on whatever is chosen (MiTV-MOEU1, Android 14:
+            // «в обоих вариантах только на одно деление», the log said «as the TV does», filter true)
+            if (v && !prefs.keyMap().isEmpty()) {
+                Toast.makeText(this, T.t("Громкость останется шагами, пока есть назначенные кнопки: лаунчеру приходится ловить пульт. Уберите их в «Кнопки пульта», и громкость станет как у телевизора"),
+                        Toast.LENGTH_LONG).show();
+                return;
+            }
             Toast.makeText(this, v
                     ? T.t("Громкость плавная. «Источник», ⚙ и двойное «Домой» на нашем экране могут не работать. Если «Домой» перестанет открывать лаунчер, верните «Ведёт лаунчер»")
                     : T.t("Лаунчер ловит кнопки пульта: работают «Источник», ⚙ и двойное «Домой». Громкость при зажатии идёт шагами"),
