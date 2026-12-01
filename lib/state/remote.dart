@@ -478,6 +478,17 @@ class RemoteController extends StateNotifier<RemoteState> {
                 timeout: const Duration(seconds: 4));
             await WakeOnLan.remember(ip, macs);
           } catch (_) {}
+          // 1.3.208: `cmd input` only where it exists (Android 12+). A Philips on Android 8
+          // (TPM171E) answered it with nothing at all — no error, no key: that read as «works»,
+          // and every button of the remote went nowhere while `input keyevent` in the Terminal
+          // moved the focus (two owners: «пульт не работает совсем, кроме мышки»)
+          try {
+            final sdk = int.tryParse((await c.shell('getprop ro.build.version.sdk',
+                    timeout: const Duration(seconds: 4))).trim());
+            _cmdInput = sdk != null && sdk < 31 ? false : null;
+          } catch (_) {
+            _cmdInput = null;
+          }
           _set(const RemoteState(RemoteStatus.ready));
         }
         if (!input) {
