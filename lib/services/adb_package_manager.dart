@@ -360,7 +360,14 @@ class AdbPackageManager {
         }
       }
       await adb.shell('am kill-all');
-      await adb.shell('pm trim-caches 999G', timeout: const Duration(seconds: 60));
+      // 1.3.206: a slow TV (MiTV-MOOQ0, a film playing) did not finish in a minute and the whole
+      // boost failed with «timed out» — the animations already changed, nothing shown, nothing in
+      // History. The trim goes on by itself on the TV; the result is measured all the same.
+      try {
+        await adb.shell('pm trim-caches 999G', timeout: const Duration(seconds: 60));
+      } catch (e) {
+        AppLog.error('boost trim-caches', e);
+      }
       await Future.delayed(const Duration(seconds: 2));
 
       final after = await _mem(adb);
