@@ -254,6 +254,10 @@ final class Prefs {
     boolean memPill()        { return sp.getBoolean(MEM_PILL, true); }
     /** 1.88: «Освобождать память при выходе домой» — for TVs short of memory (a MiTV-MOOQ0,
      *  1.8 GB: Home during a film showed our screen a minute or two later). Off unless chosen. */
+    /** 1.88: «Матовое» glass under the apps below the favourites; on as it was (an owner: «второй
+     *  бар убери — или тумблер, кому надо включит»). */
+    boolean appsGlass()      { return sp.getBoolean("appsGlass", true); }
+    void setAppsGlass(boolean v) { sp.edit().putBoolean("appsGlass", v).apply(); }
     boolean freeOnHome()     { return sp.getBoolean("freeOnHome", false); }
     void setFreeOnHome(boolean v) { sp.edit().putBoolean("freeOnHome", v).apply(); }
     /** Only the gear up top, and it opens the TV's own settings (hold: the launcher's). A review

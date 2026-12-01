@@ -1987,7 +1987,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             LinearLayout row = null;
             // 1.61: «Матовое» — the apps below in a glass of their own too (Sergey)
             LinearLayout appsBox = null;
-            if (!kids && prefs.shelf() == Prefs.SHELF_FROST) {
+            if (!kids && prefs.shelf() == Prefs.SHELF_FROST && prefs.appsGlass()) {
                 appsBox = new LinearLayout(this);
                 appsBox.setOrientation(LinearLayout.VERTICAL);
                 appsBox.setClipChildren(false);

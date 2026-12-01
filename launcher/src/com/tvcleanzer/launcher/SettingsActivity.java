@@ -156,6 +156,9 @@ public class SettingsActivity extends Activity {
 
         addChoice(skin, T.t("Стекло"), new String[]{T.t("Светлое"), T.t("Прозрачное"), T.t("Тёмное"), T.t("Матовое")},
                 prefs.shelf(), prefs::setShelf);
+        if (prefs.shelf() == Prefs.SHELF_FROST && prefs.style() == Prefs.STYLE_TILES) {
+            addToggle(skin, T.t("Стекло под приложениями"), prefs.appsGlass(), T.t("Включено"), T.t("Выключено"), prefs::setAppsGlass);
+        }
 
         addHeader(skin, T.t("Плитки и приложения"));
         addChoice(skin, T.t("Размер плиток"), new String[]{T.t("Мелкие"), T.t("Обычные"), T.t("Крупные")},
