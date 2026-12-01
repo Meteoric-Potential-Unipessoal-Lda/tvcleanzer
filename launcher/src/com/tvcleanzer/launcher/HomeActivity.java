@@ -2925,6 +2925,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         freeing = true;
         if (memPill != null) memPill.setText(T.t("Освобождаем память…"));
         io.execute(() -> {
+            // 1.88: the list of «Запущенные» is emptied too, as «Закрыть все» there does. The apps
+            // were closed, yet stayed in the list (an owner: «иконка очистки не очищает запущенное»)
+            try {
+                List<String> gone = new ArrayList<>();
+                for (AppEntry a : RecentsActivity.recent(this)) gone.add(a.pkg);
+                if (!gone.isEmpty()) RecentsActivity.markClosed(this, gone);
+            } catch (Throwable ignored) {}
             final long mb = Memory.free(this);
             main.post(() -> {
                 freeing = false;
