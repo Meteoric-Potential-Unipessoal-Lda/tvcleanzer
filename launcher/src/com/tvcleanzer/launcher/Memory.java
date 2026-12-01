@@ -37,7 +37,27 @@ final class Memory {
 
     /** Asks Android to close every app now in the background. Returns how many MB came free
      *  (call off the UI thread: it waits a moment for the system to settle). */
-    static long free(Context c) {
+    static long free(Context c) { return free(c, null); }
+
+    private static volatile long freedAt;
+
+    /** On the way home, off the main thread: everything in the background but [keep] (the app
+     *  just left, so a film goes on where it was). At most once in 30 s. */
+    static void freeSoon(final Context c, final String keep) {
+        long now = android.os.SystemClock.uptimeMillis();
+        if (now - freedAt < 30_000) return;
+        freedAt = now;
+        Thread t = new Thread(() -> {
+            try {
+                long mb = free(c.getApplicationContext(), keep);
+                HomeKeyService.log("memory: " + mb + " MB freed on the way home, kept " + keep);
+            } catch (Throwable ignored) {}
+        }, "tvc-free");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    static long free(Context c, String keep) {
         long before = read(c)[0];
         ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
         PackageManager pm = c.getPackageManager();
@@ -50,7 +70,7 @@ final class Memory {
         try { all = pm.getInstalledApplications(0); } catch (Throwable e) { return 0; }
         for (ApplicationInfo ai : all) {
             String p = ai.packageName;
-            if (p.equals(c.getPackageName()) || p.equals(ime) || p.equals("android")
+            if (p.equals(c.getPackageName()) || p.equals(ime) || p.equals("android") || p.equals(keep)
                     || (ai.flags & ApplicationInfo.FLAG_PERSISTENT) != 0
                     || p.contains("inputmethod") || p.contains("tvinput") || p.contains("tv.input")
                     || p.contains("systemui") || p.contains("bluetooth")) continue;

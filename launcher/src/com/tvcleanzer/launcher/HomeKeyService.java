@@ -731,6 +731,8 @@ public class HomeKeyService extends AccessibilityService {
         if (code == KeyEvent.KEYCODE_HOME && e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
             homeHeld = false;
             log("Home key caught");
+            // 1.88: room for our home before it is drawn, where the owner asked for it
+            try { if (new Prefs(this).freeOnHome()) Memory.freeSoon(this, lastPkg); } catch (Throwable ignored) {}
         }
         if (e.getAction() == KeyEvent.ACTION_UP && homeHeld && code == KeyEvent.KEYCODE_HOME) {
             homeHeld = false;

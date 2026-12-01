@@ -1292,7 +1292,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // the whole home — all tiles made anew, focus put back — and a press that fell into the
         // rebuild was lost (MiTV-MOEU1: «OK не срабатывает с первого нажатия», three rebuilds a
         // minute in the report; the same on a Xiaomi A50, «чаще всего на главном экране»).
-        if (key != null && (key.equals("volTwice") || key.equals("volTwice185") || key.equals("keysHint185")
+        if (key != null && (key.equals("volTwice") || key.equals("volTwice185") || key.equals("keysHint185") || key.equals("freeOnHome")
                 || key.equals("serviceWanted") || key.equals(Prefs.PREV_DREAM))) return;
         { rebuildsTold++; HomeKeyService.log("home rebuilt: setting " + key + (resumed ? "" : " (on return)")); }
         // A new city: fetch its weather right away.

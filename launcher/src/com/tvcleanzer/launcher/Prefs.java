@@ -252,6 +252,10 @@ final class Prefs {
     void setHeroTitle(boolean v) { sp.edit().putBoolean(HERO_TITLE, v).apply(); }
     /** RAM pill on the home screen; pressing it closes background apps (0.36+). */
     boolean memPill()        { return sp.getBoolean(MEM_PILL, true); }
+    /** 1.88: «Освобождать память при выходе домой» — for TVs short of memory (a MiTV-MOOQ0,
+     *  1.8 GB: Home during a film showed our screen a minute or two later). Off unless chosen. */
+    boolean freeOnHome()     { return sp.getBoolean("freeOnHome", false); }
+    void setFreeOnHome(boolean v) { sp.edit().putBoolean("freeOnHome", v).apply(); }
     /** Only the gear up top, and it opens the TV's own settings (hold: the launcher's). A review
      *  asked for the cleanest look: no network pill, no «Настройки ТВ» pill. */
     boolean cleanBar()       { return sp.getBoolean("cleanBar", false); }

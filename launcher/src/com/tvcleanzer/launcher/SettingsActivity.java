@@ -358,6 +358,12 @@ public class SettingsActivity extends Activity {
             });
         }
         addRow(skin, T.t("При включении ТВ"), autostartName(), this::chooseAutostart);
+        // 1.88: for TVs with little memory (an owner's wish: «очистка всего, кроме рабочего приложения»)
+        addToggle(skin, T.t("Освобождать память по «Домой»"), prefs.freeOnHome(), T.t("Включено"), T.t("Выключено"), v -> {
+            prefs.setFreeOnHome(v);
+            if (v) Toast.makeText(this, T.t("По кнопке «Домой» лаунчер закроет фоновые приложения, кроме того, из которого вы вышли. Для телевизоров, где мало памяти"),
+                    Toast.LENGTH_LONG).show();
+        });
         addRow(skin, T.t("Детский режим"), prefs.kids() ? T.t("Включён") : (prefs.hasPin() ? T.t("Выключен") : T.t("Настроить")),
                 this::kidsMode);
         if (prefs.hasPin()) addRow(skin, T.t("PIN детского режима"), T.t("Сменить"), this::changePin);
