@@ -49,6 +49,13 @@ final class Memory {
         freedAt = now;
         Thread t = new Thread(() -> {
             try {
+                // 1.89: out of «Запущенные» too, all but the one kept (an owner with the setting on:
+                // «из недавних приложения не пропали»)
+                try {
+                    java.util.List<String> gone = new java.util.ArrayList<>();
+                    for (AppEntry a : RecentsActivity.recent(c)) if (!a.pkg.equals(keep)) gone.add(a.pkg);
+                    if (!gone.isEmpty()) RecentsActivity.markClosed(c, gone);
+                } catch (Throwable ignored) {}
                 long mb = free(c.getApplicationContext(), keep);
                 HomeKeyService.log("memory: " + mb + " MB freed on the way home, kept " + keep);
             } catch (Throwable ignored) {}
