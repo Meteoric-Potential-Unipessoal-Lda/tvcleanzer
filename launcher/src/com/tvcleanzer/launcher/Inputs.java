@@ -52,6 +52,10 @@ final class Inputs {
     /** Players that open an input when asked by name, with the passthrough URI as data. */
     private static final String[][] DIRECT = {
             {"com.tcl.tv", "com.tcl.tv.TVActivity"},
+            // 1.85, untested: Yandex TV shows an input in this activity when the remote's Source
+            // key picks one, and nobody answers the standard request there («Не удалось открыть
+            // Кабельное ТВ», Dexp U43G9000CG, Android 9). Refused → we fall through as before.
+            {"com.yandex.tv.live", "com.yandex.tv.live.playback.SourcePlaybackActivity"},
     };
 
     private static Intent directPlayer(Context c, android.net.Uri data) {
