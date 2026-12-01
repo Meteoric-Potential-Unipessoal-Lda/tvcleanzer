@@ -65,8 +65,17 @@ final class Inputs {
                 // own player by name: TCL's TVActivity takes it (VIV, Smart TV Pro, tested).
                 // 1.87: each of them in turn — one that refuses (not open to other apps) is skipped
                 for (Intent direct : directPlayers(c, std.getData())) {
-                    try { c.startActivity(direct); return true; } catch (Throwable ignored) {}
+                    String who = direct.getComponent() == null ? "?" : direct.getComponent().getShortClassName();
+                    try {
+                        c.startActivity(direct);
+                        HomeKeyService.log("input " + i.id + ": handed to " + who + " (" + direct.getAction() + ")");
+                        return true;
+                    } catch (Throwable t) {
+                        // in the report: a terminal on a phone could not get this out of a Dexp's owner
+                        HomeKeyService.log("input " + i.id + ": " + who + " refused — " + t.getClass().getSimpleName());
+                    }
                 }
+                HomeKeyService.log("input " + i.id + ": nobody of the TV's own answers; " + all.size() + " other app(s)");
             }
         }
         try { c.startActivity(std); return true; } catch (Throwable e) { return false; }
