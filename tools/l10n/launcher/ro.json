@@ -245,7 +245,7 @@
 "Открываю меню питания…": "Se deschide meniul de alimentare…",
 "Как у телевизора": "Ca la televizor",
 "Ведёт лаунчер": "Controlat de launcher",
-"Если «Домой» перестанет открывать лаунчер, верните «Ведёт лаунчер»": "Dacă Acasă nu mai deschide launcherul, revino la «Controlat de launcher»",
-"Плавно, как у телевизора": "Continuu, ca la televizor",
-"Шагами, ведёт лаунчер": "În trepte, controlat de launcher"
+"Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "Dacă Acasă nu mai deschide launcherul, revino la «Controlat de launcher»",
+"Плавно": "Continuu",
+"Шагами": "În trepte"
 }

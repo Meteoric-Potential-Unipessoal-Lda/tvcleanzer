@@ -221,7 +221,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (!prefs.keysHintShown()) {
             prefs.setKeysHintShown();
             if (Policy.volumeBackToTv(this, prefs)) {
-                Toast.makeText(this, T.t("Громкость снова плавная, как у телевизора. Нужны кнопка «Источник» или двойное «Домой» — настройки лаунчера → «Громкость при зажатии» → «Ведёт лаунчер»"),
+                Toast.makeText(this, T.t("Громкость снова плавная, как у телевизора. Нужны кнопка «Источник» или двойное «Домой» — настройки лаунчера → «Громкость при зажатии» → «Шагами»"),
                         Toast.LENGTH_LONG).show();
             }
             HomeKeyService hs = HomeKeyService.running;

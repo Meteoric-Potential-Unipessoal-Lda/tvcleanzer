@@ -245,7 +245,7 @@
 "Открываю меню питания…": "Öppnar strömmenyn…",
 "Как у телевизора": "Som tv:n",
 "Ведёт лаунчер": "Startprogrammet styr",
-"Если «Домой» перестанет открывать лаунчер, верните «Ведёт лаунчер»": "Om Hem slutar öppna launchern, ställ tillbaka till «Startprogrammet styr»",
-"Плавно, как у телевизора": "Steglöst, som tv:n",
-"Шагами, ведёт лаунчер": "Stegvis, startprogrammet styr"
+"Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "Om Hem slutar öppna launchern, ställ tillbaka till «Startprogrammet styr»",
+"Плавно": "Steglöst",
+"Шагами": "Stegvis"
 }

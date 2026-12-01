@@ -327,8 +327,8 @@ public class SettingsActivity extends Activity {
         // volume steps whatever is chosen (a MiTV-MOEU1 with 7 mapped keys: the row read «как у
         // телевизора», the volume went a step a press)
         addToggle(skin, T.t("Громкость при зажатии"), !HomeKeyService.volumeFiltered(this, prefs),
-                prefs.keyMap().isEmpty() ? T.t("Плавно, как у телевизора") : T.t("Шагами: мешают назначенные кнопки"),
-                T.t("Шагами, ведёт лаунчер"), v -> {
+                prefs.keyMap().isEmpty() ? T.t("Плавно") : T.t("Шагами: кнопки"),
+                T.t("Шагами"), v -> {
             prefs.setVolSmooth(v);
             if (!v) prefs.setKeyFilter(true);
             else prefs.setKeyFilter(false);
@@ -338,12 +338,12 @@ public class SettingsActivity extends Activity {
             // 1.85: mapped keys keep the filter on whatever is chosen (MiTV-MOEU1, Android 14:
             // «в обоих вариантах только на одно деление», the log said «as the TV does», filter true)
             if (v && !prefs.keyMap().isEmpty()) {
-                Toast.makeText(this, T.t("Громкость останется шагами, пока есть назначенные кнопки: лаунчеру приходится ловить пульт. Уберите их в «Кнопки пульта», и громкость станет как у телевизора"),
+                Toast.makeText(this, T.t("Громкость шагами, пока назначены кнопки пульта. Уберите их строкой выше, в «Кнопки пульта»"),
                         Toast.LENGTH_LONG).show();
                 return;
             }
             Toast.makeText(this, v
-                    ? T.t("Громкость плавная. «Источник», ⚙ и двойное «Домой» на нашем экране могут не работать. Если «Домой» перестанет открывать лаунчер, верните «Ведёт лаунчер»")
+                    ? T.t("Громкость плавная. «Источник», ⚙ и двойное «Домой» на нашем экране могут не работать. Если «Домой» перестанет открывать лаунчер, верните «Шагами»")
                     : T.t("Лаунчер ловит кнопки пульта: работают «Источник», ⚙ и двойное «Домой». Громкость при зажатии идёт шагами"),
                     Toast.LENGTH_LONG).show();
         });

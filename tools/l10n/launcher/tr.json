@@ -245,7 +245,7 @@
 "Открываю меню питания…": "Güç menüsü açılıyor…",
 "Как у телевизора": "Televizyondaki gibi",
 "Ведёт лаунчер": "Başlatıcı yönetir",
-"Если «Домой» перестанет открывать лаунчер, верните «Ведёт лаунчер»": "Ana Sayfa başlatıcıyı açmazsa «Başlatıcı yönetir» ayarına geri dönün",
-"Плавно, как у телевизора": "Kesintisiz, televizyondaki gibi",
-"Шагами, ведёт лаунчер": "Adım adım, başlatıcı yönetir"
+"Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "Ana Sayfa başlatıcıyı açmazsa «Başlatıcı yönetir» ayarına geri dönün",
+"Плавно": "Kesintisiz",
+"Шагами": "Adım adım"
 }

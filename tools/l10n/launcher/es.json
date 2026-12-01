@@ -245,7 +245,7 @@
 "Открываю меню питания…": "Abriendo el menú de encendido…",
 "Как у телевизора": "Como el televisor",
 "Ведёт лаунчер": "Lo controla el launcher",
-"Если «Домой» перестанет открывать лаунчер, верните «Ведёт лаунчер»": "Si Inicio deja de abrir el launcher, vuelve a «Lo controla el launcher»",
-"Плавно, как у телевизора": "Continuo, como el televisor",
-"Шагами, ведёт лаунчер": "Por pasos, lo controla el launcher"
+"Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "Si Inicio deja de abrir el launcher, vuelve a «Lo controla el launcher»",
+"Плавно": "Continuo",
+"Шагами": "Por pasos"
 }

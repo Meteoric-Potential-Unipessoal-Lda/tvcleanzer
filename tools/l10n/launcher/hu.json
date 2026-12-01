@@ -245,7 +245,7 @@
 "Открываю меню питания…": "Bekapcsológomb-menü megnyitása…",
 "Как у телевизора": "A tévé szerint",
 "Ведёт лаунчер": "A launcher kezeli",
-"Если «Домой» перестанет открывать лаунчер, верните «Ведёт лаунчер»": "Ha a Kezdőlap nem nyitja meg a launchert, állítsd vissza «A launcher kezeli»-re",
-"Плавно, как у телевизора": "Folyamatos, a tévé szerint",
-"Шагами, ведёт лаунчер": "Lépésenként, a launcher kezeli"
+"Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "Ha a Kezdőlap nem nyitja meg a launchert, állítsd vissza «A launcher kezeli»-re",
+"Плавно": "Folyamatos",
+"Шагами": "Lépésenként"
 }

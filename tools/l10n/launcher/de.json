@@ -245,7 +245,7 @@
 "Открываю меню питания…": "Ein/Aus-Menü wird geöffnet…",
 "Как у телевизора": "Wie beim Fernseher",
 "Ведёт лаунчер": "Launcher steuert",
-"Если «Домой» перестанет открывать лаунчер, верните «Ведёт лаунчер»": "Öffnet Home den Launcher nicht mehr, stelle wieder «Launcher steuert» ein",
-"Плавно, как у телевизора": "Stufenlos, Wie beim Fernseher",
-"Шагами, ведёт лаунчер": "In Schritten, Launcher steuert"
+"Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "Öffnet Home den Launcher nicht mehr, stelle wieder «Launcher steuert» ein",
+"Плавно": "Stufenlos",
+"Шагами": "In Schritten"
 }
