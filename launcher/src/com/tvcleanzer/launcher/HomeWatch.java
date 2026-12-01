@@ -162,7 +162,25 @@ public class HomeWatch extends Service {
         since = System.currentTimeMillis() - 2000;
         HomeKeyService.log("watch: on, homes " + homeClasses);
         h.post(tick);
+        // 1.85: «При включении ТВ» where the Home-key service is not there to do it. Yandex TV
+        // throws that service out, and a Dexp (Yandex, Android 9) set to start with HDMI woke up
+        // on the home screen every time.
+        screenOn = new android.content.BroadcastReceiver() {
+            @Override public void onReceive(Context c, Intent i) {
+                if (HomeKeyService.running != null) return; // it opens the autostart itself
+                Prefs p = new Prefs(HomeWatch.this);
+                final String auto = p.autostart();
+                if (auto.isEmpty() || p.kids()) return;
+                h.postDelayed(() -> {
+                    if (HomeKeyService.running != null) return;
+                    boolean ok = HomeActivity.openAutostart(HomeWatch.this, auto);
+                    HomeKeyService.log("watch: the TV woke up, autostart " + auto + (ok ? "" : " — not opened"));
+                }, 2500);
+            }
+        };
+        try { registerReceiver(screenOn, new android.content.IntentFilter(Intent.ACTION_SCREEN_ON)); } catch (Throwable ignored) {}
     }
+    private android.content.BroadcastReceiver screenOn;
 
     private final Runnable tick = new Runnable() {
         @Override public void run() {
@@ -354,6 +372,7 @@ public class HomeWatch extends Service {
     public void onDestroy() {
         on = false;
         self = null;
+        if (screenOn != null) try { unregisterReceiver(screenOn); } catch (Throwable ignored) {}
         hideCover.run();
         h.removeCallbacksAndMessages(null);
         super.onDestroy();
