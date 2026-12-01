@@ -63,8 +63,8 @@ final class Inputs {
                 // Nobody answers the standard "view an input" (TCL G10: only Google TV's home
                 // could open HDMI, our tiles bounced back). Hand the same request to the TV's
                 // own player by name: TCL's TVActivity takes it (VIV, Smart TV Pro, tested).
-                Intent direct = directPlayer(c, std.getData());
-                if (direct != null) {
+                // 1.87: each of them in turn — one that refuses (not open to other apps) is skipped
+                for (Intent direct : directPlayers(c, std.getData())) {
                     try { c.startActivity(direct); return true; } catch (Throwable ignored) {}
                 }
             }
@@ -78,15 +78,20 @@ final class Inputs {
             // 1.85, untested: Yandex TV shows an input in this activity when the remote's Source
             // key picks one, and nobody answers the standard request there («Не удалось открыть
             // Кабельное ТВ», Dexp U43G9000CG, Android 9). Refused → we fall through as before.
+            // 1.87: with Yandex's own action, as its «Настройки и входы» panel starts it (seen on the
+            // Dexp: act=yandex.intent.action.TV_SOURCE_PLAYBACK cmp=…SourcePlaybackActivity, has
+            // extras — their names are not known yet, the usual ones are sent)
+            {"com.yandex.tv.live", "com.yandex.tv.live.playback.SourcePlaybackActivity", "yandex.intent.action.TV_SOURCE_PLAYBACK"},
             {"com.yandex.tv.live", "com.yandex.tv.live.playback.SourcePlaybackActivity"},
             // 1.86, untested: MediaTek's Live TV, the player of HARPER / Dexp and other MTK sets
             {"com.mediatek.wwtv.tvcenter", "com.mediatek.wwtv.tvcenter.nav.TurnkeyUiMainActivity"},
     };
 
-    private static Intent directPlayer(Context c, android.net.Uri data) {
+    private static List<Intent> directPlayers(Context c, android.net.Uri data) {
+        List<Intent> out = new ArrayList<>();
         PackageManager pm = c.getPackageManager();
         for (String[] d : DIRECT) {
-            Intent i = new Intent(Intent.ACTION_VIEW, data)
+            Intent i = new Intent(d.length > 2 ? d[2] : Intent.ACTION_VIEW, data)
                     .setComponent(new android.content.ComponentName(d[0], d[1]))
                     // a running player keeps its input when the request only reaches onNewIntent:
                     // start it afresh (tested: worked only after the player was closed)
@@ -98,12 +103,13 @@ final class Inputs {
             if (id != null) {
                 i.putExtra("inputId", id);
                 i.putExtra("android.media.tv.extra.INPUT_ID", id);
+                if (d.length > 2) for (String k : new String[]{"input_id", "INPUT_ID", "sourceId", "source_id", "tv_input_id"}) i.putExtra(k, id);
             }
             try {
-                if (pm.resolveActivity(i, 0) != null) return i;
+                if (pm.resolveActivity(i, 0) != null) out.add(i);
             } catch (Throwable ignored) {}
         }
-        return null;
+        return out;
     }
 
     /** The first channel of the TV's tuner (needs READ_EPG_DATA, granted by the phone app over
