@@ -66,6 +66,13 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     super.dispose();
   }
 
+  /// 1.3.208: a dropped connection in plain words, not «SocketException: Write failed (OS Error:
+  /// Broken pipe, errno = 32)» (TUVIO TD43FFBHH11, the launcher's update cut off half-way)
+  static String _plain(String m) =>
+      m.contains('SocketException') || m.startsWith('Connection error') || m.contains('closed the connection')
+          ? _offline
+          : m;
+
   static final _offline =
       tr('Телевизор не отвечает. Проверьте, что он включён и в той же Wi-Fi сети.');
 
@@ -157,7 +164,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       _showBind(bind);
     } on AdbException catch (e) {
       AppLog.error('launcher install', e);
-      _installError = e.message;
+      _installError = _plain(e.message);
     } catch (e) {
       AppLog.error('launcher install', e);
       _installError = _offline;
@@ -230,7 +237,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       _checked = false;
       _launcher = null;
     } on AdbException catch (e) {
-      _installError = e.message;
+      _installError = _plain(e.message);
     } catch (_) {
       _installError = _offline;
     }
