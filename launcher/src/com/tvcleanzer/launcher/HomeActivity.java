@@ -1298,8 +1298,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // A new city: fetch its weather right away.
         if (Prefs.W_CITY.equals(key) && resumed) main.post(this::refreshWeather);
         // Settings screen or the phone app changed something.
-        if (resumed) main.post(this::build); else dirty = true;
+        // 1.87: once for a burst. The phone app sends its settings in one go and every changed
+        // one rebuilt the whole home («home built #8, #9» in the same second, MiTV-MOEU1).
+        if (resumed) { main.removeCallbacks(rebuildSoon); main.postDelayed(rebuildSoon, 120); } else dirty = true;
     }
+
+    private final Runnable rebuildSoon = new Runnable() {
+        @Override public void run() { if (resumed) build(); else dirty = true; }
+    };
 
     /** Home must never close itself; Back jumps to the top instead. */
     @Override
