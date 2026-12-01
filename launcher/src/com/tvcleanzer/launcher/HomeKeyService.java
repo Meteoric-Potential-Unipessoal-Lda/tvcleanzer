@@ -732,7 +732,12 @@ public class HomeKeyService extends AccessibilityService {
             homeHeld = false;
             log("Home key caught");
             // 1.88: room for our home before it is drawn, where the owner asked for it
-            try { if (new Prefs(this).freeOnHome()) Memory.freeSoon(this, lastPkg); } catch (Throwable ignored) {}
+            // 1.89: only on the way out of an app. On our own home the first press of «Домой дважды»
+            // closed everything and «Запущенные» came up empty (an owner: «на рабочем столе двойное
+            // нажатие не выводит недавние, только в приложении»)
+            try {
+                if (!getPackageName().equals(lastPkg) && new Prefs(this).freeOnHome()) Memory.freeSoon(this, lastPkg);
+            } catch (Throwable ignored) {}
         }
         if (e.getAction() == KeyEvent.ACTION_UP && homeHeld && code == KeyEvent.KEYCODE_HOME) {
             homeHeld = false;
