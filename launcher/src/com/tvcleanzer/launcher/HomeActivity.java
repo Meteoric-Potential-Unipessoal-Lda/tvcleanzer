@@ -1294,7 +1294,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // minute in the report; the same on a Xiaomi A50, «чаще всего на главном экране»).
         if (key != null && (key.equals("volTwice") || key.equals("volTwice185") || key.equals("keysHint185")
                 || key.equals("serviceWanted") || key.equals(Prefs.PREV_DREAM))) return;
-        if (rebuildsTold < 6) { rebuildsTold++; HomeKeyService.log("home rebuilt: setting " + key + (resumed ? "" : " (on return)")); }
+        { rebuildsTold++; HomeKeyService.log("home rebuilt: setting " + key + (resumed ? "" : " (on return)")); }
         // A new city: fetch its weather right away.
         if (Prefs.W_CITY.equals(key) && resumed) main.post(this::refreshWeather);
         // Settings screen or the phone app changed something.
@@ -1653,7 +1653,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void build() {
         // 1.86: who rebuilt the home, in the report (the first is the start; the rest are what a
         // lost press or a «мерцание раз в 5–10 секунд» would come from)
-        if (buildsTold < 10) {
+        // 1.88: always — the ten were spent in the first minutes and the rebuilds that mattered
+        // (MiTV-MOEU1, 17:52:00 and 17:52:12) came with no reason in the report
+        {
             buildsTold++;
             try {
                 StackTraceElement[] st = new Throwable().getStackTrace();
