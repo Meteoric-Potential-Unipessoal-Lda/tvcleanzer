@@ -690,7 +690,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 187;
+  static const bundledLauncherVersion = 188;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -2285,7 +2285,11 @@ class AdbPackageManager {
       final winNote = win.isEmpty || (win.contains('/') && win.split('/').first == front.split('/').first)
           ? ''
           : '; window: $win';
-      return '--- launcher $v ---\nservice: on $acc, running $bound, boot ${up ~/ 60} min ago, keeper ${grant == '0' ? 'no' : 'yes'}, '
+      // 1.3.209: the launcher's own word counts too. A MiTV-MOOQ0 (Android 10) and a Philips
+      // (Android 8) read «running false» in every report while Home was caught by the service:
+      // their «bound services» line names it some other way.
+      final running = bound || '${st['passport']}'.contains('; service true');
+      return '--- launcher $v ---\nservice: on $acc, running $running, boot ${up ~/ 60} min ago, keeper ${grant == '0' ? 'no' : 'yes'}, '
           'accessibility $accOn, stopped $stopped\n'
           'wall: photo ${st['wallpaper'] ?? '?'}, video ${st['liveWall'] ?? '?'} (on ${st['liveWallOn'] ?? '?'}), '
           'dim ${st['wallDim'] ?? '?'}, style ${st['style'] ?? '?'}\n'
