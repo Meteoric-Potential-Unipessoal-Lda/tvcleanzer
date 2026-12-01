@@ -541,6 +541,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // увеличение текста при выборе»); the one-line one less, it sits in the clock's glass
             // 1.69: not in the one-line glass — it pushed past the glass into the corner (Sergey: «косяк»)
             float grow = !has || !line || prefs.oneLine() ? 1f : 1.15f;
+            // 1.86: a line at the screen's left edge grows to the right. Grown about its middle, a
+            // long line («-6° · переменная облачность») went past the edge and the plate's corner was
+            // cut off (TCL Smart TV Pro, the «Часы» look)
+            if (grow > 1f && x.getWidth() > 0) {
+                int left = 0;
+                for (View q = x; q != null; q = q.getParent() instanceof View ? (View) q.getParent() : null) left += q.getLeft();
+                boolean edge = left + lr[0] - hp - x.getWidth() * (grow - 1f) / 2f < Ui.dp(this, 10);
+                x.setPivotX(edge ? Math.max(0, lr[0]) : x.getWidth() / 2f);
+                x.setPivotY(x.getHeight() / 2f);
+            }
             if (prefs.anim() == Prefs.ANIM_OFF) {
                 x.setScaleX(grow);
                 x.setScaleY(grow);
