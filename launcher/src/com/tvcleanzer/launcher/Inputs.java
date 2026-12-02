@@ -84,7 +84,26 @@ final class Inputs {
                 HomeKeyService.log("input " + i.id + ": nobody of the TV's own answers; " + all.size() + " other app(s)");
             }
         }
-        try { c.startActivity(std); return true; } catch (Throwable e) { return false; }
+        try {
+            c.startActivity(std);
+            return true;
+        } catch (Throwable e) {
+            // 1.91: nobody opened the input itself — the firmware's own source screen at least,
+            // not «Не удалось открыть HDMI» (HARPER 75Q850TS)
+            if (i.open == null) {
+                Item v = vendorSources(c, null);
+                if (v != null) {
+                    try {
+                        c.startActivity(v.open);
+                        HomeKeyService.log("input " + i.id + ": the TV's own source screen instead, " + v.id);
+                        return true;
+                    } catch (Throwable t) {
+                        HomeKeyService.log("input " + i.id + ": " + v.id + " refused — " + t.getClass().getSimpleName());
+                    }
+                }
+            }
+            return false;
+        }
     }
 
     /** Players that open an input when asked by name, with the passthrough URI as data. */
@@ -287,9 +306,27 @@ final class Inputs {
                         .setComponent(cn).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 return new Item("vendor:" + cn.flattenToShortString(), T.t("Источник"), open);
             }
+            // 1.91: source screens known by name, where the firmware starts them without any action
+            // (HARPER 75Q850TS, Cultraview: its Source key → com.cultraview.setting/.SourceActivity)
+            for (String[] k : VENDOR_SOURCES) {
+                android.content.ComponentName cn = new android.content.ComponentName(k[0], k[0] + k[1]);
+                if (only != null && !only.equals(cn.flattenToShortString())) continue;
+                try {
+                    android.content.pm.ActivityInfo ai = pm.getActivityInfo(cn, 0);
+                    if (ai == null || !ai.exported || !ai.enabled) continue;
+                } catch (Throwable t) {
+                    continue;
+                }
+                return new Item("vendor:" + cn.flattenToShortString(), T.t("Источник"),
+                        new Intent().setComponent(cn).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            }
         } catch (Throwable ignored) {}
         return null;
     }
+
+    private static final String[][] VENDOR_SOURCES = {
+            {"com.cultraview.setting", ".SourceActivity"},
+    };
 
     private static long num(String label) {
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\d+").matcher(label);
