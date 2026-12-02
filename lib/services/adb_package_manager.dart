@@ -566,8 +566,36 @@ class AdbPackageManager {
         await adb.shell('settings put system screen_off_timeout $old; rm -f $_screenOffFile');
       }
       // Check what really came back: "Готово" was shown for an app that was gone for good.
-      final enabled = _parsePackageList(await adb.shell('pm list packages -e')).toSet();
-      final missing = pkgs.where((p) => !enabled.contains(p)).toList();
+      var enabled = _parsePackageList(await adb.shell('pm list packages -e')).toSet();
+      var missing = pkgs.where((p) => !enabled.contains(p)).toList();
+      if (missing.isNotEmpty) {
+        // 1.3.212: the firmware's own copy put back by its file. A Philips TPM171E (Android 8.0)
+        // brought none of six apps back with `install-existing` — «Часть приложений вернуть не
+        // удалось», a dozen tries, TalkBack among them. The file is still in the firmware; the
+        // list of removed packages names it.
+        try {
+          final all = await adb.shell('pm list packages -u -f 2>/dev/null');
+          for (final name in missing) {
+            final m = RegExp('package:(\\S+\\.apk)=${RegExp.escape(name)}\\s*\$', multiLine: true).firstMatch(all);
+            final path = m?.group(1);
+            if (path == null) {
+              AppLog.error('rollback $name', 'no file in the firmware list');
+              continue;
+            }
+            var out = await adb.shell('pm install -r --user 0 "$path" 2>&1', timeout: const Duration(seconds: 90));
+            if (!out.contains('Success')) {
+              out = '$out | ${await adb.shell('cmd package install-existing --user 0 $name 2>&1')}';
+            }
+            await adb.shell('pm enable $name 2>&1');
+            AppLog.error('rollback $name', 'by file $path: ${out.trim()}');
+          }
+        } catch (e) {
+          AppLog.error('rollback by file', e);
+        }
+        enabled = _parsePackageList(await adb.shell('pm list packages -e')).toSet();
+        missing = pkgs.where((p) => !enabled.contains(p)).toList();
+        failures = missing.length;
+      }
       if (missing.isNotEmpty) {
         AppLog.error('rollback', 'not back: ${missing.join(', ')}');
         failures = failures < missing.length ? missing.length : failures;
