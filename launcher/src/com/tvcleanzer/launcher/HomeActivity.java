@@ -2309,7 +2309,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             int[] ns = netState();
             TopIcon net = new TopIcon(this, ns[0], ns[1]);
             netIcon = net;
-            net.setOnClickListener(v -> openSettings(Settings.ACTION_WIFI_SETTINGS));
+            // 1.92: while it shows the VPN sign it opens the VPN app, like the corner's VPN icon
+            // (МракоБес, MiTV-MZTU1: «при нажатии на значок впн открывает настройки вай фай»)
+            net.setOnClickListener(v -> netClick());
+            net.setOnLongClickListener(v -> { if (netState()[3] != 1) return false; Vpn.choose(this, null); return true; });
             int is = Ui.dp(this, 46);
             bar.addView(net, new LinearLayout.LayoutParams(is, is));
             TopIcon tv = new TopIcon(this, TopIcon.TV, 0);
@@ -2322,7 +2325,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             Pill net = new Pill(this, networkLabel());
             net.rest(() -> glass(net, Ui.dp(this, 30)));
             netPill = net;
-            net.setOnClickListener(v -> openSettings(Settings.ACTION_WIFI_SETTINGS));
+            net.setOnClickListener(v -> netClick());
             bar.addView(net, pillLp());
 
             Pill tvSettings = new Pill(this, T.t("Настройки ТВ"));
@@ -2974,6 +2977,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** {glyph, colour, kind, vpn 0/1, link: 0 other, 1 Wi-Fi, 2 Ethernet} for the network icon and pill.
      *  One colour per state everywhere (owners asked to tell them apart at a glance, 0.61):
      *  green online, blue VPN, orange connected without internet, red no network. */
+    private void netClick() {
+        if (netState()[3] == 1) Vpn.open(this);
+        else openSettings(Settings.ACTION_WIFI_SETTINGS);
+    }
+
     @SuppressWarnings("deprecation")
     private int[] netState() {
         try {
