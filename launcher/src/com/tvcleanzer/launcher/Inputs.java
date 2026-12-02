@@ -30,6 +30,12 @@ final class Inputs {
 
     /** Opens [i]: the tuner channel / tuner input first, the TV app as the last resort. */
     static boolean open(Context c, Item i) {
+        if (i.open == null && i.id != null && i.id.startsWith("vendor:")) {
+            Item v = vendorSources(c, i.id.substring(7));
+            if (v == null) v = vendorSources(c, null);
+            if (v == null) return false;
+            i = v;
+        }
         for (Intent t : i.first) {
             try { c.startActivity(t); return true; } catch (Throwable ignored) {}
         }
@@ -252,9 +258,37 @@ final class Inputs {
                 return Long.compare(num(x.label), num(y.label));
             });
         } catch (Throwable ignored) {}
+        // 1.90: TVs that keep their inputs to themselves. A HiSilicon / CVTE set (HiDPT SMART_TV,
+        // Android 9) lists nothing in Android's TV input service; its Source key opens the
+        // firmware's own screen, started as MAIN + TV_HOME (seen: com.cvte.tv.setting/
+        // .TvSettingActivity). With no input of our own to show, that screen is offered as «Источник».
+        if (out.isEmpty()) {
+            Item v = vendorSources(c, null);
+            if (v != null) out.add(v);
+        }
         Item tv = tv(c, tuner, tunerId);
         if (tv != null) out.add(0, tv);
         return out;
+    }
+
+    /** The firmware's own «choose a source» screen as an item; [only] = the component kept in
+     *  its id (for autostart and mapped keys), null = whichever system app answers. */
+    static Item vendorSources(Context c, String only) {
+        try {
+            PackageManager pm = c.getPackageManager();
+            Intent q = new Intent(Intent.ACTION_MAIN).addCategory("android.intent.category.TV_HOME");
+            for (ResolveInfo ri : pm.queryIntentActivities(q, 0)) {
+                if (ri.activityInfo == null || ri.activityInfo.applicationInfo == null) continue;
+                if ((ri.activityInfo.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) == 0) continue;
+                if (ri.activityInfo.packageName.equals(c.getPackageName())) continue;
+                android.content.ComponentName cn = new android.content.ComponentName(ri.activityInfo.packageName, ri.activityInfo.name);
+                if (only != null && !only.equals(cn.flattenToShortString())) continue;
+                Intent open = new Intent(Intent.ACTION_MAIN).addCategory("android.intent.category.TV_HOME")
+                        .setComponent(cn).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                return new Item("vendor:" + cn.flattenToShortString(), T.t("Источник"), open);
+            }
+        } catch (Throwable ignored) {}
+        return null;
     }
 
     private static long num(String label) {
