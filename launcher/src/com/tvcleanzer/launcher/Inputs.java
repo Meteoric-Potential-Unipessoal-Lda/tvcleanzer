@@ -397,6 +397,19 @@ final class Inputs {
                     Item item = new Item("tv:" + p, T.t("ТВ"), i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                     Intent ch = firstChannel(c, tunerId, p);
                     if (ch != null && !pm.queryIntentActivities(ch, 0).isEmpty()) item.first.add(ch);
+                    // 1.93: MediaTek's player with no channels in Android's own list (Xiaomi keeps
+                    // them to itself): asked for «the channels», not for the tuner as an input.
+                    // Asked for the input (1.83–1.92) it showed the broadcast and stayed in its
+                    // HDMI mode — no channel switching, an HDMI menu (MiTV-MSSP1, three owners and
+                    // a store review). «The channels» put it into TV mode at once (terminal, tested).
+                    if (ch == null && "com.mediatek.wwtv.tvcenter".equals(p)) {
+                        Intent all = new Intent(Intent.ACTION_VIEW, TvContract.Channels.CONTENT_URI)
+                                .setPackage(p).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        if (!pm.queryIntentActivities(all, 0).isEmpty()) {
+                            item.first.add(all);
+                            HomeKeyService.log("tv: " + p + " is asked for the channels");
+                        }
+                    }
                     if (tunerId != null) {
                         // the tuner as an input: MediaTek / AOSP Live TV switch the source to it
                         // 1.91: handed to the player as it is, not started afresh. A MiTV-MSSP0
