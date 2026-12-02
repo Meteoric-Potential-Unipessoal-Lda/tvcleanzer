@@ -457,6 +457,17 @@ class AdbPackageManager {
         AppLog.error('disable $p', 'reported disabled, still enabled');
         return false;
       }
+      // 1.3.212: Android 5 firmwares that refuse the switching off (Philips QM152E, 5.1.1:
+      // «SecurityException: attempt to change component state» for every app) still let the
+      // app be hidden; `pm unhide` brings it back (tried by its owner in the terminal).
+      if (oldAndroid(device.sdkVersion)) {
+        final h = (await adb.shell('pm hide $p 2>&1')).trim();
+        if (h.toLowerCase().contains('hidden state: true') &&
+            !_parsePackageList(await adb.shell('pm list packages $p')).contains(p)) {
+          return true;
+        }
+        AppLog.error('hide $p', h.isEmpty ? 'no answer' : h);
+      }
       AppLog.error('disable $p', out.isEmpty ? 'no answer' : out);
       return false;
     }
@@ -550,7 +561,11 @@ class AdbPackageManager {
           final out = (await adb.shell('pm install-existing $name')).toLowerCase();
           final back = out.contains('success') || out.contains('installed for user');
           final en = (await adb.shell('pm enable $name')).toLowerCase();
-          if (!back && !en.contains('new state: enabled')) {
+          // hidden on Android 5–6 (see clean): unhidden
+          final un = oldAndroid(device.sdkVersion)
+              ? (await adb.shell('pm unhide $name 2>&1')).toLowerCase().contains('hidden state: false')
+              : false;
+          if (!back && !un && !en.contains('new state: enabled')) {
             failures++;
             // 1.3.212: what the TV answered, in the report — «Часть приложений вернуть не удалось»
             // came with nothing to go by (Philips TPM171E, Android 8)
@@ -643,6 +658,7 @@ class AdbPackageManager {
       for (final p in todo) {
         try {
           await adb.shell('pm install-existing $p 2>&1');
+          if (oldAndroid(device.sdkVersion)) await adb.shell('pm unhide $p 2>&1');
           final en = await adb.shell('pm enable $p 2>&1');
           // Haier H55P751UG: Google services switched off by a factory app — only the TV's
           // own settings may switch them back on
