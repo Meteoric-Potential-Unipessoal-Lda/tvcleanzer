@@ -540,6 +540,9 @@ class AdbPackageManager {
 
   /// Restore previously removed packages. [backupId] is the JSON list of
   /// package names produced by [clean].
+  /// Set by [rollback]: the apps are back, the TV shows them after a restart (Android 8).
+  static bool rollbackNeedsRestart = false;
+
   Future<bool> rollback(TvDevice device, String backupId) async {
     if (backupId.isEmpty) return false;
 
@@ -551,6 +554,7 @@ class AdbPackageManager {
     }
     if (pkgs.isEmpty) return true;
 
+    rollbackNeedsRestart = false;
     final adb = AdbClient.open(host: device.ipAddress, port: device.port);
     int failures = 0;
     try {
@@ -584,31 +588,24 @@ class AdbPackageManager {
       var enabled = _parsePackageList(await adb.shell('pm list packages -e')).toSet();
       var missing = pkgs.where((p) => !enabled.contains(p)).toList();
       if (missing.isNotEmpty) {
-        // 1.3.212: the firmware's own copy put back by its file. A Philips TPM171E (Android 8.0)
-        // brought none of six apps back with `install-existing` — «Часть приложений вернуть не
-        // удалось», a dozen tries, TalkBack among them. The file is still in the firmware; the
-        // list of removed packages names it.
-        try {
-          final all = await adb.shell('pm list packages -u -f 2>/dev/null');
-          for (final name in missing) {
-            final m = RegExp('package:(\\S+\\.apk)=${RegExp.escape(name)}\\s*\$', multiLine: true).firstMatch(all);
-            final path = m?.group(1);
-            if (path == null) {
-              AppLog.error('rollback $name', 'no file in the firmware list');
-              continue;
-            }
-            var out = await adb.shell('pm install -r --user 0 "$path" 2>&1', timeout: const Duration(seconds: 90));
-            if (!out.contains('Success')) {
-              out = '$out | ${await adb.shell('cmd package install-existing --user 0 $name 2>&1')}';
-            }
-            await adb.shell('pm enable $name 2>&1');
-            AppLog.error('rollback $name', 'by file $path: ${out.trim()}');
-          }
-        } catch (e) {
-          AppLog.error('rollback by file', e);
+        // 1.3.213: back, but not shown until the TV restarts. A Philips TPM171E (Android 8.0)
+        // answered «installed for user 0» for five apps and kept them out of its list of apps —
+        // «Часть приложений вернуть не удалось», a dozen tries. `dumpsys package` already said
+        // installed=true, and after a restart all five were there (their owner, in the terminal).
+        // (Putting the firmware's file back by hand, tried in 1.3.212, cannot work: «code is
+        // missing», the firmware keeps the code of its apps beside the file, not in it.)
+        final waiting = <String>[];
+        for (final name in missing) {
+          try {
+            final st = await adb.shell('dumpsys package $name 2>/dev/null | grep -c "installed=true hidden=false.* enabled=[01]"');
+            if ((int.tryParse(st.trim()) ?? 0) > 0) waiting.add(name);
+          } catch (_) {}
         }
-        enabled = _parsePackageList(await adb.shell('pm list packages -e')).toSet();
-        missing = pkgs.where((p) => !enabled.contains(p)).toList();
+        if (waiting.isNotEmpty) {
+          rollbackNeedsRestart = true;
+          AppLog.error('rollback', 'back after a restart of the TV: ${waiting.join(', ')}');
+        }
+        missing = missing.where((p) => !waiting.contains(p)).toList();
         failures = missing.length;
       }
       if (missing.isNotEmpty) {

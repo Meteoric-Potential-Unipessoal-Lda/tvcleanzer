@@ -367,7 +367,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
         await ref.read(historyProvider.notifier).markRestored(r.id);
         message = r.isBoost
             ? tr('Готово: анимации как раньше.')
-            : tr('Готово: приложения вернулись на телевизор.');
+            : AdbPackageManager.rollbackNeedsRestart
+                ? tr('Готово. Перезагрузите телевизор, чтобы приложения появились.')
+                : tr('Готово: приложения вернулись на телевизор.');
       } else {
         message = tr('Часть приложений вернуть не удалось. Попробуйте ещё раз.');
       }
