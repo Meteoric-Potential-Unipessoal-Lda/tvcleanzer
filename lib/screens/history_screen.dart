@@ -343,9 +343,12 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       // with the record is dead by then. Use the same TV as it is connected now (same address).
       final host = sep < 0 ? r.tvIp : r.tvIp.substring(0, sep);
       final cur = ref.read(currentTvProvider);
-      final now = [if (cur != null) cur, ...ref.read(discoveryProvider).devices]
-          .where((d) => d.ipAddress == host)
-          .firstOrNull;
+      final seen = [if (cur != null) cur, ...ref.read(discoveryProvider).devices];
+      // 1.3.211: the same TV under a new address. A router gave a Smarttech another address a
+      // week after the cleaning: the record still pointed at the old one and «Вернуть всё» said
+      // «Телевизор не отвечает» with the TV connected. By name, when the address is not seen.
+      final now = seen.where((d) => d.ipAddress == host).firstOrNull ??
+          seen.where((d) => d.shortName.isNotEmpty && d.shortName == r.tvName).firstOrNull;
       final tv = now ?? (sep < 0
           ? TvDevice.fromAdb(ip: r.tvIp, brand: '', model: '', androidVer: '')
           : TvDevice.fromAdb(
