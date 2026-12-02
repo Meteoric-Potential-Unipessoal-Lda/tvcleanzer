@@ -550,9 +550,15 @@ class AdbPackageManager {
           final out = (await adb.shell('pm install-existing $name')).toLowerCase();
           final back = out.contains('success') || out.contains('installed for user');
           final en = (await adb.shell('pm enable $name')).toLowerCase();
-          if (!back && !en.contains('new state: enabled')) failures++;
-        } catch (_) {
+          if (!back && !en.contains('new state: enabled')) {
+            failures++;
+            // 1.3.212: what the TV answered, in the report — «Часть приложений вернуть не удалось»
+            // came with nothing to go by (Philips TPM171E, Android 8)
+            AppLog.error('rollback $name', 'install-existing: ${out.trim()}; enable: ${en.trim()}');
+          }
+        } catch (e) {
           failures++;
+          AppLog.error('rollback $name', e);
         }
       }
       final old = int.tryParse((await adb.shell('cat $_screenOffFile 2>/dev/null')).trim());
