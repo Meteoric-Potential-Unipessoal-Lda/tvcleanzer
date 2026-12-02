@@ -318,6 +318,10 @@ public class HomeKeyService extends AccessibilityService {
 
     /** Is [cls] of [pkg] the stock home screen itself (not a panel, not an input playing)? */
     private boolean stockHomeScreen(String pkg, String cls) {
+        // 1.91: an on-screen keyboard is never a home screen. On a TOPDEVICE TDTV43CS06U the
+        // stock launcher (com.family.atlas.launcher) is the keyboard too: every time it came up
+        // in the browser, we took it for the stock home and threw the owner back to ours.
+        if (cls != null && cls.startsWith("android.inputmethodservice.")) return false;
         if (!CLASS_STRICT.contains(pkg)) return true;
         return cls != null && homeClasses.contains(cls) && !tvPlayerClasses.contains(cls);
     }
