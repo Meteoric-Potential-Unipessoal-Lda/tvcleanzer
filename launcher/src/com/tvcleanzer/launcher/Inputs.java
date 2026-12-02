@@ -304,7 +304,10 @@ final class Inputs {
                 if (only != null && !only.equals(cn.flattenToShortString())) continue;
                 Intent open = new Intent(Intent.ACTION_MAIN).addCategory("android.intent.category.TV_HOME")
                         .setComponent(cn).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                return new Item("vendor:" + cn.flattenToShortString(), T.t("Источник"), open);
+                // 1.91: named for what it is. On the HiDPT this screen is the TV's own picture — it shows
+                // the last input at once, and its list of inputs is a panel inside it that only the
+                // remote's Source key brings up (focus stays in TvSettingActivity with the list open)
+                return new Item("vendor:" + cn.flattenToShortString(), T.t("ТВ / HDMI"), open);
             }
             // 1.91: source screens known by name, where the firmware starts them without any action
             // (HARPER 75Q850TS, Cultraview: its Source key → com.cultraview.setting/.SourceActivity)
