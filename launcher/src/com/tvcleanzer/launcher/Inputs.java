@@ -226,9 +226,17 @@ final class Inputs {
         // 1.85: nor a screen receiver. TCL ships AirPlay as a system input typed as a tuner; it
         // came first on a 55C6K and «ТВ» opened AirPlay instead of the channels (two owners
         // the day 1.83 went out).
+        return !screenReceiver(info) && system(info);
+    }
+
+    private static boolean screenReceiver(TvInputInfo info) {
         String id = String.valueOf(info.getId()).toLowerCase(java.util.Locale.ROOT);
         for (String no : new String[]{"airplay", "cast", "mirror", "miracast", "dlna", "homekit"})
-            if (id.contains(no)) return false;
+            if (id.contains(no)) return true;
+        return false;
+    }
+
+    private static boolean system(TvInputInfo info) {
         try {
             android.content.pm.ServiceInfo si = info.getServiceInfo();
             return si != null && si.applicationInfo != null
@@ -285,7 +293,7 @@ final class Inputs {
             Item v = vendorSources(c, null);
             if (v != null) out.add(v);
         }
-        Item tv = tv(c, tuner, tunerId);
+        Item tv = tunerId == null ? tv(c, tuner) : tv(c, tuner, tunerId);
         if (tv != null) out.add(0, tv);
         return out;
     }
@@ -344,6 +352,16 @@ final class Inputs {
             if (tim != null) for (TvInputInfo info : tim.getTvInputList()) {
                 if (ours(c, info)) continue;
                 if (realTuner(c, info)) { tunerId = info.getId(); break; }
+            }
+            // 1.91: no tuner of the usual kind — the firmware may list its tuner among the
+            // inputs (MiTV-MSSP0, Android 9: «ТВ» opened the player on the last source, AV,
+            // «Нет сигнала», while the same «ТВ» in the list of inputs showed the cable)
+            if (tunerId == null && tim != null) for (TvInputInfo info : tim.getTvInputList()) {
+                if (ours(c, info) || !info.isPassthroughInput() || info.getType() != TvInputInfo.TYPE_TUNER) continue;
+                if (screenReceiver(info) || !system(info)) continue;
+                tunerId = info.getId();
+                HomeKeyService.log("tv: the tuner is listed as an input, " + tunerId);
+                break;
             }
         } catch (Throwable ignored) {}
         return tv(c, tuner || tunerId != null, tunerId);
