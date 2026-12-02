@@ -457,17 +457,10 @@ class AdbPackageManager {
         AppLog.error('disable $p', 'reported disabled, still enabled');
         return false;
       }
-      // 1.3.212: Android 5 firmwares that refuse the switching off (Philips QM152E, 5.1.1:
-      // «SecurityException: attempt to change component state» for every app) still let the
-      // app be hidden; `pm unhide` brings it back (tried by its owner in the terminal).
-      if (oldAndroid(device.sdkVersion)) {
-        final h = (await adb.shell('pm hide $p 2>&1')).trim();
-        if (h.toLowerCase().contains('hidden state: true') &&
-            !_parsePackageList(await adb.shell('pm list packages $p')).contains(p)) {
-          return true;
-        }
-        AppLog.error('hide $p', h.isEmpty ? 'no answer' : h);
-      }
+      // 1.3.212 hid such an app instead (`pm hide`) on Android 5–6. Taken out in 1.3.214: on the
+      // Philips QM152E (5.1.1) it was tried on, the TV then went round its boot animation several
+      // times before starting. An app the firmware refuses to switch off stays as it is;
+      // «Вернуть» still unhides what 1.3.212–1.3.213 hid.
       AppLog.error('disable $p', out.isEmpty ? 'no answer' : out);
       return false;
     }
