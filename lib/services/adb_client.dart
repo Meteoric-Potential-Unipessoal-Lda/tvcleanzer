@@ -227,10 +227,36 @@ class AdbClient {
         throw e;
       });
 
+  String? _shim;
+  static final _shimWords = RegExp(r'\b(head|tail|wc)\b');
+
+  /// head -N [file], tail -N and wc -c for a shell that has none of them (mksh builtins, cat,
+  /// dd and grep only). wc -c: dd reports «N bytes transferred», the number comes first.
+  static const _shimText =
+      r'head(){ n=${1#-}; if [ -n "$2" ]; then head -$n < "$2"; return; fi; i=0; '
+      r'while [ $i -lt $n ] && IFS= read -r l; do print -r -- "$l"; i=$((i+1)); done; cat >/dev/null; }; '
+      r'tail(){ n=${1#-}; set -A a; c=0; while IFS= read -r l; do a[$((c%n))]=$l; c=$((c+1)); done; '
+      r'i=0; [ $c -gt $n ] && i=$((c-n)); while [ $i -lt $c ]; do print -r -- "${a[$((i%n))]}"; i=$((i+1)); done; }; '
+      r'wc(){ dd of=/dev/null 2>&1 | grep bytes; }; ';
+
   /// Runs [command] via the `shell:` service and returns its full output.
   /// [timeout] is an inactivity timeout between messages.
   Future<String> shell(String command,
       {Duration timeout = const Duration(seconds: 30)}) async {
+    // 1.3.212: Android 5 ships a shell without head, tail and wc (a Philips QM152E: «head: not
+    // found», memory 0 МБ, free space 0 МБ, «Фото не дошло до телевизора целиком» — every one
+    // of them a command of ours that ended in a tool the TV does not have). Asked once per
+    // connection; where they are missing, the same names are defined as shell functions.
+    if (_shim == null && _shimWords.hasMatch(command)) {
+      _shim = '';
+      try {
+        final has = await shell('command -v head >/dev/null 2>&1 && command -v tail >/dev/null 2>&1 '
+            '&& command -v wc >/dev/null 2>&1 && echo tools-ok');
+        if (!has.contains('tools-ok')) _shim = _shimText;
+      } catch (_) {}
+    }
+    final shim = _shim ?? '';
+    if (shim.isNotEmpty && _shimWords.hasMatch(command)) command = '$shim$command';
     final localId = _nextLocalId++;
     _send(_Msg(_cmdOpen, localId, 0, _cString('shell:$command')));
 
