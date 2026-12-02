@@ -2820,10 +2820,21 @@ class AdbPackageManager {
     const tmp = '/data/local/tmp/tvcleanzer_install.apk';
     try {
       await adb.execIn('cat > $tmp', apk, timeout: t, onProgress: onProgress);
-      final size = int.tryParse((await adb.shell('wc -c < $tmp')).trim().split(RegExp(r'\s+')).first);
+      // 1.3.211: Android 5 has no `wc` (nor `cmd`): the size came back as nothing, the copy was
+      // taken for broken and the install gave up with «/system/bin/sh: cmd: not found» (a Philips
+      // of 2017). Asked the other ways too; a size nobody can tell does not stop the install.
+      int? size = int.tryParse((await adb.shell('wc -c < $tmp 2>/dev/null')).trim().split(RegExp(r'\s+')).first);
+      size ??= int.tryParse((await adb.shell('stat -c %s $tmp 2>/dev/null')).trim());
+      if (size == null) {
+        final ls = (await adb.shell('ls -l $tmp 2>/dev/null')).trim().split(RegExp(r'\s+'));
+        size = ls.map(int.tryParse).whereType<int>().where((n) => n == apk.length).firstOrNull;
+        if (size == null && ls.length < 4) return res; // no such file: the copy did not arrive
+        size ??= apk.length;
+      }
       if (size != apk.length) return res;
       final viaFile = await adb.shell('pm install $flags $tmp', timeout: const Duration(minutes: 10));
-      return viaFile.contains('Success') ? viaFile : '$res\n$viaFile';
+      // the answer that matters first: `cmd: not found` said nothing about why the file failed
+      return viaFile.contains('Success') ? viaFile : (res.contains('not found') ? viaFile : '$res\n$viaFile');
     } finally {
       await adb.shell('rm -f $tmp');
     }
