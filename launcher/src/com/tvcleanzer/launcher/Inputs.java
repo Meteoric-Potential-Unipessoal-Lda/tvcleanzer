@@ -399,8 +399,12 @@ final class Inputs {
                     if (ch != null && !pm.queryIntentActivities(ch, 0).isEmpty()) item.first.add(ch);
                     if (tunerId != null) {
                         // the tuner as an input: MediaTek / AOSP Live TV switch the source to it
+                        // 1.91: handed to the player as it is, not started afresh. A MiTV-MSSP0
+                        // (Android 9) with its player cleared first fell out to the home screen and
+                        // stayed on the last source («Нет сигнала», AV); the same request without
+                        // the clearing brought the cable back, on HW0 and on HW5 (terminal, tested).
                         Intent src = new Intent(Intent.ACTION_VIEW, TvContract.buildChannelUriForPassthroughInput(tunerId))
-                                .setPackage(p).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                                .setPackage(p).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                         if (!pm.queryIntentActivities(src, 0).isEmpty()) item.first.add(src);
                     }
                     return item;
