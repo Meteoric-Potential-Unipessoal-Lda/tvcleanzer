@@ -2130,7 +2130,21 @@ class AdbPackageManager {
 
   /// Launcher 0.29+: whether its service catches remote keys (older ones ignore it).
   Future<void> _setKeyFilter(AdbClient adb, bool on) async {
-    await adb.shell('am broadcast -n $launcherPkg/.ConfigReceiver -a com.tvcleanzer.launcher.APPLY --ez keyFilter $on');
+    // 1.3.211: a launcher just installed is still starting and may not answer in time (NVIDIA
+    // SHIELD after an update: «Shell command timed out: am broadcast …» in red, the launcher fine).
+    // Once more after a pause; not an error of the install — the launcher decides by itself too.
+    const cmd = 'am broadcast -n $launcherPkg/.ConfigReceiver -a com.tvcleanzer.launcher.APPLY --ez keyFilter';
+    try {
+      await adb.shell('$cmd $on');
+    } catch (e) {
+      AppLog.error('key filter', e);
+      await Future<void>.delayed(const Duration(seconds: 3));
+      try {
+        await adb.shell('$cmd $on');
+      } catch (e2) {
+        AppLog.error('key filter, again', e2);
+      }
+    }
     await Future<void>.delayed(const Duration(milliseconds: 500));
   }
 

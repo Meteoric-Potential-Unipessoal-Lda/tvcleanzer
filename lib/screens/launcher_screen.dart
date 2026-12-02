@@ -69,7 +69,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
   /// 1.3.208: a dropped connection in plain words, not «SocketException: Write failed (OS Error:
   /// Broken pipe, errno = 32)» (TUVIO TD43FFBHH11, the launcher's update cut off half-way)
   static String _plain(String m) =>
-      m.contains('SocketException') || m.startsWith('Connection error') || m.contains('closed the connection')
+      m.contains('SocketException') || m.startsWith('Connection error') || m.contains('closed the connection') || m.contains('timed out')
           ? _offline
           : m;
 

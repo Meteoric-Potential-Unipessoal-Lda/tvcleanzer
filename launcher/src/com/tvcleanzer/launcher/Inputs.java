@@ -240,9 +240,26 @@ final class Inputs {
         } catch (Throwable ignored) {}
         // «ТВ» first: owners looked for the antenna among the sources (a chat question; the
         // CVTE service-menu code is typed in the picture settings while a TV source plays).
+        // 1.90: HDMI 1, 2, 3, 4 — in the order of their numbers. The TV lists its inputs as it
+        // likes («ТВ, HDMI 3, HDMI 4, HDMI 1, HDMI 2», an owner: «раз 10 уже писал»). Inputs of one
+        // kind are put by number where the first of them stood; the kinds keep the TV's order.
+        try {
+            final List<String> kinds = new ArrayList<>();
+            for (Item it : out) { String k = it.label.replaceAll("\\d+", "#"); if (!kinds.contains(k)) kinds.add(k); }
+            java.util.Collections.sort(out, (x, y) -> {
+                int kx = kinds.indexOf(x.label.replaceAll("\\d+", "#")), ky = kinds.indexOf(y.label.replaceAll("\\d+", "#"));
+                if (kx != ky) return kx - ky;
+                return Long.compare(num(x.label), num(y.label));
+            });
+        } catch (Throwable ignored) {}
         Item tv = tv(c, tuner, tunerId);
         if (tv != null) out.add(0, tv);
         return out;
+    }
+
+    private static long num(String label) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\d+").matcher(label);
+        try { return m.find() ? Long.parseLong(m.group()) : 0; } catch (Throwable t) { return 0; }
     }
 
     /** «ТВ» with its tuner looked up again (for the remote's TV key and autostart). */
