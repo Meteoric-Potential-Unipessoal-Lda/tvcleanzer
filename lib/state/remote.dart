@@ -298,6 +298,19 @@ class RemoteController extends StateNotifier<RemoteState> {
       a.key(code);
       return;
     }
+    // 1.3.211: Home goes straight to our launcher where it is the home in use. A Home sent over
+    // ADB is not seen by the launcher's key service, so on a Google TV whose own home is on it
+    // opened Google's home first; the launcher then replaced it, and after a few presses in a row
+    // its «someone keeps bringing the stock home back» guard gave up for two minutes (Philips
+    // Google TV: «несколько раз нажать „Домой“ в приложении — и остаётся рабочий стол Android»).
+    if (code == Keys.home) {
+      _enqueue(ip, () => 'if settings get secure enabled_accessibility_services 2>/dev/null | grep -q com.tvcleanzer.launcher; '
+          'then am start -n com.tvcleanzer.launcher/.HomeActivity >/dev/null 2>&1 || input keyevent 3; '
+          'else input keyevent 3; fi').catchError((_) async {
+        if (await _fallback(ip)) _altFor(ip)?.key(code);
+      });
+      return;
+    }
     if (_keys.length >= 20) return; // a stuck TV: don't build an endless queue
     _keys.add(code);
     if (_keysQueued) return;
