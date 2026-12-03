@@ -85,8 +85,8 @@ final class Ui {
                 if (dlg[0] != null) dlg[0].dismiss();
                 if (pick != null) pick.set(which);
             });
-            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(w,
-                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.topMargin = k == 0 ? 0 : dp(a, 8);
             list.addView(row, lp);
         }
@@ -96,7 +96,17 @@ final class Ui {
         android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(a, dlg(a)).setView(sv).setCancelable(true);
         if (title != null) b.setTitle(title);
         dlg[0] = b.show();
+        fit(dlg[0], w);
         return dlg[0];
+    }
+
+    /** 2.17: the dialog as wide as its rows — the system's minimum width left a wide empty strip
+     *  on the right (a tester: «здесь меньше, здесь прям много свободного места»). */
+    static void fit(android.app.Dialog d, int rowsW) {
+        try {
+            android.view.Window w = d.getWindow();
+            if (w != null) w.setLayout(rowsW + dp(d.getContext(), 32), android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        } catch (Throwable ignored) {}
     }
 
     static GradientDrawable round(int color, float radiusPx) {

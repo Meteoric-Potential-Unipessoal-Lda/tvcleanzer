@@ -3673,7 +3673,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 if (dlg[0] != null) dlg[0].dismiss();
                 if (onPick[0] != null) onPick[0].set(which);
             });
-            LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(Ui.dp(this, 380), ViewGroup.LayoutParams.WRAP_CONTENT);
+            LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             rl.topMargin = k == 0 ? 0 : Ui.dp(this, 8);
             menu.addView(row, rl);
         }
@@ -3729,5 +3729,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     return false;
                 })
                 .show();
+        Ui.fit(dlg[0], Math.min(Ui.dp(this, 440), Math.round(getResources().getDisplayMetrics().widthPixels * 0.6f)));
     }
 }
