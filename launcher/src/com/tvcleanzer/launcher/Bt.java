@@ -77,6 +77,11 @@ final class Bt {
         if (Build.VERSION.SDK_INT < 27) return legacyBattery(c);
         try {
             if (!a.isEnabled()) return -1;
+            // 2.03: Android 12+ — the remote's charge as the input device reports it, what the TV's
+            // own Bluetooth screen shows. Bluetooth's getBatteryLevel said 99 % on a Haier FF Pro
+            // (Android 14) while the TV's settings said 63 % (Роман)
+            int hid = inputBattery(c);
+            if (hid >= 0) return hid;
             Method isConnected = BluetoothDevice.class.getMethod("isConnected");
             Method level = BluetoothDevice.class.getMethod("getBatteryLevel");
             int input = -1, any = -1;
@@ -99,6 +104,39 @@ final class Bt {
             return -1;
         }
     }
+
+    /** 2.03: the lowest charge among input devices with a battery (InputDevice.getBatteryState,
+     *  Android 12+); -1 when none tells. */
+    static int inputBattery(Context c) {
+        if (Build.VERSION.SDK_INT < 31) return -1;
+        try {
+            android.hardware.input.InputManager im = (android.hardware.input.InputManager) c.getSystemService(Context.INPUT_SERVICE);
+            if (im == null) return -1;
+            int low = -1;
+            StringBuilder seen = new StringBuilder();
+            for (int id : im.getInputDeviceIds()) {
+                android.view.InputDevice d = android.view.InputDevice.getDevice(id);
+                if (d == null || d.isVirtual()) continue;
+                android.hardware.BatteryState b = d.getBatteryState();
+                if (b == null || !b.isPresent()) continue;
+                float cap = b.getCapacity();
+                if (Float.isNaN(cap) || cap < 0 || cap > 1) continue;
+                int l = Math.round(cap * 100);
+                seen.append(d.getName()).append(' ').append(l).append("% ");
+                low = low < 0 ? l : Math.min(low, l);
+            }
+            String s = seen.toString();
+            if (!s.equals(lastSeen)) {
+                lastSeen = s;
+                HomeKeyService.log("bt battery: input devices " + (s.isEmpty() ? "none tell" : s.trim()));
+            }
+            return low;
+        } catch (Throwable t) {
+            return -1;
+        }
+    }
+
+    private static volatile String lastSeen;
 
     /** «Пульт · 80%» for each connected device that tells its charge (the Bluetooth menu). */
     @SuppressWarnings("MissingPermission")
