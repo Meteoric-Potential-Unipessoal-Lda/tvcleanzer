@@ -23,6 +23,25 @@
         <item name="android:textColorPrimary">#FFFFFFFF</item>
         <item name="android:textColorSecondary">#CCFFFFFF</item>
         <item name="android:backgroundDimAmount">0.5</item>
+        <!-- 2.18: OK / Отмена like the panel's rows: glass at rest, the white plate with dark words picked -->
+        <item name="android:buttonBarButtonStyle">@style/PanelDialogButton</item>
+        <item name="android:buttonBarPositiveButtonStyle">@style/PanelDialogButton</item>
+        <item name="android:buttonBarNegativeButtonStyle">@style/PanelDialogButton</item>
+        <item name="android:buttonBarNeutralButtonStyle">@style/PanelDialogButton</item>
+    </style>
+    <style name="PanelDialogButton" parent="@android:style/Widget.Material.Button.Borderless">
+        <item name="android:background">@drawable/dialog_btn</item>
+        <item name="android:textColor">@color/dialog_btn_text</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:minWidth">96dp</item>
+        <item name="android:paddingLeft">20dp</item>
+        <item name="android:paddingRight">20dp</item>
+        <item name="android:layout_marginLeft">6dp</item>
+        <item name="android:layout_marginRight">6dp</item>
+        <item name="android:stateListAnimator">@null</item>
     </style>
     <color name="home_bg">#FF070B14</color>
 </resources>

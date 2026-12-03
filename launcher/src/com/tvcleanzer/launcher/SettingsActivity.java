@@ -524,9 +524,12 @@ public class SettingsActivity extends Activity {
         // 1.67: a remote that never tells its charge (IR, most boxes' remotes): said so, not silence
         // (BlatikShin: «функция включается, но ничего не происходит»)
         boolean noLevel = prefs.btBattery() && Bt.battery(this) < 0;
-        pendingHint = T.t("Только для Bluetooth-пультов, которые сообщают заряд.");
+        // 2.18: a plain switch; «не сообщает» goes to the hint (it was the «on» value: the row became
+        // a two-choice list and the name was cut, a tester: «просто включение или выключение»)
+        pendingHint = noLevel ? T.t("Пульт не сообщает заряд по Bluetooth — показать его не получится.")
+                : T.t("Только для Bluetooth-пультов, которые сообщают заряд.");
         addToggle(skin, T.t("Заряд пульта у значка Bluetooth"), prefs.btBattery(),
-                noLevel ? T.t("Пульт не сообщает заряд") : T.t("Показывать"), T.t("Скрыто"), v -> {
+                T.t("Показывать"), T.t("Скрыто"), v -> {
             prefs.setBtBattery(v);
             if (v && Bt.battery(this) < 0) {
                 Bt.refreshLegacy(this, null);

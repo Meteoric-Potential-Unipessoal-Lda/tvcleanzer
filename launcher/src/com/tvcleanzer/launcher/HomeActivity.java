@@ -3093,15 +3093,33 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** 2.16: the TV's own «Пульты и аксессуары» first — on Android TV the phone's Bluetooth action
      *  lands on the settings' first page (a tester: «просто в настройки перекидывает»). */
     private void openBluetoothSettings() {
-        for (String cmp : new String[]{"com.android.tv.settings/.accessories.AccessoriesActivity",
+        // 2.18: started directly, no resolve check (Android 11+ hid the settings app from it, so
+        // every candidate was skipped); then any «accessories» screen the settings app exports
+        java.util.List<String> cands = new java.util.ArrayList<>(java.util.Arrays.asList(
+                "com.android.tv.settings/.accessories.AccessoriesActivity",
                 "com.android.tv.settings/.connectedaccessories.ConnectedAccessoriesActivity",
-                "com.google.android.tv.settings/.accessories.AccessoriesActivity"}) {
-            Intent i = new Intent().setComponent(android.content.ComponentName.unflattenFromString(cmp))
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                "com.google.android.tv.settings/.accessories.AccessoriesActivity"));
+        for (String pkg : new String[]{"com.android.tv.settings", "com.google.android.tv.settings"}) {
             try {
-                if (getPackageManager().resolveActivity(i, 0) != null) { startActivity(i); return; }
-            } catch (Exception ignored) {}
+                android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(pkg, android.content.pm.PackageManager.GET_ACTIVITIES);
+                if (pi.activities != null) for (android.content.pm.ActivityInfo ai : pi.activities) {
+                    String n = ai.name, l = n.toLowerCase(java.util.Locale.US);
+                    if (!ai.exported || !(l.contains("accessor") || l.contains("remote"))) continue;
+                    if (l.contains("add") || l.contains("pair") || l.contains("rename") || l.contains("unpair")
+                            || l.contains("detail") || l.contains("dialog")) continue;
+                    cands.add(pkg + "/" + n);
+                }
+            } catch (Throwable ignored) {}
         }
+        for (String cmp : cands) {
+            try {
+                startActivity(new Intent().setComponent(android.content.ComponentName.unflattenFromString(cmp))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                HomeKeyService.log("bt settings: " + cmp);
+                return;
+            } catch (Throwable ignored) {}
+        }
+        HomeKeyService.log("bt settings: no accessories screen, the Bluetooth action");
         openSettings(Settings.ACTION_BLUETOOTH_SETTINGS);
     }
 

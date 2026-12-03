@@ -1201,6 +1201,7 @@ const Map<String, Map<String, String>> translations = {
     'Собираем журнал…': 'Collecting the log…',
     'Журнал ошибок': 'Error log',
     'Закрыть': 'Close',
+    'Пульт не сообщает заряд по Bluetooth — показать его не получится.': 'The remote doesn\'t report its charge over Bluetooth — it can\'t be shown.',
   },
   'uk': {
     'Полночь': 'Північ',
