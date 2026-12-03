@@ -18,10 +18,11 @@ import '../l10n/l10n.dart';
 import '../widgets/support_card.dart';
 import 'faq_screen.dart';
 import '../data/tv_guides.dart';
-
-/// «Сообщить о проблеме» is collecting (1.3.240).
-bool _reportBusy = false;
 import '../widgets/sheet_scroll.dart';
+
+/// «Сообщить о проблеме» is collecting (1.3.241).
+bool _reportBusy = false;
+
 /// "How do I turn on debugging?" — step by step for each kind of TV.
 class HelpScreen extends StatefulWidget {
   const HelpScreen({super.key});
