@@ -2093,7 +2093,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private View topBar(Skin skin) {
-        LinearLayout bar = new LinearLayout(this);
+        LinearLayout bar = new FitRow(this); // 1.99: shrinks to the screen when it does not fit
         topBarView = bar;
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
