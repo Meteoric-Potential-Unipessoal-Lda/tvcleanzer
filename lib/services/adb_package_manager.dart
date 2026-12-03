@@ -418,7 +418,15 @@ class AdbPackageManager {
   static Future<int> _dataFreeKb(AdbClient adb) async {
     final out = await adb.shell('df -k /data');
     final m = RegExp(r'^\S+\s+(\d+)\s+(\d+)\s+(\d+)', multiLine: true).firstMatch(out);
-    return m == null ? 0 : int.parse(m.group(3)!);
+    if (m != null) return int.parse(m.group(3)!);
+    // 1.3.216: Android 5's own df — «/data  4.6G  1.2G  3.4G  4096», no -k («свободно 0 МБ» on a
+    // Philips QM152E, and the live wallpaper refused for lack of room that was there)
+    final old = RegExp(r'^/data\S*\s+[\d.]+[KMG]?\s+[\d.]+[KMG]?\s+([\d.]+)([KMG]?)', multiLine: true)
+        .firstMatch(await adb.shell('df /data'));
+    if (old == null) return 0;
+    final v = double.tryParse(old.group(1)!) ?? 0;
+    final mul = {'K': 1, 'M': 1024, 'G': 1024 * 1024}[old.group(2)] ?? (1 / 1024);
+    return (v * mul).round();
   }
 
   // ── Clean ───────────────────────────────────────────────────────────────────
@@ -1620,6 +1628,21 @@ class AdbPackageManager {
 
   static const _launcherFiles = '/sdcard/Android/data/$launcherPkg/files';
 
+  /// Puts [tmp] into the launcher's folder as [name]. 1.3.216: a second way without `cp` and
+  /// `mkdir -p`, and the TV's answer in the report — a Philips QM152E (Android 5.1.1) took the
+  /// photo and then «не дал сохранить», with nothing to tell which step it refused.
+  static Future<bool> _storeFile(AdbClient adb, String tmp, String dir, String name) async {
+    final a = await adb.shell('mkdir -p $dir 2>&1; cp $tmp $dir/$name 2>&1 '
+        '&& chmod 666 $dir/$name 2>&1 && echo TVC_OK');
+    if (a.contains('TVC_OK')) return true;
+    final parent = dir.substring(0, dir.lastIndexOf('/'));
+    final b = await adb.shell('mkdir $parent 2>/dev/null; mkdir $dir 2>/dev/null; '
+        'cat $tmp > $dir/$name 2>&1 && chmod 666 $dir/$name 2>&1; ls -l $dir/$name 2>&1 && echo TVC_OK');
+    if (b.contains('TVC_OK')) return true;
+    AppLog.error('store $name', 'cp: ${a.trim()} | cat: ${b.trim()}');
+    return false;
+  }
+
   /// Uploads a photo as the launcher background.
   ///
   /// 1. The bytes go to /data/local/tmp with exec-in (closing the stream gives
@@ -1651,9 +1674,7 @@ class AdbPackageManager {
         stored = out.contains('TVC_OK');
       }
       if (!stored) {
-        final out = await adb.shell('mkdir -p $_launcherFiles && cp $tmp $_launcherFiles/wallpaper.jpg '
-            '&& chmod 666 $_launcherFiles/wallpaper.jpg && echo TVC_OK');
-        stored = out.contains('TVC_OK');
+        stored = await _storeFile(adb, tmp, _launcherFiles, 'wallpaper.jpg');
       }
       await adb.shell('rm -f $tmp');
       if (!stored) {
@@ -1840,9 +1861,7 @@ class AdbPackageManager {
         }
         if (!ok) {
           final name = 'p${DateTime.now().millisecondsSinceEpoch}_$i.jpg';
-          ok = (await adb.shell('mkdir -p $_launcherFiles/photos && cp $tmp $_launcherFiles/photos/$name '
-                  '&& chmod 666 $_launcherFiles/photos/$name && echo TVC_OK'))
-              .contains('TVC_OK');
+          ok = await _storeFile(adb, tmp, '$_launcherFiles/photos', name);
         }
         if (ok) stored++;
       }
