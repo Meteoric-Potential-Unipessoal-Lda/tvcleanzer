@@ -45,7 +45,7 @@ final class TopIcon extends View {
         if (android.os.Build.VERSION.SDK_INT >= 26) setDefaultFocusHighlightEnabled(false);
         setClickable(true);
         setOnFocusChangeListener((v, has) -> {
-            float s = has ? (mini ? 1.06f : 1.15f) : 1f;
+            float s = has ? (mini ? 1.12f : 1.15f) : 1f;
             animate().scaleX(s).scaleY(s).setDuration(160).start();
             invalidate();
             if (hook != null) hook.focused(has);
@@ -80,22 +80,22 @@ final class TopIcon extends View {
 
     private void drawMini(Canvas c) {
         float w = getWidth(), h = getHeight(), cx = w / 2f, cy = h / 2f;
-        if (isFocused()) {
-            // the pack's remote focus: a white frame, a light fill, the symbol stays white
-            float sw = Math.max(2f, h * 0.035f);
-            RectF r = new RectF(sw / 2, sw / 2, w - sw / 2, h - sw / 2);
+        boolean f = isFocused();
+        int sel = 0;
+        if (f) {
+            // 2.08: a solid plate in the selection colour and a dark symbol on it, like the pills
+            // (Alexander: «она увеличивается, но должна с белого на тёмный переходить»)
+            sel = Ui.sel(getContext());
+            RectF r = new RectF(0, 0, w, h);
             float rad = h * 0.31f;
             fill.setStyle(Paint.Style.FILL);
-            fill.setColor(0x21FFFFFF);
-            c.drawRoundRect(r, rad, rad, fill);
-            fill.setStyle(Paint.Style.STROKE);
-            fill.setStrokeWidth(sw);
-            fill.setColor(0xE6FFFFFF);
+            fill.setColor(sel);
             c.drawRoundRect(r, rad, rad, fill);
         }
         // a traffic light (0.75, the owner: «главное, чтобы был светофор»): green all right,
         // orange trouble, red down, blue a device / VPN, grey off; white where there is no state
         int col = status == IDLE ? 0x99FFFFFF : status != 0 ? status : 0xF2FFFFFF;
+        if (f) col = status != 0 && status != IDLE ? darker(darker(status)) : Ui.ink(sel);
         float s = h * 0.3f;
         // canvas glyphs in the pack's weight (≈ 2.2 units of 26)
         Glyphs.draw(c, glyph, cx, cy, s, s * 2.6f, col, ink, fill);

@@ -58,6 +58,23 @@ final class Prefs {
     int themeAccent()        { return clamp(sp.getInt("themeAccent", -1), -1, Skin.PAL_ACCENT.length - 1); }
     void setThemeAccent(int v) { sp.edit().putInt("themeAccent", clamp(v, -1, Skin.PAL_ACCENT.length - 1)).apply(); }
     /** 2.06: the colour under the cursor: 0 white, 1 the accent, 2 light yellow, 3 light blue. */
+    // 2.08: «Время намаза»
+    boolean prayerOn()       { return sp.getBoolean("prayerOn", false); }
+    void setPrayerOn(boolean v) { sp.edit().putBoolean("prayerOn", v).apply(); }
+    int prayerMethod()       { return clamp(sp.getInt("prayerMethod", 0), 0, Prayer.METHODS.length - 1); }
+    void setPrayerMethod(int v) { sp.edit().putInt("prayerMethod", clamp(v, 0, Prayer.METHODS.length - 1)).apply(); }
+    boolean prayerHanafi()   { return sp.getBoolean("prayerHanafi", false); }
+    void setPrayerHanafi(boolean v) { sp.edit().putBoolean("prayerHanafi", v).apply(); }
+    boolean prayerSunrise()  { return sp.getBoolean("prayerSunrise", true); }
+    void setPrayerSunrise(boolean v) { sp.edit().putBoolean("prayerSunrise", v).apply(); }
+    /** 0 no sound, 1 a short signal, 2 the owner's own azan from the phone. */
+    int prayerSound()        { return clamp(sp.getInt("prayerSound", 1), 0, 2); }
+    void setPrayerSound(int v) { sp.edit().putInt("prayerSound", clamp(v, 0, 2)).apply(); }
+    /** Bits by Prayer index: which prayers sound and show the plate (the sunrise never). */
+    int prayerBells()        { return sp.getInt("prayerBells", 0b111101) & 0b111101; }
+    void setPrayerBells(int v) { sp.edit().putInt("prayerBells", v & 0b111101).apply(); }
+    int prayerFix()          { return clamp(sp.getInt("prayerFix", 0), -15, 15); }
+    void setPrayerFix(int v) { sp.edit().putInt("prayerFix", clamp(v, -15, 15)).apply(); }
     int themeSel()           { return clamp(sp.getInt("themeSel", 0), 0, 3); }
     void setThemeSel(int v)  { sp.edit().putInt("themeSel", clamp(v, 0, 3)).apply(); }
     int selColor() {

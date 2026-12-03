@@ -738,7 +738,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 207;
+  static const bundledLauncherVersion = 208;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -1944,6 +1944,44 @@ class AdbPackageManager {
   }
 
   Future<void> clearMusic(TvDevice device) => _apply(device, '--es music clear');
+
+  /// launcher 2.08: the owner's own azan recording for «Время намаза» (one file; the old one goes).
+  Future<void> addAzan(TvDevice device, ({String name, int length, Stream<List<int>> Function() open}) track) async {
+    const tmp = '/data/local/tmp/tvcleanzer_azan';
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    try {
+      await adb.connect();
+      final ext = musicExt(track.name);
+      await adb.execInStream('cat > $tmp', track.open(),
+          timeout: Duration(seconds: max(120, track.length ~/ (1024 * 1024))));
+      final size = int.tryParse((await adb.shell('wc -c < $tmp')).trim().split(RegExp(r'\s+')).first);
+      if (size != track.length) {
+        await adb.shell('rm -f $tmp');
+        throw AdbException(tr('Не получилось отправить файл на телевизор. Попробуйте ещё раз.'));
+      }
+      final sdk = int.tryParse((await adb.shell('getprop ro.build.version.sdk')).trim()) ?? 0;
+      var ok = false;
+      if (sdk >= 29) {
+        ok = (await adb.shell('content write --uri content://$launcherPkg.state/azan/$ext < $tmp && echo TVC_OK'))
+            .contains('TVC_OK');
+      }
+      if (!ok) {
+        ok = (await adb.shell('rm -f $_launcherFiles/azan/* ; mkdir -p $_launcherFiles/azan && cp $tmp $_launcherFiles/azan/azan.$ext '
+                '&& chmod 666 $_launcherFiles/azan/azan.$ext && echo TVC_OK'))
+            .contains('TVC_OK');
+      }
+      await adb.shell('rm -f $tmp');
+      if (!ok) throw AdbException(tr('Телевизор не дал сохранить запись. Обновите лаунчер на ТВ и попробуйте снова.'));
+      await _broadcast(adb, '--ei prayerSound 2');
+    } finally {
+      adb.close();
+    }
+  }
+
+  Future<void> clearAzan(TvDevice device) => _apply(device, '--es azan clear');
+
+  /// Shows the prayer plate and plays the chosen sound on the TV right now.
+  Future<void> prayerTest(TvDevice device) => _apply(device, '--es prayer test');
 
   Future<void> setFrameMusic(TvDevice device, bool on) => _apply(device, '--ez frameMusic $on');
 

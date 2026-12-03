@@ -91,6 +91,18 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("powerIcon")) p.setPowerIcon(intent.getBooleanExtra("powerIcon", false));
         if (intent.hasExtra("showCity")) p.setShowCity(intent.getBooleanExtra("showCity", true));
         if (intent.hasExtra("tiles")) p.setTileSize(intent.getIntExtra("tiles", Prefs.TILES_NORMAL));
+        if (intent.hasExtra("prayerOn")) p.setPrayerOn(intent.getBooleanExtra("prayerOn", false));
+        if (intent.hasExtra("prayerMethod")) p.setPrayerMethod(intent.getIntExtra("prayerMethod", 0));
+        if (intent.hasExtra("prayerHanafi")) p.setPrayerHanafi(intent.getBooleanExtra("prayerHanafi", false));
+        if (intent.hasExtra("prayerSunrise")) p.setPrayerSunrise(intent.getBooleanExtra("prayerSunrise", true));
+        if (intent.hasExtra("prayerSound")) p.setPrayerSound(intent.getIntExtra("prayerSound", 1));
+        if (intent.hasExtra("prayerBells")) p.setPrayerBells(intent.getIntExtra("prayerBells", 0b111101));
+        if (intent.hasExtra("prayerFix")) p.setPrayerFix(intent.getIntExtra("prayerFix", 0));
+        if (intent.hasExtra("azan") && "clear".equals(intent.getStringExtra("azan"))) Prayer.clearAzan(context);
+        if ("test".equals(intent.getStringExtra("prayer"))) {
+            HomeKeyService s = HomeKeyService.running;
+            if (s != null) s.prayerTest();
+        }
         if (intent.hasExtra("themeBg")) p.setThemeBg(intent.getIntExtra("themeBg", -1));
         if (intent.hasExtra("themeAccent")) p.setThemeAccent(intent.getIntExtra("themeAccent", -1));
         if (intent.hasExtra("themeSel")) p.setThemeSel(intent.getIntExtra("themeSel", 0));

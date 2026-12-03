@@ -1,5 +1,7 @@
 package com.tvcleanzer.launcher;
 
+import java.util.Calendar;
+
 import android.accessibilityservice.AccessibilityService;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -173,6 +175,7 @@ public class HomeKeyService extends AccessibilityService {
         KeeperJob.schedule(this);
         updateKeyFilter();
         updateNight();
+        schedulePrayer();
         refreshStockHomes();
         if (SystemClock.elapsedRealtime() < BOOT_WINDOW_MS) { arm(90_000); checkFrontSoon(); }
         screenOn = new BroadcastReceiver() {
@@ -225,6 +228,7 @@ public class HomeKeyService extends AccessibilityService {
         if (running == this) running = null;
         handler.removeCallbacksAndMessages(null);
         removeNight();
+        stopPrayer();
         if (screenOn != null) try { unregisterReceiver(screenOn); } catch (Throwable ignored) {}
         super.onDestroy();
     }
@@ -668,6 +672,11 @@ public class HomeKeyService extends AccessibilityService {
     @Override
     protected boolean onKeyEvent(KeyEvent e) {
         int code = e.getKeyCode();
+        // 2.08: Back closes the prayer plate and stops its sound
+        if (prayerView != null && code == KeyEvent.KEYCODE_BACK) {
+            if (e.getAction() == KeyEvent.ACTION_UP) stopPrayer();
+            return true;
+        }
         lastKeyAt = SystemClock.uptimeMillis();
         lastKeyCode = code;
         // 1.66: any other key ends our own Volume stepping (its UP may never have come)
@@ -797,6 +806,134 @@ public class HomeKeyService extends AccessibilityService {
 
     // ── Night mode: a warm, dimmer veil over everything (no root needed: an accessibility
     //    overlay sits above every app). Owners asked for it like Night Shift, 1–5, by time. ──
+
+    // ── 2.08: «Время намаза» — a plate at the top and a sound when a prayer begins, over any app ──
+
+    private android.view.View prayerView;
+    private android.media.MediaPlayer azan;
+    private long prayerFired;
+    private final Runnable prayerTick = new Runnable() {
+        @Override public void run() { schedulePrayer(); }
+    };
+    private final Runnable prayerHide = this::stopPrayer;
+
+    /** Looks at the next prayer with the sound on; wakes at it (at most every 10 min, so a new
+     *  place or a changed clock is picked up). */
+    void schedulePrayer() {
+        handler.removeCallbacks(prayerTick);
+        Prefs p = new Prefs(this);
+        if (!p.prayerOn()) return;
+        long now = System.currentTimeMillis();
+        long[] n = Prayer.next(p, now - 90_000, true);
+        if (n == null) return;
+        if (n[1] <= now && now - n[1] < 90_000 && prayerFired != n[1]) {
+            prayerFired = n[1];
+            firePrayer((int) n[0], n[1]);
+            n = Prayer.next(p, now + 1000, true);
+            if (n == null) return;
+        }
+        handler.postDelayed(prayerTick, Math.max(1000, Math.min(n[1] - now + 500, 10 * 60_000L)));
+    }
+
+    /** «Проверить» from the settings or the phone. */
+    void prayerTest() {
+        long[] n = Prayer.next(new Prefs(this), System.currentTimeMillis(), false);
+        firePrayer(n == null ? Prayer.DHUHR : (int) n[0], n == null ? System.currentTimeMillis() : n[1]);
+    }
+
+    private void firePrayer(int i, long at) {
+        stopPrayer();
+        Prefs p = new Prefs(this);
+        log("prayer: " + i + " at " + new java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(new java.util.Date(at)));
+        long showFor = 60_000;
+        int sound = p.prayerSound();
+        java.io.File own = sound == 2 ? Prayer.azanFile(this) : null;
+        if (own != null) {
+            try {
+                azan = new android.media.MediaPlayer();
+                azan.setAudioStreamType(AudioManager.STREAM_MUSIC);
+                azan.setDataSource(own.getAbsolutePath());
+                azan.setOnCompletionListener(m -> handler.postDelayed(prayerHide, 5000));
+                azan.prepare();
+                azan.start();
+                showFor = Math.max(showFor, Math.min(6 * 60_000L, azan.getDuration() + 5000L));
+            } catch (Throwable t) {
+                log("prayer: azan failed " + t);
+                if (azan != null) try { azan.release(); } catch (Throwable ignored) {}
+                azan = null;
+                sound = 1;
+            }
+        }
+        if (sound == 1 || (sound == 2 && own == null)) signal();
+        showPrayer(i, at, azan != null);
+        handler.postDelayed(prayerHide, showFor);
+    }
+
+    /** Three soft double beeps over a few seconds. */
+    private void signal() {
+        try {
+            final android.media.ToneGenerator tg = new android.media.ToneGenerator(AudioManager.STREAM_MUSIC, 80);
+            for (int k = 0; k < 3; k++) handler.postDelayed(() -> {
+                try { tg.startTone(android.media.ToneGenerator.TONE_PROP_ACK, 400); } catch (Throwable ignored) {}
+            }, k * 1200L);
+            handler.postDelayed(tg::release, 4500);
+        } catch (Throwable t) {
+            log("prayer: signal failed " + t);
+        }
+    }
+
+    private void showPrayer(int i, long at, boolean playing) {
+        if (android.os.Build.VERSION.SDK_INT < 22) return;
+        try {
+            android.view.WindowManager wm = (android.view.WindowManager) getSystemService(WINDOW_SERVICE);
+            Skin skin = new Prefs(this).skin();
+            android.widget.LinearLayout box = new android.widget.LinearLayout(this);
+            box.setOrientation(android.widget.LinearLayout.VERTICAL);
+            int ph = Ui.dp(this, 26), pv = Ui.dp(this, 16);
+            box.setPadding(ph, pv, ph, pv);
+            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+            bg.setColor(Ui.panel(skin, 0xE6));
+            bg.setCornerRadius(Ui.dp(this, 22));
+            bg.setStroke(Ui.dp(this, 2), (skin.accent & 0xFFFFFF) | 0x99000000);
+            box.setBackground(bg);
+            android.widget.TextView t = Ui.text(this, 24, 0xFFFFFFFF, "sans-serif-medium");
+            Calendar c = Calendar.getInstance();
+            c.setTimeInMillis(at);
+            t.setText(T.f("Время намаза: {0} · {1}", Prayer.name(i),
+                    Prayer.hm(c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE))));
+            android.widget.TextView s = Ui.text(this, 15, 0xCCFFFFFF, "sans-serif");
+            s.setText(playing ? T.t("Звучит азан · «Назад» — закрыть") : T.t("«Назад» — закрыть"));
+            s.setPadding(0, Ui.dp(this, 4), 0, 0);
+            box.addView(t);
+            box.addView(s);
+            android.view.WindowManager.LayoutParams lp = new android.view.WindowManager.LayoutParams(
+                    android.view.WindowManager.LayoutParams.WRAP_CONTENT,
+                    android.view.WindowManager.LayoutParams.WRAP_CONTENT,
+                    android.view.WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                    android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                            | android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+                    android.graphics.PixelFormat.TRANSLUCENT);
+            lp.gravity = android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL;
+            lp.y = Ui.dp(this, 28);
+            wm.addView(box, lp);
+            prayerView = box;
+        } catch (Throwable t) {
+            log("prayer: plate failed " + t);
+        }
+    }
+
+    void stopPrayer() {
+        handler.removeCallbacks(prayerHide);
+        if (azan != null) {
+            try { azan.stop(); } catch (Throwable ignored) {}
+            try { azan.release(); } catch (Throwable ignored) {}
+            azan = null;
+        }
+        if (prayerView != null) {
+            try { ((android.view.WindowManager) getSystemService(WINDOW_SERVICE)).removeView(prayerView); } catch (Throwable ignored) {}
+            prayerView = null;
+        }
+    }
 
     private android.view.View nightView;
     private int nightShown = -1;

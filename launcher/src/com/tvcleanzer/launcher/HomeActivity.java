@@ -232,6 +232,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (prefs.nextSkinIfDue()) dirty = true; // «Автосмена темы»
         if (dirty) { dirty = false; build(); } else startAmbient();
         if (liveWall != null) liveWall.play();
+        if (prayerCard != null) { main.removeCallbacks(prayerTick); main.post(prayerTick); }
         maybeAutostart();
         main.removeCallbacks(weatherTick);
         main.post(weatherTick);
@@ -1273,6 +1274,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         main.removeCallbacks(weatherTick);
         main.removeCallbacks(memTick);
         main.removeCallbacks(homePhotoTick);
+        main.removeCallbacks(prayerTick);
         stopAmbient();
         if (liveWall != null) liveWall.stop(); // the decoder goes back to the app in front
         super.onPause();
@@ -1290,6 +1292,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             return;
         }
         if (quietOrder && (Prefs.ORDER.equals(key) || Prefs.FAVORITES.equals(key))) return;
+        // 2.08: «Время намаза» — the service wakes at the next prayer with the new settings
+        if (key != null && (key.startsWith("prayer") || Prefs.W_CITY.equals(key) || Prefs.W_LAT.equals(key))) {
+            HomeKeyService s = HomeKeyService.running;
+            if (s != null) main.post(s::schedulePrayer);
+        }
         // 1.86: the launcher's own notes change nothing on the screen. Every one of them rebuilt
         // the whole home — all tiles made anew, focus put back — and a press that fell into the
         // rebuild was lost (MiTV-MOEU1: «OK не срабатывает с первого нажатия», three rebuilds a
@@ -1817,6 +1824,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (resumed) weatherFx.start();
         }
         placeNowPlaying();
+        placePrayer();
 
         heroTitle = null;
         heroViews[0] = heroViews[1] = null;
@@ -2795,6 +2803,110 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /** The «Сейчас играет» card in the top right corner, under the icons; above every layout. */
+    // ── 2.08: «Время намаза» beside the big clock ──
+
+    private View prayerCard;
+    private final Runnable prayerTick = new Runnable() {
+        @Override public void run() { placePrayer(); }
+    };
+
+    /** The column of the day's prayers («Часы и док»), or one line with the next one (other looks),
+     *  at the top right; drawn again every half minute while the home screen is in front. */
+    private void placePrayer() {
+        main.removeCallbacks(prayerTick);
+        if (prayerCard != null) { frame.removeView(prayerCard); prayerCard = null; }
+        if (!prefs.prayerOn() || prefs.kids()) return;
+        Calendar day = Calendar.getInstance();
+        int[] t = Prayer.today(prefs, day);
+        Skin skin = prefs.skin();
+        long now = System.currentTimeMillis();
+        long[] next = Prayer.next(prefs, now, false);
+        int nowMin = day.get(Calendar.HOUR_OF_DAY) * 60 + day.get(Calendar.MINUTE);
+        boolean full = prefs.style() == Prefs.STYLE_CLOCK;
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = Ui.dp(this, full ? 16 : 12);
+        box.setPadding(pad, Ui.dp(this, full ? 14 : 8), pad, Ui.dp(this, full ? 12 : 8));
+        float r = Ui.dp(this, full ? 20 : 18);
+        box.setBackground(glass(box, r));
+        if (t == null) {
+            TextView no = Ui.text(this, 14, 0xE6FFFFFF, "sans-serif-medium");
+            no.setText(T.t("Время намаза: укажите город для погоды"));
+            box.addView(no);
+        } else if (!full) {
+            TextView one = Ui.text(this, 16, 0xF2FFFFFF, "sans-serif-medium");
+            if (next != null) {
+                Calendar a = Calendar.getInstance();
+                a.setTimeInMillis(next[1]);
+                one.setText(Prayer.name((int) next[0]) + " " + Prayer.hm(a.get(Calendar.HOUR_OF_DAY) * 60 + a.get(Calendar.MINUTE))
+                        + " · " + Prayer.inTime(next[1] - now));
+            }
+            box.addView(one);
+        } else {
+            LinearLayout head = new LinearLayout(this);
+            head.setOrientation(LinearLayout.HORIZONTAL);
+            head.setGravity(Gravity.CENTER_VERTICAL);
+            TextView title = Ui.text(this, 16, 0xFFFFFFFF, "sans-serif-medium");
+            title.setText(T.t("Время намаза"));
+            head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            TextView city = Ui.text(this, 12, 0xB3FFFFFF, "sans-serif");
+            city.setText(prefs.weatherCity());
+            city.setPadding(Ui.dp(this, 10), 0, 0, 0);
+            head.addView(city);
+            box.addView(head);
+            TextView hij = Ui.text(this, 12, 0xB3FFFFFF, "sans-serif");
+            hij.setText(Prayer.hijri(day));
+            hij.setPadding(0, Ui.dp(this, 2), 0, Ui.dp(this, 8));
+            box.addView(hij);
+            int nextIdx = -1;
+            if (next != null) {
+                Calendar a = Calendar.getInstance();
+                a.setTimeInMillis(next[1]);
+                if (a.get(Calendar.DAY_OF_YEAR) == day.get(Calendar.DAY_OF_YEAR)) nextIdx = (int) next[0];
+            }
+            for (int i = 0; i < 6; i++) {
+                if (i == Prayer.SUNRISE && !prefs.prayerSunrise()) continue;
+                if (t[i] < 0) continue;
+                boolean isNext = i == nextIdx, past = t[i] <= nowMin && !isNext;
+                LinearLayout row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                row.setPadding(Ui.dp(this, 10), Ui.dp(this, 5), Ui.dp(this, 10), Ui.dp(this, 5));
+                int ink = isNext ? Ui.ink(skin.accent) : 0xFFFFFFFF;
+                if (isNext) row.setBackground(Ui.round(skin.accent, Ui.dp(this, 10)));
+                TextView n = Ui.text(this, 17, ink, isNext ? "sans-serif-medium" : "sans-serif");
+                n.setText(Prayer.name(i));
+                TextView v = Ui.text(this, 18, ink, "sans-serif-medium");
+                v.setText(Prayer.hm(t[i]));
+                v.setPadding(Ui.dp(this, 18), 0, 0, 0);
+                row.addView(n, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                row.addView(v);
+                if (past) row.setAlpha(0.5f);
+                LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT);
+                rl.topMargin = Ui.dp(this, 2);
+                box.addView(row, rl);
+            }
+            if (next != null) {
+                TextView foot = Ui.text(this, 14, skin.accent, "sans-serif-medium");
+                foot.setText(Prayer.name((int) next[0]) + " " + Prayer.inTime(next[1] - now));
+                foot.setPadding(Ui.dp(this, 4), Ui.dp(this, 8), 0, 0);
+                box.addView(foot);
+            }
+        }
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                full ? Math.round(Math.min(dm.widthPixels * 0.24f, Ui.dp(this, 300))) : ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
+        lp.topMargin = Math.max(Ui.dp(this, 12), Math.round(dm.heightPixels * 0.028f)) + Ui.dp(this, 58)
+                + (nowPlaying != null ? Ui.dp(this, 96) : 0);
+        lp.rightMargin = Math.max(Ui.dp(this, 16), Math.round(dm.widthPixels * 0.02f));
+        box.setTranslationZ(Ui.dp(this, 30));
+        frame.addView(box, lp);
+        prayerCard = box;
+        if (resumed) main.postDelayed(prayerTick, 30_000);
+    }
+
     private void placeNowPlaying() {
         boolean want = prefs.nowPlaying() && !prefs.kids();
         if (!want) {

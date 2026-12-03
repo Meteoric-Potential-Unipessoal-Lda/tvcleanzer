@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -608,6 +610,149 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     );
   }
 
+  String? _azanStep;
+
+  /// 2.08: «Время намаза» — the same settings as on the TV, plus the owner's azan and a test.
+  Widget _prayerGroup(LauncherLook look) {
+    const fixes = [-10, -5, -3, -2, -1, 0, 1, 2, 3, 5, 10];
+    final methodL = [tr('Мусульманская всемирная лига'), tr('Египет'), tr('Умм аль-Кура (Мекка)'), tr('Северная Америка (ISNA)'), tr('Карачи')];
+    final soundL = [tr('Без звука'), tr('Короткий сигнал'), tr('Своя запись азана')];
+    const bellIdx = [0, 2, 3, 4, 5];
+    final bellL = [tr('Фаджр'), tr('Зухр'), tr('Аср'), tr('Магриб'), tr('Иша')];
+    final fixI = fixes.contains(look.prayerFix) ? fixes.indexOf(look.prayerFix) : 5;
+    return _group('prayer', Icons.mosque_rounded, tr('Время намаза'),
+        !look.prayerOn
+            ? tr('Выключено')
+            : look.weatherCity.isEmpty
+                ? tr('Нужен город — выберите его для погоды')
+                : '${look.weatherCity} · ${methodL[look.prayerMethod]}', [
+      _sw(tr('Время намаза на главном экране'), tr('Пять намазов у часов, плашка и звук в начале каждого'), look.prayerOn,
+          (v) => _setLook(look.copyWith(prayerOn: v)), need: 208),
+      if (look.prayerOn) ...[
+        if (look.weatherCity.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Text(tr('Время считается по городу из «Погода на главном экране» (группа «Верхняя панель»).'),
+                style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.warn)),
+          ),
+        _pills(tr('Способ расчёта'), methodL, look.prayerMethod, (v) => _setLook(look.copyWith(prayerMethod: v)),
+            hint: tr('Как считает ваша мечеть. Сравните первые дни с её расписанием.')),
+        _pills(tr('Время Асра'), [tr('Обычное'), tr('Ханафитское')], look.prayerHanafi ? 1 : 0,
+            (v) => _setLook(look.copyWith(prayerHanafi: v == 1))),
+        _sw(tr('Показывать восход'), null, look.prayerSunrise, (v) => _setLook(look.copyWith(prayerSunrise: v))),
+        _pills(tr('Звук в начале намаза'), soundL, look.prayerSound, (v) => _setLook(look.copyWith(prayerSound: v)),
+            hint: tr('Звук играет, только когда телевизор включён.')),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(tr('Плашка и звук: какие намазы'), style: const TextStyle(fontSize: 13, color: AppColors.fgMid)),
+            const Gap(8),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (var k = 0; k < bellIdx.length; k++)
+                FilterChip(
+                  label: Text(bellL[k]),
+                  selected: look.prayerBells & (1 << bellIdx[k]) != 0,
+                  onSelected: (on) => _setLook(look.copyWith(
+                      prayerBells: on ? look.prayerBells | (1 << bellIdx[k]) : look.prayerBells & ~(1 << bellIdx[k]))),
+                ),
+            ]),
+          ]),
+        ),
+        _pills(tr('Подогнать время'), [for (final f in fixes) '${f > 0 ? '+' : ''}$f'], fixI,
+            (v) => _setLook(look.copyWith(prayerFix: fixes[v])), hint: tr('Минуты ко всем намазам, если в вашей мечети на пару минут иначе.')),
+        const Gap(8),
+        if (_azanStep != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(_azanStep!, style: const TextStyle(fontSize: 12, color: AppColors.fgMuted)),
+          ),
+        Row(children: [
+          Expanded(
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.library_music_rounded, size: 18),
+              label: Text(tr('Своя запись азана')),
+              onPressed: _azanStep != null ? null : _addAzan,
+            ),
+          ),
+          const Gap(10),
+          Expanded(
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.play_circle_outline_rounded, size: 18),
+              label: Text(tr('Проверить на ТВ')),
+              onPressed: () => _prayerTest(),
+            ),
+          ),
+        ]),
+        const Gap(6),
+        Text(tr('Для плашки и звука нужна служба «Кнопка „Домой“ всегда сюда» на телевизоре.'),
+            style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
+      ],
+    ]);
+  }
+
+  void _say(String text) {
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _prayerTest() async {
+    final tv = ref.read(currentTvProvider);
+    if (tv == null) return;
+    try {
+      await ref.read(adbServiceProvider).prayerTest(tv);
+      _say(tr('Смотрите на телевизор: плашка и звук.'));
+    } catch (e) {
+      AppLog.error('prayer test', e);
+      _say(tr('Не получилось: телевизор не отвечает.'));
+    }
+  }
+
+  Future<void> _addAzan() async {
+    final tv = ref.read(currentTvProvider);
+    if (tv == null) return;
+    var files = <PlatformFile>[];
+    try {
+      files = await FilePicker.pickFiles(
+          type: FileType.custom, allowedExtensions: const ['mp3', 'm4a', 'aac', 'ogg', 'wav']);
+    } catch (e) {
+      AppLog.error('pick azan', e);
+    }
+    if (files.isEmpty) return;
+    final f = files.first;
+    final path = f.path;
+    final file = path == null ? null : File(path);
+    int? n;
+    try {
+      n = file != null ? await file.length() : await f.length();
+    } catch (e) {
+      AppLog.error('read azan', e);
+    }
+    if (n == null || n < 1000) {
+      _say(tr('Не удалось прочитать файл. Сохраните его в «Файлы» и попробуйте снова.'));
+      return;
+    }
+    if (n > 15 * 1024 * 1024) {
+      _say(tr('Файл больше 15 МБ — возьмите запись покороче.'));
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _azanStep = tr('Отправляем запись на телевизор…'));
+    try {
+      await ref.read(adbServiceProvider).addAzan(
+          tv, (name: f.name, length: n, open: () => file?.openRead() ?? f.readAsByteStream()));
+      HapticFeedback.mediumImpact();
+      final look = ref.read(launcherLookProvider);
+      ref.read(launcherLookProvider.notifier).set(look.copyWith(prayerSound: 2));
+      _say(tr('Запись азана на телевизоре. Нажмите «Проверить на ТВ».'));
+    } on AdbException catch (e) {
+      AppLog.error('azan', e);
+      _say(e.message);
+    } catch (e) {
+      AppLog.error('azan', e);
+      _say(tr('Не получилось: телевизор не отвечает.'));
+    }
+    if (mounted) setState(() => _azanStep = null);
+  }
+
   /// Fine settings in five folding groups, each with a one-line summary of what is set.
   List<Widget> _lookGroups(LauncherLook look) {
     String join(List<String> xs) => xs.where((s) => s.isNotEmpty).join(' · ');
@@ -825,6 +970,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           ),
         ]),
       ]),
+      _prayerGroup(look),
       Center(
         child: TextButton.icon(
           style: TextButton.styleFrom(foregroundColor: AppColors.fgMid),

@@ -59,6 +59,14 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"themeBg", p.themeBg()});
             c.addRow(new Object[]{"themeAccent", p.themeAccent()});
             c.addRow(new Object[]{"themeSel", p.themeSel()});
+            c.addRow(new Object[]{"prayerOn", p.prayerOn() ? 1 : 0});
+            c.addRow(new Object[]{"prayerMethod", p.prayerMethod()});
+            c.addRow(new Object[]{"prayerHanafi", p.prayerHanafi() ? 1 : 0});
+            c.addRow(new Object[]{"prayerSunrise", p.prayerSunrise() ? 1 : 0});
+            c.addRow(new Object[]{"prayerSound", p.prayerSound()});
+            c.addRow(new Object[]{"prayerBells", p.prayerBells()});
+            c.addRow(new Object[]{"prayerFix", p.prayerFix()});
+            c.addRow(new Object[]{"azan", Prayer.azanFile(getContext()) != null ? 1 : 0});
             c.addRow(new Object[]{"ambient", p.ambient() ? 1 : 0});
             c.addRow(new Object[]{"clock24", p.clock24() ? 1 : 0});
             c.addRow(new Object[]{"labels", p.labelsAlways() ? 1 : 0});
@@ -134,6 +142,12 @@ public class StateProvider extends ContentProvider {
         if (getContext() != null && mode.contains("w") && !parts.isEmpty() && "music".equals(parts.get(0))) {
             // a track for the photo frame (0.61+): .../music/<ext>; ConfigReceiver --es music added trims
             File f = Music.newFile(getContext(), parts.size() > 1 ? parts.get(1) : "mp3");
+            return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_WRITE_ONLY
+                    | ParcelFileDescriptor.MODE_CREATE | ParcelFileDescriptor.MODE_TRUNCATE);
+        }
+        if (getContext() != null && mode.contains("w") && !parts.isEmpty() && "azan".equals(parts.get(0))) {
+            // 2.08: the owner's azan for «Время намаза»: .../azan/<ext>, one file, the old one goes
+            File f = Prayer.newAzanFile(getContext(), parts.size() > 1 ? parts.get(1) : "mp3");
             return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_WRITE_ONLY
                     | ParcelFileDescriptor.MODE_CREATE | ParcelFileDescriptor.MODE_TRUNCATE);
         }

@@ -55,6 +55,7 @@ public class SettingsActivity extends Activity {
     private String pendingHint;   // a line under the name of the next row
     private int pendingIcon;      // a drawable at the left of the next row
     private int[] pendingDot;     // 2.03: a colour dot at the left of the next row: {fill, ring}
+    private boolean pendingDotOn;
     private int pendingRadio = -1; // 2.04: a radio mark at the left of the next row: 1 chosen, 0 not
 
     @Override
@@ -144,7 +145,8 @@ public class SettingsActivity extends Activity {
         LinearLayout p = new LinearLayout(this);
         p.setOrientation(LinearLayout.VERTICAL);
         // 2.00: lower, clear of the home screen's top line seen through the panel (Alexander)
-        p.setPadding(Ui.dp(this, 20), Ui.dp(this, 40), Ui.dp(this, 20), Ui.dp(this, 18)); // 2.06: higher again (Alexander: «текст "Настройки" выше»)
+        // 2.08: the title right at the top (Alexander, 231: «надо текст выше», the photo: a wide gap above it)
+        p.setPadding(Ui.dp(this, 20), Ui.dp(this, 14), Ui.dp(this, 20), Ui.dp(this, 18));
         // 1.96: the owner sets how see-through the panel is (here or in the phone app)
         // 1.97: said in per cent of transparency, 90 … 10 (a tester: «лучше в процентах»)
         // 2.06: in the theme's own background colour, darker (Alexander: the theme changes everything)
@@ -252,6 +254,7 @@ public class SettingsActivity extends Activity {
             case "remote": return T.t("Пульт и кнопки");
             case "power": return T.t("Включение и сон");
             case "mem": return T.t("Память и дети");
+            case "prayer": return T.t("Время намаза");
             default: return T.t("Телевизор");
         }
     }
@@ -298,6 +301,7 @@ public class SettingsActivity extends Activity {
             case "remote": rowsRemote(skin); break;
             case "power": rowsPower(skin); break;
             case "mem": rowsMem(skin); break;
+            case "prayer": rowsPrayer(skin); break;
             default: rowsTv(skin); break;
         }
     }
@@ -387,6 +391,13 @@ public class SettingsActivity extends Activity {
 
     private void rowsHome(Skin skin) {
         int hidden = prefs.hidden().size();
+        // 2.08: «Время намаза» — its own page (a Haier owner: the prayers beside the big clock)
+        pendingHint = T.t("Пять намазов у часов, плашка и звук в начале каждого.");
+        addRow(skin, T.t("Время намаза"), prefs.prayerOn() ? T.t("Включено") : T.t("Выключено"), () -> {
+            focusIndex = 0;
+            section = "prayer";
+            turn = 1;
+        });
         addChoice(skin, T.t("Размер плиток"), new String[]{T.t("Мелкие"), T.t("Обычные"), T.t("Крупные")},
                 prefs.tileSize(), prefs::setTileSize);
         addChoice(skin, T.t("Иконки приложений"),
@@ -689,6 +700,54 @@ public class SettingsActivity extends Activity {
         addRow(skin, T.t("Заставка ТВ"), T.t("Открыть"), this::openDream);
     }
 
+    private void rowsPrayer(Skin skin) {
+        addToggle(skin, T.t("Показывать на главном экране"), prefs.prayerOn(), T.t("Включено"), T.t("Выключено"),
+                prefs::setPrayerOn);
+        pendingHint = T.t("Тот же город, что у погоды.");
+        addRow(skin, T.t("Город"), prefs.hasWeather() ? prefs.weatherCity() : T.t("Не задан"), this::weatherCity);
+        pendingHint = T.t("Как считает ваша мечеть. Сравните первые дни с её расписанием.");
+        addChoice(skin, T.t("Способ расчёта"), Prayer.methodNames(), prefs.prayerMethod(), prefs::setPrayerMethod);
+        addChoice(skin, T.t("Время Асра"), new String[]{T.t("Обычное"), T.t("Ханафитское")},
+                prefs.prayerHanafi() ? 1 : 0, i -> prefs.setPrayerHanafi(i == 1));
+        addToggle(skin, T.t("Показывать восход"), prefs.prayerSunrise(), T.t("Показывать"), T.t("Скрыто"),
+                prefs::setPrayerSunrise);
+        boolean own = Prayer.azanFile(this) != null;
+        pendingHint = own ? T.t("Играет, когда телевизор включён.")
+                : T.t("Свою запись азана можно отправить с телефона: TVCleanzer → Лаунчер → Время намаза.");
+        addChoice(skin, T.t("Звук в начале намаза"),
+                new String[]{T.t("Без звука"), T.t("Короткий сигнал"), own ? T.t("Своя запись азана") : T.t("Своя запись (нет файла)")},
+                prefs.prayerSound(), prefs::setPrayerSound);
+        final int[] idx = {Prayer.FAJR, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA};
+        int on = 0;
+        for (int i : idx) if ((prefs.prayerBells() & (1 << i)) != 0) on++;
+        final String bellsTitle = T.t("Плашка и звук: какие намазы");
+        addRow(skin, bellsTitle, T.f("{0} из 5", on), () -> {
+            String[] names = new String[idx.length];
+            boolean[] cur = new boolean[idx.length];
+            for (int k = 0; k < idx.length; k++) {
+                names[k] = Prayer.name(idx[k]);
+                cur[k] = (prefs.prayerBells() & (1 << idx[k])) != 0;
+            }
+            openMulti(bellsTitle, names, cur, new String[]{T.t("Готово")}, new MultiDone[]{sel -> {
+                int bits = 0;
+                for (int k = 0; k < idx.length; k++) if (sel[k]) bits |= 1 << idx[k];
+                prefs.setPrayerBells(bits);
+            }});
+        });
+        final int[] fixes = {-10, -5, -3, -2, -1, 0, 1, 2, 3, 5, 10};
+        String[] fixNames = new String[fixes.length];
+        for (int k = 0; k < fixes.length; k++) fixNames[k] = (fixes[k] > 0 ? "+" : "") + T.f("{0} мин", fixes[k]);
+        pendingHint = T.t("Если в вашей мечети на пару минут иначе.");
+        addChoice(skin, T.t("Подогнать время"), fixNames, indexOf(fixes, prefs.prayerFix()), i -> prefs.setPrayerFix(fixes[i]));
+        pendingHint = HomeKeyService.running != null ? T.t("Покажет плашку и сыграет звук сейчас.")
+                : T.t("Нужна служба «Кнопка „Домой“ всегда сюда» (раздел «Пульт и кнопки»).");
+        addRow(skin, T.t("Проверить"), "›", () -> {
+            HomeKeyService hs = HomeKeyService.running;
+            if (hs != null) hs.prayerTest();
+            else Toast.makeText(this, T.t("Включите «Кнопка „Домой“ всегда сюда» в разделе «Пульт и кнопки»"), Toast.LENGTH_LONG).show();
+        });
+    }
+
     private void rowsMem(Skin skin) {
         // 1.88: for TVs with little memory (an owner's wish: «очистка всего, кроме рабочего приложения»)
         pendingHint = T.t("Закрывает фоновые приложения, когда вы выходите домой. Для телевизоров с малой памятью.");
@@ -931,16 +990,14 @@ public class SettingsActivity extends Activity {
             row.addView(radio, rlp);
         }
         if (pendingDot != null) {
-            android.graphics.drawable.GradientDrawable dot = new android.graphics.drawable.GradientDrawable();
-            dot.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-            dot.setColor(pendingDot[1]);
-            dot.setStroke(Ui.dp(this, 3), pendingDot[0]);
-            View dv = new View(this);
-            dv.setBackground(dot);
-            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(Ui.dp(this, 22), Ui.dp(this, 22));
-            dlp.rightMargin = Ui.dp(this, 14);
+            Dot dv = new Dot(this, pendingDot[1], pendingDot[0], pendingDotOn);
+            int ds = Ui.dp(this, pendingDotOn ? 26 : 22);
+            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(ds, ds);
+            dlp.rightMargin = Ui.dp(this, pendingDotOn ? 12 : 14);
+            dlp.leftMargin = pendingDotOn ? -Ui.dp(this, 2) : 0;
             row.addView(dv, dlp);
             pendingDot = null;
+            pendingDotOn = false;
         }
 
         TextView n = Ui.text(this, 16, 0xFFFFFFFF, "sans-serif-medium");
@@ -1050,7 +1107,7 @@ public class SettingsActivity extends Activity {
     }
 
     private void attachSwitch(View row, boolean on) {
-        final Switch sw = new Switch(this, on);
+        final Switch sw = new Switch(this, on, prefs.skin().accent);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 24));
         lp.leftMargin = Ui.dp(this, 12);
         ((LinearLayout) row).addView(sw, lp);
@@ -1095,23 +1152,66 @@ public class SettingsActivity extends Activity {
         }
     }
 
-    private static final class Switch extends View {
+    /** 2.08: a colour value's dot; the chosen one carries a tick in white or black, whichever shows. */
+    private static final class Dot extends View {
+        final int fill, ring;
         final boolean on;
-        boolean focused;
         private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
 
-        Switch(android.content.Context c, boolean on) {
+        Dot(android.content.Context c, int fill, int ring, boolean on) {
             super(c);
+            this.fill = fill;
+            this.ring = ring;
             this.on = on;
         }
 
         @Override
         protected void onDraw(android.graphics.Canvas c) {
+            float w = getWidth(), r = w / 2f, sw = Ui.dp(getContext(), 3);
+            p.setStyle(android.graphics.Paint.Style.FILL);
+            p.setColor(fill);
+            c.drawCircle(r, r, r - sw / 2, p);
+            if ((ring >>> 24) != 0) {
+                p.setStyle(android.graphics.Paint.Style.STROKE);
+                p.setStrokeWidth(sw);
+                p.setColor(ring);
+                c.drawCircle(r, r, r - sw / 2, p);
+            }
+            if (on) {
+                android.graphics.Path t = new android.graphics.Path();
+                t.moveTo(w * 0.28f, w * 0.52f);
+                t.lineTo(w * 0.44f, w * 0.68f);
+                t.lineTo(w * 0.73f, w * 0.35f);
+                p.setStyle(android.graphics.Paint.Style.STROKE);
+                p.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+                p.setStrokeJoin(android.graphics.Paint.Join.ROUND);
+                p.setStrokeWidth(Ui.dp(getContext(), 2.6f));
+                p.setColor(Ui.ink(fill));
+                c.drawPath(t, p);
+            }
+        }
+    }
+
+    private static final class Switch extends View {
+        final boolean on;
+        final int accent;
+        boolean focused;
+        private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+
+        Switch(android.content.Context c, boolean on, int accent) {
+            super(c);
+            this.on = on;
+            this.accent = accent;
+        }
+
+        @Override
+        protected void onDraw(android.graphics.Canvas c) {
             float w = getWidth(), h = getHeight(), r = h / 2f;
-            // 2.03: green when on, grey when off, whatever the theme (Andrey)
-            p.setColor(on ? 0xFF34C759 : focused ? 0xFFB8BCC4 : 0x55FFFFFF);
+            // 2.08: on in the theme's accent, grey when off (Alexander: «почему всё время зелёный»)
+            p.setColor(on ? accent : focused ? 0xFFB8BCC4 : 0x55FFFFFF);
             c.drawRoundRect(new android.graphics.RectF(0, 0, w, h), r, r, p);
-            p.setColor(0xFFFFFFFF);
+            // the knob in the colour that shows on the accent (white on dark ones, dark on yellow/white)
+            p.setColor(on && Ui.ink(accent) == 0xFF111111 ? 0xFF1B1D22 : 0xFFFFFFFF);
             float k = r - Ui.dp(getContext(), 3);
             c.drawCircle(on ? w - r : r, r, k, p);
         }
@@ -1183,9 +1283,12 @@ public class SettingsActivity extends Activity {
         final Pick pick = pickDo;
         for (int i = 0; i < labels.length; i++) {
             final int which = i;
-            if (pickDots != null && i < pickDots.length) pendingDot = pickDots[i];
-            // 2.04: a round mark in the theme's colour on the left, not a tick (Alexander)
-            pendingRadio = i == pickCur ? 1 : 0;
+            // 2.08: colour lists (theme, background, accent, selection): no ring, a tick inside the
+            // chosen colour (Alexander: «вот это лучше … кружок нужен в других вариантах, но не здесь»)
+            if (pickDots != null && i < pickDots.length) {
+                pendingDot = pickDots[i];
+                pendingDotOn = i == pickCur;
+            } else pendingRadio = i == pickCur ? 1 : 0;
             addRow(skin, labels[i], "", () -> {
                 pickLabels = null;
                 focusIndex = pickReturn;
