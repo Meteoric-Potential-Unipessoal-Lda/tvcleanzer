@@ -649,9 +649,12 @@ public class SettingsActivity extends Activity {
         pendingHint = T.t("Служба специальных возможностей. Нужна, если телевизор возвращает свой главный экран.");
         addRow(skin, T.t("Кнопка «Домой» всегда сюда"), HomeKeyService.running != null ? T.t("Включено") : T.t("Включить"),
                 () -> {
-                    if (HomeKeyService.running == null) {
-                        Toast.makeText(this, T.t("Включите «TVCleanzer Launcher» в списке служб"), Toast.LENGTH_LONG).show();
+                    // 2.12: on already — nothing to open (a tester got «Действие не поддерживается»)
+                    if (HomeKeyService.running != null) {
+                        Toast.makeText(this, T.t("Служба уже работает"), Toast.LENGTH_SHORT).show();
+                        return;
                     }
+                    Toast.makeText(this, T.t("Включите «TVCleanzer Launcher» в списке служб"), Toast.LENGTH_LONG).show();
                     openSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS);
                 });
         if (android.os.Build.VERSION.SDK_INT >= 22) {
@@ -882,7 +885,7 @@ public class SettingsActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         tl.topMargin = Ui.dp(this, 14);
         v.addView(t, tl);
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        new android.app.AlertDialog.Builder(this, Ui.dlg(this))
                 .setView(v)
                 .setPositiveButton(T.t("Закрыть"), null)
                 .show();
@@ -1059,10 +1062,11 @@ public class SettingsActivity extends Activity {
             // 2.00: its words do, a little, inside it (Alexander: «чтобы когда наводили, увеличивался»)
             // 2.02: the words get a size larger instead of being drawn larger — drawn larger they ran
             // past the row and were cut (a tester: «текст не влезает»); now the row makes room
-            n.setTextSize(has ? 18.5f : 16); // 2.03: plainly larger (Alexander: «не увеличивается»)
-            val.setTextSize(has ? 16 : 14);
+            // 2.12: the sizes slide over 160 ms (Alexander: «эффекта увеличения нету, топорно»)
+            Ui.size(n, has ? 18.5f : 16); // 2.03: plainly larger (Alexander: «не увеличивается»)
+            Ui.size(val, has ? 16 : 14);
             val.setMaxWidth(has ? valMax * 16 / 14 : valMax);
-            if (hint != null) hint.setTextSize(has ? 13 : 12);
+            if (hint != null) Ui.size(hint, has ? 13 : 12);
         });
         if (action != null) {
             row.setOnClickListener(v -> {
@@ -1225,11 +1229,14 @@ public class SettingsActivity extends Activity {
             // 2.10: a light accent (Графит) on the picked light row: dark track, white knob — the
             // colours swap with the row (Alexander's video: «нету инверсии»)
             boolean lightAcc = Ui.ink(accent) == 0xFF111111;
-            int track = on ? (focused && lightAcc ? 0xFF1B1D22 : accent) : focused ? 0xFFB8BCC4 : 0x55FFFFFF;
+            // 2.12: off is plainly off — a faint track and a grey knob, on the picked row too
+            // (a tester's video: the off switch looked like a white blob)
+            int track = on ? (focused && lightAcc ? 0xFF1B1D22 : accent) : focused ? 0x2E000000 : 0x2EFFFFFF;
             p.setColor(track);
             c.drawRoundRect(new android.graphics.RectF(0, 0, w, h), r, r, p);
-            p.setColor(on && lightAcc && !focused ? 0xFF1B1D22 : 0xFFFFFFFF);
-            float k = r - Ui.dp(getContext(), 3);
+            int knob = on ? (lightAcc && !focused ? 0xFF1B1D22 : 0xFFFFFFFF) : focused ? 0xFF8A9099 : 0xB3FFFFFF;
+            p.setColor(knob);
+            float k = r - Ui.dp(getContext(), on ? 3 : 4);
             c.drawCircle(on ? w - r : r, r, k, p);
         }
     }
@@ -1396,8 +1403,24 @@ public class SettingsActivity extends Activity {
 
     /** A TV settings screen; some firmwares have no such screen. */
     private void openSettings(String action) {
+        // 2.12: asked first — some TVs answer a missing screen with the system's «Действие не
+        // поддерживается ни в одном приложении» instead of an error we could catch
+        Intent i = new Intent(action);
+        if (getPackageManager().resolveActivity(i, 0) == null && Settings.ACTION_ACCESSIBILITY_SETTINGS.equals(action)) {
+            for (String cmp : new String[]{"com.android.tv.settings/.accessibility.AccessibilityActivity",
+                    "com.android.tv.settings/.system.AccessibilityActivity"}) {
+                Intent c = new Intent().setComponent(android.content.ComponentName.unflattenFromString(cmp));
+                if (getPackageManager().resolveActivity(c, 0) != null) { i = c; break; }
+            }
+        }
+        if (getPackageManager().resolveActivity(i, 0) == null) {
+            Toast.makeText(this, Settings.ACTION_ACCESSIBILITY_SETTINGS.equals(action)
+                    ? T.t("На этом телевизоре службу включает телефон: TVCleanzer ставит её вместе с лаунчером")
+                    : T.t("На этом телевизоре нет такого раздела настроек"), Toast.LENGTH_LONG).show();
+            return;
+        }
         try {
-            startActivity(new Intent(action));
+            startActivity(i);
         } catch (Exception e) {
             Toast.makeText(this, T.t("На этом телевизоре нет такого раздела настроек"), Toast.LENGTH_LONG).show();
         }
@@ -1425,7 +1448,7 @@ public class SettingsActivity extends Activity {
         android.widget.FrameLayout box = new android.widget.FrameLayout(this);
         box.setPadding(p, p / 2, p, 0);
         box.addView(in);
-        android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(this, Ui.dlg(this))
                 .setTitle(T.t("Погода"))
                 .setView(box)
                 .setPositiveButton(T.t("Найти"), (d, x) -> searchCity(in.getText().toString().trim()))
@@ -1453,7 +1476,7 @@ public class SettingsActivity extends Activity {
                 } else {
                     String[] names = new String[found.size()];
                     for (int i = 0; i < names.length; i++) names[i] = found.get(i).label;
-                    new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+                    new android.app.AlertDialog.Builder(this, Ui.dlg(this))
                             .setTitle(T.t("Какой город?"))
                             .setItems(names, (d, which) -> {
                                 Weather.Place pl = found.get(which);

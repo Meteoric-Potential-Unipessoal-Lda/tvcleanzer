@@ -248,8 +248,12 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
   }
 
   /// Fine settings: saved on the phone, sent to the TV a moment after the last change.
+  /// What the TV had when this burst of changes began: only the difference is sent.
+  LauncherLook? _lookBase;
+
   void _setLook(LauncherLook look) {
     HapticFeedback.selectionClick();
+    _lookBase ??= ref.read(launcherLookProvider);
     ref.read(launcherLookProvider.notifier).set(look);
     final tv = ref.read(currentTvProvider);
     if (tv == null || _installed != true) return;
@@ -263,7 +267,12 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     }
     _lookDebounce?.cancel();
     _lookDebounce = Timer(const Duration(milliseconds: 400), () {
-      ref.read(adbServiceProvider).applyLauncherLook(tv, ref.read(launcherLookProvider)).catchError((_) {
+      final now = ref.read(launcherLookProvider);
+      final base = _lookBase;
+      _lookBase = null;
+      final only = base == null ? null : now.extrasSince(base);
+      if (only != null && only.isEmpty) return;
+      ref.read(adbServiceProvider).applyLauncherLook(tv, now, only: only).catchError((_) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(tr('Не получилось: телевизор не отвечает.'))));

@@ -260,6 +260,31 @@ class LauncherLook {
       '--ei prayerSound $prayerSound --ei prayerBells $prayerBells --ei prayerFix $prayerFix --ei prayerBg $prayerBg --ei prayerSize $prayerSize --ei prayerShift $prayerShift --es weatherCity ${_q(weatherCity)}'
       '${weatherCity.isEmpty ? '' : ' --ef lat ${lat.toStringAsFixed(4)} --ef lon ${lon.toStringAsFixed(4)}'}';
 
+  /// 1.3.236: only what changed since [old]. Sending everything put the phone's stale values
+  /// back on the TV — «Время намаза» switched on in the TV's own settings went off again as soon
+  /// as anything was changed on the phone (a tester). The city and its coordinates go together.
+  String extrasSince(LauncherLook old) {
+    Map<String, String> parts(String e) {
+      final m = <String, String>{};
+      for (final x in RegExp(r"--e[iszf] (\S+) ('(?:[^']|'\\'')*'|\S+)").allMatches(e)) {
+        m[x.group(1)!] = x.group(0)!;
+      }
+      return m;
+    }
+    final now = parts(extras), was = parts(old.extras);
+    final changed = <String>[];
+    now.forEach((k, v) {
+      if (was[k] != v) changed.add(v);
+    });
+    if (now['weatherCity'] != was['weatherCity'] || now['lat'] != was['lat'] || now['lon'] != was['lon']) {
+      for (final k in ['weatherCity', 'lat', 'lon']) {
+        final v = now[k];
+        if (v != null && !changed.contains(v)) changed.add(v);
+      }
+    }
+    return changed.join(' ');
+  }
+
   /// Single-quoted for the TV's shell (city names may have spaces or apostrophes).
   static String _q(String s) => s.isEmpty ? '""' : "'${s.replaceAll("'", "'\\''")}'";
 

@@ -21,7 +21,7 @@ final class Pin {
         e.setLetterSpacing(0.3f);
         int p = Ui.dp(a, 20);
         e.setPadding(p, p / 2, p, p / 2);
-        AlertDialog d = new AlertDialog.Builder(a, android.R.style.Theme_Material_Dialog_Alert)
+        AlertDialog d = new AlertDialog.Builder(a, Ui.dlg(a))
                 .setTitle(title)
                 .setView(e)
                 .setPositiveButton("OK", (dlg, w) -> cb.onPin(e.getText().toString().trim()))

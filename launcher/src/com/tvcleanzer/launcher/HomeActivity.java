@@ -1194,7 +1194,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (inputs.size() == 1) { openInput(inputs.get(0)); return; }
         String[] names = new String[inputs.size()];
         for (int i = 0; i < names.length; i++) names[i] = inputs.get(i).label;
-        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        new AlertDialog.Builder(this, Ui.dlg(this))
                 .setTitle(T.t("Источник"))
                 .setItems(names, (d, which) -> openInput(inputs.get(which)))
                 .show();
@@ -1215,7 +1215,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             } catch (Throwable ignored) {}
             names[i + 1] = (p.equals(own) ? "✓ " : "") + (l.equals(p) ? p : l + "  ·  " + p);
         }
-        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        new AlertDialog.Builder(this, Ui.dlg(this))
                 .setTitle(T.t("Что открывать по «ТВ»"))
                 .setItems(names, (d, w) -> {
                     prefs.setTvApp(w == 0 ? "" : pk.get(w - 1));
@@ -1832,6 +1832,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         heroTitle = null;
         heroViews[0] = heroViews[1] = null;
         main.removeCallbacks(heroUpdate);
+        npSlot = null;
         if (!kids && prefs.style() == Prefs.STYLE_CLOCK && !showGrid) {
             buildClockHome(skin, screenW, padH, padV, anim, ringColor, focusPkg);
             return;
@@ -1863,6 +1864,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
         final int inputsPos = prefs.inputsPos();
         if (!kids && inputsPos == Prefs.INPUTS_TOP) addInputs(page);
+
+        // 2.12: «Сейчас играет» in the page, above the favourites, which move down while it shows
+        // (a tester: «как в стандартном лаунчере Android TV»); nothing plays — it takes no room
+        if (!kids && prefs.nowPlaying()) {
+            npSlot = new FrameLayout(this);
+            npSlot.setClipChildren(false);
+            npSlot.setClipToPadding(false);
+            LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            sl.topMargin = Ui.dp(this, 22);
+            page.addView(npSlot, sl);
+        }
 
         List<AppTile> tiles = new ArrayList<>();
         if (!favorites.isEmpty()) {
@@ -2675,7 +2688,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // OK asks which settings: holding OK was the only way into the launcher's own ones,
             // and nobody knew it (a Yandex TV owner: «пропала шестерёнка», the gear always
             // opened the TV panel); long press stays as a shortcut
-            gear.setOnClickListener(v -> new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+            gear.setOnClickListener(v -> new android.app.AlertDialog.Builder(this, Ui.dlg(this))
                     .setItems(new String[]{T.t("Настройки ТВ"), T.t("Настройки лаунчера")}, (d, which) -> {
                         if (which == 0) openSettings(Settings.ACTION_SETTINGS);
                         else startActivity(new Intent(this, SettingsActivity.class));
@@ -2809,6 +2822,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     // ── 2.08: «Время намаза» beside the big clock ──
 
     private View prayerCard, prayerAnchor;
+    private FrameLayout npSlot;
     private final Runnable prayerTick = new Runnable() {
         @Override public void run() { placePrayer(); }
     };
@@ -2919,7 +2933,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 full ? Math.round(Math.min(dm.widthPixels * 0.24f, Ui.dp(this, 300))) : ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
         lp.topMargin = Math.max(Ui.dp(this, 12), Math.round(dm.heightPixels * 0.028f)) + Ui.dp(this, 50)
-                + (nowPlaying != null && nowPlaying.getVisibility() == View.VISIBLE ? Ui.dp(this, 96) : 0);
+                + (nowPlaying != null && nowPlaying.getParent() == frame && nowPlaying.getVisibility() == View.VISIBLE ? Ui.dp(this, 96) : 0);
         // 2.10: tighter; 2.11: only below «Сейчас играет» while it is shown (it is hidden when nothing plays)
         lp.rightMargin = Math.max(Ui.dp(this, 16), Math.round(dm.widthPixels * 0.02f));
         box.setTranslationZ(Ui.dp(this, 30));
@@ -2945,7 +2959,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             anchor.getLocationInWindow(a);
             frame.getLocationInWindow(f);
             int top = a[1] - f[1] + Math.round(anchor.getHeight() * 0.08f);
-            int want = nowPlaying != null && nowPlaying.getVisibility() == View.VISIBLE ? minTop
+            int want = nowPlaying != null && nowPlaying.getParent() == frame && nowPlaying.getVisibility() == View.VISIBLE ? minTop
                     : Math.max(0, Math.max(Math.max(Ui.dp(this, 12), Math.round(dm.heightPixels * 0.028f)) + Ui.dp(this, 44), top) + shift);
             if (want != lp.topMargin) {
                 lp.topMargin = want;
@@ -2971,16 +2985,27 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
             return;
         }
-        if (nowPlaying == null) {
-            nowPlaying = new NowPlaying(this);
-            android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
-            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
-            lp.topMargin = Math.max(Ui.dp(this, 12), Math.round(dm.heightPixels * 0.028f)) + Ui.dp(this, 58);
-            lp.rightMargin = Math.max(Ui.dp(this, 16), Math.round(dm.widthPixels * 0.02f));
-            nowPlaying.setTranslationZ(Ui.dp(this, 31));
-            frame.addView(nowPlaying, lp);
+        if (nowPlaying == null) nowPlaying = new NowPlaying(this);
+        // 2.12: in the tiles page when it has a place for it, else at the top right as before
+        ViewGroup home = npSlot != null ? npSlot : frame;
+        if (nowPlaying.getParent() != home) {
+            if (nowPlaying.getParent() != null) ((ViewGroup) nowPlaying.getParent()).removeView(nowPlaying);
+            if (npSlot != null) {
+                nowPlaying.setTranslationZ(0);
+                npSlot.addView(nowPlaying, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT));
+            } else {
+                android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+                FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
+                lp.topMargin = Math.max(Ui.dp(this, 12), Math.round(dm.heightPixels * 0.028f)) + Ui.dp(this, 58);
+                lp.rightMargin = Math.max(Ui.dp(this, 16), Math.round(dm.widthPixels * 0.02f));
+                nowPlaying.setTranslationZ(Ui.dp(this, 31));
+                frame.addView(nowPlaying, lp);
+            }
         }
+        // 2.12: the home's glass, like the favourites and the corner (a tester: «отличается от всего»)
+        nowPlaying.setBackground(glass(nowPlaying, glassR()));
         if (resumed) nowPlaying.resume();
     }
     private boolean freeing;
@@ -3029,7 +3054,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final boolean on = Bt.state(this) != Bt.OFF;
         java.util.List<String> names = Bt.withBattery(this); // 1.46: «Пульт · 80%» where it tells
         String title = names.isEmpty() ? "Bluetooth" : "Bluetooth: " + android.text.TextUtils.join(", ", names);
-        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        new AlertDialog.Builder(this, Ui.dlg(this))
                 .setTitle(title)
                 .setItems(on ? new String[]{T.t("Выключить Bluetooth"), T.t("Настройки Bluetooth"),
                         T.t("Скрыть телевизор от чужих устройств")}
@@ -3040,7 +3065,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                         openSettings(Settings.ACTION_BLUETOOTH_SETTINGS);
                     } else if (on && !Bt.connected(this, true).isEmpty()) {
                         // a Bluetooth remote would go dead with it: say so first
-                        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+                        new AlertDialog.Builder(this, Ui.dlg(this))
                                 .setTitle(T.t("Выключить Bluetooth?"))
                                 .setMessage(T.t("Пульт или клавиатура подключены по Bluetooth: после выключения они перестанут работать. Включить обратно можно кнопками на самом телевизоре или из TVCleanzer на телефоне («Пульт»)."))
                                 .setPositiveButton(T.t("Выключить"), (d2, w2) -> switchBluetooth(false))
@@ -3593,7 +3618,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         items.add(T.t("Скрыть с главного экрана"));
         items.add(T.t("О приложении"));
 
-        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        new AlertDialog.Builder(this, Ui.dlg(this))
                 .setTitle(a.label)
                 .setItems(items.toArray(new String[0]), (d, which) -> {
                     String choice = acts.get(which);

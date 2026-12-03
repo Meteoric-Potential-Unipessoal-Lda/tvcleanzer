@@ -1195,6 +1195,8 @@ const Map<String, Map<String, String>> translations = {
     'Ниже на {0}': '{0} lower',
     'Подвиньте под свой телевизор.': 'Move it to suit your TV.',
     'Выше или ниже, под свой телевизор. • — у часов.': 'Higher or lower to suit your TV. • — beside the clock.',
+    'Служба уже работает': 'The service is already on',
+    'На этом телевизоре службу включает телефон: TVCleanzer ставит её вместе с лаунчером': 'On this TV the phone turns the service on: TVCleanzer sets it up with the launcher',
   },
   'uk': {
     'Полночь': 'Північ',

@@ -738,7 +738,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 212;
+  static const bundledLauncherVersion = 213;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -2304,7 +2304,7 @@ class AdbPackageManager {
   }
 
   /// Animations, tile size, focus ring, photo dimming… (launcher 0.4+; older ones ignore them).
-  Future<void> applyLauncherLook(TvDevice device, LauncherLook look) async {
+  Future<void> applyLauncherLook(TvDevice device, LauncherLook look, {String? only}) async {
     final adb = AdbClient.open(host: device.ipAddress, port: device.port);
     try {
       await adb.connect();
@@ -2313,7 +2313,7 @@ class AdbPackageManager {
       const listener = '$launcherPkg/$launcherPkg.NowPlayingListener';
       await adb.shell('cmd notification ${look.nowPlaying ? 'allow_listener' : 'disallow_listener'} $listener >/dev/null 2>&1; '
           'am broadcast -n $launcherPkg/.ConfigReceiver '
-          '-a com.tvcleanzer.launcher.APPLY ${look.extras}');
+          '-a com.tvcleanzer.launcher.APPLY ${only ?? look.extras}');
     } finally {
       adb.close();
     }

@@ -62,7 +62,7 @@ final class Vpn {
             names[i] = l.toString();
         }
         names[apps.size()] = T.t("Настройки VPN");
-        new AlertDialog.Builder(a, android.R.style.Theme_Material_Dialog_Alert)
+        new AlertDialog.Builder(a, Ui.dlg(a))
                 .setTitle(T.t("VPN-приложения"))
                 .setItems(names, (d, w) -> {
                     if (w == apps.size()) { settings(a); return; }
@@ -103,7 +103,7 @@ final class Vpn {
         String[] names = new String[apps.size() + 1];
         for (int i = 0; i < apps.size(); i++) names[i] = label(pm, apps.get(i));
         names[apps.size()] = T.t("Спрашивать");
-        new AlertDialog.Builder(a, android.R.style.Theme_Material_Dialog_Alert)
+        new AlertDialog.Builder(a, Ui.dlg(a))
                 .setTitle(T.t("Значок VPN открывает"))
                 .setItems(names, (d, w) -> {
                     new Prefs(a).setVpnApp(w == apps.size() ? "" : apps.get(w));

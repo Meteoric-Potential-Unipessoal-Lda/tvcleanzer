@@ -35,6 +35,26 @@ final class Ui {
                 TypedValue.COMPLEX_UNIT_DIP, v, c.getResources().getDisplayMetrics()));
     }
 
+    /** 2.12: the launcher's dialogs in the panels' dark look (res/values/styles.xml PanelDialog). */
+    static int dlg(android.content.Context c) {
+        int id = c.getResources().getIdentifier("PanelDialog", "style", c.getPackageName());
+        return id != 0 ? id : android.R.style.Theme_Material_Dialog_Alert;
+    }
+
+    /** 2.12: a text size that slides to its new value instead of jumping (Alexander: «топорно»). */
+    static void size(final android.widget.TextView t, final float sp) {
+        Object run = t.getTag(0x7f0ff001);
+        if (run instanceof android.animation.ValueAnimator) ((android.animation.ValueAnimator) run).cancel();
+        float from = t.getTextSize() / t.getResources().getDisplayMetrics().scaledDensity;
+        if (Math.abs(from - sp) < 0.05f) { t.setTextSize(sp); return; }
+        android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(from, sp);
+        a.setDuration(160);
+        a.setInterpolator(new android.view.animation.DecelerateInterpolator());
+        a.addUpdateListener(x -> t.setTextSize((Float) x.getAnimatedValue()));
+        t.setTag(0x7f0ff001, a);
+        a.start();
+    }
+
     static GradientDrawable round(int color, float radiusPx) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(color);

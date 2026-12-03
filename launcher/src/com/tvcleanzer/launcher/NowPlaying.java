@@ -32,7 +32,7 @@ final class NowPlaying extends LinearLayout {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ImageView art;
     private final TextView title, sub;
-    private final TextView playBtn;
+    private final Btn playBtn;
     private MediaSessionManager msm;
     private MediaController ctl;
     private MediaSessionManager.OnActiveSessionsChangedListener sessions;
@@ -58,12 +58,14 @@ final class NowPlaying extends LinearLayout {
         setGravity(Gravity.CENTER_VERTICAL);
         int p = Ui.dp(c, 10);
         setPadding(p, p, p, p);
+        // 2.12: the home's own glass is set by HomeActivity (a tester: «она отличается от всего»)
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(0xD9141A24);
         bg.setCornerRadius(Ui.dp(c, 18));
-        bg.setStroke(Math.max(1, Ui.dp(c, 1)), 0x26FFFFFF);
         setBackground(bg);
         setVisibility(GONE);
+        setClipChildren(false);
+        setClipToPadding(false);
 
         art = new ImageView(c);
         art.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -88,32 +90,96 @@ final class NowPlaying extends LinearLayout {
         words.addView(sub);
         words.setFocusable(true);
         words.setClickable(true);
-        plate(words);
+        words.setPadding(Ui.dp(c, 12), Ui.dp(c, 6), Ui.dp(c, 12), Ui.dp(c, 6));
+        // 2.12: picked like every other plate — the selection colour, dark words, a smooth grow
+        final float wr = Ui.dp(c, 12);
+        words.setOnFocusChangeListener((x, has) -> {
+            int sel = Ui.sel(getContext()), ink = Ui.ink(sel);
+            x.setBackground(has ? Ui.round(sel, wr) : null);
+            title.setTextColor(has ? ink : 0xFFFFFFFF);
+            sub.setTextColor(has ? (ink & 0xFFFFFF) | 0xB3000000 : 0xB3FFFFFF);
+            x.animate().scaleX(has ? 1.05f : 1f).scaleY(has ? 1.05f : 1f).setDuration(160).start();
+        });
         words.setOnClickListener(v -> openApp());
-        addView(words, new LayoutParams(Ui.dp(c, 220), LayoutParams.WRAP_CONTENT));
+        addView(words, new LayoutParams(Ui.dp(c, 230), LayoutParams.WRAP_CONTENT));
 
-        addView(button("⏮", KeyEvent.KEYCODE_MEDIA_PREVIOUS));
-        playBtn = button("⏯", KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE);
+        addView(button(Btn.PREV, KeyEvent.KEYCODE_MEDIA_PREVIOUS));
+        playBtn = button(Btn.PLAY, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE);
         addView(playBtn);
-        addView(button("⏭", KeyEvent.KEYCODE_MEDIA_NEXT));
+        addView(button(Btn.NEXT, KeyEvent.KEYCODE_MEDIA_NEXT));
     }
 
-    private TextView button(String glyph, final int key) {
-        TextView b = Ui.text(getContext(), 20, 0xFFFFFFFF, "sans-serif");
-        b.setText(glyph);
-        b.setGravity(Gravity.CENTER);
+    /** 2.12: drawn buttons — the ⏯ characters came out as the TV's orange emoji (a tester's video). */
+    private Btn button(int kind, final int key) {
+        Btn b = new Btn(getContext(), kind);
         int s = Ui.dp(getContext(), 44);
-        b.setLayoutParams(new LayoutParams(s, s));
-        b.setFocusable(true);
-        b.setClickable(true);
-        plate(b);
+        LayoutParams lp = new LayoutParams(s, s);
+        lp.leftMargin = Ui.dp(getContext(), 4);
+        b.setLayoutParams(lp);
         b.setOnClickListener(v -> press(key));
         return b;
     }
 
-    private void plate(final View v) {
-        final float r = Ui.dp(getContext(), 12);
-        v.setOnFocusChangeListener((x, has) -> x.setBackground(has ? Ui.round(0x40FFFFFF, r) : null));
+    /** A round media button: a white sign; picked, a disc in the selection colour with a dark sign. */
+    static final class Btn extends View {
+        static final int PREV = 0, PLAY = 1, PAUSE = 2, NEXT = 3;
+        int kind;
+        private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Path path = new android.graphics.Path();
+
+        Btn(Context c, int kind) {
+            super(c);
+            this.kind = kind;
+            setFocusable(true);
+            setClickable(true);
+            if (android.os.Build.VERSION.SDK_INT >= 26) setDefaultFocusHighlightEnabled(false);
+            setOnFocusChangeListener((v, has) -> {
+                v.animate().scaleX(has ? 1.15f : 1f).scaleY(has ? 1.15f : 1f).setDuration(160).start();
+                v.invalidate();
+            });
+        }
+
+        void set(int kind) {
+            if (this.kind != kind) { this.kind = kind; invalidate(); }
+        }
+
+        @Override
+        protected void onDraw(android.graphics.Canvas c) {
+            float w = getWidth(), cx = w / 2f, cy = getHeight() / 2f, u = w * 0.13f;
+            boolean f = isFocused();
+            int sel = Ui.sel(getContext());
+            p.setStyle(android.graphics.Paint.Style.FILL);
+            if (f) {
+                p.setColor(sel);
+                c.drawCircle(cx, cy, w / 2f, p);
+            }
+            p.setColor(f ? Ui.ink(sel) : 0xF2FFFFFF);
+            path.reset();
+            if (kind == PLAY) {
+                path.moveTo(cx - u * 0.8f, cy - u * 1.3f);
+                path.lineTo(cx + u * 1.4f, cy);
+                path.lineTo(cx - u * 0.8f, cy + u * 1.3f);
+                path.close();
+                c.drawPath(path, p);
+            } else if (kind == PAUSE) {
+                float bw = u * 0.6f, bh = u * 1.25f;
+                c.drawRoundRect(new android.graphics.RectF(cx - u * 0.95f, cy - bh, cx - u * 0.95f + bw, cy + bh), bw / 3, bw / 3, p);
+                c.drawRoundRect(new android.graphics.RectF(cx + u * 0.95f - bw, cy - bh, cx + u * 0.95f, cy + bh), bw / 3, bw / 3, p);
+            } else {
+                float d = kind == NEXT ? 1 : -1;
+                for (int k = 0; k < 2; k++) {
+                    float x0 = cx + d * (k == 0 ? -u * 1.1f : 0);
+                    path.reset();
+                    path.moveTo(x0, cy - u);
+                    path.lineTo(x0 + d * u * 1.1f, cy);
+                    path.lineTo(x0, cy + u);
+                    path.close();
+                    c.drawPath(path, p);
+                }
+                float bx = cx + d * u * 1.2f;
+                c.drawRect(Math.min(bx, bx + d * u * 0.3f), cy - u, Math.max(bx, bx + d * u * 0.3f), cy + u, p);
+            }
+        }
     }
 
     private void press(int key) {
@@ -218,7 +284,7 @@ final class NowPlaying extends LinearLayout {
         if (b == null) b = m.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON);
         art.setImageBitmap(b);
         art.setVisibility(b == null ? GONE : VISIBLE);
-        playBtn.setText(st == PlaybackState.STATE_PLAYING ? "⏸" : "▶");
+        playBtn.set(st == PlaybackState.STATE_PLAYING ? Btn.PAUSE : Btn.PLAY);
         setVisibility(VISIBLE);
     }
 
