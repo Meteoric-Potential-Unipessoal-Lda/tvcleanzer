@@ -121,8 +121,6 @@ public class SettingsActivity extends Activity {
 
         LinearLayout p = new LinearLayout(this);
         p.setOrientation(LinearLayout.VERTICAL);
-        p.setClipChildren(false);
-        p.setClipToPadding(false);
         p.setPadding(Ui.dp(this, 20), Ui.dp(this, 26), Ui.dp(this, 20), Ui.dp(this, 18));
         p.setBackgroundColor(0x85080C16);
         panel = p;
@@ -146,12 +144,9 @@ public class SettingsActivity extends Activity {
         p.addView(title, tlp);
 
         ScrollView sv = new ScrollView(this);
-        sv.setClipChildren(false);
-        sv.setClipToPadding(false);
         sv.setVerticalScrollBarEnabled(false);
         list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
-        list.setClipChildren(false);
         list.setPadding(Ui.dp(this, 12), Ui.dp(this, 4), Ui.dp(this, 12), Ui.dp(this, 4));
         sv.addView(list);
         LinearLayout.LayoutParams svlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
@@ -287,7 +282,8 @@ public class SettingsActivity extends Activity {
                     prefs.setRingOff(v == 2);
                     if (v < 2) prefs.setRingAccent(v == 1);
                 });
-        addToggle(skin, T.t("Заставка при запуске"), prefs.splash(), T.t("Логотип, пока лаунчер загружается"), T.t("Выключена"),
+        pendingHint = T.t("Логотип, пока лаунчер загружается");
+        addToggle(skin, T.t("Заставка при запуске"), prefs.splash(), T.t("Включена"), T.t("Выключена"),
                 prefs::setSplash);
 
         addChoice(skin, T.t("Стекло"), new String[]{T.t("Светлое"), T.t("Прозрачное"), T.t("Тёмное"), T.t("Матовое")},
@@ -864,7 +860,7 @@ public class SettingsActivity extends Activity {
             val.setTextColor(has ? 0xFF333333 : 0x99FFFFFF);
             if (hint != null) hint.setTextColor(has ? 0xFF444444 : 0xB8FFFFFF);
             if (icon != null) icon.setColorFilter(has ? 0xFF111111 : accent);
-            v.animate().scaleX(has ? 1.03f : 1f).scaleY(has ? 1.03f : 1f).setDuration(150).start();
+            // 1.94: the chosen row no longer grows — in the panel its corners were cut off
         });
         if (action != null) {
             row.setOnClickListener(v -> {
