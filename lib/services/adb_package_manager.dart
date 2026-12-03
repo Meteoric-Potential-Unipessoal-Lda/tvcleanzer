@@ -738,7 +738,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 200;
+  static const bundledLauncherVersion = 201;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -1069,6 +1069,8 @@ class AdbPackageManager {
     // «Экран гаснет без пульта» in the launcher's own settings (0.59): the screen timeout
     if (sdk >= 23) {
       await adb.shell('appops set $launcherPkg WRITE_SETTINGS allow 2>&1');
+      // launcher 2.01: «Защищённое соединение» puts Happ on the TV without the extra permission screen
+      if (sdk >= 26) await adb.shell('appops set $launcherPkg REQUEST_INSTALL_PACKAGES allow 2>&1');
     }
     // Where Home already opens us through the HOME setting, the service must not catch keys:
     // that costs key repeat — held Volume moves one step (Haier FF Pro, Xiaomi MOEU1, and many

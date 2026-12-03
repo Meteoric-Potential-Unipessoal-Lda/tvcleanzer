@@ -669,6 +669,9 @@ public class SettingsActivity extends Activity {
             wlp.bottomMargin = Ui.dp(this, 10);
             list.addView(warn, wlp);
         }
+        // 2.01: the partner's connection, set up from the TV itself (QR code, phone, bot)
+        pendingHint = T.t("Зарубежные приложения работают стабильно, российские идут напрямую.");
+        addRow(skin, T.t("Защищённое соединение"), "›", () -> startActivity(new Intent(this, SecureActivity.class)));
         addRow(skin, T.t("Главный экран"), isDefaultHome() ? T.t("Этот лаунчер") : T.t("Выбрать этот лаунчер"),
                 () -> openSettings(Settings.ACTION_HOME_SETTINGS));
         addRow(skin, T.t("Настройки телевизора"), T.t("Открыть"), () -> openSettings(Settings.ACTION_SETTINGS));
