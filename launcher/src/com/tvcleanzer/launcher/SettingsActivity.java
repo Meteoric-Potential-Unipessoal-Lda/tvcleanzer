@@ -55,6 +55,7 @@ public class SettingsActivity extends Activity {
     private String pendingHint;   // a line under the name of the next row
     private int pendingIcon;      // a drawable at the left of the next row
     private int[] pendingDot;     // 2.03: a colour dot at the left of the next row: {fill, ring}
+    private int pendingRadio = -1; // 2.04: a radio mark at the left of the next row: 1 chosen, 0 not
 
     @Override
     protected void onStart() {
@@ -887,6 +888,13 @@ public class SettingsActivity extends Activity {
             row.addView(icon, ilp);
         }
         pendingIcon = 0;
+        final Radio radio = pendingRadio < 0 ? null : new Radio(this, pendingRadio == 1, skin.accent);
+        pendingRadio = -1;
+        if (radio != null) {
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(Ui.dp(this, 22), Ui.dp(this, 22));
+            rlp.rightMargin = Ui.dp(this, 14);
+            row.addView(radio, rlp);
+        }
         if (pendingDot != null) {
             android.graphics.drawable.GradientDrawable dot = new android.graphics.drawable.GradientDrawable();
             dot.setShape(android.graphics.drawable.GradientDrawable.OVAL);
@@ -938,6 +946,7 @@ public class SettingsActivity extends Activity {
             n.setTextColor(has ? 0xFF111111 : 0xFFFFFFFF);
             val.setTextColor(has ? 0xFF333333 : 0x99FFFFFF);
             if (hint != null) hint.setTextColor(has ? 0xFF444444 : 0xB8FFFFFF);
+            if (radio != null) { radio.focused = has; radio.invalidate(); }
             if (icon != null) icon.setColorFilter(has ? 0xFF111111 : accent);
             // 1.94: the chosen row no longer grows — in the panel its corners were cut off.
             // 2.00: its words do, a little, inside it (Alexander: «чтобы когда наводили, увеличивался»)
@@ -1015,6 +1024,37 @@ public class SettingsActivity extends Activity {
             sw.focused = has;
             sw.invalidate();
         });
+    }
+
+    /** 2.04: the chosen value's mark: a ring with a dot, in the theme's colour. */
+    private static final class Radio extends View {
+        final boolean on;
+        final int accent;
+        boolean focused;
+        private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+
+        Radio(android.content.Context c, boolean on, int accent) {
+            super(c);
+            this.on = on;
+            this.accent = accent;
+        }
+
+        @Override
+        protected void onDraw(android.graphics.Canvas c) {
+            float w = getWidth(), r = w / 2f, sw = Ui.dp(getContext(), 2.5f);
+            int r8 = (accent >> 16) & 0xFF, g8 = (accent >> 8) & 0xFF, b8 = accent & 0xFF;
+            boolean light = (r8 * 299 + g8 * 587 + b8 * 114) / 1000 > 170;
+            // on the white picked row a light theme colour would vanish: a darker one there
+            int col = focused && light ? 0xFF333333 : on || focused ? accent : 0x99FFFFFF;
+            p.setStyle(android.graphics.Paint.Style.STROKE);
+            p.setStrokeWidth(sw);
+            p.setColor(col);
+            c.drawCircle(r, r, r - sw, p);
+            if (on) {
+                p.setStyle(android.graphics.Paint.Style.FILL);
+                c.drawCircle(r, r, r * 0.45f, p);
+            }
+        }
     }
 
     private static final class Switch extends View {
@@ -1106,7 +1146,9 @@ public class SettingsActivity extends Activity {
         for (int i = 0; i < labels.length; i++) {
             final int which = i;
             if (pickDots != null && i < pickDots.length) pendingDot = pickDots[i];
-            addRow(skin, labels[i], i == pickCur ? "✓" : "", () -> {
+            // 2.04: a round mark in the theme's colour on the left, not a tick (Alexander)
+            pendingRadio = i == pickCur ? 1 : 0;
+            addRow(skin, labels[i], "", () -> {
                 pickLabels = null;
                 focusIndex = pickReturn;
                 turn = -1;
