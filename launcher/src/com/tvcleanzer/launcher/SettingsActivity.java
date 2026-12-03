@@ -521,6 +521,15 @@ public class SettingsActivity extends Activity {
             addRow(skin, T.t("Значок VPN открывает"), Vpn.chosenName(this), () -> Vpn.choose(this, this::build));
         }
         addToggle(skin, T.t("Кнопка питания вверху"), prefs.powerIcon(), T.t("Показывать"), T.t("Скрыто"), prefs::setPowerIcon);
+        // 2.20: size and place of the round icons up top (UMID wanted them as before)
+        if (prefs.barStyle() == Prefs.BAR_ICONS) {
+            addChoice(skin, T.t("Размер значков вверху"), new String[]{T.t("Обычные"), T.t("Крупные")},
+                    prefs.topBig() ? 1 : 0, i -> prefs.setTopBig(i == 1));
+        }
+        if (prefs.barStyle() != Prefs.BAR_MINI) {
+            addChoice(skin, T.t("Место значков"), new String[]{T.t("Над часами"), T.t("Рядом с часами")},
+                    prefs.topLevel() ? 1 : 0, i -> prefs.setTopLevel(i == 1));
+        }
         // 1.67: a remote that never tells its charge (IR, most boxes' remotes): said so, not silence
         // (BlatikShin: «функция включается, но ничего не происходит»)
         boolean noLevel = prefs.btBattery() && Bt.battery(this) < 0;

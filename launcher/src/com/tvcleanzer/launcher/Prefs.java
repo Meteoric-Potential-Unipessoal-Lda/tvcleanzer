@@ -148,6 +148,11 @@ final class Prefs {
     void setWeatherFx(boolean v) { sp.edit().putBoolean("weatherFx", v).apply(); }
     /** 1.42: a power button in the top corner (a chat wish: switch off / restart from home). */
     boolean powerIcon()      { return sp.getBoolean("powerIcon", false); }
+    /** 2.20: «Значки» up top as they were before 2.02 — 46 dp, and beside the clock instead of a row above it (UMID). */
+    boolean topBig()         { return sp.getBoolean("topBig", false); }
+    void setTopBig(boolean v) { sp.edit().putBoolean("topBig", v).apply(); }
+    boolean topLevel()       { return sp.getBoolean("topLevel", false); }
+    void setTopLevel(boolean v) { sp.edit().putBoolean("topLevel", v).apply(); }
     void setPowerIcon(boolean v) { sp.edit().putBoolean("powerIcon", v).apply(); }
     /** 1.41: the city's name beside the weather (a chat wish: the weather without it). */
     boolean showCity()       { return sp.getBoolean("showCity", true); }

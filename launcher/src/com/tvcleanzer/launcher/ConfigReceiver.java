@@ -88,6 +88,8 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("btBattery")) p.setBtBattery(intent.getBooleanExtra("btBattery", false));
         if (intent.hasExtra("nowPlaying")) p.setNowPlaying(intent.getBooleanExtra("nowPlaying", false));
         if (intent.hasExtra("weatherFx")) p.setWeatherFx(intent.getBooleanExtra("weatherFx", false));
+        if (intent.hasExtra("topBig")) p.setTopBig(intent.getBooleanExtra("topBig", false));
+        if (intent.hasExtra("topLevel")) p.setTopLevel(intent.getBooleanExtra("topLevel", false));
         if (intent.hasExtra("powerIcon")) p.setPowerIcon(intent.getBooleanExtra("powerIcon", false));
         if (intent.hasExtra("showCity")) p.setShowCity(intent.getBooleanExtra("showCity", true));
         if (intent.hasExtra("tiles")) p.setTileSize(intent.getIntExtra("tiles", Prefs.TILES_NORMAL));

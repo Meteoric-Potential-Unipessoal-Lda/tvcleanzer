@@ -1198,5 +1198,9 @@
 "Collecting the log…",
 "Error log",
 "Close",
-"The remote doesn't report its charge over Bluetooth — it can't be shown."
+"The remote doesn't report its charge over Bluetooth — it can't be shown.",
+"Top icon size",
+"Icon position",
+"Above the clock",
+"Beside the clock"
 ]

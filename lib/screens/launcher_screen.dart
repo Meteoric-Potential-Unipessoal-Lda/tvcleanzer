@@ -866,6 +866,13 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           // a saved «Надписи» counts as «Значки»
           _pills(tr('Значки вверху'), [tr('Текст'), tr('Значки'), tr('Мини в углу')], look.barStyle,
               (v) => _setLook(look.copyWith(barStyle: v)), need: 68),
+        // launcher 2.20: as before 2.02 — larger round icons, on the clock's line (UMID)
+        if (!look.cleanBar && look.barStyle == 1)
+          _pills(tr('Размер значков вверху'), [tr('Обычные'), tr('Крупные')], look.topBig ? 1 : 0,
+              (v) => _setLook(look.copyWith(topBig: v == 1)), need: 220),
+        if (!look.cleanBar && look.barStyle != 2)
+          _pills(tr('Место значков'), [tr('Над часами'), tr('Рядом с часами')], look.topLevel ? 1 : 0,
+              (v) => _setLook(look.copyWith(topLevel: v == 1)), need: 220),
         if (!look.cleanBar)
           _sw(tr('Bluetooth на главном экране'),
               tr('Включён ли и что подключено; нажатие — включить, выключить или открыть настройки'), look.btPill,

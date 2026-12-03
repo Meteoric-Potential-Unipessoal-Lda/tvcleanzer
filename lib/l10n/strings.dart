@@ -1202,6 +1202,10 @@ const Map<String, Map<String, String>> translations = {
     'Журнал ошибок': 'Error log',
     'Закрыть': 'Close',
     'Пульт не сообщает заряд по Bluetooth — показать его не получится.': 'The remote doesn\'t report its charge over Bluetooth — it can\'t be shown.',
+    'Размер значков вверху': 'Top icon size',
+    'Место значков': 'Icon position',
+    'Над часами': 'Above the clock',
+    'Рядом с часами': 'Beside the clock',
   },
   'uk': {
     'Полночь': 'Північ',

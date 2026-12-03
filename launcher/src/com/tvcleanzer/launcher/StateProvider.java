@@ -49,6 +49,8 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"dateBold", p.dateBold() ? 1 : 0});
             c.addRow(new Object[]{"showCity", p.showCity() ? 1 : 0});
             c.addRow(new Object[]{"powerIcon", p.powerIcon() ? 1 : 0});
+            c.addRow(new Object[]{"topBig", p.topBig() ? 1 : 0});
+            c.addRow(new Object[]{"topLevel", p.topLevel() ? 1 : 0});
             c.addRow(new Object[]{"btBattery", p.btBattery() ? 1 : 0});
             c.addRow(new Object[]{"dockButtons", p.dockButtons() ? 1 : 0});
             c.addRow(new Object[]{"nowPlaying", p.nowPlaying() ? 1 : 0});

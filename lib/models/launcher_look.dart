@@ -120,6 +120,9 @@ class LauncherLook {
   final int prayerBg;
   final int prayerSize;
   final int prayerShift;
+  /// launcher 2.20: round icons up top 46 dp, and on the clock's line instead of above it.
+  final bool topBig;
+  final bool topLevel;
 
   const LauncherLook({
     this.anim = 0,
@@ -181,6 +184,8 @@ class LauncherLook {
     this.prayerBg = 3,
     this.prayerSize = 1,
     this.prayerShift = 0,
+    this.topBig = false,
+    this.topLevel = false,
   });
 
   LauncherLook copyWith({int? anim, bool? ringAccent, int? tiles, int? wallDim, int? panelDim, int? themeBg, int? themeAccent, int? themeSel,
@@ -188,7 +193,7 @@ class LauncherLook {
           int? clockSize, int? clockFont, String? weatherCity, double? lat, double? lon, bool? appsBelow, int? icons, bool? heroTitle, bool? memPill, bool? cleanBar, int? skinAuto, int? ambientSec,
           bool? greeting, int? barClock, bool? oneLine, int? iconShape, bool? btPill,
           int? barStyle, int? favAlign, bool? clockGlass, int? shelf, bool? noLabels, bool? ringOff, bool? ringGlow, bool? ringDot, bool? memLabel, bool? showClock, bool? dateBold, bool? showCity, bool? powerIcon, bool? btBattery, bool? nowPlaying, bool? weatherFx, bool? dockButtons,
-          bool? prayerOn, int? prayerMethod, bool? prayerHanafi, bool? prayerSunrise, int? prayerSound, int? prayerBells, int? prayerFix, int? prayerBg, int? prayerSize, int? prayerShift}) =>
+          bool? prayerOn, int? prayerMethod, bool? prayerHanafi, bool? prayerSunrise, int? prayerSound, int? prayerBells, int? prayerFix, int? prayerBg, int? prayerSize, int? prayerShift, bool? topBig, bool? topLevel}) =>
       LauncherLook(
         anim: anim ?? this.anim,
         ringAccent: ringAccent ?? this.ringAccent,
@@ -249,6 +254,8 @@ class LauncherLook {
         prayerBg: prayerBg ?? this.prayerBg,
         prayerSize: prayerSize ?? this.prayerSize,
         prayerShift: prayerShift ?? this.prayerShift,
+        topBig: topBig ?? this.topBig,
+        topLevel: topLevel ?? this.topLevel,
       );
 
   /// Extras for `am broadcast … com.tvcleanzer.launcher.APPLY`.
@@ -257,7 +264,7 @@ class LauncherLook {
       '--ei inputs $inputs --ei favCols $favCols --ei style $style --ei clockPos $clockPos --ei clockSize $clockSize '
       '--ei clockFont $clockFont --ez appsBelow $appsBelow --ei icons $icons --ez heroTitle $heroTitle --ez memPill $memPill --ez cleanBar $cleanBar --ei skinAuto $skinAuto --ei ambientSec $ambientSec --ez greeting $greeting --ei barClock $barClock --ez oneLine $oneLine --ei iconShape $iconShape --ez btPill $btPill --ei barStyle $barStyle --ei favAlign $favAlign --ez clockGlass $clockGlass --ei shelf $shelf --ez noLabels $noLabels --ez ringOff $ringOff --ez ringGlow $ringGlow --ez ringDot $ringDot --ez memLabel $memLabel --ez showClock $showClock --ez dateBold $dateBold --ez showCity $showCity --ez powerIcon $powerIcon --ez btBattery $btBattery --ez nowPlaying $nowPlaying --ez weatherFx $weatherFx --ez dockButtons $dockButtons '
       '--ez prayerOn $prayerOn --ei prayerMethod $prayerMethod --ez prayerHanafi $prayerHanafi --ez prayerSunrise $prayerSunrise '
-      '--ei prayerSound $prayerSound --ei prayerBells $prayerBells --ei prayerFix $prayerFix --ei prayerBg $prayerBg --ei prayerSize $prayerSize --ei prayerShift $prayerShift --es weatherCity ${_q(weatherCity)}'
+      '--ei prayerSound $prayerSound --ei prayerBells $prayerBells --ei prayerFix $prayerFix --ei prayerBg $prayerBg --ei prayerSize $prayerSize --ei prayerShift $prayerShift --ez topBig $topBig --ez topLevel $topLevel --es weatherCity ${_q(weatherCity)}'
       '${weatherCity.isEmpty ? '' : ' --ef lat ${lat.toStringAsFixed(4)} --ef lon ${lon.toStringAsFixed(4)}'}';
 
   /// 1.3.236: only what changed since [old]. Sending everything put the phone's stale values
@@ -319,6 +326,8 @@ class LauncherLook {
         'prayerBg': prayerBg,
         'prayerSize': prayerSize,
         'prayerShift': prayerShift,
+        'topBig': topBig,
+        'topLevel': topLevel,
       };
 
   static int _i(Object? v, int def, int lo, int hi) =>
@@ -387,5 +396,7 @@ class LauncherLook {
         prayerBg: _i(m['prayerBg'], 3, 0, 5),
         prayerSize: _i(m['prayerSize'], 1, 0, 4),
         prayerShift: _i(m['prayerShift'], 0, -6, 6),
+        topBig: _b(m['topBig'], false),
+        topLevel: _b(m['topLevel'], false),
       );
 }

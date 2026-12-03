@@ -2322,7 +2322,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             memIcon = mem;
             mem.hook = has -> label.setVisibility(prefs.memLabel() && (has || freeing) ? View.VISIBLE : View.GONE);
             mem.setOnClickListener(v -> freeMemory());
-            int is = Ui.dp(this, 38);
+            int is = Ui.dp(this, prefs.topBig() ? 46 : 38);
             LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(is, is);
             mp.rightMargin = Ui.dp(this, 14);
             iconRow.addView(mem, mp);
@@ -2341,7 +2341,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         btIcon = null;
         int bts = prefs.btPill() && !prefs.cleanBar() ? Bt.state(this) : Bt.NONE;
         if (bts != Bt.NONE) {
-            int is = Ui.dp(this, 38);
+            int is = Ui.dp(this, prefs.topBig() ? 46 : 38);
             final boolean icons = prefs.barStyle() == Prefs.BAR_ICONS;
             LinearLayout.LayoutParams bp = icons ? new LinearLayout.LayoutParams(is, is) : pillLp();
             bp.rightMargin = Ui.dp(this, 14);
@@ -2373,7 +2373,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // (МракоБес, MiTV-MZTU1: «при нажатии на значок впн открывает настройки вай фай»)
             net.setOnClickListener(v -> netClick());
             net.setOnLongClickListener(v -> { if (netState()[3] != 1) return false; Vpn.choose(this, null); return true; });
-            int is = Ui.dp(this, 38);
+            int is = Ui.dp(this, prefs.topBig() ? 46 : 38);
             iconRow.addView(net, new LinearLayout.LayoutParams(is, is));
             TopIcon tv = new TopIcon(this, TopIcon.TV, 0);
             tv.setBackground(glass(tv, Ui.dp(this, 19))); // 2.01: the home's «Стекло» (Alexander)
@@ -2412,7 +2412,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             TopIcon pw = new TopIcon(this, TopIcon.POWER, 0);
             pw.setBackground(glass(pw, Ui.dp(this, 19))); // 2.01: the home's «Стекло» (Alexander)
             pw.setOnClickListener(v -> powerMenu());
-            int is = Ui.dp(this, 38);
+            int is = Ui.dp(this, prefs.topBig() ? 46 : 38);
             LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(is, is);
             wp.leftMargin = Ui.dp(this, 14);
             iconRow.addView(pw, wp);
@@ -2421,7 +2421,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (prefs.cleanBar() || prefs.gearTop()) {
             GearButton gear = new GearButton(this, skin.accent);
             gear.setBackground(glass(gear, Ui.dp(this, 19))); // 2.16: the home's «Стекло» (a tester)
-            int gs = Ui.dp(this, 38);
+            int gs = Ui.dp(this, prefs.topBig() ? 46 : 38);
             LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(gs, gs);
             gp.leftMargin = Ui.dp(this, 14);
             wireGear(gear);
@@ -2431,6 +2431,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // and the weather under them: a weather line across the whole width no longer pushes them
         // off the screen, whatever its size (Alexander: «у кого-то 43 дюйма, у кого-то 85»)
         if (iconRow.getChildCount() == 0) return bar;
+        // 2.20: «Рядом с часами» — the icons on the clock's line, as before 2.00 (UMID: «стали выше»)
+        if (prefs.topLevel()) {
+            LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rl.gravity = Gravity.TOP;
+            rl.leftMargin = Ui.dp(this, 16);
+            bar.addView(iconRow, rl);
+            return bar;
+        }
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setClipChildren(false);
