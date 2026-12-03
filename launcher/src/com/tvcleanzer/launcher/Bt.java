@@ -85,21 +85,32 @@ final class Bt {
             Method isConnected = BluetoothDevice.class.getMethod("isConnected");
             Method level = BluetoothDevice.class.getMethod("getBatteryLevel");
             int input = -1, any = -1;
+            StringBuilder seen = new StringBuilder();
             for (BluetoothDevice d : a.getBondedDevices()) {
                 try {
                     if (!Boolean.TRUE.equals(isConnected.invoke(d))) continue;
                     int l = (Integer) level.invoke(d);
-                    if (l < 0 || l > 100) continue;
                     BluetoothClass bc = d.getBluetoothClass();
                     boolean in = bc != null && bc.getMajorDeviceClass() == BluetoothClass.Device.Major.PERIPHERAL;
+                    seen.append(in ? "remote " : "other ").append(l).append("% ");
+                    if (l < 0 || l > 100) continue;
                     if (in) input = input < 0 ? l : Math.min(input, l);
                     any = any < 0 ? l : Math.min(any, l);
                 } catch (Throwable ignored) {}
             }
-            int got = input >= 0 ? input : any;
             // 1.52: Android 8.1–12 knows only headsets' charge (a Xiaomi MSSP1: the TV's settings
             // said «Батарея 85%», we nothing) — the remote's own battery service then
-            return got >= 0 ? got : legacyBattery(c); // 1.54: any version (Roman: none on a newer TV)
+            // 2.04: a remote's own figure before any other device's: headphones or a phone at 99 %
+            // stood for the remote (Роман, Haier FF Pro: the TV said 63 %, we 99 %)
+            int legacy = input >= 0 ? -1 : legacyBattery(c);
+            int got = input >= 0 ? input : legacy >= 0 ? legacy : any;
+            String line = "bluetooth " + (seen.length() == 0 ? "none" : seen.toString().trim())
+                    + "; legacy " + legacy + "; shown " + got;
+            if (!line.equals(lastBt)) {
+                lastBt = line;
+                HomeKeyService.log("bt battery: " + line);
+            }
+            return got;
         } catch (Throwable t) {
             return -1;
         }
@@ -132,11 +143,12 @@ final class Bt {
             }
             return low;
         } catch (Throwable t) {
+            HomeKeyService.log("bt battery: input devices failed: " + t);
             return -1;
         }
     }
 
-    private static volatile String lastSeen;
+    private static volatile String lastSeen, lastBt;
 
     /** «Пульт · 80%» for each connected device that tells its charge (the Bluetooth menu). */
     @SuppressWarnings("MissingPermission")
