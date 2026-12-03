@@ -44,6 +44,7 @@ public class SettingsActivity extends Activity {
     private boolean peek, peekClose;
     private View panel;
     private String pendingHint;   // a line under the name of the next row
+    private int pendingIcon;      // a drawable at the left of the next row
 
     @Override
     protected void onStart() {
@@ -160,6 +161,7 @@ public class SettingsActivity extends Activity {
     private void addSection(Skin skin, final String id) {
         final int index = list.getChildCount();
         pendingHint = sectionSummary(id);
+        pendingIcon = getResources().getIdentifier("set_" + id, "drawable", getPackageName());
         View row = addRow(skin, sectionName(id), "›", null);
         row.setOnClickListener(v -> {
             sectionFocus = index;
@@ -793,6 +795,17 @@ public class SettingsActivity extends Activity {
         row.setClickable(true);
         float radius = Ui.dp(this, 14);
         row.setBackground(Ui.round(0x14FFFFFF, radius));
+        // 1.94: the section's sign (res/drawable/set_<id>.xml, white lines tinted here)
+        final android.widget.ImageView icon = pendingIcon == 0 ? null : new android.widget.ImageView(this);
+        final int accent = skin.accent;
+        if (icon != null) {
+            icon.setImageResource(pendingIcon);
+            icon.setColorFilter(accent);
+            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(Ui.dp(this, 26), Ui.dp(this, 26));
+            ilp.rightMargin = Ui.dp(this, 14);
+            row.addView(icon, ilp);
+        }
+        pendingIcon = 0;
 
         TextView n = Ui.text(this, 17, 0xFFFFFFFF, "sans-serif-medium");
         n.setText(name);
@@ -826,6 +839,7 @@ public class SettingsActivity extends Activity {
             n.setTextColor(has ? 0xFF111111 : 0xFFFFFFFF);
             val.setTextColor(has ? 0xFF333333 : 0x99FFFFFF);
             if (hint != null) hint.setTextColor(has ? 0xFF444444 : 0xB8FFFFFF);
+            if (icon != null) icon.setColorFilter(has ? 0xFF111111 : accent);
             v.animate().scaleX(has ? 1.03f : 1f).scaleY(has ? 1.03f : 1f).setDuration(150).start();
         });
         if (action != null) {
