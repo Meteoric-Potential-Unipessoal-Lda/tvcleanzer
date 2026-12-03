@@ -411,7 +411,7 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
     if (ok) await _load();
   }
 
-  /// 1.3.216: the partner VPN (Telegram / GitHub builds only), see [VpnScreen].
+  /// 1.3.216: the partner's «Защищённое соединение», see [VpnScreen].
   Widget _vpnCard() => InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const VpnScreen())),
@@ -423,14 +423,14 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
             border: Border.all(color: AppColors.cardBd),
           ),
           child: Row(children: [
-            const Icon(Icons.vpn_lock_rounded, color: AppColors.accent),
+            const Icon(Icons.shield_outlined, color: AppColors.accent),
             const Gap(14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(tr('VPN для телевизора'),
+                Text(tr('Защищённое соединение'),
                     style: GoogleFonts.syne(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.fg)),
                 const Gap(4),
-                Text(tr('LokaVPN: поставим Happ и добавим подписку сами. Партнёрский сервис, есть пробный период.'),
+                Text(tr('Зарубежные приложения на телевизоре работают стабильно. Поставим и настроим сами. Партнёрский сервис.'),
                     style: const TextStyle(fontSize: 13, height: 1.4, color: AppColors.fgMid)),
               ]),
             ),

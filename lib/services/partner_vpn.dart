@@ -10,7 +10,7 @@ import 'support.dart';
 /// owner confirms a 4-digit code in LokaVPN's Telegram bot, and the subscription comes back as
 /// a link that TVCleanzer hands to Happ on the TV over ADB.
 ///
-/// Telegram / GitHub builds only: the stores are not shown a partner's paid service.
+/// In every build; what the stores' builds leave out is in [showPrices].
 /// The poll token, the confirmation code and the subscription link never go to [AppLog].
 class PartnerVpn {
   PartnerVpn._();
@@ -18,7 +18,12 @@ class PartnerVpn {
   static const ref = 'ppnmx6rdeq';
   static const client = 'tvcleanzer';
 
-  static bool get supported => !Support.storeBuild;
+  /// Every build since the owner's decision of 03.12.2026 (first written for the Telegram one).
+  static bool get supported => true;
+
+  /// Prices and the trial are shown outside the stores only: there the screen sets the TV up
+  /// and sells nothing — the terms are the partner's, in the partner's bot.
+  static bool get showPrices => !Support.storeBuild;
 
   static List<String> _mirrors = const [
     'https://lk-proxy-v4-nhl6mjns2a-ew.a.run.app/api/partner-tv',

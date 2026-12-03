@@ -17,7 +17,9 @@ import '../theme/app_theme.dart';
 
 enum _Stage { loading, offer, code, delivering, done, failed }
 
-/// «VPN для телевизора»: LokaVPN through its partner API (see [PartnerVpn]).
+/// «Защищённое соединение» — the partner's service through its API (see [PartnerVpn]). The
+/// screen is in every build; no text on it says «VPN» or names the partner, and the store builds
+/// show no prices or trial (the owner's decision, 03.12.2026).
 /// Offer → a 4-digit code confirmed in the Telegram bot → Happ installed on the TV and the
 /// subscription handed to it → (if that did not show up) the 5-character code from the TV.
 class VpnScreen extends ConsumerStatefulWidget {
@@ -71,15 +73,15 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
     if (e is PartnerVpnException) {
       switch (e.kind) {
         case PartnerVpnError.network:
-          return tr('Нет связи с сервисом VPN. Проверьте интернет на телефоне и попробуйте ещё раз.');
+          return tr('Нет связи с сервисом. Проверьте интернет на телефоне и попробуйте ещё раз.');
         case PartnerVpnError.busy:
-          return tr('Сервис VPN сейчас занят. Попробуйте через минуту.');
+          return tr('Сервис сейчас занят. Попробуйте через минуту.');
         case PartnerVpnError.off:
-          return tr('Подключение VPN временно недоступно.');
+          return tr('Подключение временно недоступно.');
         case PartnerVpnError.download:
           return tr('Не удалось скачать Happ. Проверьте интернет на телефоне и попробуйте ещё раз.');
         case PartnerVpnError.server:
-          return tr('Сервис VPN ответил ошибкой. Попробуйте позже.');
+          return tr('Сервис ответил ошибкой. Попробуйте позже.');
       }
     }
     if (e is AdbException) return e.message;
@@ -128,7 +130,7 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
       if (p.status == 'ready') {
         if (p.deepLink.isEmpty) {
           AppLog.error('vpn poll', 'ready without a usable link');
-          setState(() { _stage = _Stage.failed; _error = tr('Сервис VPN ответил ошибкой. Попробуйте позже.'); });
+          setState(() { _stage = _Stage.failed; _error = tr('Сервис ответил ошибкой. Попробуйте позже.'); });
           return;
         }
         _periodEnd = p.periodEnd;
@@ -181,7 +183,7 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
         pkg = await _api.installedOf(tv, [cfg.packageId, ...cfg.legacyPackageIds]) ?? cfg.packageId;
       }
       _pkg = pkg;
-      if (mounted) setState(() => _step = tr('Передаём подписку на телевизор…'));
+      if (mounted) setState(() => _step = tr('Настраиваем Happ на телевизоре…'));
       await _api.viewLinkIn(tv, pkg, deepLink);
       if (mounted) setState(() => _stage = _Stage.done);
     } catch (e) {
@@ -219,19 +221,19 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
       switch (await PartnerVpn.sendTvCode(s.pollToken, _tvCode.text)) {
         case VpnCodeResult.sent:
           ok = true;
-          msg = tr('Отправлено. Подписка должна появиться в Happ на телевизоре. Ничего не появилось — обновите код на экране ТВ и введите новый.');
+          msg = tr('Отправлено. Профиль должен появиться в Happ на телевизоре. Ничего не появилось — обновите код на экране ТВ и введите новый.');
         case VpnCodeResult.badFormat:
           msg = tr('Код состоит из 5 букв и цифр, как на экране телевизора.');
         case VpnCodeResult.rejected:
           msg = tr('Happ не принял код: он устарел или введён с ошибкой. Обновите код на экране ТВ и введите новый.');
         case VpnCodeResult.notReady:
-          msg = tr('Подписка ещё не готова. Завершите подключение в Telegram-боте и попробуйте снова.');
+          msg = tr('Профиль ещё не готов. Завершите подключение в Telegram-боте и попробуйте снова.');
         case VpnCodeResult.expired:
           msg = tr('Время сессии вышло. Начните подключение заново.');
         case VpnCodeResult.limit:
           msg = tr('Попытки закончились. Начните подключение заново.');
         case VpnCodeResult.later:
-          msg = tr('Сервис VPN сейчас занят. Попробуйте через минуту.');
+          msg = tr('Сервис сейчас занят. Попробуйте через минуту.');
       }
     } catch (e) {
       msg = _plain(e);
@@ -245,7 +247,7 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
   Widget build(BuildContext context) {
     final tv = ref.watch(currentTvProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(tr('VPN для телевизора'))),
+      appBar: AppBar(title: Text(tr('Защищённое соединение'))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
@@ -309,17 +311,17 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
     final cfg = _cfg!;
     return [
       _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('LokaVPN', style: Theme.of(context).textTheme.titleLarge),
+        Text(tr('Защищённое соединение для телевизора'), style: Theme.of(context).textTheme.titleLarge),
         const Gap(6),
-        Text(tr('TVCleanzer поставит на телевизор приложение Happ и сам добавит в него подписку. На телевизоре ничего вводить не нужно.'),
+        Text(tr('Зарубежные приложения на телевизоре работают стабильно, российские идут напрямую. TVCleanzer поставит на телевизор приложение Happ и сам его настроит: на телевизоре ничего вводить не нужно.'),
             style: const TextStyle(fontSize: 15, height: 1.35)),
-        if (cfg.trialDays > 0) ...[
+        if (PartnerVpn.showPrices && cfg.trialDays > 0) ...[
           const Gap(12),
           Text(tr('{0} дней бесплатно, до {1} устройств', [cfg.trialDays, cfg.trialDevices]),
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.accent)),
         ],
       ])),
-      if (cfg.plans.isNotEmpty) ...[
+      if (PartnerVpn.showPrices && cfg.plans.isNotEmpty) ...[
         const Gap(12),
         _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(tr('Потом, если понравится'), style: const TextStyle(color: AppColors.fgMid, fontSize: 13)),
@@ -342,11 +344,11 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
       FilledButton(
         onPressed: _start,
         style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-        child: Text(tr('Подключить VPN')),
+        child: Text(tr('Подключить')),
       ),
       const Gap(12),
       Text(
-          tr('LokaVPN — партнёрский сервис, не часть TVCleanzer: оплата и поддержка на его стороне, в его Telegram-боте. Телевизор: {0}.',
+          tr('Это партнёрский сервис, не часть TVCleanzer: условия и поддержка на его стороне, в его Telegram-боте. Телевизор: {0}.',
               [tv.shortName]),
           style: const TextStyle(color: AppColors.fgMid, fontSize: 12.5, height: 1.35)),
     ];
@@ -387,7 +389,7 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
         Flexible(
           child: Text(
               _confirmed
-                  ? tr('Код подтверждён. Активируйте пробный период или подписку в боте…')
+                  ? tr('Код подтверждён. Завершите подключение в боте…')
                   : tr('Ждём подтверждения в боте…'),
               style: const TextStyle(fontSize: 14)),
         ),
@@ -408,15 +410,15 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
               color: failed ? AppColors.warn : AppColors.ok),
           const Gap(10),
           Expanded(
-            child: Text(failed ? tr('Подписка готова, но на телевизор не дошла') : tr('Подписка отправлена на телевизор'),
+            child: Text(failed ? tr('Профиль готов, но на телевизор не дошёл') : tr('Профиль отправлен на телевизор'),
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           ),
         ]),
         const Gap(8),
         Text(
             failed
-                ? '${_error!}\n${tr('Введите ниже код с экрана Happ на телевизоре — подписка придёт по нему.')}'
-                : tr('Откройте Happ на телевизоре: в нём должна появиться подписка LokaVPN. Если Happ спросит разрешение на VPN — согласитесь.'),
+                ? '${_error!}\n${tr('Введите ниже код с экрана Happ на телевизоре — профиль придёт по нему.')}'
+                : tr('Откройте Happ на телевизоре: в нём должен появиться новый профиль. Если Happ спросит разрешение на подключение — согласитесь.'),
             style: const TextStyle(fontSize: 14.5, height: 1.35)),
         if (until != null) ...[
           const Gap(8),
@@ -429,7 +431,7 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
         _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(tr('Умная маршрутизация'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
           const Gap(4),
-          Text(tr('Российские сервисы идут напрямую, остальное через VPN.'),
+          Text(tr('Российские сервисы идут напрямую, зарубежные через защищённое соединение.'),
               style: const TextStyle(fontSize: 13.5, color: AppColors.fgMid)),
           const Gap(10),
           OutlinedButton(
@@ -443,7 +445,7 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
       _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(tr('Не добавилось? Введите код с экрана ТВ'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
         const Gap(4),
-        Text(tr('В Happ на телевизоре: «+» → «Поделиться с ТВ» → «Поделиться через Веб». Если подписок ещё нет, этот экран откроется сам. Сайт открывать не нужно — введите 5 символов сюда.'),
+        Text(tr('В Happ на телевизоре: «+» → «Поделиться с ТВ» → «Поделиться через Веб». Если профилей ещё нет, этот экран откроется сам. Сайт открывать не нужно — введите 5 символов сюда.'),
             style: const TextStyle(fontSize: 13.5, height: 1.35, color: AppColors.fgMid)),
         const Gap(10),
         Row(children: [
