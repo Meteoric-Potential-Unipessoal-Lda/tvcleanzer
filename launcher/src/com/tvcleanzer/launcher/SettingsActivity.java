@@ -54,6 +54,7 @@ public class SettingsActivity extends Activity {
     private View panel;
     private String pendingHint;   // a line under the name of the next row
     private int pendingIcon;      // a drawable at the left of the next row
+    private int[] pendingDot;     // 2.03: a colour dot at the left of the next row: {fill, ring}
 
     @Override
     protected void onStart() {
@@ -306,7 +307,15 @@ public class SettingsActivity extends Activity {
             skinNames[i] = Skin.ALL[i].name;
             if (Skin.ALL[i].id.equals(skin.id)) skinIdx = i;
         }
-        addChoice(skin, T.t("Тема"), skinNames, skinIdx, i -> prefs.setSkin(Skin.ALL[i]));
+        // 2.03: each theme with its colour in the list (Alexander: «в темах бы сделать цвет»)
+        final int[][] skinDots = new int[Skin.ALL.length][];
+        for (int i = 0; i < Skin.ALL.length; i++) skinDots[i] = new int[]{Skin.ALL[i].bgBottom, Skin.ALL[i].accent};
+        final String themeName = T.t("Тема");
+        final int themeCur = skinIdx;
+        addRow(skin, themeName, skinNames[skinIdx], () -> {
+            openPicker(themeName, skinNames, themeCur, i -> prefs.setSkin(Skin.ALL[i]));
+            pickDots = skinDots;
+        });
         addChoice(skin, T.t("Вид главного экрана"), new String[]{T.t("Плитки"), T.t("Часы и док"), T.t("Витрина")},
                 prefs.style(), prefs::setStyle);
         addChoice(skin, T.t("Автосмена темы"), new String[]{T.t("Нет"), T.t("Каждый час"), T.t("Каждый день")},
@@ -878,6 +887,18 @@ public class SettingsActivity extends Activity {
             row.addView(icon, ilp);
         }
         pendingIcon = 0;
+        if (pendingDot != null) {
+            android.graphics.drawable.GradientDrawable dot = new android.graphics.drawable.GradientDrawable();
+            dot.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            dot.setColor(pendingDot[1]);
+            dot.setStroke(Ui.dp(this, 3), pendingDot[0] | 0xFF000000);
+            View dv = new View(this);
+            dv.setBackground(dot);
+            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(Ui.dp(this, 22), Ui.dp(this, 22));
+            dlp.rightMargin = Ui.dp(this, 14);
+            row.addView(dv, dlp);
+            pendingDot = null;
+        }
 
         TextView n = Ui.text(this, 16, 0xFFFFFFFF, "sans-serif-medium");
         n.setText(name);
@@ -1029,7 +1050,10 @@ public class SettingsActivity extends Activity {
     private int pickCur, pickReturn;
     private Pick pickDo;
 
+    private int[][] pickDots; // 2.03: a colour dot per value (themes), or null
+
     private void openPicker(String title, String[] labels, int cur, Pick pick) {
+        pickDots = null;
         pickTitle = title;
         pickLabels = labels;
         pickCur = Math.max(0, Math.min(cur, labels.length - 1));
@@ -1081,6 +1105,7 @@ public class SettingsActivity extends Activity {
         final Pick pick = pickDo;
         for (int i = 0; i < labels.length; i++) {
             final int which = i;
+            if (pickDots != null && i < pickDots.length) pendingDot = pickDots[i];
             addRow(skin, labels[i], i == pickCur ? "✓" : "", () -> {
                 pickLabels = null;
                 focusIndex = pickReturn;
