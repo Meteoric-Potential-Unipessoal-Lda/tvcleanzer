@@ -115,7 +115,7 @@ class LauncherLook {
   final int prayerSound;
   final int prayerBells;
   final int prayerFix;
-  /// 0 glass, 1 dark, 2 almost black, 3 the theme's colour (launcher 2.10).
+  /// 0 glass, 1 dark, 2 almost black, 3 the theme's colour (launcher 2.11).
   final int prayerBg;
 
   const LauncherLook({

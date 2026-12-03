@@ -641,7 +641,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             (v) => _setLook(look.copyWith(prayerHanafi: v == 1))),
         _sw(tr('Показывать восход'), null, look.prayerSunrise, (v) => _setLook(look.copyWith(prayerSunrise: v))),
         _pills(tr('Фон виджета'), [tr('Стекло'), tr('Тёмный'), tr('Почти чёрный'), tr('Цвет темы')], look.prayerBg,
-            (v) => _setLook(look.copyWith(prayerBg: v)), hint: tr('Если текст плохо видно на фото — сделайте фон темнее.'), need: 210),
+            (v) => _setLook(look.copyWith(prayerBg: v)), hint: tr('Если текст плохо видно на фото — сделайте фон темнее.'), need: 211),
         _pills(tr('Звук в начале намаза'), soundL, look.prayerSound, (v) => _setLook(look.copyWith(prayerSound: v)),
             hint: tr('Звук играет, только когда телевизор включён.')),
         Padding(
