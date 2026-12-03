@@ -162,19 +162,12 @@ public class SettingsActivity extends Activity {
             }
         }
 
-        TextView crumb = Ui.text(this, 12, 0xB8FFFFFF, "sans-serif-medium");
-        crumb.setLetterSpacing(0.12f);
-        crumb.setText((section == null ? T.t("Лаунчер") : T.t("Настройки")).toUpperCase(java.util.Locale.getDefault()));
+        // 1.98: no small «ЛАУНЧЕР / НАСТРОЙКИ» line above the title (a tester: cleaner without it)
         TextView title = Ui.text(this, 26, 0xFFFFFFFF, "sans-serif-medium");
         title.setText(section == null ? T.t("Настройки") : sectionName(section));
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        tlp.topMargin = Ui.dp(this, 3);
         tlp.leftMargin = Ui.dp(this, 12);
-        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        clp.leftMargin = Ui.dp(this, 12);
-        p.addView(crumb, clp);
         p.addView(title, tlp);
 
         ScrollView sv = new ScrollView(this);
