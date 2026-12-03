@@ -31,7 +31,27 @@ public class SettingsActivity extends Activity {
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.HORIZONTAL);
         setContentView(root);
+        // 1.94: where the TV can blur what is behind a window (Android 12+, and switched on by its
+        // maker), the window is the panel itself and the home screen is blurred under it;
+        // everywhere else the panel is see-through only
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            try {
+                if (getWindowManager().isCrossWindowBlurEnabled()) {
+                    int w = getResources().getDisplayMetrics().widthPixels;
+                    getWindow().setLayout(Math.round(w * 0.44f), ViewGroup.LayoutParams.MATCH_PARENT);
+                    getWindow().setGravity(Gravity.END);
+                    blur = true;
+                }
+            } catch (Throwable ignored) {}
+        }
         build();
+    }
+
+    private boolean blur;
+
+    private void blurRadius(int dp) {
+        if (!blur || android.os.Build.VERSION.SDK_INT < 31) return;
+        try { getWindow().setBackgroundBlurRadius(Ui.dp(this, dp)); } catch (Throwable ignored) {}
     }
 
     /** 1.94: a panel on the right over the live home screen (the home redraws under it as the
@@ -74,6 +94,7 @@ public class SettingsActivity extends Activity {
         peekClose = false;
         if (on) {
             if (panel != null) panel.setVisibility(View.INVISIBLE);
+            blurRadius(0);
             Toast.makeText(this, T.t("Любая кнопка пульта вернёт настройки"), Toast.LENGTH_SHORT).show();
         } else {
             build();
@@ -95,7 +116,8 @@ public class SettingsActivity extends Activity {
         root.removeAllViews();
         root.setBackground(null);
         root.setPadding(0, 0, 0, 0);
-        root.addView(new View(this), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.56f));
+        if (!blur) root.addView(new View(this), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.56f));
+        blurRadius(16);
 
         LinearLayout p = new LinearLayout(this);
         p.setOrientation(LinearLayout.VERTICAL);
@@ -104,7 +126,9 @@ public class SettingsActivity extends Activity {
         p.setPadding(Ui.dp(this, 20), Ui.dp(this, 26), Ui.dp(this, 20), Ui.dp(this, 18));
         p.setBackgroundColor(0x85080C16);
         panel = p;
-        root.addView(p, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.44f));
+        root.addView(p, blur
+                ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                : new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.44f));
 
         TextView crumb = Ui.text(this, 12, 0xB8FFFFFF, "sans-serif-medium");
         crumb.setLetterSpacing(0.12f);
