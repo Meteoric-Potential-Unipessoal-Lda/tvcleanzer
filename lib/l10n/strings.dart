@@ -1197,6 +1197,7 @@ const Map<String, Map<String, String>> translations = {
     'Выше или ниже, под свой телевизор. • — у часов.': 'Higher or lower to suit your TV. • — beside the clock.',
     'Служба уже работает': 'The service is already on',
     'На этом телевизоре службу включает телефон: TVCleanzer ставит её вместе с лаунчером': 'On this TV the phone turns the service on: TVCleanzer sets it up with the launcher',
+    'Город берётся из погоды. ОК — перейти к «Погода».': 'The city comes from the weather. OK — go to “Weather”.',
   },
   'uk': {
     'Полночь': 'Північ',

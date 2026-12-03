@@ -56,6 +56,7 @@ public class SettingsActivity extends Activity {
     private int pendingIcon;      // a drawable at the left of the next row
     private int[] pendingDot;     // 2.03: a colour dot at the left of the next row: {fill, ring}
     private boolean pendingDotOn;
+    private boolean focusWeather; // 2.13: «Город» on the prayer page lands on «Погода»
     private int pendingRadio = -1; // 2.04: a radio mark at the left of the next row: 1 chosen, 0 not
 
     @Override
@@ -482,6 +483,7 @@ public class SettingsActivity extends Activity {
                     ? T.f("{0}: нет связи ({1})", prefs.weatherCity(), prefs.weatherError())
                     : now != null ? now : T.f("{0}: загружается…", prefs.weatherCity());
         }
+        if (focusWeather) { focusWeather = false; focusIndex = list.getChildCount(); }
         addRow(skin, T.t("Погода"), w, this::weatherCity);
         addToggle(skin, T.t("Приветствие"), prefs.greeting(), T.t("Показывать"), T.t("Скрыто"), prefs::setGreeting);
         addChoice(skin, T.t("Часы вверху"), new String[]{T.t("Крупные"), T.t("Средние"), T.t("Мелкие")},
@@ -710,8 +712,15 @@ public class SettingsActivity extends Activity {
     private void rowsPrayer(Skin skin) {
         addToggle(skin, T.t("Показывать на главном экране"), prefs.prayerOn(), T.t("Включено"), T.t("Выключено"),
                 prefs::setPrayerOn);
-        pendingHint = T.t("Тот же город, что у погоды.");
-        addRow(skin, T.t("Город"), prefs.hasWeather() ? prefs.weatherCity() : T.t("Не задан"), this::weatherCity);
+        // 2.13: no weather dialog over the prayer page (Andrey: «погоду настраиваешь — намаз вылазит»):
+        // the city is the weather's, OK goes to «Погода» in «Верхняя строка»
+        pendingHint = T.t("Город берётся из погоды. ОК — перейти к «Погода».");
+        addRow(skin, T.t("Город"), prefs.hasWeather() ? prefs.weatherCity() : T.t("Не задан"), () -> {
+            focusWeather = true;
+            focusIndex = 0;
+            section = "top";
+            turn = 1;
+        });
         pendingHint = T.t("Как считает ваша мечеть. Сравните первые дни с её расписанием.");
         addChoice(skin, T.t("Способ расчёта"), Prayer.methodNames(), prefs.prayerMethod(), prefs::setPrayerMethod);
         addChoice(skin, T.t("Время Асра"), new String[]{T.t("Обычное"), T.t("Ханафитское")},
