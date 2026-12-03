@@ -35,6 +35,18 @@ final class Prefs {
     /** System font families for the clock: thin, light, regular, condensed, bold. */
     static final String[] CLOCK_FONTS = {"sans-serif-thin", "sans-serif-light", "sans-serif",
             "sans-serif-condensed", "sans-serif-medium"};
+    /** 2.14: real weights where the TV can (Android 9+): some TVs have no «sans-serif-thin» or
+     *  «-medium» file and every choice looked the same (a tester: «шрифт не меняется»). */
+    static android.graphics.Typeface clockFace(int i) {
+        if (i == 3) return android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.NORMAL);
+        if (android.os.Build.VERSION.SDK_INT >= 28) {
+            int[] w = {100, 300, 400, 0, 800};
+            return android.graphics.Typeface.create(android.graphics.Typeface.create("sans-serif",
+                    android.graphics.Typeface.NORMAL), w[i], false);
+        }
+        if (i == 4) return android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD);
+        return android.graphics.Typeface.create(CLOCK_FONTS[i], android.graphics.Typeface.NORMAL);
+    }
     static final String[] CLOCK_FONT_NAMES = {T.t("Тонкий"), T.t("Лёгкий"), T.t("Обычный"), T.t("Узкий"), T.t("Жирный")};
 
     /** Where the HDMI/tuner row goes: above favourites, under all apps, or nowhere. */

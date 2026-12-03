@@ -679,8 +679,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         clock.setSingleLine(true);
         clock.setLetterSpacing(-0.02f);
         clock.setShadowLayer(Ui.dp(this, 12), 0, Ui.dp(this, 2), 0x66000000);
-        clock.setTypeface(android.graphics.Typeface.create(Prefs.CLOCK_FONTS[prefs.clockFont()],
-                android.graphics.Typeface.NORMAL));
+        clock.setTypeface(Prefs.clockFace(prefs.clockFont()));
         return clock;
     }
 
@@ -719,8 +718,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         float size = c.getTextSize();
         p.setTextSize(size);
         float w = p.measureText("88:88");
-        android.graphics.Paint.FontMetrics fm = p.getFontMetrics();
-        float h = fm.descent - fm.ascent;
+        // 2.14: the digits' own height, not the font's line (ascent…descent is ~1.7× taller): with
+        // the line «Крупнее» and «Огромные» were both cut to the same size (a tester)
+        android.graphics.Rect b = new android.graphics.Rect();
+        p.getTextBounds("88:88", 0, 5, b);
+        float h = b.height() * 1.2f;
         float k = Math.min(1f, Math.min(maxW / Math.max(1f, w), maxH / Math.max(1f, h)));
         if (k < 1f) c.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size * k * 0.97f);
     }
@@ -747,7 +749,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         big.setShadowLayer(0, 0, 0, 0);
         big.setLetterSpacing(0f);
         big.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
-        fitClock(big, Math.round(screenW * 0.12f), Ui.dp(this, 28));
+        fitClock(big, Math.round(screenW * 0.12f), Ui.dp(this, 20)); // 2.14: digits' height now
         liftGlyphs(big);
         row.addView(big, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -844,7 +846,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         prayerAnchor = big; // 2.11: the prayer column stands level with the big clock
         big.setSingleLine(true);
         big.setGravity(textGravity);
-        fitClock(big, screenW - 2 * padH, Math.round(screenH * 0.34f));
+        // 2.14: room left for the prayer column at the right, so a huge clock does not run under it
+        int clockW = screenW - 2 * padH;
+        if (prefs.prayerOn()) {
+            int col = Math.round(Math.min(screenW * 0.24f, Ui.dp(this, 300)) * new float[]{0.8f, 1f, 1.2f, 1.4f, 1.6f}[prefs.prayerSize()])
+                    + Ui.dp(this, 24);
+            clockW -= center ? 2 * col : col;
+        }
+        fitClock(big, Math.max(screenW / 3, clockW), Math.round(screenH * 0.34f));
         mid.addView(big, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         weatherView = Ui.text(this, 26, 0xD9FFFFFF, "sans-serif-medium"); // 1.67: 26 sp (was 20)

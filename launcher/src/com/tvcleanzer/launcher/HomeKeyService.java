@@ -70,7 +70,8 @@ public class HomeKeyService extends AccessibilityService {
             int flag = android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
             Prefs p = new Prefs(this);
             keyMap = p.keyMap();
-            boolean want = !keyMap.isEmpty() || learn != null || volumeFiltered(this, p);
+            // 2.14: while the prayer plate is up — Back must reach us to close it (a tester: «назад не действует»)
+            boolean want = !keyMap.isEmpty() || learn != null || volumeFiltered(this, p) || prayerView != null;
             int nf = want ? info.flags | flag : info.flags & ~flag;
 
             if (nf != info.flags) {
@@ -917,6 +918,7 @@ public class HomeKeyService extends AccessibilityService {
             lp.y = Ui.dp(this, 28);
             wm.addView(box, lp);
             prayerView = box;
+            updateKeyFilter();
         } catch (Throwable t) {
             log("prayer: plate failed " + t);
         }
@@ -932,6 +934,7 @@ public class HomeKeyService extends AccessibilityService {
         if (prayerView != null) {
             try { ((android.view.WindowManager) getSystemService(WINDOW_SERVICE)).removeView(prayerView); } catch (Throwable ignored) {}
             prayerView = null;
+            updateKeyFilter();
         }
     }
 

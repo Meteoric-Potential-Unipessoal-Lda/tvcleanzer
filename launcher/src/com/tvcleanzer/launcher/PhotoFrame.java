@@ -194,7 +194,7 @@ final class PhotoFrame {
         clock.setIncludeFontPadding(false);
         clock.setSingleLine(true);
         clock.setShadowLayer(16, 0, 2, 0x99000000);
-        clock.setTypeface(Typeface.create(Prefs.CLOCK_FONTS[prefs.clockFont()], Typeface.NORMAL));
+        clock.setTypeface(Prefs.clockFace(prefs.clockFont()));
         info.addView(clock);
         TextClock date = new TextClock(ctx);
         date.setFormat12Hour("EEEE, d MMMM");
