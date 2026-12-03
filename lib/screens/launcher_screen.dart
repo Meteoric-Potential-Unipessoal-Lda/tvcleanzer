@@ -638,8 +638,8 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         if (!look.cleanBar && look.style != 1)
           // 1.3.192: «Надписи» gone — the words ran off the screen on smaller TVs (Alexander, Sergey);
           // a saved «Надписи» counts as «Значки»
-          _pills(tr('Значки вверху'), [tr('Значки'), tr('Мини в углу')], look.barStyle == 0 ? 0 : look.barStyle - 1,
-              (v) => _setLook(look.copyWith(barStyle: v + 1)), need: 68),
+          _pills(tr('Значки вверху'), [tr('Текст'), tr('Значки'), tr('Мини в углу')], look.barStyle,
+              (v) => _setLook(look.copyWith(barStyle: v)), need: 68),
         if (!look.cleanBar)
           _sw(tr('Bluetooth на главном экране'),
               tr('Включён ли и что подключено; нажатие — включить, выключить или открыть настройки'), look.btPill,

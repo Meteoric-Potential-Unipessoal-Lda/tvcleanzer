@@ -283,7 +283,8 @@ final class Prefs {
      *  status bar (0.68, the default for everyone — owners asked for it «срочно»). */
     /** 1.71: «Надписи» gone — the words ran off the screen on smaller TVs (Alexander, Sergey):
      *  a saved «Надписи» shows the round icons. */
-    int barStyle()           { int v = clamp(sp.getInt("barStyle", BAR_MINI), 0, 2); return v == BAR_WORDS ? BAR_ICONS : v; }
+    // 1.97: «Текст» is back as a choice (a tester: «оставь мини значки и текст»)
+    int barStyle()           { return clamp(sp.getInt("barStyle", BAR_MINI), 0, 2); }
     void setBarStyle(int v)  { sp.edit().putInt("barStyle", clamp(v, 0, 2)).apply(); }
     static final int FAV_FULL = 0, FAV_START = 1, FAV_CENTER = 2;
     /** «Рамка избранного» (one row of favourites, tiles home): as wide as its tiles on the left

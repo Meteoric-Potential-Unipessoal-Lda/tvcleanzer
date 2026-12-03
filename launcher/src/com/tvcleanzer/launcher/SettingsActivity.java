@@ -449,8 +449,8 @@ public class SettingsActivity extends Activity {
         // «Часы» has no top bar, only the corner (0.98, an owner: «нажимаю — ничего не меняется»)
         if (!prefs.cleanBar() && prefs.style() != Prefs.STYLE_CLOCK) {
             // 1.71: «Надписи» gone (they ran off the screen on smaller TVs)
-            addChoice(skin, T.t("Верхняя панель"), new String[]{T.t("Значки"), T.t("Мини в углу")},
-                    prefs.barStyle() - 1, i -> prefs.setBarStyle(i + 1));
+            addChoice(skin, T.t("Верхняя панель"), new String[]{T.t("Текст"), T.t("Значки"), T.t("Мини в углу")},
+                    prefs.barStyle(), prefs::setBarStyle);
         }
         addToggle(skin, T.t("Память на главном экране"), prefs.memPill(), T.t("Показывать"), T.t("Скрыто"), prefs::setMemPill);
         if (prefs.memPill() && !prefs.cleanBar() && (prefs.barStyle() != Prefs.BAR_WORDS || prefs.style() == Prefs.STYLE_CLOCK)) {

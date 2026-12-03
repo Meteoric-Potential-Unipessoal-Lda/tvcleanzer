@@ -276,5 +276,6 @@
 "Закрывает фоновые приложения, когда вы выходите домой. Для телевизоров с малой памятью.": "Closes background apps when you go home. For TVs with little memory.",
 "Остаются только выбранные приложения, выход по PIN. Это не настоящая блокировка.": "Only the chosen apps stay, exit by PIN. This is not a real lock.",
 "Насколько виден главный экран под этими настройками.": "How much of the home screen shows under these settings.",
-"Прозрачность панели настроек": "Settings panel transparency"
+"Прозрачность панели настроек": "Settings panel transparency",
+"Текст": "Text"
 }
