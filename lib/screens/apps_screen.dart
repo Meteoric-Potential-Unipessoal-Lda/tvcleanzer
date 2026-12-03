@@ -12,11 +12,13 @@ import '../models/tv_device.dart';
 import '../services/adb_client.dart';
 import '../services/adb_package_manager.dart';
 import '../services/app_log.dart';
+import '../services/partner_vpn.dart';
 import '../state/current_tv.dart';
 import '../theme/app_theme.dart';
 
 import '../l10n/l10n.dart';
 import '../widgets/tv_switcher.dart';
+import 'vpn_screen.dart';
 
 /// Apps on the TV: install an APK from the phone (Yandex TV, Sber and other
 /// firmwares without Google Play), open any app on the TV, uninstall apps
@@ -347,6 +349,7 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
                   _installCard(),
                   const Gap(14),
                   _sendCard(),
+                  if (PartnerVpn.supported) ...[const Gap(14), _vpnCard()],
                   const Gap(20),
                   Text(tr('НА ТЕЛЕВИЗОРЕ'),
                       style: const TextStyle(
@@ -407,6 +410,34 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
         : tr('Не получилось включить Google Play: прошивка не даёт. Подробности — в отчёте «?».'));
     if (ok) await _load();
   }
+
+  /// 1.3.216: the partner VPN (Telegram / GitHub builds only), see [VpnScreen].
+  Widget _vpnCard() => InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const VpnScreen())),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.bgCard,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.cardBd),
+          ),
+          child: Row(children: [
+            const Icon(Icons.vpn_lock_rounded, color: AppColors.accent),
+            const Gap(14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(tr('VPN для телевизора'),
+                    style: GoogleFonts.syne(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.fg)),
+                const Gap(4),
+                Text(tr('LokaVPN: поставим Happ и добавим подписку сами. Партнёрский сервис, есть пробный период.'),
+                    style: const TextStyle(fontSize: 13, height: 1.4, color: AppColors.fgMid)),
+              ]),
+            ),
+            const Icon(Icons.chevron_right_rounded, color: AppColors.fgMuted),
+          ]),
+        ),
+      );
 
   Widget _playCard() => Container(
         padding: const EdgeInsets.all(16),

@@ -2817,6 +2817,42 @@ class AdbPackageManager {
     return apks;
   }
 
+  /// Which of [pkgs] is installed on the TV (the first one found), or null.
+  Future<String?> installedOf(TvDevice device, List<String> pkgs) async {
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    try {
+      await adb.connect();
+      for (final p in pkgs) {
+        if (!_pkgName.hasMatch(p)) continue;
+        if ((await adb.shell('pm path $p 2>/dev/null')).contains('package:')) return p;
+      }
+      return null;
+    } finally {
+      adb.close();
+    }
+  }
+
+  /// Hands [link] to [pkg] on the TV as «open this» (1.3.216, the partner VPN: Happ takes its
+  /// subscription and its routing profile this way). The link is a secret — it is never logged,
+  /// and an error carries the TV's answer only. [link] must not contain a single quote.
+  Future<void> viewLinkIn(TvDevice device, String pkg, String link) async {
+    if (!_pkgName.hasMatch(pkg) || link.contains("'")) throw AdbException('bad link');
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    String out;
+    try {
+      await adb.connect();
+      out = await adb.shell("am start -a android.intent.action.VIEW -d '$link' $pkg 2>&1",
+          timeout: const Duration(seconds: 25));
+    } on AdbException catch (e) {
+      // the message of a timed-out command quotes the command, link and all
+      throw AdbException(e.message.contains('am start') ? 'TV did not answer in time' : e.message);
+    } finally {
+      adb.close();
+    }
+    final bad = RegExp(r'^(Error|Exception|java\.)[^\n]*', multiLine: true).firstMatch(out)?.group(0);
+    if (bad != null) throw AdbException(bad.replaceAll(link, '…'));
+  }
+
   /// Install an APK (or an .apks/.xapk bundle) from the phone on the TV.
   /// Returns the installed package name when the TV reports it, else ''.
   Future<String> installApk(TvDevice device, String fileName, Uint8List data,
