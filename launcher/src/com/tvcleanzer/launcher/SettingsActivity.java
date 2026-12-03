@@ -145,8 +145,9 @@ public class SettingsActivity extends Activity {
         LinearLayout p = new LinearLayout(this);
         p.setOrientation(LinearLayout.VERTICAL);
         // 2.00: lower, clear of the home screen's top line seen through the panel (Alexander)
-        // 2.08: the title right at the top (Alexander, 231: «надо текст выше», the photo: a wide gap above it)
-        p.setPadding(Ui.dp(this, 20), Ui.dp(this, 14), Ui.dp(this, 20), Ui.dp(this, 18));
+        // 2.09: a roomy title band — air above and below, the title larger than anything else
+        // (Alexander's video: «увеличить и текст сделать посередине, больше, чем всё остальное»)
+        p.setPadding(Ui.dp(this, 20), Ui.dp(this, 30), Ui.dp(this, 20), Ui.dp(this, 18));
         // 1.96: the owner sets how see-through the panel is (here or in the phone app)
         // 1.97: said in per cent of transparency, 90 … 10 (a tester: «лучше в процентах»)
         // 2.06: in the theme's own background colour, darker (Alexander: the theme changes everything)
@@ -166,7 +167,7 @@ public class SettingsActivity extends Activity {
         }
 
         // 1.98: no small «ЛАУНЧЕР / НАСТРОЙКИ» line above the title (a tester: cleaner without it)
-        TextView title = Ui.text(this, 26, 0xFFFFFFFF, "sans-serif-medium");
+        TextView title = Ui.text(this, 32, 0xFFFFFFFF, "sans-serif-medium");
         title.setText(pickLabels != null || multiNames != null ? pickTitle : section == null ? T.t("Настройки") : sectionName(section));
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -180,7 +181,7 @@ public class SettingsActivity extends Activity {
         list.setPadding(Ui.dp(this, 12), Ui.dp(this, 4), Ui.dp(this, 12), Ui.dp(this, 4));
         sv.addView(list);
         LinearLayout.LayoutParams svlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
-        svlp.topMargin = Ui.dp(this, 12);
+        svlp.topMargin = Ui.dp(this, 24);
         p.addView(sv, svlp);
 
         if (multiNames != null) {
@@ -993,8 +994,7 @@ public class SettingsActivity extends Activity {
             Dot dv = new Dot(this, pendingDot[1], pendingDot[0], pendingDotOn);
             int ds = Ui.dp(this, pendingDotOn ? 26 : 22);
             LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(ds, ds);
-            dlp.rightMargin = Ui.dp(this, pendingDotOn ? 12 : 14);
-            dlp.leftMargin = pendingDotOn ? -Ui.dp(this, 2) : 0;
+            dlp.rightMargin = Ui.dp(this, pendingDotOn ? 10 : 14);
             row.addView(dv, dlp);
             pendingDot = null;
             pendingDotOn = false;
