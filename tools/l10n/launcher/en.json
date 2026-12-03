@@ -284,5 +284,7 @@
 "Телевизор спросит, можно ли показывать его 1 секунду: нажмите «Разрешить». Через секунду его перестанут видеть чужие телефоны и колонки.": "The TV will ask to be visible for 1 second: press Allow. After that, other phones and speakers stop seeing it.",
 "Разрешите доступ к устройствам рядом и нажмите ещё раз": "Allow access to nearby devices and press again",
 "Если чужой телефон или колонка всё время просит подключиться с кодом. Ваш пульт останется подключён.": "When someone else's phone or speaker keeps asking to pair with a code. Your remote stays connected.",
-"ОК — выбрать · Назад — не менять": "OK picks · Back keeps it as it was"
+"ОК — выбрать · Назад — не менять": "OK picks · Back keeps it as it was",
+"ОК — выбрать · Назад — к разделам": "OK picks · Back returns to sections",
+"Заставка — в настройках телевизора: обычно «Экран» или «Система» → «Заставка»": "The screensaver is in the TV's settings, usually Display or System → Screensaver"
 }

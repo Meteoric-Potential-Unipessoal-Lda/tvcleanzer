@@ -31,19 +31,8 @@ public class SettingsActivity extends Activity {
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.HORIZONTAL);
         setContentView(root);
-        // 1.94: where the TV can blur what is behind a window (Android 12+, and switched on by its
-        // maker), the window is the panel itself and the home screen is blurred under it;
-        // everywhere else the panel is see-through only
-        if (android.os.Build.VERSION.SDK_INT >= 31) {
-            try {
-                if (getWindowManager().isCrossWindowBlurEnabled()) {
-                    int w = getResources().getDisplayMetrics().widthPixels;
-                    getWindow().setLayout(Math.round(w * 0.44f), ViewGroup.LayoutParams.MATCH_PARENT);
-                    getWindow().setGravity(Gravity.END);
-                    blur = true;
-                }
-            } catch (Throwable ignored) {}
-        }
+        // 2.00: no blur behind (1.94–1.99). On a TV where it was on, the home screen beside the
+        // panel went black (a tester's video); the see-through panel works everywhere
         build();
     }
 
@@ -151,7 +140,8 @@ public class SettingsActivity extends Activity {
 
         LinearLayout p = new LinearLayout(this);
         p.setOrientation(LinearLayout.VERTICAL);
-        p.setPadding(Ui.dp(this, 20), Ui.dp(this, 26), Ui.dp(this, 20), Ui.dp(this, 18));
+        // 2.00: lower, clear of the home screen's top line seen through the panel (Alexander)
+        p.setPadding(Ui.dp(this, 20), Ui.dp(this, 64), Ui.dp(this, 20), Ui.dp(this, 18));
         // 1.96: the owner sets how see-through the panel is (here or in the phone app)
         // 1.97: said in per cent of transparency, 90 … 10 (a tester: «лучше в процентах»)
         p.setBackgroundColor((new int[]{0x1A, 0x4D, 0x80, 0xB3, 0xE6}[prefs.panelDim()] << 24) | 0x080C16);
@@ -214,7 +204,7 @@ public class SettingsActivity extends Activity {
         foot.setText(section == null
                 ? T.t("ОК — открыть раздел · ◀ — показать экран целиком · Назад — закрыть")
                 : pickLabels != null ? T.t("ОК — выбрать · Назад — не менять")
-                : T.t("ОК и ◀ ▶ меняют значение · Назад — к разделам"));
+                : T.t("ОК — выбрать · Назад — к разделам"));
         LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         flp.topMargin = Ui.dp(this, 10);
@@ -648,7 +638,7 @@ public class SettingsActivity extends Activity {
                         Toast.LENGTH_LONG).show();
             }
         });
-        addRow(skin, T.t("Заставка ТВ"), T.t("Открыть"), () -> openSettings(Settings.ACTION_DREAM_SETTINGS));
+        addRow(skin, T.t("Заставка ТВ"), T.t("Открыть"), this::openDream);
     }
 
     private void rowsMem(Skin skin) {
@@ -885,12 +875,12 @@ public class SettingsActivity extends Activity {
         }
         pendingIcon = 0;
 
-        TextView n = Ui.text(this, 17, 0xFFFFFFFF, "sans-serif-medium");
+        TextView n = Ui.text(this, 16, 0xFFFFFFFF, "sans-serif-medium");
         n.setText(name);
         n.setSingleLine(false);
         n.setMaxLines(2);
         // 1.94: a line of explanation under the name (set in pendingHint just before the row)
-        final TextView hint = pendingHint == null ? null : Ui.text(this, 13, 0xB8FFFFFF, "sans-serif");
+        final TextView hint = pendingHint == null ? null : Ui.text(this, 12, 0xB8FFFFFF, "sans-serif");
         LinearLayout names = new LinearLayout(this);
         names.setOrientation(LinearLayout.VERTICAL);
         names.addView(n);
@@ -902,7 +892,7 @@ public class SettingsActivity extends Activity {
             names.addView(hint);
         }
         pendingHint = null;
-        TextView val = Ui.text(this, 15, 0x99FFFFFF, "sans-serif");
+        TextView val = Ui.text(this, 14, 0x99FFFFFF, "sans-serif");
         val.setText(value);
         // a long value no longer squeezes the name into «Заставка…» (seen on an owner's video)
         val.setSingleLine(true);
@@ -918,7 +908,14 @@ public class SettingsActivity extends Activity {
             val.setTextColor(has ? 0xFF333333 : 0x99FFFFFF);
             if (hint != null) hint.setTextColor(has ? 0xFF444444 : 0xB8FFFFFF);
             if (icon != null) icon.setColorFilter(has ? 0xFF111111 : accent);
-            // 1.94: the chosen row no longer grows — in the panel its corners were cut off
+            // 1.94: the chosen row no longer grows — in the panel its corners were cut off.
+            // 2.00: its words do, a little, inside it (Alexander: «чтобы когда наводили, увеличивался»)
+            float g = has ? 1.08f : 1f;
+            names.setPivotX(0);
+            names.setPivotY(names.getHeight() / 2f);
+            val.setPivotX(val.getWidth());
+            val.setPivotY(val.getHeight() / 2f);
+            for (View t : new View[]{names, val}) t.animate().scaleX(g).scaleY(g).setDuration(150).start();
         });
         if (action != null) {
             row.setOnClickListener(v -> {
@@ -957,17 +954,10 @@ public class SettingsActivity extends Activity {
 
     /** OK: the list of values; ◀ ▶: previous / next value right on the row. */
     private void addChoice(Skin skin, String name, String[] labels, int cur, Pick pick) {
+        // 2.00: OK opens the list of values in the panel, two values too; no ‹ › and no ◀ ▶
+        // (Alexander: «чтобы менюшка выезжала, и ты выбирал, без этих значков»)
         final int c = Math.max(0, Math.min(cur, labels.length - 1));
-        View row = addRow(skin, name, "‹ " + labels[c] + " ›", () -> choose(name, labels, c, pick));
-        row.setOnKeyListener((v, code, e) -> {
-            if (e.getAction() != KeyEvent.ACTION_DOWN) return false;
-            if (code != KeyEvent.KEYCODE_DPAD_LEFT && code != KeyEvent.KEYCODE_DPAD_RIGHT) return false;
-            focusIndex = list.indexOfChild(v);
-            int d = code == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1;
-            pick.set((c + d + labels.length) % labels.length);
-            build();
-            return true;
-        });
+        addRow(skin, name, labels[c], () -> choose(name, labels, c, pick));
     }
 
     private void addToggle(Skin skin, String name, boolean on, String onName, String offName, Flip flip) {
@@ -975,10 +965,6 @@ public class SettingsActivity extends Activity {
     }
 
     private void choose(String title, String[] labels, int cur, Pick pick) {
-        if (labels.length == 2) { // a switch: OK just flips it
-            pick.set(1 - cur);
-            return;
-        }
         openPicker(title, labels, cur, pick);
     }
 
@@ -1062,6 +1048,43 @@ public class SettingsActivity extends Activity {
         lp.topMargin = list.getChildCount() == 0 ? 0 : Ui.dp(this, 26);
         lp.leftMargin = Ui.dp(this, 8);
         list.addView(h, lp);
+    }
+
+    /** 2.00: the screensaver's screen. Some firmwares have it but not under the standard name
+     *  (Alexander: «таких настроек не существует», his TV shows «Заставка» in its settings): look
+     *  for it in the TV's settings app, else open the settings with a word where it is. */
+    private void openDream() {
+        try {
+            startActivity(new Intent(Settings.ACTION_DREAM_SETTINGS));
+            return;
+        } catch (Exception ignored) {}
+        android.content.pm.PackageManager pm = getPackageManager();
+        java.util.LinkedHashSet<String> pkgs = new java.util.LinkedHashSet<>();
+        try {
+            android.content.pm.ResolveInfo ri = pm.resolveActivity(new Intent(Settings.ACTION_SETTINGS), 0);
+            if (ri != null && ri.activityInfo != null) pkgs.add(ri.activityInfo.packageName);
+        } catch (Throwable ignored) {}
+        pkgs.add("com.android.tv.settings");
+        pkgs.add("com.android.settings");
+        for (String pkg : pkgs) {
+            try {
+                android.content.pm.PackageInfo pi = pm.getPackageInfo(pkg, android.content.pm.PackageManager.GET_ACTIVITIES);
+                if (pi.activities == null) continue;
+                for (android.content.pm.ActivityInfo a : pi.activities) {
+                    String n = a.name.toLowerCase(java.util.Locale.US);
+                    if (!a.exported || !(n.contains("daydream") || n.contains("dream") || n.contains("screensaver"))) continue;
+                    try {
+                        startActivity(new Intent().setClassName(pkg, a.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                        HomeKeyService.log("dream settings: " + pkg + "/" + a.name);
+                        return;
+                    } catch (Exception ignored) {}
+                }
+            } catch (Throwable ignored) {}
+        }
+        HomeKeyService.log("dream settings: none found");
+        Toast.makeText(this, T.t("Заставка — в настройках телевизора: обычно «Экран» или «Система» → «Заставка»"),
+                Toast.LENGTH_LONG).show();
+        openSettings(Settings.ACTION_SETTINGS);
     }
 
     /** A TV settings screen; some firmwares have no such screen. */
