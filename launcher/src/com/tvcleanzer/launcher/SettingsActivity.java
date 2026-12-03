@@ -144,7 +144,7 @@ public class SettingsActivity extends Activity {
         LinearLayout p = new LinearLayout(this);
         p.setOrientation(LinearLayout.VERTICAL);
         // 2.00: lower, clear of the home screen's top line seen through the panel (Alexander)
-        p.setPadding(Ui.dp(this, 20), Ui.dp(this, 64), Ui.dp(this, 20), Ui.dp(this, 18));
+        p.setPadding(Ui.dp(this, 20), Ui.dp(this, 40), Ui.dp(this, 20), Ui.dp(this, 18)); // 2.06: higher again (Alexander: «текст "Настройки" выше»)
         // 1.96: the owner sets how see-through the panel is (here or in the phone app)
         // 1.97: said in per cent of transparency, 90 … 10 (a tester: «лучше в процентах»)
         // 2.06: in the theme's own background colour, darker (Alexander: the theme changes everything)
