@@ -87,6 +87,13 @@ public class SettingsActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (pickLabels != null) {
+            pickLabels = null;
+            focusIndex = pickReturn;
+            turn = -1;
+            build();
+            return;
+        }
         if (section != null) {
             section = null;
             turn = -1;
@@ -164,7 +171,7 @@ public class SettingsActivity extends Activity {
 
         // 1.98: no small «ЛАУНЧЕР / НАСТРОЙКИ» line above the title (a tester: cleaner without it)
         TextView title = Ui.text(this, 26, 0xFFFFFFFF, "sans-serif-medium");
-        title.setText(section == null ? T.t("Настройки") : sectionName(section));
+        title.setText(pickLabels != null ? pickTitle : section == null ? T.t("Настройки") : sectionName(section));
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         tlp.leftMargin = Ui.dp(this, 12);
@@ -180,7 +187,9 @@ public class SettingsActivity extends Activity {
         svlp.topMargin = Ui.dp(this, 12);
         p.addView(sv, svlp);
 
-        if (section == null) {
+        if (pickLabels != null) {
+            pickRows(skin);
+        } else if (section == null) {
             for (String id : SECTIONS) addSection(skin, id);
         } else {
             rows(skin, section);
@@ -204,6 +213,7 @@ public class SettingsActivity extends Activity {
         foot.setSingleLine(false);
         foot.setText(section == null
                 ? T.t("ОК — открыть раздел · ◀ — показать экран целиком · Назад — закрыть")
+                : pickLabels != null ? T.t("ОК — выбрать · Назад — не менять")
                 : T.t("ОК и ◀ ▶ меняют значение · Назад — к разделам"));
         LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -969,15 +979,39 @@ public class SettingsActivity extends Activity {
             pick.set(1 - cur);
             return;
         }
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
-                .setTitle(title)
-                .setSingleChoiceItems(labels, cur, (d, which) -> {
-                    d.dismiss();
-                    pick.set(which);
-                    build();
-                })
-                .setNegativeButton(T.t("Отмена"), null)
-                .show();
+        openPicker(title, labels, cur, pick);
+    }
+
+    // 1.99: a list of values opens in the panel itself, in its style — the system's light dialog
+    // over the see-through panel looked foreign (a tester's video, «Тема»)
+    private String pickTitle;
+    private String[] pickLabels;
+    private int pickCur, pickReturn;
+    private Pick pickDo;
+
+    private void openPicker(String title, String[] labels, int cur, Pick pick) {
+        pickTitle = title;
+        pickLabels = labels;
+        pickCur = Math.max(0, Math.min(cur, labels.length - 1));
+        pickDo = pick;
+        pickReturn = focusIndex;
+        focusIndex = pickCur;
+        turn = 1;
+        // the row's own click rebuilds the panel next, now with the list
+    }
+
+    private void pickRows(Skin skin) {
+        final String[] labels = pickLabels;
+        final Pick pick = pickDo;
+        for (int i = 0; i < labels.length; i++) {
+            final int which = i;
+            addRow(skin, labels[i], i == pickCur ? "✓" : "", () -> {
+                pickLabels = null;
+                focusIndex = pickReturn;
+                turn = -1;
+                pick.set(which);
+            });
+        }
     }
 
     /** 1.19: a list of the hidden apps, ticked ones come back (an owner: «показать все» brought back
@@ -1123,15 +1157,7 @@ public class SettingsActivity extends Activity {
             Toast.makeText(this, T.t("Сначала добавьте приложения в избранное"), Toast.LENGTH_LONG).show();
             return;
         }
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
-                .setTitle(T.t("При включении ТВ"))
-                .setSingleChoiceItems(names.toArray(new String[0]), cur, (d, which) -> {
-                    d.dismiss();
-                    prefs.setAutostart(keys.get(which));
-                    build();
-                })
-                .setNegativeButton(T.t("Отмена"), null)
-                .show();
+        openPicker(T.t("При включении ТВ"), names.toArray(new String[0]), cur, which -> prefs.setAutostart(keys.get(which)));
     }
 
     private String nameOf(String pkg) {
