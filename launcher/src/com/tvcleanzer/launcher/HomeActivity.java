@@ -2268,11 +2268,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             corner(skin, true);
             return bar;
         }
-        final LinearLayout icons = new FitRow(this);
-        icons.setOrientation(LinearLayout.HORIZONTAL);
-        icons.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-        icons.setClipChildren(false);
-        icons.setClipToPadding(false);
+        final LinearLayout iconRow = new FitRow(this);
+        iconRow.setOrientation(LinearLayout.HORIZONTAL);
+        iconRow.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        iconRow.setClipChildren(false);
+        iconRow.setClipToPadding(false);
         if (prefs.memPill() && prefs.barStyle() == Prefs.BAR_ICONS) {
             // round icons: memory is a round icon too (0.80, an owner: no «ОЗУ …» word among the
             // circles); its numbers show beside it while selected, OK frees memory
@@ -2283,7 +2283,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             memPill = label;
             LinearLayout.LayoutParams llp = pillLp();
             llp.rightMargin = Ui.dp(this, 10);
-            icons.addView(label, llp);
+            iconRow.addView(label, llp);
             label.setGravity(Gravity.CENTER_VERTICAL);
             TopIcon mem = new TopIcon(this, TopIcon.MEM, memStatus());
             memIcon = mem;
@@ -2292,7 +2292,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             int is = Ui.dp(this, 46);
             LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(is, is);
             mp.rightMargin = Ui.dp(this, 14);
-            icons.addView(mem, mp);
+            iconRow.addView(mem, mp);
         } else if (prefs.memPill()) {
             Pill mem = new Pill(this, Memory.label(this));
             mem.rest(() -> glass(mem, Ui.dp(this, 30)));
@@ -2300,7 +2300,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             mem.setOnClickListener(v -> freeMemory());
             LinearLayout.LayoutParams mp = pillLp();
             mp.rightMargin = Ui.dp(this, 14);
-            icons.addView(mem, mp);
+            iconRow.addView(mem, mp);
         }
 
         // Bluetooth (0.63, asked in the chat): on / off / what is connected; OK switches it
@@ -2316,13 +2316,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 TopIcon bt = new TopIcon(this, bts == Bt.OFF ? TopIcon.BT_OFF : TopIcon.BT, btColour(bts));
                 btIcon = bt;
                 bt.setOnClickListener(v -> bluetoothMenu());
-                icons.addView(bt, bp);
+                iconRow.addView(bt, bp);
             } else {
                 Pill bt = new Pill(this, btLabel(bts));
                 bt.rest(() -> glass(bt, Ui.dp(this, 30)));
                 btPill = bt;
                 bt.setOnClickListener(v -> bluetoothMenu());
-                icons.addView(bt, bp);
+                iconRow.addView(bt, bp);
             }
             btShown = bts;
         }
@@ -2339,19 +2339,19 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             net.setOnClickListener(v -> netClick());
             net.setOnLongClickListener(v -> { if (netState()[3] != 1) return false; Vpn.choose(this, null); return true; });
             int is = Ui.dp(this, 46);
-            icons.addView(net, new LinearLayout.LayoutParams(is, is));
+            iconRow.addView(net, new LinearLayout.LayoutParams(is, is));
             TopIcon tv = new TopIcon(this, TopIcon.TV, 0);
             tv.setOnClickListener(v -> openSettings(Settings.ACTION_SETTINGS));
             tv.setOnLongClickListener(v -> { startActivity(new Intent(this, SettingsActivity.class)); return true; });
             LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(is, is);
             tp.leftMargin = Ui.dp(this, 14);
-            icons.addView(tv, tp);
+            iconRow.addView(tv, tp);
         } else if (!prefs.cleanBar()) {
             Pill net = new Pill(this, networkLabel());
             net.rest(() -> glass(net, Ui.dp(this, 30)));
             netPill = net;
             net.setOnClickListener(v -> netClick());
-            icons.addView(net, pillLp());
+            iconRow.addView(net, pillLp());
 
             Pill tvSettings = new Pill(this, T.t("Настройки ТВ"));
             tvSettings.rest(() -> glass(tvSettings, Ui.dp(this, 30)));
@@ -2359,7 +2359,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             tvSettings.setOnLongClickListener(v -> { startActivity(new Intent(this, SettingsActivity.class)); return true; });
             LinearLayout.LayoutParams pp = pillLp();
             pp.leftMargin = Ui.dp(this, 14);
-            icons.addView(tvSettings, pp);
+            iconRow.addView(tvSettings, pp);
         }
 
         if (prefs.powerIcon() && prefs.barStyle() == Prefs.BAR_ICONS) {
@@ -2369,7 +2369,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             int is = Ui.dp(this, 46);
             LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(is, is);
             wp.leftMargin = Ui.dp(this, 14);
-            icons.addView(pw, wp);
+            iconRow.addView(pw, wp);
         }
 
         if (prefs.cleanBar() || prefs.gearTop()) {
@@ -2378,12 +2378,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(gs, gs);
             gp.leftMargin = Ui.dp(this, 14);
             wireGear(gear);
-            icons.addView(gear, gp);
+            iconRow.addView(gear, gp);
         }
         // 2.00: the words or icons have a line of their own at the very top, the clock, the date
         // and the weather under them: a weather line across the whole width no longer pushes them
         // off the screen, whatever its size (Alexander: «у кого-то 43 дюйма, у кого-то 85»)
-        if (icons.getChildCount() == 0) return bar;
+        if (iconRow.getChildCount() == 0) return bar;
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setClipChildren(false);
@@ -2391,7 +2391,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         ilp.bottomMargin = Ui.dp(this, 6);
-        col.addView(icons, ilp);
+        col.addView(iconRow, ilp);
         col.addView(bar, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         return col;
