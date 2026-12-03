@@ -2907,6 +2907,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 box.addView(foot);
             }
         }
+        // 2.11: readable on any photo — a soft shadow under every line (a tester: «чтобы видно было хорошо текст»)
+        shadowAll(box);
         android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                 full ? Math.round(Math.min(dm.widthPixels * 0.24f, Ui.dp(this, 300))) : ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -2935,6 +2937,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
         });
         if (resumed) main.postDelayed(prayerTick, 30_000);
+    }
+
+    private void shadowAll(View v) {
+        if (v instanceof TextView) ((TextView) v).setShadowLayer(Ui.dp(this, 4), 0, Ui.dp(this, 1), 0xCC000000);
+        else if (v instanceof ViewGroup)
+            for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) shadowAll(((ViewGroup) v).getChildAt(i));
     }
 
     private void placeNowPlaying() {
