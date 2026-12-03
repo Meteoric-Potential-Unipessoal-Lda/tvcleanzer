@@ -76,8 +76,9 @@ public class SettingsActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (pickLabels != null) {
+        if (pickLabels != null || multiNames != null) {
             pickLabels = null;
+            multiNames = null;
             focusIndex = pickReturn;
             turn = -1;
             build();
@@ -161,7 +162,7 @@ public class SettingsActivity extends Activity {
 
         // 1.98: no small «ЛАУНЧЕР / НАСТРОЙКИ» line above the title (a tester: cleaner without it)
         TextView title = Ui.text(this, 26, 0xFFFFFFFF, "sans-serif-medium");
-        title.setText(pickLabels != null ? pickTitle : section == null ? T.t("Настройки") : sectionName(section));
+        title.setText(pickLabels != null || multiNames != null ? pickTitle : section == null ? T.t("Настройки") : sectionName(section));
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         tlp.leftMargin = Ui.dp(this, 12);
@@ -177,7 +178,9 @@ public class SettingsActivity extends Activity {
         svlp.topMargin = Ui.dp(this, 12);
         p.addView(sv, svlp);
 
-        if (pickLabels != null) {
+        if (multiNames != null) {
+            multiRows(skin);
+        } else if (pickLabels != null) {
             pickRows(skin);
         } else if (section == null) {
             for (String id : SECTIONS) addSection(skin, id);
@@ -203,7 +206,7 @@ public class SettingsActivity extends Activity {
         foot.setSingleLine(false);
         foot.setText(section == null
                 ? T.t("ОК — открыть раздел · ◀ — показать экран целиком · Назад — закрыть")
-                : pickLabels != null ? T.t("ОК — выбрать · Назад — не менять")
+                : pickLabels != null || multiNames != null ? T.t("ОК — выбрать · Назад — не менять")
                 : T.t("ОК — выбрать · Назад — к разделам"));
         LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -800,18 +803,16 @@ public class SettingsActivity extends Activity {
             names[i] = all.get(i).label;
             checked[i] = chosen.contains(all.get(i).pkg);
         }
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
-                .setTitle(T.t("Что можно детям"))
-                .setMultiChoiceItems(names, checked, (d, which, on) -> {
-                    if (on) chosen.add(all.get(which).pkg); else chosen.remove(all.get(which).pkg);
-                })
-                .setPositiveButton(T.t("Включить детский режим"), (d, w) -> {
+        openMulti(T.t("Что можно детям"), names, checked, new String[]{T.t("Включить детский режим")},
+                new MultiDone[]{on -> {
+                    for (int i = 0; i < on.length; i++) {
+                        if (on[i]) chosen.add(all.get(i).pkg); else chosen.remove(all.get(i).pkg);
+                    }
                     prefs.setKidsApps(chosen);
                     prefs.setKids(true);
                     finish(); // straight to the kids home screen
-                })
-                .setNegativeButton(T.t("Отмена"), null)
-                .show();
+                }});
+        build();
     }
 
     private void changePin() {
@@ -918,9 +919,9 @@ public class SettingsActivity extends Activity {
             // 2.00: its words do, a little, inside it (Alexander: «чтобы когда наводили, увеличивался»)
             // 2.02: the words get a size larger instead of being drawn larger — drawn larger they ran
             // past the row and were cut (a tester: «текст не влезает»); now the row makes room
-            n.setTextSize(has ? 17 : 16);
-            val.setTextSize(has ? 15 : 14);
-            if (hint != null) hint.setTextSize(has ? 12.5f : 12);
+            n.setTextSize(has ? 18.5f : 16); // 2.03: plainly larger (Alexander: «не увеличивается»)
+            val.setTextSize(has ? 16 : 14);
+            if (hint != null) hint.setTextSize(has ? 13 : 12);
         });
         if (action != null) {
             row.setOnClickListener(v -> {
@@ -975,8 +976,11 @@ public class SettingsActivity extends Activity {
             addChoice(skin, name, new String[]{offName, onName}, on ? 1 : 0, i -> flip.set(i == 1));
             return;
         }
-        final View row = addRow(skin, name, "", () -> flip.set(!on));
-        final Switch sw = new Switch(this, on, skin.accent);
+        attachSwitch(addRow(skin, name, "", () -> flip.set(!on)), on);
+    }
+
+    private void attachSwitch(View row, boolean on) {
+        final Switch sw = new Switch(this, on);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 24));
         lp.leftMargin = Ui.dp(this, 12);
         ((LinearLayout) row).addView(sw, lp);
@@ -990,20 +994,19 @@ public class SettingsActivity extends Activity {
 
     private static final class Switch extends View {
         final boolean on;
-        final int accent;
         boolean focused;
         private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
 
-        Switch(android.content.Context c, boolean on, int accent) {
+        Switch(android.content.Context c, boolean on) {
             super(c);
             this.on = on;
-            this.accent = accent;
         }
 
         @Override
         protected void onDraw(android.graphics.Canvas c) {
             float w = getWidth(), h = getHeight(), r = h / 2f;
-            p.setColor(on ? accent : focused ? 0x40000000 : 0x55FFFFFF);
+            // 2.03: green when on, grey when off, whatever the theme (Andrey)
+            p.setColor(on ? 0xFF34C759 : focused ? 0xFFB8BCC4 : 0x55FFFFFF);
             c.drawRoundRect(new android.graphics.RectF(0, 0, w, h), r, r, p);
             p.setColor(0xFFFFFFFF);
             float k = r - Ui.dp(getContext(), 3);
@@ -1031,6 +1034,42 @@ public class SettingsActivity extends Activity {
         focusIndex = pickCur;
         turn = 1;
         // the row's own click rebuilds the panel next, now with the list
+    }
+
+    // 2.03: lists with ticks in the panel too (hidden apps, the kids' apps) — the system's dialog
+    // looked foreign over it (Alexander: «диалоговое окно другое»)
+    interface MultiDone { void run(boolean[] on); }
+    private String[] multiNames, multiButtons;
+    private boolean[] multiOn;
+    private MultiDone[] multiDo;
+
+    private void openMulti(String title, String[] names, boolean[] on, String[] buttons, MultiDone[] actions) {
+        pickTitle = title;
+        multiNames = names;
+        multiOn = on;
+        multiButtons = buttons;
+        multiDo = actions;
+        pickReturn = focusIndex;
+        focusIndex = 0;
+        turn = 1;
+    }
+
+    private void multiRows(Skin skin) {
+        final boolean[] on = multiOn;
+        for (int i = 0; i < multiNames.length; i++) {
+            final int k = i;
+            View row = addRow(skin, multiNames[i], "", () -> on[k] = !on[k]);
+            attachSwitch(row, on[i]);
+        }
+        for (int i = 0; i < multiButtons.length; i++) {
+            final MultiDone d = multiDo[i];
+            addRow(skin, multiButtons[i], "›", () -> {
+                multiNames = null;
+                focusIndex = pickReturn;
+                turn = -1;
+                d.run(on);
+            });
+        }
     }
 
     private void pickRows(Skin skin) {
@@ -1063,26 +1102,18 @@ public class SettingsActivity extends Activity {
         java.util.Collections.sort(keys, (a, b) -> label.get(a).compareToIgnoreCase(label.get(b)));
         final String[] names = new String[keys.size()];
         for (int i = 0; i < names.length; i++) names[i] = label.get(keys.get(i));
-        final boolean[] on = new boolean[names.length];
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
-                .setTitle(T.t("Вернуть на главный экран"))
-                .setMultiChoiceItems(names, on, (d, which, checked) -> on[which] = checked)
-                .setPositiveButton(T.t("Показать выбранные"), (d, w) -> {
+        openMulti(T.t("Вернуть на главный экран"), names, new boolean[names.length],
+                new String[]{T.t("Показать выбранные"), T.t("Показать все")}, new MultiDone[]{on -> {
                     java.util.Set<String> h = prefs.hidden();
                     int n = 0;
                     for (int i = 0; i < on.length; i++) if (on[i] && h.remove(keys.get(i))) n++;
                     if (n == 0) return;
                     prefs.setHidden(h);
                     Toast.makeText(this, T.f("Вернули на главный экран: {0}", n), Toast.LENGTH_SHORT).show();
-                    build();
-                })
-                .setNeutralButton(T.t("Показать все"), (d, w) -> {
+                }, on -> {
                     prefs.setHidden(new HashSet<String>());
                     Toast.makeText(this, T.t("Все приложения снова на главном экране"), Toast.LENGTH_SHORT).show();
-                    build();
-                })
-                .setNegativeButton(T.t("Отмена"), null)
-                .show();
+                }});
     }
 
     private void addHeader(Skin skin, String text) {
