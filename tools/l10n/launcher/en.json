@@ -69,7 +69,7 @@
 "На втором экране (кнопка ▼)": "On a second screen (▼ button)",
 "Приложения на главном": "Apps on the home screen",
 "Стекло": "Glass",
-"Прозрачная": "Clear",
+"Прозрачная": "See-through",
 "Тёмная": "Dark",
 "Подложка избранного": "Favourites shelf",
 "Сетка по {0}": "Grid of {0}",
@@ -276,5 +276,10 @@
 "Служба специальных возможностей. Нужна, если телевизор возвращает свой главный экран.": "An accessibility service. Needed if the TV brings its own home screen back.",
 "Через сколько телевизор уснёт, если не трогать пульт. «Никогда» — не уснёт посреди фильма.": "How soon the TV sleeps when the remote is not touched. Never: it will not sleep mid-film.",
 "Закрывает фоновые приложения, когда вы выходите домой. Для телевизоров с малой памятью.": "Closes background apps when you go home. For TVs with little memory.",
-"Остаются только выбранные приложения, выход по PIN. Это не настоящая блокировка.": "Only the chosen apps stay, exit by PIN. This is not a real lock."
+"Остаются только выбранные приложения, выход по PIN. Это не настоящая блокировка.": "Only the chosen apps stay, exit by PIN. This is not a real lock.",
+"Панель настроек": "Settings panel",
+"Очень прозрачная": "Very see-through",
+"Средняя": "Medium",
+"Почти сплошная": "Almost solid",
+"Насколько виден главный экран под этими настройками.": "How much of the home screen shows under these settings."
 }

@@ -107,6 +107,9 @@ final class Prefs {
     int tileSize()           { return clamp(sp.getInt(TILES, TILES_NORMAL), 0, 2); }
     void setTileSize(int v)  { sp.edit().putInt(TILES, clamp(v, 0, 2)).apply(); }
     /** How much the own photo is darkened, percent (0–90). */
+    /** 1.96: how dark the settings panel is over the home screen: 0 the most see-through … 4 solid. */
+    int panelDim()           { return clamp(sp.getInt("panelDim", 2), 0, 4); }
+    void setPanelDim(int v)  { sp.edit().putInt("panelDim", clamp(v, 0, 4)).apply(); }
     int wallDim()            { return clamp(sp.getInt(WALL_DIM, 40), 0, 90); }
     void setWallDim(int v)   { sp.edit().putInt(WALL_DIM, clamp(v, 0, 90)).apply(); }
     /** Slowly drifting accent glow behind the home screen (skins without a photo). */

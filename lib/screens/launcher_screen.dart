@@ -714,6 +714,10 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         _pills(tr('Стекло'), [tr('Светлое'), tr('Прозрачное'), tr('Тёмное'), tr('Матовое')], look.shelf,
             (v) => _setLook(look.copyWith(shelf: v)),
             hint: tr('Под избранным, доком, часами и значками вверху'), need: 72),
+        _pills(tr('Панель настроек на телевизоре'),
+            [tr('Очень прозрачная'), tr('Прозрачная'), tr('Средняя'), tr('Тёмная'), tr('Почти сплошная')], look.panelDim,
+            (v) => _setLook(look.copyWith(panelDim: v)),
+            hint: tr('Насколько виден главный экран под настройками лаунчера'), need: 196),
         _sw(tr('Живой фон'), tr('Свечение медленно плывёт по экрану'), look.ambient,
             (v) => _setLook(look.copyWith(ambient: v))),
         if (look.ambient)

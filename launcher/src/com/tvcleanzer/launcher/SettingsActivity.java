@@ -78,6 +78,12 @@ public class SettingsActivity extends Activity {
         super.onStop();
     }
 
+    private boolean slideIn = true, leaving;
+
+    private int panelWidth() {
+        return Math.round(getResources().getDisplayMetrics().widthPixels * 0.44f);
+    }
+
     @Override
     public void onBackPressed() {
         if (section != null) {
@@ -85,7 +91,22 @@ public class SettingsActivity extends Activity {
             build();
             return;
         }
-        super.onBackPressed();
+        // 1.96: and slides away the same way
+        if (leaving) return;
+        if (panel == null || prefs.anim() == 2) {
+            finish();
+            return;
+        }
+        leaving = true;
+        blurRadius(0);
+        panel.animate().translationX(panelWidth()).setDuration(200)
+                .setInterpolator(new android.view.animation.AccelerateInterpolator()).withEndAction(this::finish).start();
+    }
+
+    @Override
+    public void finish() {
+        super.finish();
+        overridePendingTransition(0, 0);
     }
 
     /** «Показать экран целиком»: the panel steps aside, any key brings it back. */
@@ -122,11 +143,21 @@ public class SettingsActivity extends Activity {
         LinearLayout p = new LinearLayout(this);
         p.setOrientation(LinearLayout.VERTICAL);
         p.setPadding(Ui.dp(this, 20), Ui.dp(this, 26), Ui.dp(this, 20), Ui.dp(this, 18));
-        p.setBackgroundColor(0x85080C16);
+        // 1.96: the owner sets how see-through the panel is (here or in the phone app)
+        p.setBackgroundColor((new int[]{0x4D, 0x66, 0x85, 0xB3, 0xE6}[prefs.panelDim()] << 24) | 0x080C16);
         panel = p;
         root.addView(p, blur
                 ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 : new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.44f));
+        // 1.96: the panel slides in from the right edge the first time, not just appears
+        if (slideIn) {
+            slideIn = false;
+            if (prefs.anim() != 2) {
+                p.setTranslationX(panelWidth());
+                p.animate().translationX(0).setDuration(280)
+                        .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).start();
+            }
+        }
 
         TextView crumb = Ui.text(this, 12, 0xB8FFFFFF, "sans-serif-medium");
         crumb.setLetterSpacing(0.12f);
@@ -269,6 +300,9 @@ public class SettingsActivity extends Activity {
                 prefs.skinAuto(), prefs::setSkinAuto);
         addChoice(skin, T.t("Анимации"), new String[]{T.t("Полные"), T.t("Мягкие"), T.t("Выключены")},
                 prefs.anim(), prefs::setAnim);
+        pendingHint = T.t("Насколько виден главный экран под этими настройками.");
+        addChoice(skin, T.t("Панель настроек"), new String[]{T.t("Очень прозрачная"), T.t("Прозрачная"), T.t("Средняя"),
+                T.t("Тёмная"), T.t("Почти сплошная")}, prefs.panelDim(), prefs::setPanelDim);
         addToggle(skin, T.t("Живой фон"), prefs.ambient(), T.t("Включён"), T.t("Выключен"), prefs::setAmbient);
         final int[] speeds = {0, 8, 30, 90};
         addChoice(skin, T.t("Скорость живого фона"),
