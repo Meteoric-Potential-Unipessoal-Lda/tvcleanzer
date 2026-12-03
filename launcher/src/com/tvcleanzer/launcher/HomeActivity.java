@@ -2784,7 +2784,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (v == null) return;
         int l = Bt.battery(this);
         // 1.48: Android 7–8.0 has no getBatteryLevel: the remote's own battery service, now and then
-        if (l < 0) Bt.refreshLegacy(this, this::showBattery); // 1.54: every Android version
+        // 1.54: every Android version. 2.04: even when Android tells a figure — the remote's own
+        // service is asked now and then and wins (Android said 99 %, the TV 63 %, Роман)
+        Bt.refreshLegacy(this, this::showBattery);
         v.setVisibility(l < 0 ? View.GONE : View.VISIBLE);
         if (l >= 0) {
             v.setText(l + "%");

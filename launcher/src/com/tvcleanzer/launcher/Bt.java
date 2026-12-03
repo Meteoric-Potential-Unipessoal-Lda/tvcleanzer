@@ -93,6 +93,10 @@ final class Bt {
                     BluetoothClass bc = d.getBluetoothClass();
                     boolean in = bc != null && bc.getMajorDeviceClass() == BluetoothClass.Device.Major.PERIPHERAL;
                     seen.append(in ? "remote " : "other ").append(l).append("% ");
+                    // 2.04: the remote's own battery service when it answered — Android's figure
+                    // stayed at 99 % for a HaierTV-RC whose TV said 63 % (Роман)
+                    int own = legacyLevel(d.getAddress());
+                    if (own >= 0) { seen.append("(service ").append(own).append("%) "); l = own; }
                     if (l < 0 || l > 100) continue;
                     if (in) input = input < 0 ? l : Math.min(input, l);
                     any = any < 0 ? l : Math.min(any, l);
@@ -308,6 +312,7 @@ final class Bt {
                         if (status == android.bluetooth.BluetoothGatt.GATT_SUCCESS && v != null && v.length > 0) {
                             int l = v[0] & 0xFF;
                             if (l <= 100) synchronized (gattLevels) { gattLevels.put(d.getAddress(), l); }
+                            HomeKeyService.log("bt battery: battery service says " + l + "%");
                         }
                     } catch (Throwable ignored) {}
                     main.post(finish);
