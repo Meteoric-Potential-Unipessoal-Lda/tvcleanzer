@@ -230,6 +230,7 @@ public class HomeKeyService extends AccessibilityService {
         handler.removeCallbacksAndMessages(null);
         removeNight();
         stopPrayer();
+        if (voicePlate != null) voicePlate.hide();
         if (screenOn != null) try { unregisterReceiver(screenOn); } catch (Throwable ignored) {}
         super.onDestroy();
     }
@@ -922,6 +923,38 @@ public class HomeKeyService extends AccessibilityService {
         } catch (Throwable t) {
             log("prayer: plate failed " + t);
         }
+    }
+
+    /** 2.23: «Слушаю…» from the phone (voice commands). */
+    private VoicePlate voicePlate;
+    void voice(String state, String text) {
+        if (voicePlate == null) voicePlate = new VoicePlate(this);
+        voicePlate.show(state, text);
+    }
+
+    /** 2.23: «Включи HDMI 2» said into the phone: input [n] of its kind (HDMI by default). */
+    boolean voiceInput(int n) {
+        return openInputNumber(this, n);
+    }
+
+    static boolean openInputNumber(android.content.Context c, int n) {
+        java.util.List<Inputs.Item> all = Inputs.load(c);
+        java.util.List<Inputs.Item> hdmi = new java.util.ArrayList<>();
+        for (Inputs.Item it : all) {
+            if (it.label != null && it.label.toUpperCase(java.util.Locale.ROOT).contains("HDMI")) hdmi.add(it);
+        }
+        Inputs.Item pick = null;
+        for (Inputs.Item it : hdmi) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\d+").matcher(it.label);
+            if (m.find() && Integer.toString(n).equals(m.group())) { pick = it; break; }
+        }
+        if (pick == null && n >= 1 && n <= hdmi.size()) pick = hdmi.get(n - 1);
+        if (pick == null) {
+            log("voice: no HDMI " + n + " among " + all.size() + " input(s)");
+            return false;
+        }
+        log("voice: HDMI " + n + " → " + pick.label);
+        return Inputs.open(c, pick);
     }
 
     void stopPrayer() {

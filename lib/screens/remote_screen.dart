@@ -29,6 +29,7 @@ import '../widgets/pressable.dart';
 import '../l10n/l10n.dart';
 import '../widgets/tv_switcher.dart';
 import '../widgets/sheet_scroll.dart';
+import 'voice_screen.dart';
 class RemoteScreen extends ConsumerStatefulWidget {
   const RemoteScreen({super.key});
   @override
@@ -629,6 +630,12 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
     });
   }
 
+  /// 1.3.248: «Голос» — voice commands (phase 1).
+  void _openVoice() {
+    if (_listening) _speech.stop();
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VoiceScreen()));
+  }
+
   /// The phone's own volume keys turn the TV up and down (Android: iOS keeps them).
   KeyEventResult _onKey(TvDevice tv, KeyEvent e) {
     if (e is! KeyDownEvent && e is! KeyRepeatEvent) {
@@ -759,6 +766,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                     label: _sleepAt == null ? tr('Таймер сна') : tr('{0} мин', ['$_sleepMin']),
                     onTap: () => _sleep(tv)),
                 _RoundButton(icon: Icons.screenshot_monitor_rounded, label: tr('Снимок'), onTap: () => _screenshot(tv)),
+                _RoundButton(icon: Icons.mic_rounded, label: tr('Голос'), onTap: _openVoice),
               ]),
               // brightness only over ADB (1.3.161: the slider stayed after the link went without it)
               if (_bright != null && ref.read(remoteProvider.notifier).altLink(tv.id) == null) ...[const Gap(14), _brightRow(tv)],
@@ -773,7 +781,10 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
             ]).animate().fadeIn(duration: 300.ms),
           );
     return Scaffold(
-      appBar: AppBar(title: Text(tr('Пульт'))),
+      appBar: AppBar(title: Text(tr('Пульт')), actions: [
+        if (tv != null)
+          IconButton(tooltip: tr('Голос'), onPressed: _openVoice, icon: const Icon(Icons.mic_rounded)),
+      ]),
       body: tv == null
           ? body
           : Focus(autofocus: true, focusNode: _focus, onKeyEvent: (_, e) => _onKey(tv, e), child: body),

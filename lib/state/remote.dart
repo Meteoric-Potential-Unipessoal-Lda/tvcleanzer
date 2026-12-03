@@ -452,6 +452,14 @@ class RemoteController extends StateNotifier<RemoteState> {
     await _enqueue(ip, () => 'keyevent ${Keys.paste}', input: true);
   }
 
+  /// 1.3.248: one shell command over the remote's open ADB link (voice commands: the TV's
+  /// «Слушаю…» plate, inputs, volume). Throws when ADB does not answer.
+  Future<String> shell(String ip, String cmd) async {
+    var out = '';
+    await _enqueue(ip, () => cmd, onOut: (o) => out = o);
+    return out;
+  }
+
   /// Runs commands one after another (ADB shell commands must not overlap).
   /// [cmd] is built when its turn comes, so key presses that arrive meanwhile join it.
   Future<void> _enqueue(String ip, String? Function() cmd,

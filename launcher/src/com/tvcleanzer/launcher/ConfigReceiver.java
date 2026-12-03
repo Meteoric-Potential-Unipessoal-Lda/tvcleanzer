@@ -25,6 +25,19 @@ public class ConfigReceiver extends BroadcastReceiver {
             } catch (Throwable ignored) {}
             return;
         }
+        if ("com.tvcleanzer.launcher.VOICE".equals(intent.getAction())) {
+            // 2.23: voice commands from the phone — the plate and the inputs (HDMI n)
+            HomeKeyService s = HomeKeyService.running;
+            if (intent.hasExtra("hdmi")) {
+                int n = intent.getIntExtra("hdmi", 1);
+                boolean ok = s != null ? s.voiceInput(n) : HomeKeyService.openInputNumber(context, n);
+                setResultCode(ok ? 1 : 2);
+            }
+            if (intent.hasExtra("state")) {
+                if (s != null) { s.voice(intent.getStringExtra("state"), intent.getStringExtra("text")); if (!intent.hasExtra("hdmi")) setResultCode(1); }
+            }
+            return;
+        }
         if (!"com.tvcleanzer.launcher.APPLY".equals(intent.getAction())) return;
         CrashGuard.reset(context); // 1.43: settings from the phone: a fresh try
         if (intent.hasExtra("mouse")) {

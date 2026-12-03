@@ -1,0 +1,534 @@
+// 1.3.248: «Голос» — voice commands for the TV, phase 1. The phone listens (its own speech
+// recognizer), VoiceCommands decides offline what was meant, the TV does it over ADB.
+// With our launcher on the TV, a «Слушаю…» plate shows there too.
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gap/gap.dart';
+import 'package:speech_to_text/speech_to_text.dart';
+
+import '../l10n/l10n.dart';
+import '../models/tv_device.dart';
+import '../services/adb_package_manager.dart';
+import '../services/app_log.dart';
+import '../services/voice_commands.dart';
+import '../state/current_tv.dart';
+import '../state/remote.dart';
+import '../theme/app_theme.dart';
+
+enum _St { idle, listen, busy, done, miss, fail }
+
+class VoiceScreen extends ConsumerStatefulWidget {
+  const VoiceScreen({super.key});
+  @override
+  ConsumerState<VoiceScreen> createState() => _VoiceScreenState();
+}
+
+class _VoiceScreenState extends ConsumerState<VoiceScreen> {
+  static const _violet = Color(0xFF7C5CFF);
+  final _speech = SpeechToText();
+  bool? _ready;
+  String? _locale;
+  _St _st = _St.idle;
+  String _heard = '';
+  String _title = '';
+  String _text = '';
+  IconData _icon = Icons.check_rounded;
+  List<TvApp> _apps = const [];
+  bool _appsLoaded = false;
+  DateTime _lastPlate = DateTime(2000);
+  Timer? _plateTimer;
+  bool _handled = false; // the final words of this listen went to _do
+  late final RemoteController _remote;
+  TvDevice? _tv;
+
+  /// Spoken commands are Russian for now (VoiceCommands), so the examples are too.
+  static const _examples = [
+    'Открой YouTube',
+    'Громче на пять',
+    'Включи HDMI 2',
+    'Без звука',
+    'Выключи телевизор через час',
+    'Найди мультики про динозавров',
+    'Пауза',
+    'Домой',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _remote = ref.read(remoteProvider.notifier);
+    _tv = ref.read(currentTvProvider);
+    _loadApps();
+  }
+
+  @override
+  void dispose() {
+    _plateTimer?.cancel();
+    _speech.cancel();
+    final tv = _tv;
+    if (tv != null && _st == _St.listen) _plate(tv, 'hide');
+    super.dispose();
+  }
+
+  Future<void> _loadApps() async {
+    final tv = ref.read(currentTvProvider);
+    if (tv == null) return;
+    try {
+      final apps = await ref.read(adbServiceProvider).listApps(tv);
+      if (mounted) setState(() => _apps = apps);
+    } catch (e) {
+      AppLog.error('voice: apps', e);
+    } finally {
+      _appsLoaded = true;
+    }
+  }
+
+  // ── the TV's plate (our launcher; silently nothing without it) ──
+  static String _sq(String s) => "'${s.replaceAll("'", "'\\''")}'";
+
+  void _plate(TvDevice tv, String state, [String text = '']) {
+    final cmd = 'am broadcast -n com.tvcleanzer.launcher/.ConfigReceiver -a com.tvcleanzer.launcher.VOICE '
+        '--es state $state${text.isEmpty ? '' : ' --es text ${_sq(text)}'} >/dev/null 2>&1';
+    _remote.shell(tv.id, cmd).catchError((_) => '');
+  }
+
+  /// Words as they come: to the TV at most twice a second.
+  void _platePartial(TvDevice tv, String text) {
+    _plateTimer?.cancel();
+    final wait = 500 - DateTime.now().difference(_lastPlate).inMilliseconds;
+    void send() {
+      _lastPlate = DateTime.now();
+      if (_st == _St.listen) _plate(tv, 'text', text);
+    }
+    if (wait <= 0) {
+      send();
+    } else {
+      _plateTimer = Timer(Duration(milliseconds: wait), send);
+    }
+  }
+
+  // ── listening ──
+  Future<void> _mic(TvDevice tv) async {
+    if (_st == _St.listen) {
+      await _speech.stop();
+      return;
+    }
+    try {
+      _ready ??= await _speech.initialize(
+        onError: (e) {
+          if (!mounted || _st != _St.listen) return;
+          setState(() => _st = _St.idle);
+          _plate(tv, 'hide');
+        },
+        onStatus: (s) {
+          if (s != 'done' && s != 'notListening') return;
+          // some phones end without a «final» result: take what was heard
+          Future.delayed(const Duration(milliseconds: 400), () {
+            if (!mounted || _st != _St.listen || _handled) return;
+            if (_heard.isEmpty) {
+              setState(() => _st = _St.idle);
+              _plate(tv, 'hide');
+            } else {
+              _handled = true;
+              _do(tv, _heard);
+            }
+          });
+        },
+      );
+      if (_ready == true && _locale == null) {
+        final all = await _speech.locales();
+        final ru = all.where((l) => l.localeId.toLowerCase().startsWith('ru')).toList();
+        _locale = ru.isNotEmpty ? ru.first.localeId : '';
+      }
+    } catch (e) {
+      AppLog.error('voice init', e);
+      _ready = false;
+    }
+    if (_ready != true) {
+      _ready = null;
+      _fail(tr('Голосовой ввод недоступен: разрешите микрофон и распознавание речи в настройках телефона.'));
+      return;
+    }
+    HapticFeedback.selectionClick();
+    setState(() {
+      _st = _St.listen;
+      _heard = '';
+      _handled = false;
+    });
+    _plate(tv, 'listen');
+    try {
+      await _speech.listen(
+        localeId: (_locale ?? '').isEmpty ? null : _locale,
+        listenOptions: SpeechListenOptions(
+          partialResults: true,
+          cancelOnError: true,
+          listenMode: ListenMode.confirmation,
+          pauseFor: const Duration(seconds: 2),
+          listenFor: const Duration(seconds: 15),
+        ),
+        onResult: (r) {
+          if (!mounted) return;
+          final words = r.recognizedWords.trim();
+          setState(() => _heard = words);
+          if (r.finalResult) {
+            if (_handled) return;
+            _handled = true;
+            _plateTimer?.cancel();
+            if (words.isEmpty) {
+              setState(() => _st = _St.idle);
+              _plate(tv, 'hide');
+            } else {
+              _do(tv, words);
+            }
+          } else if (words.isNotEmpty) {
+            _platePartial(tv, words);
+          }
+        },
+      );
+    } catch (e) {
+      AppLog.error('voice listen', e);
+      if (mounted) setState(() => _st = _St.idle);
+      _plate(tv, 'hide');
+    }
+  }
+
+  void _fail(String m) {
+    if (!mounted) return;
+    setState(() {
+      _st = _St.fail;
+      _title = tr('Не получилось');
+      _text = m;
+      _icon = Icons.error_outline_rounded;
+    });
+  }
+
+  // ── doing it ──
+  Future<void> _do(TvDevice tv, String heard) async {
+    if (!_appsLoaded && _apps.isEmpty) {
+      // the list is still coming (first command right after opening): wait a little
+      for (var i = 0; i < 20 && !_appsLoaded; i++) {
+        await Future.delayed(const Duration(milliseconds: 200));
+      }
+    }
+    final c = VoiceCommands.parse(heard, _apps);
+    AppLog.error('voice', '«$heard» → ${c.kind.name}${c.n > 0 ? ' ${c.n}' : ''}${c.app != null ? ' ${c.app!.pkg}' : ''}');
+    if (!mounted) return;
+    if (c.kind == VoiceKind.unknown) {
+      setState(() {
+        _heard = heard;
+        _st = _St.miss;
+        _title = tr('Такой команды пока нет');
+        _text = tr('Я понимаю: открыть приложение, громкость, HDMI, пауза, домой, таймер сна, «найди …».');
+        _icon = Icons.help_outline_rounded;
+      });
+      _plate(tv, 'miss', heard);
+      return;
+    }
+    setState(() {
+      _heard = heard;
+      _st = _St.busy;
+    });
+    final remote = ref.read(remoteProvider.notifier);
+    final api = ref.read(adbServiceProvider);
+    void key(int code, [int times = 1]) {
+      for (var i = 0; i < times; i++) {
+        remote.key(tv.id, code);
+      }
+    }
+    String done;
+    var icon = Icons.check_rounded;
+    try {
+      switch (c.kind) {
+        case VoiceKind.openApp:
+          final ok = await api.openApp(tv, c.app!.pkg);
+          if (!ok) throw tr('«{0}» не открывается: у него нет экрана запуска.', [c.app!.label]);
+          done = tr('Открываю «{0}»', [c.app!.label]);
+          icon = Icons.play_arrow_rounded;
+        case VoiceKind.volUp:
+          key(Keys.volUp, c.n);
+          done = tr('Громче на {0}', ['${c.n}']);
+          icon = Icons.volume_up_rounded;
+        case VoiceKind.volDown:
+          key(Keys.volDown, c.n);
+          done = tr('Тише на {0}', ['${c.n}']);
+          icon = Icons.volume_down_rounded;
+        case VoiceKind.volSet:
+          await remote.shell(tv.id, 'cmd media_session volume --show --stream 3 --set ${c.n} 2>/dev/null '
+              '|| media volume --show --stream 3 --set ${c.n}');
+          done = tr('Громкость {0}', ['${c.n}']);
+          icon = Icons.volume_up_rounded;
+        case VoiceKind.mute:
+          key(Keys.mute);
+          done = tr('Звук: вкл/выкл');
+          icon = Icons.volume_off_rounded;
+        case VoiceKind.power:
+          await remote.power(tv.id);
+          done = tr('Выключаю телевизор');
+          icon = Icons.power_settings_new_rounded;
+        case VoiceKind.sleep:
+          await api.sleepTimer(tv, c.n);
+          done = tr('Телевизор выключится через {0} мин.', ['${c.n}']);
+          icon = Icons.bedtime_rounded;
+        case VoiceKind.sleepCancel:
+          await api.sleepTimer(tv, 0);
+          done = tr('Таймер сна отменён.');
+          icon = Icons.bedtime_off_rounded;
+        case VoiceKind.hdmi:
+          final out = await remote.shell(tv.id, 'am broadcast -n com.tvcleanzer.launcher/.ConfigReceiver '
+              '-a com.tvcleanzer.launcher.VOICE --ei hdmi ${c.n} 2>&1');
+          if (out.contains('result=1')) {
+            done = tr('Переключаю на HDMI {0}', ['${c.n}']);
+          } else {
+            key(Keys.input);
+            done = tr('Открыл выбор источника');
+          }
+          icon = Icons.input_rounded;
+        case VoiceKind.source:
+          key(Keys.input);
+          done = tr('Открыл выбор источника');
+          icon = Icons.input_rounded;
+        case VoiceKind.home:
+          key(Keys.home);
+          done = tr('Домой');
+          icon = Icons.home_rounded;
+        case VoiceKind.back:
+          key(Keys.back);
+          done = tr('Назад');
+          icon = Icons.arrow_back_rounded;
+        case VoiceKind.playPause:
+          key(Keys.playPause);
+          done = tr('Пауза / продолжить');
+          icon = Icons.play_arrow_rounded;
+        case VoiceKind.next:
+          key(Keys.next);
+          done = tr('Следующее');
+          icon = Icons.skip_next_rounded;
+        case VoiceKind.prev:
+          key(Keys.prev);
+          done = tr('Предыдущее');
+          icon = Icons.skip_previous_rounded;
+        case VoiceKind.forward:
+          key(Keys.forward);
+          done = tr('Перемотка вперёд');
+          icon = Icons.fast_forward_rounded;
+        case VoiceKind.rewind:
+          key(Keys.rewind);
+          done = tr('Перемотка назад');
+          icon = Icons.fast_rewind_rounded;
+        case VoiceKind.chUp:
+          key(Keys.chUp);
+          done = tr('Следующий канал');
+          icon = Icons.keyboard_arrow_up_rounded;
+        case VoiceKind.chDown:
+          key(Keys.chDown);
+          done = tr('Предыдущий канал');
+          icon = Icons.keyboard_arrow_down_rounded;
+        case VoiceKind.settings:
+          key(Keys.settings);
+          done = tr('Настройки');
+          icon = Icons.settings_rounded;
+        case VoiceKind.search:
+          await api.tvSearch(tv, c.query);
+          done = tr('Ищу «{0}»', [c.query]);
+          icon = Icons.search_rounded;
+        case VoiceKind.unknown:
+          return;
+      }
+    } catch (e) {
+      AppLog.error('voice: ${c.kind.name}', e);
+      _plate(tv, 'hide');
+      final noAdb = remote.altLink(tv.id) != null;
+      _fail(e is String
+          ? e
+          : noAdb
+              ? tr('Эта команда работает, когда телефон подключён к телевизору по ADB (отладка).')
+              : tr('Телевизор не ответил. Проверьте, что он включён и в той же Wi-Fi сети.'));
+      return;
+    }
+    if (c.kind != VoiceKind.power) _plate(tv, 'done', done);
+    if (!mounted) return;
+    HapticFeedback.lightImpact();
+    setState(() {
+      _st = _St.done;
+      _title = done;
+      _text = '';
+      _icon = icon;
+    });
+  }
+
+  Future<void> _searchInstead(TvDevice tv) async {
+    final q = _heard;
+    if (q.isEmpty) return;
+    setState(() => _st = _St.busy);
+    try {
+      await ref.read(adbServiceProvider).tvSearch(tv, q);
+      _plate(tv, 'done', tr('Ищу «{0}»', [q]));
+      if (mounted) {
+        setState(() {
+          _st = _St.done;
+          _title = tr('Ищу «{0}»', [q]);
+          _text = '';
+          _icon = Icons.search_rounded;
+        });
+      }
+    } catch (e) {
+      _fail(tr('Телевизор не ответил. Проверьте, что он включён и в той же Wi-Fi сети.'));
+    }
+  }
+
+  // ── the screen ──
+  @override
+  Widget build(BuildContext context) {
+    final tv = ref.watch(currentTvProvider);
+    final (status, statusColor) = switch (_st) {
+      _St.idle => (tr('Нажмите и скажите'), AppColors.fgMid),
+      _St.listen => (tr('Слушаю…'), const Color(0xFFA995FF)),
+      _St.busy => (tr('Выполняю…'), AppColors.fgMid),
+      _St.done => (tr('Готово'), AppColors.ok),
+      _St.miss => (tr('Не понял команду'), const Color(0xFFFB923C)),
+      _St.fail => (tr('Не получилось'), AppColors.danger),
+    };
+    final phrase = _heard.isNotEmpty
+        ? (_st == _St.listen ? _heard : '«$_heard»')
+        : tr('Что сделать на телевизоре?');
+    final card = _st == _St.done || _st == _St.miss || _st == _St.fail;
+    final cardColor = switch (_st) {
+      _St.done => AppColors.ok,
+      _St.miss => const Color(0xFFFB923C),
+      _ => AppColors.danger,
+    };
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('Голос'))),
+      body: tv == null
+          ? Center(child: Text(tr('Сначала подключите телевизор.'), style: const TextStyle(color: AppColors.fgMid)))
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+              children: [
+                Text(tv.displayName, textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 13, color: AppColors.fgMuted)),
+                const Gap(18),
+                Text(status, textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: statusColor)),
+                const Gap(6),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 64),
+                  child: Center(
+                    child: Text(phrase, textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700,
+                            color: _heard.isEmpty ? AppColors.fgMid : AppColors.fg)),
+                  ),
+                ),
+                const Gap(14),
+                Center(child: _MicButton(
+                  listening: _st == _St.listen,
+                  busy: _st == _St.busy,
+                  onTap: () => _mic(tv),
+                )),
+                const Gap(10),
+                Text(
+                  _st == _St.listen ? tr('Нажмите ещё раз, чтобы остановить') : tr('Речь распознаёт телефон, команды выполняет телевизор'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 12, color: AppColors.fgMuted),
+                ),
+                const Gap(18),
+                if (card)
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: cardColor.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Row(children: [
+                        Container(
+                          width: 34, height: 34,
+                          decoration: BoxDecoration(color: cardColor, borderRadius: BorderRadius.circular(10)),
+                          child: Icon(_icon, color: Colors.white, size: 20),
+                        ),
+                        const Gap(10),
+                        Expanded(child: Text(_title,
+                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.fg))),
+                      ]),
+                      if (_text.isNotEmpty) ...[
+                        const Gap(8),
+                        Text(_text, style: const TextStyle(fontSize: 14, height: 1.4, color: AppColors.fgMid)),
+                      ],
+                      if (_st == _St.miss) ...[
+                        const Gap(10),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            onPressed: () => _searchInstead(tv),
+                            icon: const Icon(Icons.search_rounded),
+                            label: Text(tr('Найти «{0}» на ТВ', [_heard]), overflow: TextOverflow.ellipsis),
+                          ),
+                        ),
+                      ],
+                    ]),
+                  ),
+                if (card) const Gap(18),
+                Text(tr('МОЖНО СКАЗАТЬ'),
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: .8, color: AppColors.fgMuted)),
+                const Gap(8),
+                for (final e in _examples)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Material(
+                      color: AppColors.bgCard,
+                      borderRadius: BorderRadius.circular(14),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: _st == _St.busy || _st == _St.listen ? null : () => _do(tv, e),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          child: Row(children: [
+                            const Icon(Icons.format_quote_rounded, size: 18, color: Color(0xFFA995FF)),
+                            const Gap(10),
+                            Expanded(child: Text(e, style: const TextStyle(fontSize: 15, color: AppColors.fg))),
+                          ]),
+                        ),
+                      ),
+                    ),
+                  ),
+                const Gap(4),
+                Text(tr('Нажмите на фразу — телевизор выполнит её, как будто вы её сказали. Плашка «Слушаю…» на экране ТВ — с лаунчером TVCleanzer.'),
+                    style: const TextStyle(fontSize: 11.5, color: AppColors.fgMuted)),
+              ],
+            ),
+    );
+  }
+}
+
+class _MicButton extends StatelessWidget {
+  const _MicButton({required this.listening, required this.busy, required this.onTap});
+  final bool listening, busy;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    const v = _VoiceScreenState._violet;
+    return Semantics(
+      button: true,
+      label: tr('Микрофон'),
+      child: GestureDetector(
+        onTap: busy ? null : onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
+          width: 124, height: 124,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: listening ? v : v.withValues(alpha: 0.35),
+            boxShadow: listening ? [BoxShadow(color: v.withValues(alpha: 0.55), blurRadius: 36, spreadRadius: 6)] : null,
+          ),
+          child: busy
+              ? const Padding(padding: EdgeInsets.all(44), child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white))
+              : const Icon(Icons.mic_rounded, size: 54, color: Colors.white),
+        ),
+      ),
+    );
+  }
+}
