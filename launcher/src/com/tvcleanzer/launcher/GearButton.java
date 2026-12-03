@@ -32,7 +32,8 @@ final class GearButton extends View {
         boolean f = hasFocus() || isFocused();
         int sel = f ? Ui.sel(getContext()) : 0;
         fill.setColor(f ? sel : 0x26FFFFFF);
-        c.drawCircle(cx, cy, w / 2f, fill);
+        // 2.16: at rest the home's glass (set as the background), like the other round icons
+        if (f || getBackground() == null) c.drawCircle(cx, cy, w / 2f, fill);
 
         // the icon pack's gear (0.72; 0.68 a drawn one: eight strokes round a ring read as a sun)
         Glyphs.init(getContext());

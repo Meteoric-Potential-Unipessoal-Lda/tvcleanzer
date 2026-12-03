@@ -1204,10 +1204,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (inputs.size() == 1) { openInput(inputs.get(0)); return; }
         String[] names = new String[inputs.size()];
         for (int i = 0; i < names.length; i++) names[i] = inputs.get(i).label;
-        new AlertDialog.Builder(this, Ui.dlg(this))
-                .setTitle(T.t("Источник"))
-                .setItems(names, (d, which) -> openInput(inputs.get(which)))
-                .show();
+        Ui.menu(this, T.t("Источник"), names, which -> openInput(inputs.get(which)));
     }
 
     /** Long OK on «ТВ»: which app shows the broadcast. On a Sber TV the one found by itself
@@ -1225,13 +1222,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             } catch (Throwable ignored) {}
             names[i + 1] = (p.equals(own) ? "✓ " : "") + (l.equals(p) ? p : l + "  ·  " + p);
         }
-        new AlertDialog.Builder(this, Ui.dlg(this))
-                .setTitle(T.t("Что открывать по «ТВ»"))
-                .setItems(names, (d, w) -> {
-                    prefs.setTvApp(w == 0 ? "" : pk.get(w - 1));
-                    reloadApps();
-                })
-                .show();
+        Ui.menu(this, T.t("Что открывать по «ТВ»"), names, w -> {
+            prefs.setTvApp(w == 0 ? "" : pk.get(w - 1));
+            reloadApps();
+        });
     }
 
     private void openInput(Inputs.Item it) {
@@ -2404,6 +2398,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             iconRow.addView(tvSettings, pp);
         }
 
+        if (prefs.powerIcon() && prefs.barStyle() == Prefs.BAR_WORDS && !prefs.cleanBar()) {
+            // 2.16: in «Текст» too (a tester: «кнопки питания нет, когда текст выбран»)
+            final Pill pw = new Pill(this, T.t("Питание")).small();
+            pw.rest(() -> glass(pw, Ui.dp(this, 30)));
+            pw.setOnClickListener(v -> powerMenu());
+            LinearLayout.LayoutParams wp = pillLp();
+            wp.leftMargin = Ui.dp(this, 14);
+            iconRow.addView(pw, wp);
+        }
         if (prefs.powerIcon() && prefs.barStyle() == Prefs.BAR_ICONS) {
             // 1.73: in «Значки» too (Serg, TCL 55C745: the power button went away with them)
             TopIcon pw = new TopIcon(this, TopIcon.POWER, 0);
@@ -2417,6 +2420,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
         if (prefs.cleanBar() || prefs.gearTop()) {
             GearButton gear = new GearButton(this, skin.accent);
+            gear.setBackground(glass(gear, Ui.dp(this, 19))); // 2.16: the home's «Стекло» (a tester)
             int gs = Ui.dp(this, 38);
             LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(gs, gs);
             gp.leftMargin = Ui.dp(this, 14);
@@ -2700,12 +2704,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // OK asks which settings: holding OK was the only way into the launcher's own ones,
             // and nobody knew it (a Yandex TV owner: «пропала шестерёнка», the gear always
             // opened the TV panel); long press stays as a shortcut
-            gear.setOnClickListener(v -> new android.app.AlertDialog.Builder(this, Ui.dlg(this))
-                    .setItems(new String[]{T.t("Настройки ТВ"), T.t("Настройки лаунчера")}, (d, which) -> {
+            gear.setOnClickListener(v -> Ui.menu(this, null,
+                    new String[]{T.t("Настройки ТВ"), T.t("Настройки лаунчера")}, which -> {
                         if (which == 0) openSettings(Settings.ACTION_SETTINGS);
                         else startActivity(new Intent(this, SettingsActivity.class));
-                    })
-                    .show());
+                    }));
             gear.setOnLongClickListener(v -> { startActivity(new Intent(this, SettingsActivity.class)); return true; });
         } else {
             gear.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
@@ -3066,15 +3069,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final boolean on = Bt.state(this) != Bt.OFF;
         java.util.List<String> names = Bt.withBattery(this); // 1.46: «Пульт · 80%» where it tells
         String title = names.isEmpty() ? "Bluetooth" : "Bluetooth: " + android.text.TextUtils.join(", ", names);
-        new AlertDialog.Builder(this, Ui.dlg(this))
-                .setTitle(title)
-                .setItems(on ? new String[]{T.t("Выключить Bluetooth"), T.t("Настройки Bluetooth"),
+        Ui.menu(this, title, on ? new String[]{T.t("Выключить Bluetooth"), T.t("Настройки Bluetooth"),
                         T.t("Скрыть телевизор от чужих устройств")}
-                        : new String[]{T.t("Включить Bluetooth"), T.t("Настройки Bluetooth")}, (d, which) -> {
+                        : new String[]{T.t("Включить Bluetooth"), T.t("Настройки Bluetooth")}, which -> {
                     if (which == 2) {
                         hideBluetooth(this);
                     } else if (which == 1) {
-                        openSettings(Settings.ACTION_BLUETOOTH_SETTINGS);
+                        openBluetoothSettings();
                     } else if (on && !Bt.connected(this, true).isEmpty()) {
                         // a Bluetooth remote would go dead with it: say so first
                         new AlertDialog.Builder(this, Ui.dlg(this))
@@ -3086,8 +3087,22 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     } else {
                         switchBluetooth(!on);
                     }
-                })
-                .show();
+                });
+    }
+
+    /** 2.16: the TV's own «Пульты и аксессуары» first — on Android TV the phone's Bluetooth action
+     *  lands on the settings' first page (a tester: «просто в настройки перекидывает»). */
+    private void openBluetoothSettings() {
+        for (String cmp : new String[]{"com.android.tv.settings/.accessories.AccessoriesActivity",
+                "com.android.tv.settings/.connectedaccessories.ConnectedAccessoriesActivity",
+                "com.google.android.tv.settings/.accessories.AccessoriesActivity"}) {
+            Intent i = new Intent().setComponent(android.content.ComponentName.unflattenFromString(cmp))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try {
+                if (getPackageManager().resolveActivity(i, 0) != null) { startActivity(i); return; }
+            } catch (Exception ignored) {}
+        }
+        openSettings(Settings.ACTION_BLUETOOTH_SETTINGS);
     }
 
     /** 1.99: shared with the settings panel. */

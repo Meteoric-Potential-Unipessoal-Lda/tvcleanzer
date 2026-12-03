@@ -55,6 +55,50 @@ final class Ui {
         a.start();
     }
 
+    interface Pick { void set(int i); }
+
+    /** 2.16: a list of choices in the settings panel's look — rows on glass, the picked one in the
+     *  selection colour with larger dark words (testers: the system lists were hard to read). */
+    static android.app.AlertDialog menu(final android.app.Activity a, String title, String[] items, final Pick pick) {
+        final android.app.AlertDialog[] dlg = new android.app.AlertDialog[1];
+        android.widget.LinearLayout list = new android.widget.LinearLayout(a);
+        list.setOrientation(android.widget.LinearLayout.VERTICAL);
+        list.setPadding(dp(a, 16), dp(a, 6), dp(a, 16), dp(a, 16));
+        final int sel = sel(a), ink = ink(sel);
+        final float r = dp(a, 14);
+        int w = Math.min(dp(a, 440), Math.round(a.getResources().getDisplayMetrics().widthPixels * 0.6f));
+        for (int k = 0; k < items.length; k++) {
+            final int which = k;
+            final android.widget.TextView row = text(a, 17, 0xFFFFFFFF, "sans-serif-medium");
+            row.setText(items[k]);
+            row.setPadding(dp(a, 18), dp(a, 12), dp(a, 18), dp(a, 12));
+            row.setBackground(round(0x1AFFFFFF, r));
+            row.setFocusable(true);
+            row.setClickable(true);
+            if (android.os.Build.VERSION.SDK_INT >= 26) row.setDefaultFocusHighlightEnabled(false);
+            row.setOnFocusChangeListener((x, has) -> {
+                x.setBackground(round(has ? sel : 0x1AFFFFFF, r));
+                row.setTextColor(has ? ink : 0xFFFFFFFF);
+                size(row, has ? 19 : 17);
+            });
+            row.setOnClickListener(x -> {
+                if (dlg[0] != null) dlg[0].dismiss();
+                if (pick != null) pick.set(which);
+            });
+            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(w,
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.topMargin = k == 0 ? 0 : dp(a, 8);
+            list.addView(row, lp);
+        }
+        android.widget.ScrollView sv = new android.widget.ScrollView(a);
+        sv.setVerticalScrollBarEnabled(false);
+        sv.addView(list);
+        android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(a, dlg(a)).setView(sv).setCancelable(true);
+        if (title != null) b.setTitle(title);
+        dlg[0] = b.show();
+        return dlg[0];
+    }
+
     static GradientDrawable round(int color, float radiusPx) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(color);

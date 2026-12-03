@@ -18,6 +18,9 @@ import '../l10n/l10n.dart';
 import '../widgets/support_card.dart';
 import 'faq_screen.dart';
 import '../data/tv_guides.dart';
+
+/// «Сообщить о проблеме» is collecting (1.3.240).
+bool _reportBusy = false;
 import '../widgets/sheet_scroll.dart';
 /// "How do I turn on debugging?" — step by step for each kind of TV.
 class HelpScreen extends StatefulWidget {
@@ -217,6 +220,9 @@ Future<void> showHelpSheet(BuildContext context, WidgetRef ref) {
               // 1.3.239: something shows at once, and the journal opens to read and share — before,
               // the TV's part could take up to a minute with nothing on the screen (a tester:
               // «нажимаю — ничего не происходит», he wanted to look at the log)
+              // one at a time: repeated taps queued «Скопировано» five times (a tester)
+              if (_reportBusy) return;
+              _reportBusy = true;
               final messenger = ScaffoldMessenger.of(context);
               messenger.showSnackBar(SnackBar(
                   content: Text(tr('Собираем журнал…')), duration: const Duration(seconds: 20)));
@@ -231,6 +237,7 @@ Future<void> showHelpSheet(BuildContext context, WidgetRef ref) {
               }
               await Clipboard.setData(ClipboardData(text: text));
               messenger.hideCurrentSnackBar();
+              _reportBusy = false;
               if (ctx.mounted) Navigator.pop(ctx);
               if (!context.mounted) return;
               await showDialog<void>(
