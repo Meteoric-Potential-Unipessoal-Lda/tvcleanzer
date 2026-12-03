@@ -16,6 +16,14 @@ final class Pill extends TextView {
         if (!hasFocus()) setBackground(r.get());
     }
 
+    /** 2.01: the top line's size, smaller than the sources' pills (Alexander: «уменьши кнопки»). */
+    Pill small() {
+        setTextSize(14);
+        int ph = Ui.dp(getContext(), 14), pv = Ui.dp(getContext(), 7);
+        setPadding(ph, pv, ph, pv);
+        return this;
+    }
+
     Pill(Context c, CharSequence text) {
         super(c);
         setText(text);

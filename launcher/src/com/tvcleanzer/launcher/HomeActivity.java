@@ -528,8 +528,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // 1.62: a one-line weather: the plate as tall as its row, so it sits in the middle of the
             // clock's glass (Sergey: «выделение погоды выровнять по вертикали блока»)
             // 1.70: the two-line block's plate closer around it (Alexander: «слишком близко к краю»)
-            int it = line ? -pv : -Ui.dp(this, 4), ib = it;
-            final int hp = line ? ph : Ui.dp(this, 8);
+            // 2.01: the two-line block's plate wider around it (Alexander: «на погоде рамку больше»)
+            int it = line ? -pv : -Ui.dp(this, 10), ib = it;
+            final int hp = line ? ph : Ui.dp(this, 16);
             if (line && prefs.oneLine() && x.getParent() instanceof View) {
                 View prow = (View) x.getParent();
                 it = -x.getTop() - Ui.dp(this, 2);
@@ -540,7 +541,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // 1.67: the picked weather grows a little, like a tile (Karaganda: «лучше сделать
             // увеличение текста при выборе»); the one-line one less, it sits in the clock's glass
             // 1.69: not in the one-line glass — it pushed past the glass into the corner (Sergey: «косяк»)
-            float grow = !has || !line || prefs.oneLine() ? 1f : 1.15f;
+            // 2.01: the two-line block grows too, like the buttons (Alexander)
+            float grow = !has ? 1f : !line ? 1.08f : prefs.oneLine() ? 1f : 1.15f;
             // 1.86: a line at the screen's left edge grows to the right. Grown about its middle, a
             // long line («-6° · переменная облачность») went past the edge and the plate's corner was
             // cut off (TCL Smart TV Pro, the «Часы» look)
@@ -2289,12 +2291,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             memIcon = mem;
             mem.hook = has -> label.setVisibility(prefs.memLabel() && (has || freeing) ? View.VISIBLE : View.GONE);
             mem.setOnClickListener(v -> freeMemory());
-            int is = Ui.dp(this, 46);
+            int is = Ui.dp(this, 38);
             LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(is, is);
             mp.rightMargin = Ui.dp(this, 14);
             iconRow.addView(mem, mp);
         } else if (prefs.memPill()) {
-            Pill mem = new Pill(this, Memory.label(this));
+            Pill mem = new Pill(this, Memory.label(this)).small();
             mem.rest(() -> glass(mem, Ui.dp(this, 30)));
             memPill = mem;
             mem.setOnClickListener(v -> freeMemory());
@@ -2308,7 +2310,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         btIcon = null;
         int bts = prefs.btPill() && !prefs.cleanBar() ? Bt.state(this) : Bt.NONE;
         if (bts != Bt.NONE) {
-            int is = Ui.dp(this, 46);
+            int is = Ui.dp(this, 38);
             final boolean icons = prefs.barStyle() == Prefs.BAR_ICONS;
             LinearLayout.LayoutParams bp = icons ? new LinearLayout.LayoutParams(is, is) : pillLp();
             bp.rightMargin = Ui.dp(this, 14);
@@ -2318,7 +2320,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 bt.setOnClickListener(v -> bluetoothMenu());
                 iconRow.addView(bt, bp);
             } else {
-                Pill bt = new Pill(this, btLabel(bts));
+                Pill bt = new Pill(this, btLabel(bts)).small();
                 bt.rest(() -> glass(bt, Ui.dp(this, 30)));
                 btPill = bt;
                 bt.setOnClickListener(v -> bluetoothMenu());
@@ -2338,7 +2340,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // (МракоБес, MiTV-MZTU1: «при нажатии на значок впн открывает настройки вай фай»)
             net.setOnClickListener(v -> netClick());
             net.setOnLongClickListener(v -> { if (netState()[3] != 1) return false; Vpn.choose(this, null); return true; });
-            int is = Ui.dp(this, 46);
+            int is = Ui.dp(this, 38);
             iconRow.addView(net, new LinearLayout.LayoutParams(is, is));
             TopIcon tv = new TopIcon(this, TopIcon.TV, 0);
             tv.setOnClickListener(v -> openSettings(Settings.ACTION_SETTINGS));
@@ -2347,13 +2349,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             tp.leftMargin = Ui.dp(this, 14);
             iconRow.addView(tv, tp);
         } else if (!prefs.cleanBar()) {
-            Pill net = new Pill(this, networkLabel());
+            Pill net = new Pill(this, networkLabel()).small();
             net.rest(() -> glass(net, Ui.dp(this, 30)));
             netPill = net;
             net.setOnClickListener(v -> netClick());
             iconRow.addView(net, pillLp());
 
-            Pill tvSettings = new Pill(this, T.t("Настройки ТВ"));
+            Pill tvSettings = new Pill(this, T.t("Настройки ТВ")).small();
             tvSettings.rest(() -> glass(tvSettings, Ui.dp(this, 30)));
             tvSettings.setOnClickListener(v -> openSettings(Settings.ACTION_SETTINGS));
             tvSettings.setOnLongClickListener(v -> { startActivity(new Intent(this, SettingsActivity.class)); return true; });
@@ -2366,7 +2368,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // 1.73: in «Значки» too (Serg, TCL 55C745: the power button went away with them)
             TopIcon pw = new TopIcon(this, TopIcon.POWER, 0);
             pw.setOnClickListener(v -> powerMenu());
-            int is = Ui.dp(this, 46);
+            int is = Ui.dp(this, 38);
             LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(is, is);
             wp.leftMargin = Ui.dp(this, 14);
             iconRow.addView(pw, wp);
@@ -2374,7 +2376,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
         if (prefs.cleanBar() || prefs.gearTop()) {
             GearButton gear = new GearButton(this, skin.accent);
-            int gs = Ui.dp(this, 46);
+            int gs = Ui.dp(this, 38);
             LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(gs, gs);
             gp.leftMargin = Ui.dp(this, 14);
             wireGear(gear);
@@ -2391,6 +2393,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         ilp.bottomMargin = Ui.dp(this, 6);
+        ilp.topMargin = -Ui.dp(this, 12); // 2.01: closer to the screen's top (Alexander: «текст слишком низко»)
         col.addView(iconRow, ilp);
         col.addView(bar, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -2719,7 +2722,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** Every pill of the top bar: one height (the gear's), centred on one line. */
     private LinearLayout.LayoutParams pillLp() {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 46));
+                ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 36)); // 2.01: smaller (Alexander)
         // 1.98: «Текст» sits at the top of the bar, level with the top of the clock block, not in
         // its middle (a tester: «текст выше»)
         lp.gravity = prefs.barStyle() == Prefs.BAR_WORDS ? Gravity.TOP : Gravity.CENTER_VERTICAL;

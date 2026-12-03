@@ -913,12 +913,11 @@ public class SettingsActivity extends Activity {
             if (icon != null) icon.setColorFilter(has ? 0xFF111111 : accent);
             // 1.94: the chosen row no longer grows — in the panel its corners were cut off.
             // 2.00: its words do, a little, inside it (Alexander: «чтобы когда наводили, увеличивался»)
-            float g = has ? 1.08f : 1f;
-            names.setPivotX(0);
-            names.setPivotY(names.getHeight() / 2f);
-            val.setPivotX(val.getWidth());
-            val.setPivotY(val.getHeight() / 2f);
-            for (View t : new View[]{names, val}) t.animate().scaleX(g).scaleY(g).setDuration(150).start();
+            // 2.02: the words get a size larger instead of being drawn larger — drawn larger they ran
+            // past the row and were cut (a tester: «текст не влезает»); now the row makes room
+            n.setTextSize(has ? 17 : 16);
+            val.setTextSize(has ? 15 : 14);
+            if (hint != null) hint.setTextSize(has ? 12.5f : 12);
         });
         if (action != null) {
             row.setOnClickListener(v -> {
@@ -963,8 +962,50 @@ public class SettingsActivity extends Activity {
         addRow(skin, name, labels[c], () -> choose(name, labels, c, pick));
     }
 
+    /** 2.01: an on/off setting is a switch on its row, OK flips it (Alexander: «где два варианта,
+     *  нужен просто переключатель»). Two values that are not on/off («Плавно / Шагами», «24 часа /
+     *  12 часов») keep the list. */
     private void addToggle(Skin skin, String name, boolean on, String onName, String offName, Flip flip) {
-        addChoice(skin, name, new String[]{offName, onName}, on ? 1 : 0, i -> flip.set(i == 1));
+        if (!java.util.Arrays.asList("Включено", "Включён", "Включена", "Включены", "Показывать", "Играет")
+                .contains(onName) && !java.util.Arrays.asList(T.t("Включено"), T.t("Включён"), T.t("Включена"),
+                T.t("Включены"), T.t("Показывать"), T.t("Играет")).contains(onName)) {
+            addChoice(skin, name, new String[]{offName, onName}, on ? 1 : 0, i -> flip.set(i == 1));
+            return;
+        }
+        final View row = addRow(skin, name, "", () -> flip.set(!on));
+        final Switch sw = new Switch(this, on, skin.accent);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 24));
+        lp.leftMargin = Ui.dp(this, 12);
+        ((LinearLayout) row).addView(sw, lp);
+        final View.OnFocusChangeListener was = row.getOnFocusChangeListener();
+        row.setOnFocusChangeListener((v, has) -> {
+            if (was != null) was.onFocusChange(v, has);
+            sw.focused = has;
+            sw.invalidate();
+        });
+    }
+
+    private static final class Switch extends View {
+        final boolean on;
+        final int accent;
+        boolean focused;
+        private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+
+        Switch(android.content.Context c, boolean on, int accent) {
+            super(c);
+            this.on = on;
+            this.accent = accent;
+        }
+
+        @Override
+        protected void onDraw(android.graphics.Canvas c) {
+            float w = getWidth(), h = getHeight(), r = h / 2f;
+            p.setColor(on ? accent : focused ? 0x40000000 : 0x55FFFFFF);
+            c.drawRoundRect(new android.graphics.RectF(0, 0, w, h), r, r, p);
+            p.setColor(0xFFFFFFFF);
+            float k = r - Ui.dp(getContext(), 3);
+            c.drawCircle(on ? w - r : r, r, k, p);
+        }
     }
 
     private void choose(String title, String[] labels, int cur, Pick pick) {
