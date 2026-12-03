@@ -813,6 +813,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** Clock style: date, a big clock and the weather in the middle; a glass dock below. */
     private void buildClockHome(Skin skin, int screenW, int padH, int padV, int anim, int ringColor, String focusPkg) {
         boolean center = prefs.clockPos() == Prefs.CLOCK_CENTER;
+        prayerAnchor = null;
         LinearLayout mid = new LinearLayout(this);
         mid.setOrientation(LinearLayout.VERTICAL);
         mid.setGravity(center ? Gravity.CENTER_HORIZONTAL : Gravity.START);
@@ -840,6 +841,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         date.setGravity(textGravity);
         mid.addView(date, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         TextClock big = bigClock(150);
+        prayerAnchor = big; // 2.11: the prayer column stands level with the big clock
         big.setSingleLine(true);
         big.setGravity(textGravity);
         fitClock(big, screenW - 2 * padH, Math.round(screenH * 0.34f));
@@ -2805,7 +2807,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** The «Сейчас играет» card in the top right corner, under the icons; above every layout. */
     // ── 2.08: «Время намаза» beside the big clock ──
 
-    private View prayerCard;
+    private View prayerCard, prayerAnchor;
     private final Runnable prayerTick = new Runnable() {
         @Override public void run() { placePrayer(); }
     };
@@ -2817,11 +2819,21 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (prayerCard != null) { frame.removeView(prayerCard); prayerCard = null; }
         if (!prefs.prayerOn() || prefs.kids()) return;
         Calendar day = Calendar.getInstance();
-        int[] t = Prayer.today(prefs, day);
         Skin skin = prefs.skin();
         long now = System.currentTimeMillis();
         long[] next = Prayer.next(prefs, now, false);
         int nowMin = day.get(Calendar.HOUR_OF_DAY) * 60 + day.get(Calendar.MINUTE);
+        // 2.11: after Isha the column shows tomorrow, with Fajr picked (a tester: at night only the
+        // last line had any colour)
+        if (next != null) {
+            Calendar a = Calendar.getInstance();
+            a.setTimeInMillis(next[1]);
+            if (a.get(Calendar.DAY_OF_YEAR) != day.get(Calendar.DAY_OF_YEAR)) {
+                day = a;
+                nowMin = -1;
+            }
+        }
+        int[] t = Prayer.today(prefs, day);
         boolean full = prefs.style() == Prefs.STYLE_CLOCK;
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -2846,7 +2858,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             LinearLayout head = new LinearLayout(this);
             head.setOrientation(LinearLayout.HORIZONTAL);
             head.setGravity(Gravity.CENTER_VERTICAL);
-            TextView title = Ui.text(this, 16, 0xFFFFFFFF, "sans-serif-medium");
+            TextView title = Ui.text(this, 16, skin.accent, "sans-serif-medium"); // 2.11: in the theme's colour
             title.setText(T.t("Время намаза"));
             head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             TextView city = Ui.text(this, 12, 0xB3FFFFFF, "sans-serif");
@@ -2873,10 +2885,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 row.setGravity(Gravity.CENTER_VERTICAL);
                 row.setPadding(Ui.dp(this, 10), Ui.dp(this, 3), Ui.dp(this, 10), Ui.dp(this, 3));
                 int ink = isNext ? Ui.ink(skin.accent) : 0xFFFFFFFF;
+                int timeInk = isNext ? ink : skin.accent; // 2.11: the times in the theme's colour too
                 if (isNext) row.setBackground(Ui.round(skin.accent, Ui.dp(this, 10)));
                 TextView n = Ui.text(this, 15, ink, isNext ? "sans-serif-medium" : "sans-serif");
                 n.setText(Prayer.name(i));
-                TextView v = Ui.text(this, 16, ink, "sans-serif-medium");
+                TextView v = Ui.text(this, 16, timeInk, "sans-serif-medium");
                 v.setText(Prayer.hm(t[i]));
                 v.setPadding(Ui.dp(this, 18), 0, 0, 0);
                 row.addView(n, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -2899,11 +2912,28 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 full ? Math.round(Math.min(dm.widthPixels * 0.24f, Ui.dp(this, 300))) : ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
         lp.topMargin = Math.max(Ui.dp(this, 12), Math.round(dm.heightPixels * 0.028f)) + Ui.dp(this, 50)
-                + (nowPlaying != null ? Ui.dp(this, 96) : 0); // 2.10: higher and tighter — the last row touched the dock on a small Samsung
+                + (nowPlaying != null && nowPlaying.getVisibility() == View.VISIBLE ? Ui.dp(this, 96) : 0);
+        // 2.10: tighter; 2.11: only below «Сейчас играет» while it is shown (it is hidden when nothing plays)
         lp.rightMargin = Math.max(Ui.dp(this, 16), Math.round(dm.widthPixels * 0.02f));
         box.setTranslationZ(Ui.dp(this, 30));
         frame.addView(box, lp);
         prayerCard = box;
+        // 2.11: level with the big clock (a tester: «колонку поднять на уровне часов — шикарно на любом телевизоре»)
+        final View anchor = full ? prayerAnchor : null;
+        final int minTop = lp.topMargin;
+        if (anchor != null) box.post(() -> {
+            if (prayerCard != box || anchor.getParent() == null || anchor.getHeight() == 0) return;
+            int[] a = new int[2], f = new int[2];
+            anchor.getLocationInWindow(a);
+            frame.getLocationInWindow(f);
+            int top = a[1] - f[1] + Math.round(anchor.getHeight() * 0.08f);
+            int want = nowPlaying != null && nowPlaying.getVisibility() == View.VISIBLE ? minTop
+                    : Math.max(Math.max(Ui.dp(this, 12), Math.round(dm.heightPixels * 0.028f)) + Ui.dp(this, 44), top);
+            if (want != lp.topMargin) {
+                lp.topMargin = want;
+                box.setLayoutParams(lp);
+            }
+        });
         if (resumed) main.postDelayed(prayerTick, 30_000);
     }
 
