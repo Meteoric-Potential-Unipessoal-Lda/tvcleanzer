@@ -308,6 +308,10 @@ final class Inputs {
                 if (ri.activityInfo == null || ri.activityInfo.applicationInfo == null) continue;
                 if ((ri.activityInfo.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) == 0) continue;
                 if (ri.activityInfo.packageName.equals(c.getPackageName())) continue;
+                // 2.22: only a TV's own source screen. On an Android box (no inputs of its own)
+                // a file manager answered TV_HOME, and «Источник» opened it (a tester, a box on a
+                // Samsung: «при нажатии на источник открывается файловый менеджер»)
+                if (!looksLikeSources(ri.activityInfo.packageName + "/" + ri.activityInfo.name)) continue;
                 android.content.ComponentName cn = new android.content.ComponentName(ri.activityInfo.packageName, ri.activityInfo.name);
                 if (only != null && !only.equals(cn.flattenToShortString())) continue;
                 Intent open = new Intent(Intent.ACTION_MAIN).addCategory("android.intent.category.TV_HOME")
@@ -333,6 +337,15 @@ final class Inputs {
             }
         } catch (Throwable ignored) {}
         return null;
+    }
+
+    private static boolean looksLikeSources(String cmp) {
+        String l = cmp.toLowerCase(java.util.Locale.US);
+        for (String bad : new String[]{"file", "explorer", "manager", "gallery", "music", "video", "browser", "launcher", "home.", "market"})
+            if (l.contains(bad) && !l.contains("tvsetting") && !l.contains("source")) return false;
+        for (String good : new String[]{"tv", "source", "input", "hdmi", "setting", "cvte", "mstar", "mediatek", "cultraview", "hisense", "skyworth"})
+            if (l.contains(good)) return true;
+        return false;
     }
 
     private static final String[][] VENDOR_SOURCES = {
