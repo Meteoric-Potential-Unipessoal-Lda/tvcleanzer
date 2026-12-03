@@ -1183,6 +1183,10 @@ const Map<String, Map<String, String>> translations = {
     'Лавандовый': 'Lavender',
     'Персиковый': 'Peach',
     'Светло-серый': 'Light grey',
+    'Фон виджета': 'Widget background',
+    'Тёмный': 'Dark',
+    'Почти чёрный': 'Almost black',
+    'Если текст плохо видно на фото — сделайте фон темнее.': 'If the text is hard to read on the photo, make the background darker.',
   },
   'uk': {
     'Полночь': 'Північ',

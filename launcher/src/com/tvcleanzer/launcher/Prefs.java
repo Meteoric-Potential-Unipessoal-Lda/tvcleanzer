@@ -73,6 +73,9 @@ final class Prefs {
     /** Bits by Prayer index: which prayers sound and show the plate (the sunrise never). */
     int prayerBells()        { return sp.getInt("prayerBells", 0b111101) & 0b111101; }
     void setPrayerBells(int v) { sp.edit().putInt("prayerBells", v & 0b111101).apply(); }
+    /** 2.10: the prayer column's ground: 0 glass, 1 dark, 2 almost black, 3 the theme's colour. */
+    int prayerBg()           { return clamp(sp.getInt("prayerBg", 1), 0, 3); }
+    void setPrayerBg(int v)  { sp.edit().putInt("prayerBg", clamp(v, 0, 3)).apply(); }
     int prayerFix()          { return clamp(sp.getInt("prayerFix", 0), -15, 15); }
     void setPrayerFix(int v) { sp.edit().putInt("prayerFix", clamp(v, -15, 15)).apply(); }
     /** 2.10: more light colours under the cursor (Alexander: «на цвет выделения добавь цветов»);

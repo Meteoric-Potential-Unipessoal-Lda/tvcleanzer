@@ -1295,6 +1295,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         if (quietOrder && (Prefs.ORDER.equals(key) || Prefs.FAVORITES.equals(key))) return;
         // 2.08: «Время намаза» — the service wakes at the next prayer with the new settings
+        if (key != null && key.startsWith("prayer") && main != null) main.post(this::placePrayer);
         if (key != null && (key.startsWith("prayer") || Prefs.W_CITY.equals(key) || Prefs.W_LAT.equals(key))) {
             HomeKeyService s = HomeKeyService.running;
             if (s != null) main.post(s::schedulePrayer);
@@ -2840,7 +2841,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         int pad = Ui.dp(this, full ? 16 : 12);
         box.setPadding(pad, Ui.dp(this, full ? 10 : 8), pad, Ui.dp(this, full ? 10 : 8));
         float r = Ui.dp(this, full ? 20 : 18);
-        box.setBackground(glass(box, r));
+        // 2.10: the owner picks the ground so the words read on any photo (Andrey)
+        switch (prefs.prayerBg()) {
+            case 0: box.setBackground(glass(box, r)); break;
+            case 2: box.setBackground(Ui.round(0xE6000000, r)); break;
+            case 3: box.setBackground(Ui.round(Ui.panel(skin, 0xE6), r)); break;
+            default: box.setBackground(Ui.round(0xA6000000, r));
+        }
         if (t == null) {
             TextView no = Ui.text(this, 14, 0xE6FFFFFF, "sans-serif-medium");
             no.setText(T.t("Время намаза: укажите город для погоды"));

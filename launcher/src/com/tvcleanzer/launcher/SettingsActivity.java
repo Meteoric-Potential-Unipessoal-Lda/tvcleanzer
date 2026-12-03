@@ -715,6 +715,9 @@ public class SettingsActivity extends Activity {
                 prefs.prayerHanafi() ? 1 : 0, i -> prefs.setPrayerHanafi(i == 1));
         addToggle(skin, T.t("Показывать восход"), prefs.prayerSunrise(), T.t("Показывать"), T.t("Скрыто"),
                 prefs::setPrayerSunrise);
+        pendingHint = T.t("Если текст плохо видно на фото — сделайте фон темнее.");
+        addChoice(skin, T.t("Фон виджета"), new String[]{T.t("Стекло"), T.t("Тёмный"), T.t("Почти чёрный"), T.t("Цвет темы")},
+                prefs.prayerBg(), prefs::setPrayerBg);
         boolean own = Prayer.azanFile(this) != null;
         pendingHint = own ? T.t("Играет, когда телевизор включён.")
                 : T.t("Свою запись азана можно отправить с телефона: TVCleanzer → Лаунчер → Время намаза.");
