@@ -49,8 +49,25 @@ final class Prefs {
 
     Prefs(Context c) { sp = c.getSharedPreferences(FILE, Context.MODE_PRIVATE); }
 
-    Skin skin()              { return Skin.byId(sp.getString(SKIN, "midnight")); }
-    void setSkin(Skin s)     { sp.edit().putString(SKIN, s.id).apply(); }
+    Skin skin()              { return Skin.custom(Skin.byId(sp.getString(SKIN, "midnight")), themeBg(), themeAccent()); }
+    /** A ready theme: its own colours again (the owner's background and accent let go). */
+    void setSkin(Skin s)     { sp.edit().putString(SKIN, s.id).putInt("themeBg", -1).putInt("themeAccent", -1).apply(); }
+    /** 2.06: the owner's background / accent from Skin's palette, -1 = the ready theme's. */
+    int themeBg()            { return clamp(sp.getInt("themeBg", -1), -1, Skin.PAL_TOP.length - 1); }
+    void setThemeBg(int v)   { sp.edit().putInt("themeBg", clamp(v, -1, Skin.PAL_TOP.length - 1)).apply(); }
+    int themeAccent()        { return clamp(sp.getInt("themeAccent", -1), -1, Skin.PAL_ACCENT.length - 1); }
+    void setThemeAccent(int v) { sp.edit().putInt("themeAccent", clamp(v, -1, Skin.PAL_ACCENT.length - 1)).apply(); }
+    /** 2.06: the colour under the cursor: 0 white, 1 the accent, 2 light yellow, 3 light blue. */
+    int themeSel()           { return clamp(sp.getInt("themeSel", 0), 0, 3); }
+    void setThemeSel(int v)  { sp.edit().putInt("themeSel", clamp(v, 0, 3)).apply(); }
+    int selColor() {
+        switch (themeSel()) {
+            case 1: return skin().accent;
+            case 2: return 0xFFFDE68A;
+            case 3: return 0xFF7DD3FC;
+            default: return 0xFFFFFFFF;
+        }
+    }
     boolean clock24()        { return sp.getBoolean(CLOCK24, true); }
     void setClock24(boolean v) { sp.edit().putBoolean(CLOCK24, v).apply(); }
     /** true: names always under tiles; false: only for the focused tile (like tvOS). */
@@ -177,7 +194,8 @@ final class Prefs {
         Skin cur = skin();
         int i = 0;
         for (int k = 0; k < Skin.ALL.length; k++) if (Skin.ALL[k].id.equals(cur.id)) i = k;
-        sp.edit().putString(SKIN, Skin.ALL[(i + 1) % Skin.ALL.length].id).putLong("skinAt", now).apply();
+        sp.edit().putString(SKIN, Skin.ALL[(i + 1) % Skin.ALL.length].id).putInt("themeBg", -1).putInt("themeAccent", -1)
+                .putLong("skinAt", now).apply();
         return at > 0; // the very first check only starts the clock
     }
     int clockPos()           { return clamp(sp.getInt(CLOCK_POS, CLOCK_CENTER), 0, 1); }

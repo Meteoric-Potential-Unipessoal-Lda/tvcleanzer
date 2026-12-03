@@ -563,7 +563,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             android.graphics.drawable.GradientDrawable plate = new android.graphics.drawable.GradientDrawable();
             // 1.70: white with dark letters, as every picked pill and chip (Alexander: «просто белым,
             // как у всего остального»)
-            plate.setColor(0xF2FFFFFF);
+            plate.setColor((Ui.sel(this) & 0xFFFFFF) | 0xF2000000); // 2.06: «Цвет выделения»
             plate.setCornerRadius(rr);
             focusInk(x, has);
             x.setBackground(has ? new android.graphics.drawable.InsetDrawable(plate,
@@ -591,7 +591,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /** 1.70: the picked weather dark on its white plate — text, picture, divider; back when left. */
-    private static final int INK = 0xFF1C2028;
+    private int ink() { int i = Ui.ink(Ui.sel(this)); return i == 0xFF111111 ? 0xFF1C2028 : i; }
     private final java.util.Map<TextView, Object[]> inkWas = new java.util.WeakHashMap<>();
 
     private void focusInk(View v, boolean on) {
@@ -601,7 +601,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 // colour, shadow radius, dx, dy, shadow colour — as they were
                 if (!inkWas.containsKey(t)) inkWas.put(t, new Object[]{t.getCurrentTextColor(),
                         t.getShadowRadius(), t.getShadowDx(), t.getShadowDy(), t.getShadowColor()});
-                t.setTextColor(INK);
+                t.setTextColor(ink());
                 t.setShadowLayer(0, 0, 0, 0);
             } else {
                 Object[] s = inkWas.remove(t);
@@ -610,9 +610,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     t.setShadowLayer((Float) s[1], (Float) s[2], (Float) s[3], (Integer) s[4]);
                 }
             }
-            WeatherIcons.tint(t, on ? INK : 0);
+            WeatherIcons.tint(t, on ? ink() : 0);
         } else if (v instanceof android.widget.ImageView) {
-            if (on) ((android.widget.ImageView) v).setColorFilter(INK, android.graphics.PorterDuff.Mode.SRC_ATOP);
+            if (on) ((android.widget.ImageView) v).setColorFilter(ink(), android.graphics.PorterDuff.Mode.SRC_ATOP);
             else ((android.widget.ImageView) v).clearColorFilter();
         } else if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;

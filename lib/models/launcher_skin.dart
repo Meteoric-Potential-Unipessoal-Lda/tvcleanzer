@@ -55,3 +55,16 @@ class LauncherSkin {
   static LauncherSkin byId(String? id) =>
       all.firstWhere((s) => s.id == id, orElse: () => all.first);
 }
+
+/// 2.06: the colours of «Цветовая тема» — same order and values as the TV launcher's Skin.PAL_*.
+class LauncherPalette {
+  static List<String> get names => [tr('Красный'), tr('Розовый'), tr('Пурпурный'), tr('Индиго'), tr('Синий'),
+        tr('Циан'), tr('Бирюзовый'), tr('Зелёный'), tr('Лайм'), tr('Жёлтый'), tr('Оранжевый'), tr('Графит')];
+  static const bottom = [Color(0xFF4A0F1E), Color(0xFF4A1236), Color(0xFF3A1452), Color(0xFF23235E),
+        Color(0xFF0E2A5C), Color(0xFF06374A), Color(0xFF063B35), Color(0xFF0E3A1F), Color(0xFF2D3A0A),
+        Color(0xFF3A320A), Color(0xFF3D1E0A), Color(0xFF1F2125)];
+  static const accent = [Color(0xFFF43F5E), Color(0xFFF472B6), Color(0xFFC084FC), Color(0xFF818CF8),
+        Color(0xFF60A5FA), Color(0xFF22D3EE), Color(0xFF2DD4BF), Color(0xFF4ADE80), Color(0xFFA3E635),
+        Color(0xFFFACC15), Color(0xFFFB923C), Color(0xFFE5E7EB)];
+  static List<String> get selNames => [tr('Белый'), tr('Цвет акцента'), tr('Светло-жёлтый'), tr('Голубой')];
+}

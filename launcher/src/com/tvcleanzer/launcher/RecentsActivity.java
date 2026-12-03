@@ -137,8 +137,9 @@ public class RecentsActivity extends Activity {
         all.setFocusable(true);
         all.setBackground(Ui.round(0x33FFFFFF, Ui.dp(this, 22)));
         all.setOnFocusChangeListener((v, f) -> {
-            v.setBackground(Ui.round(f ? 0xFFFFFFFF : 0x33FFFFFF, Ui.dp(this, 22)));
-            ((TextView) v).setTextColor(f ? 0xFF000000 : 0xFFFFFFFF);
+            int sel = Ui.sel(this);
+            v.setBackground(Ui.round(f ? sel : 0x33FFFFFF, Ui.dp(this, 22)));
+            ((TextView) v).setTextColor(f ? Ui.ink(sel) : 0xFFFFFFFF);
         });
         all.setOnClickListener(v -> {
             note.setText(T.t("Закрываем…"));

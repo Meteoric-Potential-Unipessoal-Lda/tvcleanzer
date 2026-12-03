@@ -47,8 +47,9 @@ final class Pill extends TextView {
         final float r = Ui.dp(c, 30);
         setBackground(Ui.glass(r));
         setOnFocusChangeListener((v, has) -> {
-            setBackground(has ? Ui.round(0xFFFFFFFF, r) : rest != null ? rest.get() : Ui.glass(r));
-            setTextColor(has ? 0xFF111111 : 0xF2FFFFFF);
+            int sel = Ui.sel(c); // 2.06: «Цвет выделения»
+            setBackground(has ? Ui.round(sel, r) : rest != null ? rest.get() : Ui.glass(r));
+            setTextColor(has ? Ui.ink(sel) : 0xF2FFFFFF);
             animate().scaleX(has ? 1.08f : 1f).scaleY(has ? 1.08f : 1f)
                     .translationZ(has ? Ui.dp(c, 8) : 0).setDuration(160).start();
         });

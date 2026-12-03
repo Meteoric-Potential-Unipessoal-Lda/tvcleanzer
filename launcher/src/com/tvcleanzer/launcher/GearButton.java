@@ -30,11 +30,12 @@ final class GearButton extends View {
     protected void onDraw(Canvas c) {
         float w = getWidth(), cx = w / 2f, cy = getHeight() / 2f;
         boolean f = hasFocus() || isFocused();
-        fill.setColor(f ? 0xFFFFFFFF : 0x26FFFFFF);
+        int sel = f ? Ui.sel(getContext()) : 0;
+        fill.setColor(f ? sel : 0x26FFFFFF);
         c.drawCircle(cx, cy, w / 2f, fill);
 
         // the icon pack's gear (0.72; 0.68 a drawn one: eight strokes round a ring read as a sun)
         Glyphs.init(getContext());
-        Glyphs.draw(c, Glyphs.GEAR, cx, cy, w * 0.3f, w, f ? 0xFF111111 : 0xE6FFFFFF, gear, fill);
+        Glyphs.draw(c, Glyphs.GEAR, cx, cy, w * 0.3f, w, f ? Ui.ink(sel) : 0xE6FFFFFF, gear, fill);
     }
 }

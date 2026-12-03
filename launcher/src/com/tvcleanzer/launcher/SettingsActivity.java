@@ -147,7 +147,8 @@ public class SettingsActivity extends Activity {
         p.setPadding(Ui.dp(this, 20), Ui.dp(this, 64), Ui.dp(this, 20), Ui.dp(this, 18));
         // 1.96: the owner sets how see-through the panel is (here or in the phone app)
         // 1.97: said in per cent of transparency, 90 … 10 (a tester: «лучше в процентах»)
-        p.setBackgroundColor((new int[]{0x1A, 0x4D, 0x80, 0xB3, 0xE6}[prefs.panelDim()] << 24) | 0x080C16);
+        // 2.06: in the theme's own background colour, darker (Alexander: the theme changes everything)
+        p.setBackgroundColor(Ui.panel(skin, new int[]{0x1A, 0x4D, 0x80, 0xB3, 0xE6}[prefs.panelDim()]));
         panel = p;
         root.addView(p, blur
                 ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
@@ -309,13 +310,47 @@ public class SettingsActivity extends Activity {
             if (Skin.ALL[i].id.equals(skin.id)) skinIdx = i;
         }
         // 2.03: each theme with its colour in the list (Alexander: «в темах бы сделать цвет»)
+        // 2.06: «Цветовая тема» — a ready theme sets all three colours; the background, the accent
+        // and the colour under the cursor can then be changed one by one (Alexander)
         final int[][] skinDots = new int[Skin.ALL.length][];
-        for (int i = 0; i < Skin.ALL.length; i++) skinDots[i] = new int[]{Skin.ALL[i].bgBottom, Skin.ALL[i].accent};
-        final String themeName = T.t("Тема");
+        for (int i = 0; i < Skin.ALL.length; i++) skinDots[i] = new int[]{Skin.ALL[i].bgBottom | 0xFF000000, Skin.ALL[i].accent};
+        final boolean own = prefs.themeBg() >= 0 || prefs.themeAccent() >= 0;
+        final String themeName = T.t("Готовая тема");
         final int themeCur = skinIdx;
-        addRow(skin, themeName, skinNames[skinIdx], () -> {
-            openPicker(themeName, skinNames, themeCur, i -> prefs.setSkin(Skin.ALL[i]));
+        pendingHint = T.t("Ставит фон, акцент и выделение разом.");
+        addRow(skin, themeName, own ? T.t("Своя") : skinNames[skinIdx], () -> {
+            openPicker(themeName, skinNames, own ? -1 : themeCur, i -> prefs.setSkin(Skin.ALL[i]));
             pickDots = skinDots;
+        });
+        final int n = Skin.PAL_NAMES.length;
+        final String[] bgNames = new String[n + 1], acNames = new String[n + 1];
+        final int[][] bgDots = new int[n + 1][], acDots = new int[n + 1][];
+        Skin base = Skin.byId(skin.id);
+        bgNames[0] = acNames[0] = T.t("Как в теме");
+        bgDots[0] = new int[]{0x80FFFFFF, base.bgBottom};
+        acDots[0] = new int[]{base.accent, base.accent};
+        for (int i = 0; i < n; i++) {
+            bgNames[i + 1] = acNames[i + 1] = Skin.PAL_NAMES[i];
+            bgDots[i + 1] = new int[]{0x80FFFFFF, Skin.PAL_BOTTOM[i]};
+            acDots[i + 1] = new int[]{Skin.PAL_ACCENT[i], Skin.PAL_ACCENT[i]};
+        }
+        final String bgTitle = T.t("Цвет фона"), acTitle = T.t("Акцентный цвет"), selTitle = T.t("Цвет выделения");
+        pendingDot = new int[]{0x80FFFFFF, skin.bgBottom};
+        addRow(skin, bgTitle, bgNames[prefs.themeBg() + 1], () -> {
+            openPicker(bgTitle, bgNames, prefs.themeBg() + 1, i -> prefs.setThemeBg(i - 1));
+            pickDots = bgDots;
+        });
+        pendingDot = new int[]{skin.accent, skin.accent};
+        addRow(skin, acTitle, acNames[prefs.themeAccent() + 1], () -> {
+            openPicker(acTitle, acNames, prefs.themeAccent() + 1, i -> prefs.setThemeAccent(i - 1));
+            pickDots = acDots;
+        });
+        final String[] selNames = {T.t("Белый"), T.t("Цвет акцента"), T.t("Светло-жёлтый"), T.t("Голубой")};
+        final int[][] selDots = {{0x40000000, 0xFFFFFFFF}, {0x40000000, skin.accent}, {0x40000000, 0xFFFDE68A}, {0x40000000, 0xFF7DD3FC}};
+        pendingDot = new int[]{0x40000000, prefs.selColor()};
+        addRow(skin, selTitle, selNames[prefs.themeSel()], () -> {
+            openPicker(selTitle, selNames, prefs.themeSel(), prefs::setThemeSel);
+            pickDots = selDots;
         });
         addChoice(skin, T.t("Вид главного экрана"), new String[]{T.t("Плитки"), T.t("Часы и док"), T.t("Витрина")},
                 prefs.style(), prefs::setStyle);
@@ -899,7 +934,7 @@ public class SettingsActivity extends Activity {
             android.graphics.drawable.GradientDrawable dot = new android.graphics.drawable.GradientDrawable();
             dot.setShape(android.graphics.drawable.GradientDrawable.OVAL);
             dot.setColor(pendingDot[1]);
-            dot.setStroke(Ui.dp(this, 3), pendingDot[0] | 0xFF000000);
+            dot.setStroke(Ui.dp(this, 3), pendingDot[0]);
             View dv = new View(this);
             dv.setBackground(dot);
             LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(Ui.dp(this, 22), Ui.dp(this, 22));
@@ -941,13 +976,14 @@ public class SettingsActivity extends Activity {
         row.addView(names, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         row.addView(val);
 
+        final int sel = prefs.selColor(), ink = Ui.ink(sel);
         row.setOnFocusChangeListener((v, has) -> {
-            v.setBackground(Ui.round(has ? 0xFFFFFFFF : 0x14FFFFFF, radius));
-            n.setTextColor(has ? 0xFF111111 : 0xFFFFFFFF);
-            val.setTextColor(has ? 0xFF333333 : 0x99FFFFFF);
-            if (hint != null) hint.setTextColor(has ? 0xFF444444 : 0xB8FFFFFF);
-            if (radio != null) { radio.focused = has; radio.invalidate(); }
-            if (icon != null) icon.setColorFilter(has ? 0xFF111111 : accent);
+            v.setBackground(Ui.round(has ? sel : 0x14FFFFFF, radius));
+            n.setTextColor(has ? ink : 0xFFFFFFFF);
+            val.setTextColor(has ? (ink & 0xFFFFFF) | 0xCC000000 : 0x99FFFFFF);
+            if (hint != null) hint.setTextColor(has ? (ink & 0xFFFFFF) | 0xBB000000 : 0xB8FFFFFF);
+            if (radio != null) { radio.focused = has; radio.ink = ink; radio.invalidate(); }
+            if (icon != null) icon.setColorFilter(has ? ink : accent);
             // 1.94: the chosen row no longer grows — in the panel its corners were cut off.
             // 2.00: its words do, a little, inside it (Alexander: «чтобы когда наводили, увеличивался»)
             // 2.02: the words get a size larger instead of being drawn larger — drawn larger they ran
@@ -1031,6 +1067,7 @@ public class SettingsActivity extends Activity {
         final boolean on;
         final int accent;
         boolean focused;
+        int ink = 0xFF111111;
         private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
 
         Radio(android.content.Context c, boolean on, int accent) {
@@ -1045,7 +1082,8 @@ public class SettingsActivity extends Activity {
             int r8 = (accent >> 16) & 0xFF, g8 = (accent >> 8) & 0xFF, b8 = accent & 0xFF;
             boolean light = (r8 * 299 + g8 * 587 + b8 * 114) / 1000 > 170;
             // on the white picked row a light theme colour would vanish: a darker one there
-            int col = focused && light ? 0xFF333333 : on || focused ? accent : 0x99FFFFFF;
+            // on the picked row the mark takes the row's letters' colour: the accent may be the row
+            int col = focused ? ink : on ? accent : 0x99FFFFFF;
             p.setStyle(android.graphics.Paint.Style.STROKE);
             p.setStrokeWidth(sw);
             p.setColor(col);
@@ -1096,10 +1134,10 @@ public class SettingsActivity extends Activity {
         pickDots = null;
         pickTitle = title;
         pickLabels = labels;
-        pickCur = Math.max(0, Math.min(cur, labels.length - 1));
+        pickCur = Math.max(-1, Math.min(cur, labels.length - 1)); // 2.06: -1 = none is chosen («Своя»)
         pickDo = pick;
         pickReturn = focusIndex;
-        focusIndex = pickCur;
+        focusIndex = Math.max(0, pickCur);
         turn = 1;
         // the row's own click rebuilds the panel next, now with the list
     }

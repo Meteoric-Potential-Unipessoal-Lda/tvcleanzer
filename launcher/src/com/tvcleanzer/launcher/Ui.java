@@ -99,6 +99,22 @@ final class Ui {
         return g;
     }
 
+    /** 2.06: the owner's colour under the cursor («Цвет выделения»). */
+    static int sel(Context c) {
+        try { return new Prefs(c).selColor(); } catch (Throwable t) { return 0xFFFFFFFF; }
+    }
+
+    /** Dark letters on a light colour, white on a dark one. */
+    static int ink(int bg) {
+        int r = (bg >> 16) & 0xFF, g = (bg >> 8) & 0xFF, b = bg & 0xFF;
+        return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? 0xFF111111 : 0xFFFFFFFF;
+    }
+
+    /** The settings panels' ground: the theme's background, darker. */
+    static int panel(Skin s, int alpha) {
+        return (alpha << 24) | (Skin.mix(s.bgBottom, 0xFF000000, 0.45f) & 0xFFFFFF);
+    }
+
     static int withAlpha(int color, int alpha) {
         return (color & 0x00FFFFFF) | (alpha << 24);
     }

@@ -56,6 +56,9 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"tiles", p.tileSize()});
             c.addRow(new Object[]{"wallDim", p.wallDim()});
             c.addRow(new Object[]{"panelDim", p.panelDim()});
+            c.addRow(new Object[]{"themeBg", p.themeBg()});
+            c.addRow(new Object[]{"themeAccent", p.themeAccent()});
+            c.addRow(new Object[]{"themeSel", p.themeSel()});
             c.addRow(new Object[]{"ambient", p.ambient() ? 1 : 0});
             c.addRow(new Object[]{"clock24", p.clock24() ? 1 : 0});
             c.addRow(new Object[]{"labels", p.labelsAlways() ? 1 : 0});

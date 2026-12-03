@@ -109,7 +109,16 @@ public class ForecastActivity extends Activity {
                 t.add(Calendar.DAY_OF_YEAR, 1);
                 name = sameDay(c, t) ? T.t("Завтра") : cap(dayName.format(c.getTime()));
             }
-            card.addView(text(name, 17, 0xFFFFFFFF, true));
+            // 2.06: a long day («Воскресенье», «Понедельник») a size smaller till it fits the card
+            // (Alexander: «текст не влезает» — they were cut to «Воскресень», «Понедельни»)
+            TextView nameV = text(name, 17, 0xFFFFFFFF, true);
+            float sp = 17;
+            int room = cardW - card.getPaddingLeft() - card.getPaddingRight() - Ui.dp(this, 4);
+            while (sp > 11 && nameV.getPaint().measureText(name) > room) {
+                sp -= 0.5f;
+                nameV.setTextSize(sp);
+            }
+            card.addView(nameV);
             card.addView(text(date.format(c.getTime()), 13, 0x99FFFFFF, false));
 
             ImageView pic = new ImageView(this);

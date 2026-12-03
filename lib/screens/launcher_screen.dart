@@ -374,6 +374,9 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
   /// Pick a skin; if the launcher is already on the TV, apply it right away.
   void _selectSkin(LauncherSkin s) {
     ref.read(selectedSkinProvider.notifier).select(s);
+    // 2.06: a ready theme sets all its colours again (the TV lets the owner's ones go too)
+    final l = ref.read(launcherLookProvider);
+    if (l.themeBg >= 0 || l.themeAccent >= 0) _setLook(l.copyWith(themeBg: -1, themeAccent: -1));
     final tv = ref.read(currentTvProvider);
     if (tv != null && _installed == true) {
       ref.read(adbServiceProvider).applyLauncherSkin(tv, s.id).catchError((_) {
@@ -437,6 +440,8 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
               },
             ),
           ),
+          const Gap(14),
+          ..._themeColours(skin, look),
           const Gap(20),
           _label(tr('Тонкая настройка')),
           const Gap(10),
@@ -447,6 +452,64 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         ],
       ),
     );
+  }
+
+  /// 2.06: «Цветовая тема» as on the TV: the background, the accent and the colour under the
+  /// cursor, each a row of colour circles (Alexander: no pictures «как попугай», plain colours).
+  List<Widget> _themeColours(LauncherSkin skin, LauncherLook look) {
+    final note = _need(206);
+    Widget row(String title, List<Color> colours, List<String> names, int value, ValueChanged<int> pick,
+            {bool themeFirst = true}) =>
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('$title: ${value < 0 ? tr('Как в теме') : names[value]}',
+                style: const TextStyle(fontSize: 13, color: AppColors.fgMid)),
+            const Gap(8),
+            SizedBox(
+              height: 40,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: colours.length,
+                separatorBuilder: (_, __) => const Gap(10),
+                itemBuilder: (_, i) {
+                  final v = themeFirst ? i - 1 : i;
+                  final on = v == value;
+                  return Semantics(
+                    label: v < 0 ? tr('Как в теме') : names[v],
+                    selected: on,
+                    button: true,
+                    child: GestureDetector(
+                      onTap: () => pick(v),
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: colours[i],
+                          border: Border.all(color: on ? Colors.white : Colors.white24, width: on ? 3 : 1),
+                        ),
+                        child: on ? const Icon(Icons.circle, size: 12, color: Colors.white) : null,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ]),
+        );
+    return [
+      if (note != null) Padding(padding: const EdgeInsets.only(bottom: 8),
+          child: Text(note, style: const TextStyle(fontSize: 12, color: AppColors.warn))),
+      row(tr('Цвет фона'), [skin.bgBottom, ...LauncherPalette.bottom], LauncherPalette.names, look.themeBg,
+          (v) => _setLook(look.copyWith(themeBg: v))),
+      row(tr('Акцентный цвет'), [skin.accent, ...LauncherPalette.accent], LauncherPalette.names, look.themeAccent,
+          (v) => _setLook(look.copyWith(themeAccent: v))),
+      row(tr('Цвет выделения'),
+          [Colors.white, look.themeAccent >= 0 ? LauncherPalette.accent[look.themeAccent] : skin.accent,
+            const Color(0xFFFDE68A), const Color(0xFF7DD3FC)],
+          LauncherPalette.selNames, look.themeSel, (v) => _setLook(look.copyWith(themeSel: v)), themeFirst: false),
+    ];
   }
 
   Widget _label(String text) => Text(text.toUpperCase(),

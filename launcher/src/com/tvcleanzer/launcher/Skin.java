@@ -23,13 +23,42 @@ final class Skin {
         new Skin("neon",     T.t("Неон"),     0xFF0D0716, 0xFF2A0F3D, 0xFFF472B6, 0xFF311A44),
     };
 
+    /** 2.06: «Цветовая тема» — the background and the accent picked apart from the ready themes
+     *  (Alexander: «тема должна менять всё, не только значки»). Same order and colours as the
+     *  phone app (LauncherPalette). */
+    static final String[] PAL_NAMES = {T.t("Красный"), T.t("Розовый"), T.t("Пурпурный"), T.t("Индиго"),
+            T.t("Синий"), T.t("Циан"), T.t("Бирюзовый"), T.t("Зелёный"), T.t("Лайм"), T.t("Жёлтый"),
+            T.t("Оранжевый"), T.t("Графит")};
+    static final int[] PAL_TOP = {0xFF14070A, 0xFF13070F, 0xFF0F0716, 0xFF0A0A1E, 0xFF060E1C, 0xFF05131A,
+            0xFF051512, 0xFF06120B, 0xFF0C1205, 0xFF121005, 0xFF140A05, 0xFF0A0A0B};
+    static final int[] PAL_BOTTOM = {0xFF4A0F1E, 0xFF4A1236, 0xFF3A1452, 0xFF23235E, 0xFF0E2A5C, 0xFF06374A,
+            0xFF063B35, 0xFF0E3A1F, 0xFF2D3A0A, 0xFF3A320A, 0xFF3D1E0A, 0xFF1F2125};
+    static final int[] PAL_ACCENT = {0xFFF43F5E, 0xFFF472B6, 0xFFC084FC, 0xFF818CF8, 0xFF60A5FA, 0xFF22D3EE,
+            0xFF2DD4BF, 0xFF4ADE80, 0xFFA3E635, 0xFFFACC15, 0xFFFB923C, 0xFFE5E7EB};
+
+    /** A ready theme with the owner's own background and/or accent (-1 keeps the theme's). */
+    static Skin custom(Skin base, int bg, int ac) {
+        boolean b = bg >= 0 && bg < PAL_TOP.length, a = ac >= 0 && ac < PAL_ACCENT.length;
+        if (!b && !a) return base;
+        int top = b ? PAL_TOP[bg] : base.bgTop, bottom = b ? PAL_BOTTOM[bg] : base.bgBottom;
+        int tile = b ? mix(bottom, 0xFFFFFFFF, 0.08f) : base.tile;
+        return new Skin(base.id, T.t("Своя"), top, bottom, a ? PAL_ACCENT[ac] : base.accent, tile);
+    }
+
+    static int mix(int a, int b, float t) {
+        int r = Math.round(((a >> 16) & 0xFF) * (1 - t) + ((b >> 16) & 0xFF) * t);
+        int g = Math.round(((a >> 8) & 0xFF) * (1 - t) + ((b >> 8) & 0xFF) * t);
+        int bl = Math.round((a & 0xFF) * (1 - t) + (b & 0xFF) * t);
+        return 0xFF000000 | (r << 16) | (g << 8) | bl;
+    }
+
     static Skin byId(String id) {
         for (Skin s : ALL) if (s.id.equals(id)) return s;
         return ALL[0];
     }
 
     Skin next() {
-        for (int i = 0; i < ALL.length; i++) if (ALL[i] == this) return ALL[(i + 1) % ALL.length];
+        for (int i = 0; i < ALL.length; i++) if (ALL[i].id.equals(id)) return ALL[(i + 1) % ALL.length];
         return ALL[0];
     }
 }

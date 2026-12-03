@@ -91,6 +91,9 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("powerIcon")) p.setPowerIcon(intent.getBooleanExtra("powerIcon", false));
         if (intent.hasExtra("showCity")) p.setShowCity(intent.getBooleanExtra("showCity", true));
         if (intent.hasExtra("tiles")) p.setTileSize(intent.getIntExtra("tiles", Prefs.TILES_NORMAL));
+        if (intent.hasExtra("themeBg")) p.setThemeBg(intent.getIntExtra("themeBg", -1));
+        if (intent.hasExtra("themeAccent")) p.setThemeAccent(intent.getIntExtra("themeAccent", -1));
+        if (intent.hasExtra("themeSel")) p.setThemeSel(intent.getIntExtra("themeSel", 0));
         if (intent.hasExtra("panelDim")) p.setPanelDim(intent.getIntExtra("panelDim", 2));
         if (intent.hasExtra("wallDim")) p.setWallDim(intent.getIntExtra("wallDim", 40));
         if (intent.hasExtra("ambient")) p.setAmbient(intent.getBooleanExtra("ambient", true));

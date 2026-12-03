@@ -97,7 +97,7 @@ public class SecureActivity extends Activity {
         LinearLayout p = new LinearLayout(this);
         p.setOrientation(LinearLayout.VERTICAL);
         p.setPadding(Ui.dp(this, 28), Ui.dp(this, 64), Ui.dp(this, 28), Ui.dp(this, 18));
-        p.setBackgroundColor((new int[]{0x99, 0xB3, 0xCC, 0xDD, 0xEE}[prefs.panelDim()] << 24) | 0x080C16);
+        p.setBackgroundColor(Ui.panel(prefs.skin(), new int[]{0x99, 0xB3, 0xCC, 0xDD, 0xEE}[prefs.panelDim()]));
         panel = p;
         root.addView(p, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.48f));
         TextView title = Ui.text(this, 26, 0xFFFFFFFF, "sans-serif-medium");
@@ -521,8 +521,9 @@ public class SecureActivity extends Activity {
         final int rest = primary ? 0x33FFFFFF : 0x14FFFFFF;
         t.setBackground(Ui.round(rest, r));
         t.setOnFocusChangeListener((v, has) -> {
-            v.setBackground(Ui.round(has ? 0xFFFFFFFF : rest, r));
-            t.setTextColor(has ? 0xFF111111 : 0xFFFFFFFF);
+            int sel = prefs.selColor();
+            v.setBackground(Ui.round(has ? sel : rest, r));
+            t.setTextColor(has ? Ui.ink(sel) : 0xFFFFFFFF);
         });
         t.setOnClickListener(v -> action.run());
         if (into != null) {

@@ -187,10 +187,11 @@ public class KeyMapActivity extends Activity {
         v.setText(value);
         row.addView(n, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         row.addView(v);
+        final int sel = Ui.sel(this), ink = Ui.ink(sel); // 2.05: «Цвет выделения»
         row.setOnFocusChangeListener((x, has) -> {
-            x.setBackground(Ui.round(has ? 0xFFFFFFFF : 0x14FFFFFF, radius));
-            n.setTextColor(has ? 0xFF111111 : 0xFFFFFFFF);
-            v.setTextColor(has ? 0xFF333333 : 0x99FFFFFF);
+            x.setBackground(Ui.round(has ? sel : 0x14FFFFFF, radius));
+            n.setTextColor(has ? ink : 0xFFFFFFFF);
+            v.setTextColor(has ? (ink & 0xFFFFFF) | 0xCC000000 : 0x99FFFFFF);
         });
         row.setOnClickListener(x -> action.run());
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
