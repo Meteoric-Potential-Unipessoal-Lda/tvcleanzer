@@ -67,6 +67,8 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"prayerBells", p.prayerBells()});
             c.addRow(new Object[]{"prayerFix", p.prayerFix()});
             c.addRow(new Object[]{"prayerBg", p.prayerBg()});
+            c.addRow(new Object[]{"prayerSize", p.prayerSize()});
+            c.addRow(new Object[]{"prayerShift", p.prayerShift()});
             c.addRow(new Object[]{"azan", Prayer.azanFile(getContext()) != null ? 1 : 0});
             c.addRow(new Object[]{"ambient", p.ambient() ? 1 : 0});
             c.addRow(new Object[]{"clock24", p.clock24() ? 1 : 0});

@@ -97,7 +97,9 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("prayerSunrise")) p.setPrayerSunrise(intent.getBooleanExtra("prayerSunrise", true));
         if (intent.hasExtra("prayerSound")) p.setPrayerSound(intent.getIntExtra("prayerSound", 1));
         if (intent.hasExtra("prayerBells")) p.setPrayerBells(intent.getIntExtra("prayerBells", 0b111101));
-        if (intent.hasExtra("prayerBg")) p.setPrayerBg(intent.getIntExtra("prayerBg", 1));
+        if (intent.hasExtra("prayerBg")) p.setPrayerBg(intent.getIntExtra("prayerBg", 3));
+        if (intent.hasExtra("prayerSize")) p.setPrayerSize(intent.getIntExtra("prayerSize", 1));
+        if (intent.hasExtra("prayerShift")) p.setPrayerShift(intent.getIntExtra("prayerShift", 0));
         if (intent.hasExtra("prayerFix")) p.setPrayerFix(intent.getIntExtra("prayerFix", 0));
         if (intent.hasExtra("azan") && "clear".equals(intent.getStringExtra("azan"))) Prayer.clearAzan(context);
         if ("test".equals(intent.getStringExtra("prayer"))) {

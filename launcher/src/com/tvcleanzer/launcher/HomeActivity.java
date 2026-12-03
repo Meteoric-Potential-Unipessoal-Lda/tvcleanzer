@@ -2842,12 +2842,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         box.setPadding(pad, Ui.dp(this, full ? 10 : 8), pad, Ui.dp(this, full ? 10 : 8));
         float r = Ui.dp(this, full ? 20 : 18);
         // 2.10: the owner picks the ground so the words read on any photo (Andrey)
-        switch (prefs.prayerBg()) {
-            case 0: box.setBackground(glass(box, r)); break;
-            case 2: box.setBackground(Ui.round(0xE6000000, r)); break;
-            case 3: box.setBackground(Ui.round(Ui.panel(skin, 0xE6), r)); break;
-            default: box.setBackground(Ui.round(0xA6000000, r));
-        }
+        // 2.11: a scale of darkness (a tester: «чёрный фон немножко регулировать шкалой»)
+        int bgLevel = prefs.prayerBg();
+        if (bgLevel == 0) box.setBackground(glass(box, r));
+        else box.setBackground(Ui.round(new int[]{0, 0x33, 0x66, 0x99, 0xCC, 0xF2}[bgLevel] << 24, r));
         if (t == null) {
             TextView no = Ui.text(this, 14, 0xE6FFFFFF, "sans-serif-medium");
             no.setText(T.t("Время намаза: укажите город для погоды"));
@@ -2925,6 +2923,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // 2.10: tighter; 2.11: only below «Сейчас играет» while it is shown (it is hidden when nothing plays)
         lp.rightMargin = Math.max(Ui.dp(this, 16), Math.round(dm.widthPixels * 0.02f));
         box.setTranslationZ(Ui.dp(this, 30));
+        // 2.11: larger for big TVs, and a nudge up or down (the same tester: «побольше» and «двигать
+        // вверх-вниз, смотря какой телевизор»); grown from its top right corner, so it stays in place
+        final float scale = new float[]{0.8f, 1f, 1.2f, 1.4f, 1.6f}[prefs.prayerSize()];
+        if (scale != 1f) {
+            box.setPivotY(0);
+            box.addOnLayoutChangeListener((v, l, tp, rt, b, ol, ot, orr, ob) -> v.setPivotX(v.getWidth()));
+            box.setScaleX(scale);
+            box.setScaleY(scale);
+        }
+        final int shift = prefs.prayerShift() * Ui.dp(this, 16);
+        lp.topMargin = Math.max(0, lp.topMargin + shift);
         frame.addView(box, lp);
         prayerCard = box;
         // 2.11: level with the big clock (a tester: «колонку поднять на уровне часов — шикарно на любом телевизоре»)
@@ -2937,7 +2946,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             frame.getLocationInWindow(f);
             int top = a[1] - f[1] + Math.round(anchor.getHeight() * 0.08f);
             int want = nowPlaying != null && nowPlaying.getVisibility() == View.VISIBLE ? minTop
-                    : Math.max(Math.max(Ui.dp(this, 12), Math.round(dm.heightPixels * 0.028f)) + Ui.dp(this, 44), top);
+                    : Math.max(0, Math.max(Math.max(Ui.dp(this, 12), Math.round(dm.heightPixels * 0.028f)) + Ui.dp(this, 44), top) + shift);
             if (want != lp.topMargin) {
                 lp.topMargin = want;
                 box.setLayoutParams(lp);

@@ -640,8 +640,15 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         _pills(tr('Время Асра'), [tr('Обычное'), tr('Ханафитское')], look.prayerHanafi ? 1 : 0,
             (v) => _setLook(look.copyWith(prayerHanafi: v == 1))),
         _sw(tr('Показывать восход'), null, look.prayerSunrise, (v) => _setLook(look.copyWith(prayerSunrise: v))),
-        _pills(tr('Фон виджета'), [tr('Стекло'), tr('Тёмный'), tr('Почти чёрный'), tr('Цвет темы')], look.prayerBg,
+        _pills(tr('Затемнение фона виджета'), [tr('Стекло'), '20%', '40%', '60%', '80%', '95%'], look.prayerBg,
             (v) => _setLook(look.copyWith(prayerBg: v)), hint: tr('Если текст плохо видно на фото — сделайте фон темнее.'), need: 211),
+        _pills(tr('Размер виджета'), const ['80%', '100%', '120%', '140%', '160%'], look.prayerSize,
+            (v) => _setLook(look.copyWith(prayerSize: v)), need: 211),
+        _pills(tr('Положение виджета'), const ['↑6', '↑4', '↑3', '↑2', '↑1', '•', '↓1', '↓2', '↓3', '↓4', '↓6'],
+            const [-6, -4, -3, -2, -1, 0, 1, 2, 3, 4, 6].contains(look.prayerShift)
+                ? const [-6, -4, -3, -2, -1, 0, 1, 2, 3, 4, 6].indexOf(look.prayerShift) : 5,
+            (v) => _setLook(look.copyWith(prayerShift: const [-6, -4, -3, -2, -1, 0, 1, 2, 3, 4, 6][v])),
+            hint: tr('Выше или ниже, под свой телевизор. • — у часов.'), need: 211),
         _pills(tr('Звук в начале намаза'), soundL, look.prayerSound, (v) => _setLook(look.copyWith(prayerSound: v)),
             hint: tr('Звук играет, только когда телевизор включён.')),
         Padding(

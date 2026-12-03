@@ -115,8 +115,11 @@ class LauncherLook {
   final int prayerSound;
   final int prayerBells;
   final int prayerFix;
-  /// 0 glass, 1 dark, 2 almost black, 3 the theme's colour (launcher 2.11).
+  /// launcher 2.11: the column's ground 0 glass, 1…5 black 20…95 %; size 0…4 = 80…160 %;
+  /// shift −6…6 steps of 16 dp (− up).
   final int prayerBg;
+  final int prayerSize;
+  final int prayerShift;
 
   const LauncherLook({
     this.anim = 0,
@@ -175,7 +178,9 @@ class LauncherLook {
     this.prayerSound = 1,
     this.prayerBells = 61,
     this.prayerFix = 0,
-    this.prayerBg = 1,
+    this.prayerBg = 3,
+    this.prayerSize = 1,
+    this.prayerShift = 0,
   });
 
   LauncherLook copyWith({int? anim, bool? ringAccent, int? tiles, int? wallDim, int? panelDim, int? themeBg, int? themeAccent, int? themeSel,
@@ -183,7 +188,7 @@ class LauncherLook {
           int? clockSize, int? clockFont, String? weatherCity, double? lat, double? lon, bool? appsBelow, int? icons, bool? heroTitle, bool? memPill, bool? cleanBar, int? skinAuto, int? ambientSec,
           bool? greeting, int? barClock, bool? oneLine, int? iconShape, bool? btPill,
           int? barStyle, int? favAlign, bool? clockGlass, int? shelf, bool? noLabels, bool? ringOff, bool? ringGlow, bool? ringDot, bool? memLabel, bool? showClock, bool? dateBold, bool? showCity, bool? powerIcon, bool? btBattery, bool? nowPlaying, bool? weatherFx, bool? dockButtons,
-          bool? prayerOn, int? prayerMethod, bool? prayerHanafi, bool? prayerSunrise, int? prayerSound, int? prayerBells, int? prayerFix, int? prayerBg}) =>
+          bool? prayerOn, int? prayerMethod, bool? prayerHanafi, bool? prayerSunrise, int? prayerSound, int? prayerBells, int? prayerFix, int? prayerBg, int? prayerSize, int? prayerShift}) =>
       LauncherLook(
         anim: anim ?? this.anim,
         ringAccent: ringAccent ?? this.ringAccent,
@@ -242,6 +247,8 @@ class LauncherLook {
         prayerBells: prayerBells ?? this.prayerBells,
         prayerFix: prayerFix ?? this.prayerFix,
         prayerBg: prayerBg ?? this.prayerBg,
+        prayerSize: prayerSize ?? this.prayerSize,
+        prayerShift: prayerShift ?? this.prayerShift,
       );
 
   /// Extras for `am broadcast … com.tvcleanzer.launcher.APPLY`.
@@ -250,7 +257,7 @@ class LauncherLook {
       '--ei inputs $inputs --ei favCols $favCols --ei style $style --ei clockPos $clockPos --ei clockSize $clockSize '
       '--ei clockFont $clockFont --ez appsBelow $appsBelow --ei icons $icons --ez heroTitle $heroTitle --ez memPill $memPill --ez cleanBar $cleanBar --ei skinAuto $skinAuto --ei ambientSec $ambientSec --ez greeting $greeting --ei barClock $barClock --ez oneLine $oneLine --ei iconShape $iconShape --ez btPill $btPill --ei barStyle $barStyle --ei favAlign $favAlign --ez clockGlass $clockGlass --ei shelf $shelf --ez noLabels $noLabels --ez ringOff $ringOff --ez ringGlow $ringGlow --ez ringDot $ringDot --ez memLabel $memLabel --ez showClock $showClock --ez dateBold $dateBold --ez showCity $showCity --ez powerIcon $powerIcon --ez btBattery $btBattery --ez nowPlaying $nowPlaying --ez weatherFx $weatherFx --ez dockButtons $dockButtons '
       '--ez prayerOn $prayerOn --ei prayerMethod $prayerMethod --ez prayerHanafi $prayerHanafi --ez prayerSunrise $prayerSunrise '
-      '--ei prayerSound $prayerSound --ei prayerBells $prayerBells --ei prayerFix $prayerFix --ei prayerBg $prayerBg --es weatherCity ${_q(weatherCity)}'
+      '--ei prayerSound $prayerSound --ei prayerBells $prayerBells --ei prayerFix $prayerFix --ei prayerBg $prayerBg --ei prayerSize $prayerSize --ei prayerShift $prayerShift --es weatherCity ${_q(weatherCity)}'
       '${weatherCity.isEmpty ? '' : ' --ef lat ${lat.toStringAsFixed(4)} --ef lon ${lon.toStringAsFixed(4)}'}';
 
   /// Single-quoted for the TV's shell (city names may have spaces or apostrophes).
@@ -285,6 +292,8 @@ class LauncherLook {
         'prayerBells': prayerBells,
         'prayerFix': prayerFix,
         'prayerBg': prayerBg,
+        'prayerSize': prayerSize,
+        'prayerShift': prayerShift,
       };
 
   static int _i(Object? v, int def, int lo, int hi) =>
@@ -350,6 +359,8 @@ class LauncherLook {
         prayerSound: _i(m['prayerSound'], 1, 0, 2),
         prayerBells: _i(m['prayerBells'], 61, 0, 61) & 61,
         prayerFix: _i(m['prayerFix'], 0, -15, 15),
-        prayerBg: _i(m['prayerBg'], 1, 0, 3),
+        prayerBg: _i(m['prayerBg'], 3, 0, 5),
+        prayerSize: _i(m['prayerSize'], 1, 0, 4),
+        prayerShift: _i(m['prayerShift'], 0, -6, 6),
       );
 }

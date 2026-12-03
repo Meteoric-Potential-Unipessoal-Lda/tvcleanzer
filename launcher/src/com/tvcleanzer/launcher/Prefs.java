@@ -73,9 +73,15 @@ final class Prefs {
     /** Bits by Prayer index: which prayers sound and show the plate (the sunrise never). */
     int prayerBells()        { return sp.getInt("prayerBells", 0b111101) & 0b111101; }
     void setPrayerBells(int v) { sp.edit().putInt("prayerBells", v & 0b111101).apply(); }
-    /** 2.11: the prayer column's ground: 0 glass, 1 dark, 2 almost black, 3 the theme's colour. */
-    int prayerBg()           { return clamp(sp.getInt("prayerBg", 1), 0, 3); }
-    void setPrayerBg(int v)  { sp.edit().putInt("prayerBg", clamp(v, 0, 3)).apply(); }
+        /** How dark the column's ground is: 0 the home's glass, 1…5 black at 20/40/60/80/95 %. */
+    int prayerBg()           { return clamp(sp.getInt("prayerBg", 3), 0, 5); }
+    void setPrayerBg(int v)  { sp.edit().putInt("prayerBg", clamp(v, 0, 5)).apply(); }
+    /** The column's size: 0…4 = 80/100/120/140/160 %. */
+    int prayerSize()         { return clamp(sp.getInt("prayerSize", 1), 0, 4); }
+    void setPrayerSize(int v) { sp.edit().putInt("prayerSize", clamp(v, 0, 4)).apply(); }
+    /** Up (−) or down (+) from beside the clock, in steps of 16 dp. */
+    int prayerShift()        { return clamp(sp.getInt("prayerShift", 0), -6, 6); }
+    void setPrayerShift(int v) { sp.edit().putInt("prayerShift", clamp(v, -6, 6)).apply(); }
     int prayerFix()          { return clamp(sp.getInt("prayerFix", 0), -15, 15); }
     void setPrayerFix(int v) { sp.edit().putInt("prayerFix", clamp(v, -15, 15)).apply(); }
     /** 2.10: more light colours under the cursor (Alexander: «на цвет выделения добавь цветов»);

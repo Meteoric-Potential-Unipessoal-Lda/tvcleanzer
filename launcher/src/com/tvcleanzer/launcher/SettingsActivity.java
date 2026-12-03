@@ -716,8 +716,16 @@ public class SettingsActivity extends Activity {
         addToggle(skin, T.t("Показывать восход"), prefs.prayerSunrise(), T.t("Показывать"), T.t("Скрыто"),
                 prefs::setPrayerSunrise);
         pendingHint = T.t("Если текст плохо видно на фото — сделайте фон темнее.");
-        addChoice(skin, T.t("Фон виджета"), new String[]{T.t("Стекло"), T.t("Тёмный"), T.t("Почти чёрный"), T.t("Цвет темы")},
+        addChoice(skin, T.t("Затемнение фона виджета"), new String[]{T.t("Стекло"), "20%", "40%", "60%", "80%", "95%"},
                 prefs.prayerBg(), prefs::setPrayerBg);
+        addChoice(skin, T.t("Размер виджета"), new String[]{"80%", "100%", "120%", "140%", "160%"},
+                prefs.prayerSize(), prefs::setPrayerSize);
+        final int[] shifts = {-6, -4, -3, -2, -1, 0, 1, 2, 3, 4, 6};
+        String[] shiftNames = new String[shifts.length];
+        for (int k = 0; k < shifts.length; k++)
+            shiftNames[k] = shifts[k] == 0 ? T.t("У часов") : shifts[k] < 0 ? T.f("Выше на {0}", -shifts[k]) : T.f("Ниже на {0}", shifts[k]);
+        pendingHint = T.t("Подвиньте под свой телевизор.");
+        addChoice(skin, T.t("Положение виджета"), shiftNames, indexOf(shifts, prefs.prayerShift()), i -> prefs.setPrayerShift(shifts[i]));
         boolean own = Prayer.azanFile(this) != null;
         pendingHint = own ? T.t("Играет, когда телевизор включён.")
                 : T.t("Свою запись азана можно отправить с телефона: TVCleanzer → Лаунчер → Время намаза.");
