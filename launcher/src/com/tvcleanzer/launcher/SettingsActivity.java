@@ -898,9 +898,12 @@ public class SettingsActivity extends Activity {
         TextView val = Ui.text(this, 14, 0x99FFFFFF, "sans-serif");
         val.setText(value);
         // a long value no longer squeezes the name into «Заставка…» (seen on an owner's video)
-        val.setSingleLine(true);
+        // 2.02: a long value («На втором экране, избранное внизу») in two lines, not cut (Роман)
+        val.setSingleLine(false);
+        val.setMaxLines(2);
+        val.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         val.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        val.setMaxWidth(Math.round(getResources().getDisplayMetrics().widthPixels * 0.15f));
+        val.setMaxWidth(Math.round(getResources().getDisplayMetrics().widthPixels * 0.17f));
         val.setPadding(Ui.dp(this, 12), 0, 0, 0);
         row.addView(names, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         row.addView(val);
