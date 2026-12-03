@@ -160,7 +160,7 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
     if (s.botUrl.isNotEmpty && await Support.open(s.botUrl)) return;
     if (!mounted) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(tr('Telegram не открылся. Попробуйте ссылку «Открыть в браузере» ниже.'))));
+        .showSnackBar(SnackBar(content: Text(tr('Telegram не открылся. Попробуйте ссылку «Настроить вручную» ниже.'))));
   }
 
   Future<void> _deliver(String deepLink) async {
@@ -380,7 +380,7 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
       if (s.webFallbackUrl.isNotEmpty)
         TextButton(
           onPressed: () => Support.open(s.webFallbackUrl),
-          child: Text(tr('Нет Telegram? Открыть в браузере'), style: const TextStyle(fontSize: 13)),
+          child: Text(tr('Нет Telegram? Настроить вручную'), style: const TextStyle(fontSize: 13)),
         ),
       const Gap(8),
       Row(mainAxisAlignment: MainAxisAlignment.center, children: [
