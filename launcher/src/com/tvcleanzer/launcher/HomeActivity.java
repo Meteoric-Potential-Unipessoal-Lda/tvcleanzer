@@ -2826,7 +2826,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         int pad = Ui.dp(this, full ? 16 : 12);
-        box.setPadding(pad, Ui.dp(this, full ? 14 : 8), pad, Ui.dp(this, full ? 12 : 8));
+        box.setPadding(pad, Ui.dp(this, full ? 10 : 8), pad, Ui.dp(this, full ? 10 : 8));
         float r = Ui.dp(this, full ? 20 : 18);
         box.setBackground(glass(box, r));
         if (t == null) {
@@ -2856,7 +2856,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             box.addView(head);
             TextView hij = Ui.text(this, 12, 0xB3FFFFFF, "sans-serif");
             hij.setText(Prayer.hijri(day));
-            hij.setPadding(0, Ui.dp(this, 2), 0, Ui.dp(this, 8));
+            hij.setPadding(0, Ui.dp(this, 1), 0, Ui.dp(this, 5));
             box.addView(hij);
             int nextIdx = -1;
             if (next != null) {
@@ -2871,12 +2871,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 LinearLayout row = new LinearLayout(this);
                 row.setOrientation(LinearLayout.HORIZONTAL);
                 row.setGravity(Gravity.CENTER_VERTICAL);
-                row.setPadding(Ui.dp(this, 10), Ui.dp(this, 5), Ui.dp(this, 10), Ui.dp(this, 5));
+                row.setPadding(Ui.dp(this, 10), Ui.dp(this, 3), Ui.dp(this, 10), Ui.dp(this, 3));
                 int ink = isNext ? Ui.ink(skin.accent) : 0xFFFFFFFF;
                 if (isNext) row.setBackground(Ui.round(skin.accent, Ui.dp(this, 10)));
-                TextView n = Ui.text(this, 17, ink, isNext ? "sans-serif-medium" : "sans-serif");
+                TextView n = Ui.text(this, 15, ink, isNext ? "sans-serif-medium" : "sans-serif");
                 n.setText(Prayer.name(i));
-                TextView v = Ui.text(this, 18, ink, "sans-serif-medium");
+                TextView v = Ui.text(this, 16, ink, "sans-serif-medium");
                 v.setText(Prayer.hm(t[i]));
                 v.setPadding(Ui.dp(this, 18), 0, 0, 0);
                 row.addView(n, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -2884,13 +2884,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 if (past) row.setAlpha(0.5f);
                 LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT);
-                rl.topMargin = Ui.dp(this, 2);
+                rl.topMargin = Ui.dp(this, 1);
                 box.addView(row, rl);
             }
             if (next != null) {
                 TextView foot = Ui.text(this, 14, skin.accent, "sans-serif-medium");
                 foot.setText(Prayer.name((int) next[0]) + " " + Prayer.inTime(next[1] - now));
-                foot.setPadding(Ui.dp(this, 4), Ui.dp(this, 8), 0, 0);
+                foot.setPadding(Ui.dp(this, 4), Ui.dp(this, 5), 0, 0);
                 box.addView(foot);
             }
         }
@@ -2898,8 +2898,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                 full ? Math.round(Math.min(dm.widthPixels * 0.24f, Ui.dp(this, 300))) : ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
-        lp.topMargin = Math.max(Ui.dp(this, 12), Math.round(dm.heightPixels * 0.028f)) + Ui.dp(this, 58)
-                + (nowPlaying != null ? Ui.dp(this, 96) : 0);
+        lp.topMargin = Math.max(Ui.dp(this, 12), Math.round(dm.heightPixels * 0.028f)) + Ui.dp(this, 50)
+                + (nowPlaying != null ? Ui.dp(this, 96) : 0); // 2.10: higher and tighter — the last row touched the dock on a small Samsung
         lp.rightMargin = Math.max(Ui.dp(this, 16), Math.round(dm.widthPixels * 0.02f));
         box.setTranslationZ(Ui.dp(this, 30));
         frame.addView(box, lp);

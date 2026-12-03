@@ -75,15 +75,14 @@ final class Prefs {
     void setPrayerBells(int v) { sp.edit().putInt("prayerBells", v & 0b111101).apply(); }
     int prayerFix()          { return clamp(sp.getInt("prayerFix", 0), -15, 15); }
     void setPrayerFix(int v) { sp.edit().putInt("prayerFix", clamp(v, -15, 15)).apply(); }
-    int themeSel()           { return clamp(sp.getInt("themeSel", 0), 0, 3); }
-    void setThemeSel(int v)  { sp.edit().putInt("themeSel", clamp(v, 0, 3)).apply(); }
+    /** 2.10: more light colours under the cursor (Alexander: «на цвет выделения добавь цветов»);
+     *  index 1 is the theme's accent, the rest fixed. White stays the default. */
+    static final int[] SEL_COLORS = {0xFFFFFFFF, 0, 0xFFFDE68A, 0xFF7DD3FC, 0xFF86EFAC, 0xFFF9A8D4, 0xFFC4B5FD, 0xFFFDBA74, 0xFFD1D5DB};
+    int themeSel()           { return clamp(sp.getInt("themeSel", 0), 0, SEL_COLORS.length - 1); }
+    void setThemeSel(int v)  { sp.edit().putInt("themeSel", clamp(v, 0, SEL_COLORS.length - 1)).apply(); }
     int selColor() {
-        switch (themeSel()) {
-            case 1: return skin().accent;
-            case 2: return 0xFFFDE68A;
-            case 3: return 0xFF7DD3FC;
-            default: return 0xFFFFFFFF;
-        }
+        int i = themeSel();
+        return i == 1 ? skin().accent : SEL_COLORS[i];
     }
     boolean clock24()        { return sp.getBoolean(CLOCK24, true); }
     void setClock24(boolean v) { sp.edit().putBoolean(CLOCK24, v).apply(); }

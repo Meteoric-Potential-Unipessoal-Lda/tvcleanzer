@@ -1178,6 +1178,11 @@ const Map<String, Map<String, String>> translations = {
     'Телевизор не дал сохранить запись. Обновите лаунчер на ТВ и попробуйте снова.': 'The TV didn\'t let us save the recording. Update the launcher on the TV and try again.',
     'Прозрачность панели настроек': 'Settings panel transparency',
     'Насколько виден главный экран под настройками лаунчера': 'How much of the home screen shows under the launcher settings',
+    'Мятный': 'Mint',
+    'Светло-розовый': 'Light pink',
+    'Лавандовый': 'Lavender',
+    'Персиковый': 'Peach',
+    'Светло-серый': 'Light grey',
   },
   'uk': {
     'Полночь': 'Північ',
@@ -2288,6 +2293,11 @@ const Map<String, Map<String, String>> translations = {
     'Время намаза': 'Час намазу',
     'Восход': 'Схід сонця',
     'Иша': 'Іша',
+    'Мятный': 'М\'ятний',
+    'Светло-розовый': 'Світло-рожевий',
+    'Лавандовый': 'Лавандовий',
+    'Персиковый': 'Персиковий',
+    'Светло-серый': 'Світло-сірий',
   },
   'es': {
     'Полночь': 'Medianoche',

@@ -66,5 +66,9 @@ class LauncherPalette {
   static const accent = [Color(0xFFF43F5E), Color(0xFFF472B6), Color(0xFFC084FC), Color(0xFF818CF8),
         Color(0xFF60A5FA), Color(0xFF22D3EE), Color(0xFF2DD4BF), Color(0xFF4ADE80), Color(0xFFA3E635),
         Color(0xFFFACC15), Color(0xFFFB923C), Color(0xFFE5E7EB)];
-  static List<String> get selNames => [tr('Белый'), tr('Цвет акцента'), tr('Светло-жёлтый'), tr('Голубой')];
+  static List<String> get selNames => [tr('Белый'), tr('Цвет акцента'), tr('Светло-жёлтый'), tr('Голубой'),
+        tr('Мятный'), tr('Светло-розовый'), tr('Лавандовый'), tr('Персиковый'), tr('Светло-серый')];
+  /// Index 1 is the theme's accent (filled in by the screen).
+  static const sel = [Color(0xFFFFFFFF), Color(0x00000000), Color(0xFFFDE68A), Color(0xFF7DD3FC), Color(0xFF86EFAC),
+        Color(0xFFF9A8D4), Color(0xFFC4B5FD), Color(0xFFFDBA74), Color(0xFFD1D5DB)];
 }

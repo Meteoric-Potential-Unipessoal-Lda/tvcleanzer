@@ -296,7 +296,7 @@ class LauncherLook {
         panelDim: _i(m['panelDim'], 2, 0, 4),
         themeBg: _i(m['themeBg'], -1, -1, 11),
         themeAccent: _i(m['themeAccent'], -1, -1, 11),
-        themeSel: _i(m['themeSel'], 0, 0, 3),
+        themeSel: _i(m['themeSel'], 0, 0, 8),
         ambient: _b(m['ambient'], true),
         clock24: _b(m['clock24'], true),
         labels: _b(m['labels'], false),

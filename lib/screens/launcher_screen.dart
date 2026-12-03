@@ -508,8 +508,8 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       row(tr('Акцентный цвет'), [skin.accent, ...LauncherPalette.accent], LauncherPalette.names, look.themeAccent,
           (v) => _setLook(look.copyWith(themeAccent: v))),
       row(tr('Цвет выделения'),
-          [Colors.white, look.themeAccent >= 0 ? LauncherPalette.accent[look.themeAccent] : skin.accent,
-            const Color(0xFFFDE68A), const Color(0xFF7DD3FC)],
+          [for (var i = 0; i < LauncherPalette.sel.length; i++)
+            i == 1 ? (look.themeAccent >= 0 ? LauncherPalette.accent[look.themeAccent] : skin.accent) : LauncherPalette.sel[i]],
           LauncherPalette.selNames, look.themeSel, (v) => _setLook(look.copyWith(themeSel: v)), themeFirst: false),
     ];
   }

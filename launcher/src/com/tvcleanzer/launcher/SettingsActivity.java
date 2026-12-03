@@ -350,8 +350,11 @@ public class SettingsActivity extends Activity {
             openPicker(acTitle, acNames, prefs.themeAccent() + 1, i -> prefs.setThemeAccent(i - 1));
             pickDots = acDots;
         });
-        final String[] selNames = {T.t("Белый"), T.t("Цвет акцента"), T.t("Светло-жёлтый"), T.t("Голубой")};
-        final int[][] selDots = {{0x40000000, 0xFFFFFFFF}, {0x40000000, skin.accent}, {0x40000000, 0xFFFDE68A}, {0x40000000, 0xFF7DD3FC}};
+        final String[] selNames = {T.t("Белый"), T.t("Цвет акцента"), T.t("Светло-жёлтый"), T.t("Голубой"),
+                T.t("Мятный"), T.t("Светло-розовый"), T.t("Лавандовый"), T.t("Персиковый"), T.t("Светло-серый")};
+        final int[][] selDots = new int[selNames.length][];
+        for (int i = 0; i < selDots.length; i++)
+            selDots[i] = new int[]{0x40000000, i == 1 ? skin.accent : Prefs.SEL_COLORS[i]};
         pendingDot = new int[]{0x40000000, prefs.selColor()};
         addRow(skin, selTitle, selNames[prefs.themeSel()], () -> {
             openPicker(selTitle, selNames, prefs.themeSel(), prefs::setThemeSel);
@@ -1208,10 +1211,13 @@ public class SettingsActivity extends Activity {
         protected void onDraw(android.graphics.Canvas c) {
             float w = getWidth(), h = getHeight(), r = h / 2f;
             // 2.08: on in the theme's accent, grey when off (Alexander: «почему всё время зелёный»)
-            p.setColor(on ? accent : focused ? 0xFFB8BCC4 : 0x55FFFFFF);
+            // 2.10: a light accent (Графит) on the picked light row: dark track, white knob — the
+            // colours swap with the row (Alexander's video: «нету инверсии»)
+            boolean lightAcc = Ui.ink(accent) == 0xFF111111;
+            int track = on ? (focused && lightAcc ? 0xFF1B1D22 : accent) : focused ? 0xFFB8BCC4 : 0x55FFFFFF;
+            p.setColor(track);
             c.drawRoundRect(new android.graphics.RectF(0, 0, w, h), r, r, p);
-            // the knob in the colour that shows on the accent (white on dark ones, dark on yellow/white)
-            p.setColor(on && Ui.ink(accent) == 0xFF111111 ? 0xFF1B1D22 : 0xFFFFFFFF);
+            p.setColor(on && lightAcc && !focused ? 0xFF1B1D22 : 0xFFFFFFFF);
             float k = r - Ui.dp(getContext(), 3);
             c.drawCircle(on ? w - r : r, r, k, p);
         }
