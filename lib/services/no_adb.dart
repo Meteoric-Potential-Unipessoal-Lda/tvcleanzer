@@ -67,8 +67,22 @@ class AltLink {
   bool get canMouse => kind == AltKind.lan && lan!.state.mouse;
 
   /// Android key codes (the remote's Keys).
+  /// 1.3.246: a long press whose release never reached the TV (the link dropped within the
+  /// 0.7 s) keeps the key held there — the TV repeats it on its own everywhere, even in its
+  /// settings (Андрей, MiTV-AFKR0: «нажимаю вправо и опять влево перекидывает постоянно»).
+  /// The release goes before the next key, and again when the link closes.
+  int? _held;
+
+  void _release() {
+    final h = _held;
+    if (h == null || atv == null || !atv!.isOpen) return;
+    _held = null;
+    atv!.key(h, direction: 2);
+  }
+
   void key(int code) {
     if (atv != null) {
+      _release();
       atv!.key(code);
       return;
     }
@@ -82,10 +96,10 @@ class AltLink {
 
   void longKey(int code) {
     if (atv != null) {
+      _release();
+      _held = code;
       atv!.key(code, direction: 1);
-      Timer(const Duration(milliseconds: 700), () {
-        if (atv!.isOpen) atv!.key(code, direction: 2);
-      });
+      Timer(const Duration(milliseconds: 700), _release);
       return;
     }
     key(code); // the launcher has no long press: a plain one
@@ -111,6 +125,7 @@ class AltLink {
   void mouse(String line) => lan?.mouse(line);
 
   void close() {
+    _release();
     atv?.close();
     lan?.close();
   }
