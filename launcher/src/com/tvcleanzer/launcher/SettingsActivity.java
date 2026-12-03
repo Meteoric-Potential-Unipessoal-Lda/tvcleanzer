@@ -904,7 +904,10 @@ public class SettingsActivity extends Activity {
         val.setMaxLines(2);
         val.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         val.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        val.setMaxWidth(Math.round(getResources().getDisplayMetrics().widthPixels * 0.17f));
+        // 2.03: wider, and wider again while the row is picked and its words are larger: a value
+        // that fits in one line stays in one (Alexander: «текст влезает, а почему делится на две строки»)
+        final int valMax = Math.round(getResources().getDisplayMetrics().widthPixels * 0.22f);
+        val.setMaxWidth(valMax);
         val.setPadding(Ui.dp(this, 12), 0, 0, 0);
         row.addView(names, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         row.addView(val);
@@ -921,6 +924,7 @@ public class SettingsActivity extends Activity {
             // past the row and were cut (a tester: «текст не влезает»); now the row makes room
             n.setTextSize(has ? 18.5f : 16); // 2.03: plainly larger (Alexander: «не увеличивается»)
             val.setTextSize(has ? 16 : 14);
+            val.setMaxWidth(has ? valMax * 16 / 14 : valMax);
             if (hint != null) hint.setTextSize(has ? 13 : 12);
         });
         if (action != null) {
