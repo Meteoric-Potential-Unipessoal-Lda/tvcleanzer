@@ -1198,6 +1198,9 @@ const Map<String, Map<String, String>> translations = {
     'Служба уже работает': 'The service is already on',
     'На этом телевизоре службу включает телефон: TVCleanzer ставит её вместе с лаунчером': 'On this TV the phone turns the service on: TVCleanzer sets it up with the launcher',
     'Город берётся из погоды. ОК — перейти к «Погода».': 'The city comes from the weather. OK — go to “Weather”.',
+    'Собираем журнал…': 'Collecting the log…',
+    'Журнал ошибок': 'Error log',
+    'Закрыть': 'Close',
   },
   'uk': {
     'Полночь': 'Північ',
@@ -2313,6 +2316,9 @@ const Map<String, Map<String, String>> translations = {
     'Лавандовый': 'Лавандовий',
     'Персиковый': 'Персиковий',
     'Светло-серый': 'Світло-сірий',
+    'Собираем журнал…': 'Збираємо журнал…',
+    'Журнал ошибок': 'Журнал помилок',
+    'Закрыть': 'Закрити',
   },
   'es': {
     'Полночь': 'Medianoche',

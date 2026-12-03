@@ -4,6 +4,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../services/adb_package_manager.dart';
 import '../services/app_log.dart';
@@ -213,6 +214,12 @@ Future<void> showHelpSheet(BuildContext context, WidgetRef ref) {
             title: Text(tr('Сообщить о проблеме')),
             subtitle: Text(tr('Скопирует модель ТВ и журнал ошибок')),
             onTap: () async {
+              // 1.3.239: something shows at once, and the journal opens to read and share — before,
+              // the TV's part could take up to a minute with nothing on the screen (a tester:
+              // «нажимаю — ничего не происходит», he wanted to look at the log)
+              final messenger = ScaffoldMessenger.of(context);
+              messenger.showSnackBar(SnackBar(
+                  content: Text(tr('Собираем журнал…')), duration: const Duration(seconds: 20)));
               final tv = ref.read(currentTvProvider);
               var text = AppLog.report(tv: tv);
               if (tv != null) {
@@ -220,16 +227,41 @@ Future<void> showHelpSheet(BuildContext context, WidgetRef ref) {
                 text += await ref
                     .read(adbServiceProvider)
                     .launcherServiceLog(tv)
-                    .timeout(const Duration(seconds: 60), onTimeout: () => '--- launcher: the TV did not answer in 60 s ---\n');
+                    .timeout(const Duration(seconds: 20), onTimeout: () => '--- launcher: the TV did not answer in 20 s ---\n');
               }
               await Clipboard.setData(ClipboardData(text: text));
+              messenger.hideCurrentSnackBar();
               if (ctx.mounted) Navigator.pop(ctx);
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  content: Text(tr('Скопировано. Вставьте в чат TVCleanzer в Telegram и допишите, что случилось.')),
-                  duration: const Duration(seconds: 5),
-                ));
-              }
+              if (!context.mounted) return;
+              await showDialog<void>(
+                context: context,
+                builder: (d) => AlertDialog(
+                  backgroundColor: AppColors.bgCard,
+                  title: Text(tr('Журнал ошибок'), style: const TextStyle(color: AppColors.fg, fontSize: 17)),
+                  content: SizedBox(
+                    width: double.maxFinite,
+                    height: MediaQuery.of(d).size.height * 0.55,
+                    child: SingleChildScrollView(
+                      child: SelectableText(text,
+                          style: const TextStyle(color: AppColors.fgMid, fontSize: 11, fontFamily: 'monospace', height: 1.35)),
+                    ),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => SharePlus.instance.share(ShareParams(text: text)),
+                      child: Text(tr('Поделиться')),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.pop(d),
+                      child: Text(tr('Закрыть')),
+                    ),
+                  ],
+                ),
+              );
+              messenger.showSnackBar(SnackBar(
+                content: Text(tr('Скопировано. Вставьте в чат TVCleanzer в Telegram и допишите, что случилось.')),
+                duration: const Duration(seconds: 5),
+              ));
             },
           ),
           const Gap(4),

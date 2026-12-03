@@ -74,16 +74,16 @@ final class NowPlaying extends LinearLayout {
         ab.setColor(0x33FFFFFF);
         ab.setCornerRadius(Ui.dp(c, 10));
         art.setBackground(ab);
-        int as = Ui.dp(c, 52);
+        int as = Ui.dp(c, 60); // 2.15: larger (a tester: «текстом можно добавить»)
         addView(art, new LayoutParams(as, as));
 
         LinearLayout words = new LinearLayout(c);
         words.setOrientation(VERTICAL);
         words.setPadding(Ui.dp(c, 12), 0, Ui.dp(c, 8), 0);
-        title = Ui.text(c, 15, 0xFFFFFFFF, "sans-serif-medium");
+        title = Ui.text(c, 17, 0xFFFFFFFF, "sans-serif-medium");
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
-        sub = Ui.text(c, 13, 0xB3FFFFFF, "sans-serif");
+        sub = Ui.text(c, 14, 0xB3FFFFFF, "sans-serif");
         sub.setSingleLine(true);
         sub.setEllipsize(TextUtils.TruncateAt.END);
         words.addView(title);
@@ -98,10 +98,16 @@ final class NowPlaying extends LinearLayout {
             x.setBackground(has ? Ui.round(sel, wr) : null);
             title.setTextColor(has ? ink : 0xFFFFFFFF);
             sub.setTextColor(has ? (ink & 0xFFFFFF) | 0xB3000000 : 0xB3FFFFFF);
+            // 2.15: grows to the right, away from the cover (it ran over the logo)
+            x.setPivotX(0);
+            x.setPivotY(x.getHeight() / 2f);
             x.animate().scaleX(has ? 1.05f : 1f).scaleY(has ? 1.05f : 1f).setDuration(160).start();
         });
         words.setOnClickListener(v -> openApp());
-        addView(words, new LayoutParams(Ui.dp(c, 230), LayoutParams.WRAP_CONTENT));
+        LayoutParams wl = new LayoutParams(Ui.dp(c, 260), LayoutParams.WRAP_CONTENT);
+        wl.leftMargin = Ui.dp(c, 14); // 2.15: room between the cover and the picked words
+        wl.rightMargin = Ui.dp(c, 18);
+        addView(words, wl);
 
         addView(button(Btn.PREV, KeyEvent.KEYCODE_MEDIA_PREVIOUS));
         playBtn = button(Btn.PLAY, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE);
@@ -112,7 +118,7 @@ final class NowPlaying extends LinearLayout {
     /** 2.12: drawn buttons — the ⏯ characters came out as the TV's orange emoji (a tester's video). */
     private Btn button(int kind, final int key) {
         Btn b = new Btn(getContext(), kind);
-        int s = Ui.dp(getContext(), 44);
+        int s = Ui.dp(getContext(), 48);
         LayoutParams lp = new LayoutParams(s, s);
         lp.leftMargin = Ui.dp(getContext(), 4);
         b.setLayoutParams(lp);
