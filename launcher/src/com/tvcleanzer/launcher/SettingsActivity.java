@@ -79,6 +79,7 @@ public class SettingsActivity extends Activity {
     }
 
     private boolean slideIn = true, leaving;
+    private int turn;             // +1 a section was opened, -1 back to the sections
 
     private int panelWidth() {
         return Math.round(getResources().getDisplayMetrics().widthPixels * 0.44f);
@@ -88,6 +89,7 @@ public class SettingsActivity extends Activity {
     public void onBackPressed() {
         if (section != null) {
             section = null;
+            turn = -1;
             build();
             return;
         }
@@ -144,7 +146,8 @@ public class SettingsActivity extends Activity {
         p.setOrientation(LinearLayout.VERTICAL);
         p.setPadding(Ui.dp(this, 20), Ui.dp(this, 26), Ui.dp(this, 20), Ui.dp(this, 18));
         // 1.96: the owner sets how see-through the panel is (here or in the phone app)
-        p.setBackgroundColor((new int[]{0x4D, 0x66, 0x85, 0xB3, 0xE6}[prefs.panelDim()] << 24) | 0x080C16);
+        // 1.97: said in per cent of transparency, 90 … 10 (a tester: «лучше в процентах»)
+        p.setBackgroundColor((new int[]{0x1A, 0x4D, 0x80, 0xB3, 0xE6}[prefs.panelDim()] << 24) | 0x080C16);
         panel = p;
         root.addView(p, blur
                 ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
@@ -190,6 +193,19 @@ public class SettingsActivity extends Activity {
             rows(skin, section);
         }
         pendingHint = null;
+        // 1.97: a section comes in from the right, the list of sections comes back from the left
+        // (a tester: «между настройками не выезжает»)
+        if (turn != 0) {
+            if (prefs.anim() != 2) {
+                for (View t : new View[]{title, sv}) {
+                    t.setTranslationX(turn * Ui.dp(this, 60));
+                    t.setAlpha(0f);
+                    t.animate().translationX(0).alpha(1f).setDuration(220)
+                            .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).start();
+                }
+            }
+            turn = 0;
+        }
 
         TextView foot = Ui.text(this, 12, 0xB8FFFFFF, "sans-serif");
         foot.setSingleLine(false);
@@ -217,6 +233,7 @@ public class SettingsActivity extends Activity {
             sectionFocus = index;
             focusIndex = 0;
             section = id;
+            turn = 1;
             build();
         });
         row.setOnKeyListener((v, code, e) -> {
@@ -301,8 +318,8 @@ public class SettingsActivity extends Activity {
         addChoice(skin, T.t("Анимации"), new String[]{T.t("Полные"), T.t("Мягкие"), T.t("Выключены")},
                 prefs.anim(), prefs::setAnim);
         pendingHint = T.t("Насколько виден главный экран под этими настройками.");
-        addChoice(skin, T.t("Панель настроек"), new String[]{T.t("Очень прозрачная"), T.t("Прозрачная"), T.t("Средняя"),
-                T.t("Тёмная"), T.t("Почти сплошная")}, prefs.panelDim(), prefs::setPanelDim);
+        addChoice(skin, T.t("Прозрачность панели настроек"), new String[]{"90%", "70%", "50%", "30%", "10%"},
+                prefs.panelDim(), prefs::setPanelDim);
         addToggle(skin, T.t("Живой фон"), prefs.ambient(), T.t("Включён"), T.t("Выключен"), prefs::setAmbient);
         final int[] speeds = {0, 8, 30, 90};
         addChoice(skin, T.t("Скорость живого фона"),
