@@ -1300,11 +1300,31 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // Settings screen or the phone app changed something.
         // 1.87: once for a burst. The phone app sends its settings in one go and every changed
         // one rebuilt the whole home («home built #8, #9» in the same second, MiTV-MOEU1).
-        if (resumed) { main.removeCallbacks(rebuildSoon); main.postDelayed(rebuildSoon, 120); } else dirty = true;
+        if (live()) { main.removeCallbacks(rebuildSoon); main.postDelayed(rebuildSoon, 120); } else dirty = true;
+    }
+
+    /** 1.94: the settings panel is see-through — the home under it is paused but on the screen
+     *  and follows every change at once. */
+    private boolean visible;
+
+    private boolean live() {
+        return resumed || (visible && SettingsActivity.showing);
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        visible = true;
+    }
+
+    @Override
+    protected void onStop() {
+        visible = false;
+        super.onStop();
     }
 
     private final Runnable rebuildSoon = new Runnable() {
-        @Override public void run() { if (resumed) build(); else dirty = true; }
+        @Override public void run() { if (live()) build(); else dirty = true; }
     };
 
     /** Home must never close itself; Back jumps to the top instead. */

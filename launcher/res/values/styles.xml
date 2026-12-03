@@ -5,5 +5,12 @@
     <style name="HomeTheme" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
         <item name="android:windowBackground">@color/home_bg</item>
     </style>
+    <!-- 1.94: the settings panel lies over the live home screen. No fixed orientation on this
+         activity: Android 8.0 throws on a translucent one that asks for it. -->
+    <style name="PanelTheme" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
     <color name="home_bg">#FF070B14</color>
 </resources>

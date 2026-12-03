@@ -34,45 +34,92 @@ public class SettingsActivity extends Activity {
         build();
     }
 
+    /** 1.94: a panel on the right over the live home screen (the home redraws under it as the
+     *  values change); the sections first, OK opens one, Back returns. The same sections, in the
+     *  same order, as in the phone app. */
+    static volatile boolean showing;
+    private static final String[] SECTIONS = {"look", "home", "top", "bg", "remote", "power", "mem", "tv"};
+    private String section;       // null: the list of sections
+    private int sectionFocus;
+    private boolean peek, peekClose;
+    private View panel;
+    private String pendingHint;   // a line under the name of the next row
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        showing = true;
+    }
+
+    @Override
+    protected void onStop() {
+        showing = false;
+        super.onStop();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (section != null) {
+            section = null;
+            build();
+            return;
+        }
+        super.onBackPressed();
+    }
+
+    /** «Показать экран целиком»: the panel steps aside, any key brings it back. */
+    private void setPeek(boolean on) {
+        peek = on;
+        peekClose = false;
+        if (on) {
+            if (panel != null) panel.setVisibility(View.INVISIBLE);
+            Toast.makeText(this, T.t("Любая кнопка пульта вернёт настройки"), Toast.LENGTH_SHORT).show();
+        } else {
+            build();
+        }
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        if (peek) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN) peekClose = true;
+            else if (e.getAction() == KeyEvent.ACTION_UP && peekClose) setPeek(false);
+            return true;
+        }
+        return super.dispatchKeyEvent(e);
+    }
+
     private void build() {
         Skin skin = prefs.skin();
         root.removeAllViews();
-        root.setBackground(Ui.background(skin));
-        int screenW = getResources().getDisplayMetrics().widthPixels;
-        int pad = Math.round(screenW * 0.05f);
-        root.setPadding(pad, pad, pad, pad);
+        root.setBackground(null);
+        root.setPadding(0, 0, 0, 0);
+        root.addView(new View(this), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.56f));
 
-        // Left: title
-        LinearLayout left = new LinearLayout(this);
-        left.setOrientation(LinearLayout.VERTICAL);
-        left.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = Ui.text(this, 40, 0xFFFFFFFF, "sans-serif-medium");
-        title.setText(T.t("Настройки"));
-        TextView sub = Ui.text(this, 16, 0x99FFFFFF, "sans-serif");
-        sub.setSingleLine(false);
-        sub.setText(T.t("Тему и другие параметры можно менять\nи с телефона в приложении TVCleanzer."));
-        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+        LinearLayout p = new LinearLayout(this);
+        p.setOrientation(LinearLayout.VERTICAL);
+        p.setClipChildren(false);
+        p.setClipToPadding(false);
+        p.setPadding(Ui.dp(this, 20), Ui.dp(this, 26), Ui.dp(this, 20), Ui.dp(this, 18));
+        p.setBackgroundColor(0x85080C16);
+        panel = p;
+        root.addView(p, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.44f));
+
+        TextView crumb = Ui.text(this, 12, 0xB8FFFFFF, "sans-serif-medium");
+        crumb.setLetterSpacing(0.12f);
+        crumb.setText((section == null ? T.t("Лаунчер") : T.t("Настройки")).toUpperCase(java.util.Locale.getDefault()));
+        TextView title = Ui.text(this, 26, 0xFFFFFFFF, "sans-serif-medium");
+        title.setText(section == null ? T.t("Настройки") : sectionName(section));
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        slp.topMargin = Ui.dp(this, 12);
-        left.addView(title);
-        left.addView(sub, slp);
-        if (prefs.stockOff()) {
-            // Google TV Home was switched off to keep this launcher: removing the launcher in the
-            // TV's own settings would leave a black screen (a Philips owner did exactly that).
-            TextView warn = Ui.text(this, 16, 0xFFFFB547, "sans-serif-medium");
-            warn.setSingleLine(false);
-            warn.setText(T.t("Родной экран Google TV выключен, чтобы этот лаунчер оставался главным.\n"
-                    + "Удаляйте лаунчер только в приложении TVCleanzer на телефоне\n"
-                    + "(«Вернуть стандартный лаунчер»), не в настройках телевизора."));
-            LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            wlp.topMargin = Ui.dp(this, 16);
-            left.addView(warn, wlp);
-        }
-        left.addView(authorBlock());
-        root.addView(left, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+        tlp.topMargin = Ui.dp(this, 3);
+        tlp.leftMargin = Ui.dp(this, 12);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        clp.leftMargin = Ui.dp(this, 12);
+        p.addView(crumb, clp);
+        p.addView(title, tlp);
 
-        // Right: rows
         ScrollView sv = new ScrollView(this);
         sv.setClipChildren(false);
         sv.setClipToPadding(false);
@@ -80,15 +127,114 @@ public class SettingsActivity extends Activity {
         list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
         list.setClipChildren(false);
-        list.setPadding(Ui.dp(this, 12), 0, Ui.dp(this, 12), 0);
+        list.setPadding(Ui.dp(this, 12), Ui.dp(this, 4), Ui.dp(this, 12), Ui.dp(this, 4));
         sv.addView(list);
-        root.addView(sv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.2f));
+        LinearLayout.LayoutParams svlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
+        svlp.topMargin = Ui.dp(this, 12);
+        p.addView(sv, svlp);
 
-        // Everything the phone app sets, here too (TVs without developer mode never see the
-        // phone): grouped like a TV settings screen; OK opens a list, ◀ ▶ change on the spot.
-        int hidden = prefs.hidden().size();
+        if (section == null) {
+            for (String id : SECTIONS) addSection(skin, id);
+        } else {
+            rows(skin, section);
+        }
+        pendingHint = null;
 
-        addHeader(skin, T.t("Вид"));
+        TextView foot = Ui.text(this, 12, 0xB8FFFFFF, "sans-serif");
+        foot.setSingleLine(false);
+        foot.setText(section == null
+                ? T.t("ОК — открыть раздел · ◀ — показать экран целиком · Назад — закрыть")
+                : T.t("ОК и ◀ ▶ меняют значение · Назад — к разделам"));
+        LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        flp.topMargin = Ui.dp(this, 10);
+        flp.leftMargin = Ui.dp(this, 12);
+        p.addView(foot, flp);
+
+        int fi = Math.max(0, Math.min(section == null ? sectionFocus : focusIndex, list.getChildCount() - 1));
+        while (fi < list.getChildCount() - 1 && !list.getChildAt(fi).isFocusable()) fi++;
+        View v = list.getChildAt(fi);
+        if (v != null) v.requestFocus();
+    }
+
+    private void addSection(Skin skin, final String id) {
+        final int index = list.getChildCount();
+        pendingHint = sectionSummary(id);
+        View row = addRow(skin, sectionName(id), "›", null);
+        row.setOnClickListener(v -> {
+            sectionFocus = index;
+            focusIndex = 0;
+            section = id;
+            build();
+        });
+        row.setOnKeyListener((v, code, e) -> {
+            if (e.getAction() != KeyEvent.ACTION_DOWN || code != KeyEvent.KEYCODE_DPAD_LEFT) return false;
+            sectionFocus = index;
+            setPeek(true);
+            return true;
+        });
+    }
+
+    private static String sectionName(String id) {
+        switch (id) {
+            case "look": return T.t("Внешний вид");
+            case "home": return T.t("Главный экран");
+            case "top": return T.t("Верхняя строка");
+            case "bg": return T.t("Фон и фоторамка");
+            case "remote": return T.t("Пульт и кнопки");
+            case "power": return T.t("Включение и сон");
+            case "mem": return T.t("Память и дети");
+            default: return T.t("Телевизор");
+        }
+    }
+
+    /** What the section is set to now, in a line under its name. */
+    private String sectionSummary(String id) {
+        switch (id) {
+            case "look":
+                return prefs.skin().name + " · " + pick(new String[]{T.t("Плитки"), T.t("Часы и док"), T.t("Витрина")}, prefs.style());
+            case "home":
+                return T.t("Размер плиток") + ": " + pick(new String[]{T.t("Мелкие"), T.t("Обычные"), T.t("Крупные")}, prefs.tileSize())
+                        + " · " + T.t("Источники (ТВ, HDMI)") + ": " + pick(new String[]{T.t("Вверху"), T.t("Внизу"), T.t("Скрыты")}, prefs.inputsPos());
+            case "top":
+                return T.t("Часы вверху") + ": " + pick(new String[]{T.t("Крупные"), T.t("Средние"), T.t("Мелкие")}, prefs.barClock())
+                        + " · " + T.t("Погода") + ": " + (prefs.hasWeather() ? prefs.weatherCity() : T.t("Выключена"));
+            case "bg": {
+                int n = Photos.count(this);
+                return T.t("Обои") + ": " + (Wallpaper.exists(this) ? T.t("Своё фото") : T.t("Тема"))
+                        + (n > 0 ? " · " + T.f("Фото: {0}", n) : "");
+            }
+            case "remote":
+                return T.t("Громкость при зажатии") + ": "
+                        + (HomeKeyService.volumeFiltered(this, prefs) ? T.t("Шагами") : T.t("Плавно"));
+            case "power":
+                return autostartName() + " · " + T.t("Ночной режим") + ": "
+                        + pick(new String[]{T.t("Выключен"), T.t("Всегда"), T.t("По расписанию")}, prefs.nightMode());
+            case "mem":
+                return T.t("Освобождать память по «Домой»") + ": " + (prefs.freeOnHome() ? T.t("Включено") : T.t("Выключено"));
+            default:
+                return "TVCleanzer Launcher " + version();
+        }
+    }
+
+    private static String pick(String[] labels, int i) {
+        return labels[Math.max(0, Math.min(i, labels.length - 1))];
+    }
+
+    private void rows(Skin skin, String id) {
+        switch (id) {
+            case "look": rowsLook(skin); break;
+            case "home": rowsHome(skin); break;
+            case "top": rowsTop(skin); break;
+            case "bg": rowsBg(skin); break;
+            case "remote": rowsRemote(skin); break;
+            case "power": rowsPower(skin); break;
+            case "mem": rowsMem(skin); break;
+            default: rowsTv(skin); break;
+        }
+    }
+
+    private void rowsLook(Skin skin) {
         final String[] skinNames = new String[Skin.ALL.length];
         int skinIdx = 0;
         for (int i = 0; i < Skin.ALL.length; i++) {
@@ -115,42 +261,6 @@ public class SettingsActivity extends Activity {
                     prefs.setRingOff(v == 2);
                     if (v < 2) prefs.setRingAccent(v == 1);
                 });
-        addToggle(skin, T.t("Только шестерёнка вверху"), prefs.cleanBar(), T.t("Включено"), T.t("Выключено"), prefs::setCleanBar);
-        // 1.69: the gear can go (Alexander: «только настройки ТВ»); the launcher's settings are
-        // then a hold of OK on «Настройки ТВ»
-        if (!prefs.cleanBar()) addToggle(skin, T.t("Шестерёнка лаунчера вверху"), prefs.gearTop(), T.t("Показывать"), T.t("Скрыто"), v -> {
-            prefs.setGearTop(v);
-            if (!v) Toast.makeText(this, T.t("Настройки лаунчера: удерживайте ОК на «Настройки ТВ»"), Toast.LENGTH_LONG).show();
-        });
-        // «Часы» has no top bar, only the corner (0.98, an owner: «нажимаю — ничего не меняется»)
-        if (!prefs.cleanBar() && prefs.style() != Prefs.STYLE_CLOCK) {
-            // 1.71: «Надписи» gone (they ran off the screen on smaller TVs)
-            addChoice(skin, T.t("Верхняя панель"), new String[]{T.t("Значки"), T.t("Мини в углу")},
-                    prefs.barStyle() - 1, i -> prefs.setBarStyle(i + 1));
-        }
-        addToggle(skin, T.t("Названия разделов"), prefs.sectionTitles(), T.t("Показывать"), T.t("Скрыто"), prefs::setSectionTitles);
-        addToggle(skin, T.t("Память на главном экране"), prefs.memPill(), T.t("Показывать"), T.t("Скрыто"), prefs::setMemPill);
-        if (prefs.memPill() && !prefs.cleanBar() && (prefs.barStyle() != Prefs.BAR_WORDS || prefs.style() == Prefs.STYLE_CLOCK)) {
-            addToggle(skin, T.t("Цифры памяти при наведении"), prefs.memLabel(), T.t("Показывать"), T.t("Скрыто"), prefs::setMemLabel);
-        }
-        if (!prefs.cleanBar() && Bt.adapter(this) != null) {
-            addToggle(skin, T.t("Bluetooth на главном экране"), prefs.btPill(), T.t("Показывать"), T.t("Скрыто"), prefs::setBtPill);
-        }
-        if (!Vpn.apps(this).isEmpty()) {
-            addRow(skin, T.t("Значок VPN открывает"), Vpn.chosenName(this), () -> Vpn.choose(this, this::build));
-        }
-        addToggle(skin, T.t("Кнопка питания вверху"), prefs.powerIcon(), T.t("Показывать"), T.t("Скрыто"), prefs::setPowerIcon);
-        addToggle(skin, T.t("Приветствие"), prefs.greeting(), T.t("Показывать"), T.t("Скрыто"), prefs::setGreeting);
-        addChoice(skin, T.t("Часы вверху"), new String[]{T.t("Крупные"), T.t("Средние"), T.t("Мелкие")},
-                prefs.barClock(), prefs::setBarClock);
-        addToggle(skin, T.t("Дата и погода"), prefs.oneLine(), T.t("В одну строку"), T.t("Столбиком"), prefs::setOneLine);
-        if (prefs.hasWeather()) {
-            addToggle(skin, T.t("Название города"), prefs.showCity(), T.t("Показывать"), T.t("Скрыто"), prefs::setShowCity);
-        }
-        if (!prefs.oneLine()) {
-            addToggle(skin, T.t("Шрифт даты"), prefs.dateBold(), T.t("Жирный"), T.t("Тонкий"), prefs::setDateBold);
-        }
-        addToggle(skin, T.t("Стекло под часами"), prefs.clockGlass(), T.t("Включено"), T.t("Выключено"), prefs::setClockGlass);
         addToggle(skin, T.t("Заставка при запуске"), prefs.splash(), T.t("Логотип, пока лаунчер загружается"), T.t("Выключена"),
                 prefs::setSplash);
 
@@ -159,8 +269,10 @@ public class SettingsActivity extends Activity {
         if (prefs.shelf() == Prefs.SHELF_FROST && prefs.style() == Prefs.STYLE_TILES) {
             addToggle(skin, T.t("Стекло под приложениями"), prefs.appsGlass(), T.t("Включено"), T.t("Выключено"), prefs::setAppsGlass);
         }
+    }
 
-        addHeader(skin, T.t("Плитки и приложения"));
+    private void rowsHome(Skin skin) {
+        int hidden = prefs.hidden().size();
         addChoice(skin, T.t("Размер плиток"), new String[]{T.t("Мелкие"), T.t("Обычные"), T.t("Крупные")},
                 prefs.tileSize(), prefs::setTileSize);
         addChoice(skin, T.t("Иконки приложений"),
@@ -214,12 +326,14 @@ public class SettingsActivity extends Activity {
             prefs.resetFavorites();
             Toast.makeText(this, T.t("Избранное сброшено"), Toast.LENGTH_SHORT).show();
         });
-
-        addHeader(skin, T.t("Часы и погода"));
+        addToggle(skin, T.t("Названия разделов"), prefs.sectionTitles(), T.t("Показывать"), T.t("Скрыто"), prefs::setSectionTitles);
         if (prefs.style() == Prefs.STYLE_CLOCK) {
             addToggle(skin, T.t("Значки ⚙ и ⋯ в доке"), prefs.dockButtons(), T.t("Показывать"),
                     T.t("Скрыты — они в правом верхнем углу"), prefs::setDockButtons);
         }
+    }
+
+    private void rowsTop(Skin skin) {
         addToggle(skin, T.t("Часы, дата и погода"), prefs.showClock(), T.t("Показывать"), T.t("Скрыто"), prefs::setShowClock);
         addToggle(skin, T.t("Часы"), prefs.clock24(), T.t("24 часа"), T.t("12 часов"), prefs::setClock24);
         addChoice(skin, T.t("Часы: шрифт"), Prefs.CLOCK_FONT_NAMES, prefs.clockFont(), prefs::setClockFont);
@@ -240,8 +354,61 @@ public class SettingsActivity extends Activity {
                     : now != null ? now : T.f("{0}: загружается…", prefs.weatherCity());
         }
         addRow(skin, T.t("Погода"), w, this::weatherCity);
+        addToggle(skin, T.t("Приветствие"), prefs.greeting(), T.t("Показывать"), T.t("Скрыто"), prefs::setGreeting);
+        addChoice(skin, T.t("Часы вверху"), new String[]{T.t("Крупные"), T.t("Средние"), T.t("Мелкие")},
+                prefs.barClock(), prefs::setBarClock);
+        addToggle(skin, T.t("Дата и погода"), prefs.oneLine(), T.t("В одну строку"), T.t("Столбиком"), prefs::setOneLine);
+        if (prefs.hasWeather()) {
+            addToggle(skin, T.t("Название города"), prefs.showCity(), T.t("Показывать"), T.t("Скрыто"), prefs::setShowCity);
+        }
+        if (!prefs.oneLine()) {
+            addToggle(skin, T.t("Шрифт даты"), prefs.dateBold(), T.t("Жирный"), T.t("Тонкий"), prefs::setDateBold);
+        }
+        addToggle(skin, T.t("Стекло под часами"), prefs.clockGlass(), T.t("Включено"), T.t("Выключено"), prefs::setClockGlass);
+        pendingHint = T.t("Убирает значки сети и «Настройки ТВ», остаётся одна шестерёнка.");
+        addToggle(skin, T.t("Только шестерёнка вверху"), prefs.cleanBar(), T.t("Включено"), T.t("Выключено"), prefs::setCleanBar);
+        // 1.69: the gear can go (Alexander: «только настройки ТВ»); the launcher's settings are
+        // then a hold of OK on «Настройки ТВ»
+        if (!prefs.cleanBar()) addToggle(skin, T.t("Шестерёнка лаунчера вверху"), prefs.gearTop(), T.t("Показывать"), T.t("Скрыто"), v -> {
+            prefs.setGearTop(v);
+            if (!v) Toast.makeText(this, T.t("Настройки лаунчера: удерживайте ОК на «Настройки ТВ»"), Toast.LENGTH_LONG).show();
+        });
+        // «Часы» has no top bar, only the corner (0.98, an owner: «нажимаю — ничего не меняется»)
+        if (!prefs.cleanBar() && prefs.style() != Prefs.STYLE_CLOCK) {
+            // 1.71: «Надписи» gone (they ran off the screen on smaller TVs)
+            addChoice(skin, T.t("Верхняя панель"), new String[]{T.t("Значки"), T.t("Мини в углу")},
+                    prefs.barStyle() - 1, i -> prefs.setBarStyle(i + 1));
+        }
+        addToggle(skin, T.t("Память на главном экране"), prefs.memPill(), T.t("Показывать"), T.t("Скрыто"), prefs::setMemPill);
+        if (prefs.memPill() && !prefs.cleanBar() && (prefs.barStyle() != Prefs.BAR_WORDS || prefs.style() == Prefs.STYLE_CLOCK)) {
+            addToggle(skin, T.t("Цифры памяти при наведении"), prefs.memLabel(), T.t("Показывать"), T.t("Скрыто"), prefs::setMemLabel);
+        }
+        if (!prefs.cleanBar() && Bt.adapter(this) != null) {
+            addToggle(skin, T.t("Bluetooth на главном экране"), prefs.btPill(), T.t("Показывать"), T.t("Скрыто"), prefs::setBtPill);
+        }
+        if (!Vpn.apps(this).isEmpty()) {
+            addRow(skin, T.t("Значок VPN открывает"), Vpn.chosenName(this), () -> Vpn.choose(this, this::build));
+        }
+        addToggle(skin, T.t("Кнопка питания вверху"), prefs.powerIcon(), T.t("Показывать"), T.t("Скрыто"), prefs::setPowerIcon);
+        // 1.67: a remote that never tells its charge (IR, most boxes' remotes): said so, not silence
+        // (BlatikShin: «функция включается, но ничего не происходит»)
+        boolean noLevel = prefs.btBattery() && Bt.battery(this) < 0;
+        pendingHint = T.t("Только для Bluetooth-пультов, которые сообщают заряд.");
+        addToggle(skin, T.t("Заряд пульта у значка Bluetooth"), prefs.btBattery(),
+                noLevel ? T.t("Пульт не сообщает заряд") : T.t("Показывать"), T.t("Скрыто"), v -> {
+            prefs.setBtBattery(v);
+            if (v && Bt.battery(this) < 0) {
+                Bt.refreshLegacy(this, null);
+                getWindow().getDecorView().postDelayed(() -> {
+                    if (isFinishing()) return;
+                    if (Bt.battery(this) < 0) Toast.makeText(this, T.t("Пульт не сообщает заряд по Bluetooth — показать его не получится. Так бывает у ИК-пультов и у многих пультов приставок."), Toast.LENGTH_LONG).show();
+                    build();
+                }, 6000);
+            }
+        });
+    }
 
-        addHeader(skin, T.t("Фон и фото"));
+    private void rowsBg(Skin skin) {
         boolean hasWall = Wallpaper.exists(this);
         addRow(skin, T.t("Обои"), hasWall ? T.t("Своё фото") : T.t("Тема"), () -> startActivity(
                 new Intent(this, FilesActivity.class).putExtra(FilesActivity.MODE, FilesActivity.WALLPAPER)));
@@ -258,6 +425,7 @@ public class SettingsActivity extends Activity {
         }
         if (LiveWall.exists(this)) {
             // «Живые обои» come from the phone (TVCleanzer → Лаунчер → Обои)
+            pendingHint = T.t("Видео вместо фона. На слабых телевизорах может тормозить.");
             addToggle(skin, T.t("Живые обои"), prefs.liveWallOn(), T.t("Включены"), T.t("Выключены"), v -> {
                 prefs.setLiveWallOn(v);
                 prefs.bumpWallpaper();
@@ -292,24 +460,7 @@ public class SettingsActivity extends Activity {
                 Toast.makeText(this, T.t("Музыка убрана"), Toast.LENGTH_SHORT).show();
             });
         }
-
-        // 1.46: extras, all off by default (ideas from couch-tv)
-        addHeader(skin, T.t("Дополнительно"));
-        // 1.67: a remote that never tells its charge (IR, most boxes' remotes): said so, not silence
-        // (BlatikShin: «функция включается, но ничего не происходит»)
-        boolean noLevel = prefs.btBattery() && Bt.battery(this) < 0;
-        addToggle(skin, T.t("Заряд пульта у значка Bluetooth"), prefs.btBattery(),
-                noLevel ? T.t("Пульт не сообщает заряд") : T.t("Показывать"), T.t("Скрыто"), v -> {
-            prefs.setBtBattery(v);
-            if (v && Bt.battery(this) < 0) {
-                Bt.refreshLegacy(this, null);
-                getWindow().getDecorView().postDelayed(() -> {
-                    if (isFinishing()) return;
-                    if (Bt.battery(this) < 0) Toast.makeText(this, T.t("Пульт не сообщает заряд по Bluetooth — показать его не получится. Так бывает у ИК-пультов и у многих пультов приставок."), Toast.LENGTH_LONG).show();
-                    build();
-                }, 6000);
-            }
-        });
+        pendingHint = T.t("Обложка и кнопки ⏮ ⏯ ⏭ на главном экране. Доступ даётся с телефона.");
         addToggle(skin, T.t("Сейчас играет"), prefs.nowPlaying(), T.t("Показывать"), T.t("Скрыто"), v -> {
             prefs.setNowPlaying(v);
             if (v && !NowPlaying.allowed(this)) {
@@ -318,8 +469,9 @@ public class SettingsActivity extends Activity {
             }
         });
         addToggle(skin, T.t("Погода на обоях"), prefs.weatherFx(), T.t("Включена"), T.t("Выключена"), prefs::setWeatherFx);
+    }
 
-        addHeader(skin, T.t("Пульт и включение"));
+    private void rowsRemote(Skin skin) {
         addRow(skin, T.t("Кнопки пульта"), "›", () -> startActivity(new Intent(this, KeyMapActivity.class)));
         // The Home-key service's key filter costs key repeat: held Volume moves one step (many
         // Xiaomi owners). Off = smooth volume; Home then relies on the HOME setting.
@@ -329,6 +481,7 @@ public class SettingsActivity extends Activity {
         // 1.87: the row says what really happens — with mapped keys the filter stays on and the
         // volume steps whatever is chosen (a MiTV-MOEU1 with 7 mapped keys: the row read «как у
         // телевизора», the volume went a step a press)
+        pendingHint = T.t("«Плавно» — как у телевизора. «Шагами» — лаунчер ловит кнопки пульта: работают «Источник», ⚙ и двойное «Домой».");
         addToggle(skin, T.t("Громкость при зажатии"), !HomeKeyService.volumeFiltered(this, prefs),
                 prefs.keyMap().isEmpty() ? T.t("Плавно") : T.t("Шагами: кнопки"),
                 T.t("Шагами"), v -> {
@@ -360,18 +513,22 @@ public class SettingsActivity extends Activity {
                 Toast.makeText(this, T.t("Телефоны забыты: для пульта по Wi-Fi их нужно подключить заново"), Toast.LENGTH_LONG).show();
             });
         }
-        addRow(skin, T.t("При включении ТВ"), autostartName(), this::chooseAutostart);
-        // 1.88: for TVs with little memory (an owner's wish: «очистка всего, кроме рабочего приложения»)
-        addToggle(skin, T.t("Освобождать память по «Домой»"), prefs.freeOnHome(), T.t("Включено"), T.t("Выключено"), v -> {
-            prefs.setFreeOnHome(v);
-            if (v) Toast.makeText(this, T.t("По кнопке «Домой» лаунчер закроет фоновые приложения, кроме того, из которого вы вышли. Для телевизоров, где мало памяти"),
-                    Toast.LENGTH_LONG).show();
-        });
-        addRow(skin, T.t("Детский режим"), prefs.kids() ? T.t("Включён") : (prefs.hasPin() ? T.t("Выключен") : T.t("Настроить")),
-                this::kidsMode);
-        if (prefs.hasPin()) addRow(skin, T.t("PIN детского режима"), T.t("Сменить"), this::changePin);
+        pendingHint = T.t("Служба специальных возможностей. Нужна, если телевизор возвращает свой главный экран.");
+        addRow(skin, T.t("Кнопка «Домой» всегда сюда"), HomeKeyService.running != null ? T.t("Включено") : T.t("Включить"),
+                () -> {
+                    if (HomeKeyService.running == null) {
+                        Toast.makeText(this, T.t("Включите «TVCleanzer Launcher» в списке служб"), Toast.LENGTH_LONG).show();
+                    }
+                    openSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+                });
+        if (android.os.Build.VERSION.SDK_INT >= 22) {
+            addRow(skin, T.t("Экран «Запущенные»"), HomeKeyService.usageAccess(this) ? T.t("Есть доступ") : T.t("Дать доступ"),
+                    () -> openSettings(Settings.ACTION_USAGE_ACCESS_SETTINGS));
+        }
+    }
 
-        addHeader(skin, T.t("Ночной режим"));
+    private void rowsPower(Skin skin) {
+        addRow(skin, T.t("При включении ТВ"), autostartName(), this::chooseAutostart);
         addChoice(skin, T.t("Ночной режим"), new String[]{T.t("Выключен"), T.t("Всегда"), T.t("По расписанию")},
                 prefs.nightMode(), i -> { prefs.setNightMode(i); night(); });
         if (prefs.nightMode() != Prefs.NIGHT_OFF) {
@@ -390,22 +547,6 @@ public class SettingsActivity extends Activity {
             addRow(skin, T.t("Ночному режиму нужна служба «Домой»"), T.t("Включить"),
                     () -> openSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS));
         }
-
-        // What the phone app does over ADB, done in the TV's own settings instead
-        addHeader(skin, T.t("Телевизор"));
-        addRow(skin, T.t("Главный экран"), isDefaultHome() ? T.t("Этот лаунчер") : T.t("Выбрать этот лаунчер"),
-                () -> openSettings(Settings.ACTION_HOME_SETTINGS));
-        addRow(skin, T.t("Кнопка «Домой» всегда сюда"), HomeKeyService.running != null ? T.t("Включено") : T.t("Включить"),
-                () -> {
-                    if (HomeKeyService.running == null) {
-                        Toast.makeText(this, T.t("Включите «TVCleanzer Launcher» в списке служб"), Toast.LENGTH_LONG).show();
-                    }
-                    openSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS);
-                });
-        if (android.os.Build.VERSION.SDK_INT >= 22) {
-            addRow(skin, T.t("Экран «Запущенные»"), HomeKeyService.usageAccess(this) ? T.t("Есть доступ") : T.t("Дать доступ"),
-                    () -> openSettings(Settings.ACTION_USAGE_ACCESS_SETTINGS));
-        }
         // «Экран гаснет без пульта» (0.59): the TV's own screen timeout, right here. With no
         // screensaver the TV goes to sleep then — mid-film in IPTV players and browsers
         // («после чистки телек сам отрубается», many owners). The phone app lets us write it
@@ -420,6 +561,7 @@ public class SettingsActivity extends Activity {
         final String[] offNames = new String[offs.size()];
         for (int i = 0; i < offs.size(); i++) offNames[i] = offLabel(offs.get(i));
         final java.util.List<Integer> offList = offs;
+        pendingHint = T.t("Через сколько телевизор уснёт, если не трогать пульт. «Никогда» — не уснёт посреди фильма.");
         addChoice(skin, T.t("Экран гаснет без пульта"), offNames, Math.max(0, offs.indexOf(curOff)), i -> {
             if (!setScreenOff(offList.get(i))) {
                 Toast.makeText(this, T.t("Нет разрешения. На телефоне в TVCleanzer: вкладка «Лаунчер» → «Сделать главным ещё раз»."),
@@ -427,13 +569,40 @@ public class SettingsActivity extends Activity {
             }
         });
         addRow(skin, T.t("Заставка ТВ"), T.t("Открыть"), () -> openSettings(Settings.ACTION_DREAM_SETTINGS));
+    }
+
+    private void rowsMem(Skin skin) {
+        // 1.88: for TVs with little memory (an owner's wish: «очистка всего, кроме рабочего приложения»)
+        pendingHint = T.t("Закрывает фоновые приложения, когда вы выходите домой. Для телевизоров с малой памятью.");
+        addToggle(skin, T.t("Освобождать память по «Домой»"), prefs.freeOnHome(), T.t("Включено"), T.t("Выключено"), v -> {
+            prefs.setFreeOnHome(v);
+            if (v) Toast.makeText(this, T.t("По кнопке «Домой» лаунчер закроет фоновые приложения, кроме того, из которого вы вышли. Для телевизоров, где мало памяти"),
+                    Toast.LENGTH_LONG).show();
+        });
+        pendingHint = T.t("Остаются только выбранные приложения, выход по PIN. Это не настоящая блокировка.");
+        addRow(skin, T.t("Детский режим"), prefs.kids() ? T.t("Включён") : (prefs.hasPin() ? T.t("Выключен") : T.t("Настроить")),
+                this::kidsMode);
+        if (prefs.hasPin()) addRow(skin, T.t("PIN детского режима"), T.t("Сменить"), this::changePin);
+    }
+
+    private void rowsTv(Skin skin) {
+        if (prefs.stockOff()) {
+            // Google TV Home was switched off to keep this launcher: removing the launcher in the
+            // TV's own settings would leave a black screen (a Philips owner did exactly that).
+            TextView warn = Ui.text(this, 14, 0xFFFFB547, "sans-serif-medium");
+            warn.setSingleLine(false);
+            warn.setText(T.t("Родной экран Google TV выключен, чтобы этот лаунчер оставался главным.\n"
+                    + "Удаляйте лаунчер только в приложении TVCleanzer на телефоне\n"
+                    + "(«Вернуть стандартный лаунчер»), не в настройках телевизора."));
+            LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            wlp.bottomMargin = Ui.dp(this, 10);
+            list.addView(warn, wlp);
+        }
+        addRow(skin, T.t("Главный экран"), isDefaultHome() ? T.t("Этот лаунчер") : T.t("Выбрать этот лаунчер"),
+                () -> openSettings(Settings.ACTION_HOME_SETTINGS));
         addRow(skin, T.t("Настройки телевизора"), T.t("Открыть"), () -> openSettings(Settings.ACTION_SETTINGS));
         addRow(skin, T.t("О лаунчере"), "TVCleanzer Launcher " + version() + " · " + AUTHOR_LINK, this::showAuthor);
-
-        int fi = Math.max(0, Math.min(focusIndex, list.getChildCount() - 1));
-        while (fi < list.getChildCount() - 1 && !list.getChildAt(fi).isFocusable()) fi++;
-        View v = list.getChildAt(fi);
-        if (v != null) v.requestFocus();
     }
 
     private static String offLabel(int m) {
@@ -617,7 +786,7 @@ public class SettingsActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        int ph = Ui.dp(this, 22), pv = Ui.dp(this, 16);
+        int ph = Ui.dp(this, 16), pv = Ui.dp(this, 12);
         row.setPadding(ph, pv, ph, pv);
         row.setFocusable(true);
         if (android.os.Build.VERSION.SDK_INT >= 26) row.setDefaultFocusHighlightEnabled(false);
@@ -625,22 +794,38 @@ public class SettingsActivity extends Activity {
         float radius = Ui.dp(this, 14);
         row.setBackground(Ui.round(0x14FFFFFF, radius));
 
-        TextView n = Ui.text(this, 19, 0xFFFFFFFF, "sans-serif-medium");
+        TextView n = Ui.text(this, 17, 0xFFFFFFFF, "sans-serif-medium");
         n.setText(name);
-        TextView val = Ui.text(this, 17, 0x99FFFFFF, "sans-serif");
+        n.setSingleLine(false);
+        n.setMaxLines(2);
+        // 1.94: a line of explanation under the name (set in pendingHint just before the row)
+        final TextView hint = pendingHint == null ? null : Ui.text(this, 13, 0xB8FFFFFF, "sans-serif");
+        LinearLayout names = new LinearLayout(this);
+        names.setOrientation(LinearLayout.VERTICAL);
+        names.addView(n);
+        if (hint != null) {
+            hint.setSingleLine(false);
+            hint.setMaxLines(4);
+            hint.setText(pendingHint);
+            hint.setPadding(0, Ui.dp(this, 3), 0, 0);
+            names.addView(hint);
+        }
+        pendingHint = null;
+        TextView val = Ui.text(this, 15, 0x99FFFFFF, "sans-serif");
         val.setText(value);
         // a long value no longer squeezes the name into «Заставка…» (seen on an owner's video)
         val.setSingleLine(true);
         val.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        val.setMaxWidth(Math.round(getResources().getDisplayMetrics().widthPixels * 0.17f));
+        val.setMaxWidth(Math.round(getResources().getDisplayMetrics().widthPixels * 0.15f));
         val.setPadding(Ui.dp(this, 12), 0, 0, 0);
-        row.addView(n, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        row.addView(names, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         row.addView(val);
 
         row.setOnFocusChangeListener((v, has) -> {
             v.setBackground(Ui.round(has ? 0xFFFFFFFF : 0x14FFFFFF, radius));
             n.setTextColor(has ? 0xFF111111 : 0xFFFFFFFF);
             val.setTextColor(has ? 0xFF333333 : 0x99FFFFFF);
+            if (hint != null) hint.setTextColor(has ? 0xFF444444 : 0xB8FFFFFF);
             v.animate().scaleX(has ? 1.03f : 1f).scaleY(has ? 1.03f : 1f).setDuration(150).start();
         });
         if (action != null) {
@@ -652,7 +837,7 @@ public class SettingsActivity extends Activity {
         }
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = index == 0 ? 0 : Ui.dp(this, 10);
+        lp.topMargin = index == 0 ? 0 : Ui.dp(this, 8);
         list.addView(row, lp);
         return row;
     }
