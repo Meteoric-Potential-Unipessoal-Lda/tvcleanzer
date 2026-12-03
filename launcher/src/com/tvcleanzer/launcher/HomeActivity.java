@@ -2701,7 +2701,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private LinearLayout.LayoutParams pillLp() {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 46));
-        lp.gravity = Gravity.CENTER_VERTICAL;
+        // 1.98: «Текст» sits at the top of the bar, level with the top of the clock block, not in
+        // its middle (a tester: «текст выше»)
+        lp.gravity = prefs.barStyle() == Prefs.BAR_WORDS ? Gravity.TOP : Gravity.CENTER_VERTICAL;
         return lp;
     }
 
