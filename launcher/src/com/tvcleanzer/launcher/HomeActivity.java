@@ -2836,9 +2836,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         String title = names.isEmpty() ? "Bluetooth" : "Bluetooth: " + android.text.TextUtils.join(", ", names);
         new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
                 .setTitle(title)
-                .setItems(new String[]{on ? T.t("Выключить Bluetooth") : T.t("Включить Bluetooth"),
-                        T.t("Настройки Bluetooth")}, (d, which) -> {
-                    if (which == 1) {
+                .setItems(on ? new String[]{T.t("Выключить Bluetooth"), T.t("Настройки Bluetooth"),
+                        T.t("Скрыть телевизор от чужих устройств")}
+                        : new String[]{T.t("Включить Bluetooth"), T.t("Настройки Bluetooth")}, (d, which) -> {
+                    if (which == 2) {
+                        hideBluetooth(this);
+                    } else if (which == 1) {
                         openSettings(Settings.ACTION_BLUETOOTH_SETTINGS);
                     } else if (on && !Bt.connected(this, true).isEmpty()) {
                         // a Bluetooth remote would go dead with it: say so first
@@ -2853,6 +2856,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     }
                 })
                 .show();
+    }
+
+    /** 1.99: shared with the settings panel. */
+    static void hideBluetooth(android.app.Activity a) {
+        if (Bt.hide(a)) {
+            Toast.makeText(a, T.t("Телевизор спросит, можно ли показывать его 1 секунду: нажмите «Разрешить». Через секунду его перестанут видеть чужие телефоны и колонки."),
+                    Toast.LENGTH_LONG).show();
+        } else if (Bt.adapter(a) != null) {
+            Toast.makeText(a, T.t("Разрешите доступ к устройствам рядом и нажмите ещё раз"), Toast.LENGTH_LONG).show();
+        }
     }
 
     private void switchBluetooth(boolean on) {

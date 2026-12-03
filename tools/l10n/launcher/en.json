@@ -277,5 +277,11 @@
 "Остаются только выбранные приложения, выход по PIN. Это не настоящая блокировка.": "Only the chosen apps stay, exit by PIN. This is not a real lock.",
 "Насколько виден главный экран под этими настройками.": "How much of the home screen shows under these settings.",
 "Прозрачность панели настроек": "Settings panel transparency",
-"Текст": "Text"
+"Текст": "Text",
+"Скрыть телевизор от чужих устройств": "Hide the TV from other devices",
+"Скрыть телевизор от чужого Bluetooth": "Hide the TV from other Bluetooth devices",
+"Скрыть": "Hide",
+"Телевизор спросит, можно ли показывать его 1 секунду: нажмите «Разрешить». Через секунду его перестанут видеть чужие телефоны и колонки.": "The TV will ask to be visible for 1 second: press Allow. After that, other phones and speakers stop seeing it.",
+"Разрешите доступ к устройствам рядом и нажмите ещё раз": "Allow access to nearby devices and press again",
+"Если чужой телефон или колонка всё время просит подключиться с кодом. Ваш пульт останется подключён.": "When someone else's phone or speaker keeps asking to pair with a code. Your remote stays connected."
 }

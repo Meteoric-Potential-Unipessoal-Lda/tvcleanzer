@@ -539,6 +539,10 @@ public class SettingsActivity extends Activity {
 
     private void rowsRemote(Skin skin) {
         addRow(skin, T.t("Кнопки пульта"), "›", () -> startActivity(new Intent(this, KeyMapActivity.class)));
+        if (Bt.adapter(this) != null && Bt.state(this) != Bt.OFF) {
+            pendingHint = T.t("Если чужой телефон или колонка всё время просит подключиться с кодом. Ваш пульт останется подключён.");
+            addRow(skin, T.t("Скрыть телевизор от чужого Bluetooth"), T.t("Скрыть"), () -> HomeActivity.hideBluetooth(this));
+        }
         // The Home-key service's key filter costs key repeat: held Volume moves one step (many
         // Xiaomi owners). Off = smooth volume; Home then relies on the HOME setting.
         // The owner's choice is kept apart from the phone's keyFilter (volSmooth): Google TV models

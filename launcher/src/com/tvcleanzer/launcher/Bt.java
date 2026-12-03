@@ -289,6 +289,27 @@ final class Bt {
         }
     }
 
+    /** 1.99: the TV stops being visible to phones and speakers around (Valeriy: a neighbour's
+     *  device asked to pair every second). An app may only ask for «visible for N seconds»; after
+     *  1 second the TV goes back to connectable but not visible. The system asks the owner first. */
+    static boolean hide(android.app.Activity a) {
+        if (adapter(a) == null) return false;
+        if (Build.VERSION.SDK_INT >= 31 && a.checkSelfPermission(android.Manifest.permission.BLUETOOTH_ADVERTISE)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            try { a.requestPermissions(new String[]{android.Manifest.permission.BLUETOOTH_ADVERTISE}, 31); } catch (Throwable ignored) {}
+            return false;
+        }
+        try {
+            a.startActivity(new android.content.Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE)
+                    .putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 1));
+            HomeKeyService.log("bt: asked to be visible 1 s (hide)");
+            return true;
+        } catch (Throwable t) {
+            HomeKeyService.log("bt: hide failed " + t);
+            return false;
+        }
+    }
+
     /** The pill's words after the dot: «Bluetooth · Пульт», «Bluetooth · выключен». */
     static String label(Context c, int state) {
         if (state == OFF) return "Bluetooth · " + T.t("выключен");
