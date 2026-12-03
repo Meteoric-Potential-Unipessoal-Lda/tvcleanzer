@@ -543,7 +543,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // увеличение текста при выборе»); the one-line one less, it sits in the clock's glass
             // 1.69: not in the one-line glass — it pushed past the glass into the corner (Sergey: «косяк»)
             // 2.01: the two-line block grows too, like the buttons (Alexander)
-            float grow = !has ? 1f : !line ? 1.08f : prefs.oneLine() ? 1f : 1.15f;
+            // 2.15: the one-line weather grows too (a tester: «нет увеличения текста у погоды»)
+            float grow = !has ? 1f : !line ? 1.08f : prefs.oneLine() ? 1.08f : 1.15f;
             // 1.86: a line at the screen's left edge grows to the right. Grown about its middle, a
             // long line («-6° · переменная облачность») went past the edge and the plate's corner was
             // cut off (TCL Smart TV Pro, the «Часы» look)
@@ -1835,8 +1836,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
             if (resumed) weatherFx.start();
         }
-        placeNowPlaying();
-        placePrayer();
+        // 2.15: after the page exists — called before it, «Сейчас играет» went into the last build's
+        // (gone) place and vanished on every change (a tester: «постоянно пропадает»)
+        main.post(() -> { placeNowPlaying(); placePrayer(); });
 
         heroTitle = null;
         heroViews[0] = heroViews[1] = null;
@@ -2282,8 +2284,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // 1.56: a thinner glass under the clock (Sergey: «рамки стекла огромные везде»)
             // 1.60: one line — as thin as the corner's glass (Sergey: «рамка часов толще кнопок»)
             // 1.69: 5 dp, the picked weather's plate sits inside the glass (Alexander: «выезжает за границы»)
-            if (prefs.oneLine()) left.setPadding(Ui.dp(this, 14), Ui.dp(this, 5), Ui.dp(this, 20), Ui.dp(this, 5));
-            else left.setPadding(Ui.dp(this, 16), Ui.dp(this, 8), Ui.dp(this, 18), Ui.dp(this, 10));
+            // 2.15: roomier, the grown weather plate stays inside (a tester: «стекло сделай размером больше»)
+            if (prefs.oneLine()) left.setPadding(Ui.dp(this, 20), Ui.dp(this, 10), Ui.dp(this, 26), Ui.dp(this, 10));
+            else left.setPadding(Ui.dp(this, 26), Ui.dp(this, 16), Ui.dp(this, 30), Ui.dp(this, 18));
             bar.addView(left, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             bar.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
@@ -3383,7 +3386,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             LinearLayout irow = row();
             for (int i = 0; i < inputs.size(); i++) {
                 final Inputs.Item it = inputs.get(i);
-                Pill pill = new Pill(this, it.label);
+                final Pill pill = new Pill(this, it.label);
+                pill.rest(() -> glass(pill, Ui.dp(this, 30))); // 2.15: the home's glass (a tester: «у источников не меняется стекло»)
                 pill.setOnClickListener(v -> openInput(it));
                 if (it.id.startsWith("tv:")) pill.setOnLongClickListener(v -> { chooseTvApp(); return true; });
                 LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(
@@ -3627,9 +3631,38 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         items.add(T.t("Скрыть с главного экрана"));
         items.add(T.t("О приложении"));
 
-        new AlertDialog.Builder(this, Ui.dlg(this))
-                .setTitle(a.label)
-                .setItems(items.toArray(new String[0]), (d, which) -> {
+        // 2.15: rows like the settings panel's — the picked one in the selection colour, larger words
+        // (a tester: «сделай как во всём интерфейсе, плохо видно, а кнопки совсем не видно»)
+        final AlertDialog[] dlg = new AlertDialog[1];
+        final SettingsActivity.Pick[] onPick = new SettingsActivity.Pick[1];
+        LinearLayout menu = new LinearLayout(this);
+        menu.setOrientation(LinearLayout.VERTICAL);
+        menu.setPadding(Ui.dp(this, 16), Ui.dp(this, 6), Ui.dp(this, 16), Ui.dp(this, 16));
+        final int msel = prefs.selColor(), mink = Ui.ink(msel);
+        final float mr = Ui.dp(this, 14);
+        for (int k = 0; k < items.size(); k++) {
+            final int which = k;
+            final TextView row = Ui.text(this, 17, 0xFFFFFFFF, "sans-serif-medium");
+            row.setText(items.get(k));
+            row.setPadding(Ui.dp(this, 18), Ui.dp(this, 12), Ui.dp(this, 18), Ui.dp(this, 12));
+            row.setBackground(Ui.round(0x1AFFFFFF, mr));
+            row.setFocusable(true);
+            row.setClickable(true);
+            if (android.os.Build.VERSION.SDK_INT >= 26) row.setDefaultFocusHighlightEnabled(false);
+            row.setOnFocusChangeListener((x, has) -> {
+                x.setBackground(Ui.round(has ? msel : 0x1AFFFFFF, mr));
+                row.setTextColor(has ? mink : 0xFFFFFFFF);
+                Ui.size(row, has ? 19 : 17);
+            });
+            row.setOnClickListener(x -> {
+                if (dlg[0] != null) dlg[0].dismiss();
+                if (onPick[0] != null) onPick[0].set(which);
+            });
+            LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(Ui.dp(this, 380), ViewGroup.LayoutParams.WRAP_CONTENT);
+            rl.topMargin = k == 0 ? 0 : Ui.dp(this, 8);
+            menu.addView(row, rl);
+        }
+        onPick[0] = (which) -> {
                     String choice = acts.get(which);
                     List<AppEntry> favs = new ArrayList<>(favorites);
                     int i = favs.indexOf(a);
@@ -3661,7 +3694,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                             } catch (Exception ignored) {}
                             break;
                     }
-                })
+                };
+        dlg[0] = new AlertDialog.Builder(this, Ui.dlg(this))
+                .setTitle(a.label)
+                .setView(menu)
                 .setCancelable(true)
                 // Back always closes it, whatever the firmware's dialog does with the key (#15)
                 .setOnKeyListener((d, code, ev) -> {
