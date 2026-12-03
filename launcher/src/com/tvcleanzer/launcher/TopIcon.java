@@ -69,7 +69,8 @@ final class TopIcon extends View {
         boolean f = isFocused();
         fill.setStyle(Paint.Style.FILL);
         fill.setColor(f ? 0xFFFFFFFF : 0x26FFFFFF);
-        c.drawCircle(cx, cy, w / 2f, fill);
+        // 2.01: at rest the home's glass (set as the background) instead of one fixed circle
+        if (f || getBackground() == null) c.drawCircle(cx, cy, w / 2f, fill);
         // the glyph itself in the status colour (white when there is no status)
         int col = status != 0 ? status : (f ? 0xFF111111 : 0xE6FFFFFF);
         if (f && status != 0) col = darker(status);

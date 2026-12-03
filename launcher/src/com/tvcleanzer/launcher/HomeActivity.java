@@ -2288,6 +2288,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             iconRow.addView(label, llp);
             label.setGravity(Gravity.CENTER_VERTICAL);
             TopIcon mem = new TopIcon(this, TopIcon.MEM, memStatus());
+            mem.setBackground(glass(mem, Ui.dp(this, 19))); // 2.01: the home's «Стекло» (Alexander)
             memIcon = mem;
             mem.hook = has -> label.setVisibility(prefs.memLabel() && (has || freeing) ? View.VISIBLE : View.GONE);
             mem.setOnClickListener(v -> freeMemory());
@@ -2316,6 +2317,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             bp.rightMargin = Ui.dp(this, 14);
             if (icons) {
                 TopIcon bt = new TopIcon(this, bts == Bt.OFF ? TopIcon.BT_OFF : TopIcon.BT, btColour(bts));
+                bt.setBackground(glass(bt, Ui.dp(this, 19))); // 2.01: the home's «Стекло» (Alexander)
                 btIcon = bt;
                 bt.setOnClickListener(v -> bluetoothMenu());
                 iconRow.addView(bt, bp);
@@ -2335,6 +2337,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // round icons instead of words; the network one in a status colour
             int[] ns = netState();
             TopIcon net = new TopIcon(this, ns[0], ns[1]);
+            net.setBackground(glass(net, Ui.dp(this, 19))); // 2.01: the home's «Стекло» (Alexander)
             netIcon = net;
             // 1.92: while it shows the VPN sign it opens the VPN app, like the corner's VPN icon
             // (МракоБес, MiTV-MZTU1: «при нажатии на значок впн открывает настройки вай фай»)
@@ -2343,6 +2346,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             int is = Ui.dp(this, 38);
             iconRow.addView(net, new LinearLayout.LayoutParams(is, is));
             TopIcon tv = new TopIcon(this, TopIcon.TV, 0);
+            tv.setBackground(glass(tv, Ui.dp(this, 19))); // 2.01: the home's «Стекло» (Alexander)
             tv.setOnClickListener(v -> openSettings(Settings.ACTION_SETTINGS));
             tv.setOnLongClickListener(v -> { startActivity(new Intent(this, SettingsActivity.class)); return true; });
             LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(is, is);
@@ -2367,6 +2371,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (prefs.powerIcon() && prefs.barStyle() == Prefs.BAR_ICONS) {
             // 1.73: in «Значки» too (Serg, TCL 55C745: the power button went away with them)
             TopIcon pw = new TopIcon(this, TopIcon.POWER, 0);
+            pw.setBackground(glass(pw, Ui.dp(this, 19))); // 2.01: the home's «Стекло» (Alexander)
             pw.setOnClickListener(v -> powerMenu());
             int is = Ui.dp(this, 38);
             LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(is, is);
