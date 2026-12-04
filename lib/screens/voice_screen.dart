@@ -408,7 +408,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
           : ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
               children: [
-                Text(tv.displayName, textAlign: TextAlign.center,
+                Text(tv.name, textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 13, color: AppColors.fgMuted)),
                 const Gap(18),
                 Text(status, textAlign: TextAlign.center,
