@@ -621,6 +621,68 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
 
   String? _azanStep;
 
+  /// 1.3.248: each prayer's own minutes, as in the owner's mosque or app (a tester in Nazran:
+  /// Zuhr is 12:20 there, the sun gives 11:55). −5 −1 [value] +1 +5 per row.
+  Widget _prayerAdj(LauncherLook look) {
+    final adj = LauncherLook.adjOf(look.prayerAdj);
+    final names = [tr('Фаджр'), tr('Восход'), tr('Зухр'), tr('Аср'), tr('Магриб'), tr('Иша')];
+    void set(int i, int v) {
+      final a = [...adj];
+      a[i] = v.clamp(-90, 90).toInt();
+      _setLook(look.copyWith(prayerAdj: a.join(',')));
+    }
+    Widget step(String label, VoidCallback f) => SizedBox(
+          width: 44, height: 36,
+          child: OutlinedButton(
+            style: OutlinedButton.styleFrom(padding: EdgeInsets.zero, foregroundColor: AppColors.fg,
+                side: const BorderSide(color: AppColors.cardBd)),
+            onPressed: f,
+            child: Text(label, style: const TextStyle(fontSize: 13)),
+          ),
+        );
+    final note = _need(223);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(tr('Поправка по каждому намазу'), style: const TextStyle(fontSize: 13, color: AppColors.fgMid)),
+        const Gap(4),
+        Text(tr('Свои минуты для каждого намаза, как в вашей мечети или приложении. Например, Зухр +25.'),
+            style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
+        if (note != null) Text(note, style: const TextStyle(fontSize: 12, color: AppColors.warn)),
+        const Gap(6),
+        for (var i = 0; i < 6; i++)
+          if (i != 1 || look.prayerSunrise)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(children: [
+                Expanded(child: Text(names[i], style: const TextStyle(fontSize: 14, color: AppColors.fg))),
+                step('−5', () => set(i, adj[i] - 5)),
+                const Gap(4),
+                step('−1', () => set(i, adj[i] - 1)),
+                SizedBox(
+                  width: 64,
+                  child: Text(adj[i] == 0 ? '0' : '${adj[i] > 0 ? '+' : '−'}${adj[i].abs()} ${tr('мин')}',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700,
+                          color: adj[i] == 0 ? AppColors.fgMuted : AppColors.accent)),
+                ),
+                step('+1', () => set(i, adj[i] + 1)),
+                const Gap(4),
+                step('+5', () => set(i, adj[i] + 5)),
+              ]),
+            ),
+        if (adj.any((a) => a != 0))
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: () => _setLook(look.copyWith(prayerAdj: '0,0,0,0,0,0')),
+              child: Text(tr('Сбросить все поправки')),
+            ),
+          ),
+      ]),
+    );
+  }
+
   /// 2.08: «Время намаза» — the same settings as on the TV, plus the owner's azan and a test.
   Widget _prayerGroup(LauncherLook look) {
     const fixes = [-10, -5, -3, -2, -1, 0, 1, 2, 3, 5, 10];
@@ -678,6 +740,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         ),
         _pills(tr('Подогнать время'), [for (final f in fixes) '${f > 0 ? '+' : ''}$f'], fixI,
             (v) => _setLook(look.copyWith(prayerFix: fixes[v])), hint: tr('Минуты ко всем намазам, если в вашей мечети на пару минут иначе.')),
+        _prayerAdj(look),
         const Gap(8),
         if (_azanStep != null)
           Padding(

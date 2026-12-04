@@ -116,6 +116,12 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("prayerSize")) p.setPrayerSize(intent.getIntExtra("prayerSize", 1));
         if (intent.hasExtra("prayerShift")) p.setPrayerShift(intent.getIntExtra("prayerShift", 0));
         if (intent.hasExtra("prayerFix")) p.setPrayerFix(intent.getIntExtra("prayerFix", 0));
+        if (intent.hasExtra("prayerAdj")) {
+            String[] s = String.valueOf(intent.getStringExtra("prayerAdj")).split(",");
+            int[] a = new int[6];
+            for (int i = 0; i < 6 && i < s.length; i++) { try { a[i] = Integer.parseInt(s[i].trim()); } catch (Exception ignored) {} }
+            p.setPrayerAdj(a);
+        }
         if (intent.hasExtra("azan") && "clear".equals(intent.getStringExtra("azan"))) Prayer.clearAzan(context);
         if ("test".equals(intent.getStringExtra("prayer"))) {
             HomeKeyService s = HomeKeyService.running;

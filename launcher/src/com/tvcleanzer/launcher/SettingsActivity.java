@@ -786,6 +786,12 @@ public class SettingsActivity extends Activity {
         for (int k = 0; k < fixes.length; k++) fixNames[k] = (fixes[k] > 0 ? "+" : "") + T.f("{0} мин", fixes[k]);
         pendingHint = T.t("Если в вашей мечети на пару минут иначе.");
         addChoice(skin, T.t("Подогнать время"), fixNames, indexOf(fixes, prefs.prayerFix()), i -> prefs.setPrayerFix(fixes[i]));
+        // 2.23: each prayer on its own, as in the owner's mosque or app (Zuhr +25, Maghrib +4…)
+        int[] adj = prefs.prayerAdj();
+        int changed = 0;
+        for (int a : adj) if (a != 0) changed++;
+        pendingHint = T.t("Свои минуты для каждого намаза, как в вашей мечети или приложении.");
+        addRow(skin, T.t("Поправка по каждому намазу"), changed == 0 ? T.t("Нет") : T.f("{0} из 6", changed), this::openPrayerAdj);
         pendingHint = HomeKeyService.running != null ? T.t("Покажет плашку и сыграет звук сейчас.")
                 : T.t("Нужна служба «Кнопка „Домой“ всегда сюда» (раздел «Пульт и кнопки»).");
         addRow(skin, T.t("Проверить"), "›", () -> {
@@ -793,6 +799,46 @@ public class SettingsActivity extends Activity {
             if (hs != null) hs.prayerTest();
             else Toast.makeText(this, T.t("Включите «Кнопка „Домой“ всегда сюда» в разделе «Пульт и кнопки»"), Toast.LENGTH_LONG).show();
         });
+    }
+
+    /** 2.23: the six prayers with their own minutes; a prayer → steps of 1 and 5 minutes. */
+    private void openPrayerAdj() {
+        final int[] adj = prefs.prayerAdj();
+        final int[] idx = {Prayer.FAJR, Prayer.SUNRISE, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA};
+        int[] t = Prayer.today(prefs, java.util.Calendar.getInstance());
+        String[] rows = new String[idx.length + 1];
+        for (int k = 0; k < idx.length; k++) {
+            int i = idx[k];
+            String now = t == null || t[i] < 0 ? "" : "   " + Prayer.hm(t[i]);
+            rows[k] = Prayer.name(i) + ":  " + adjText(adj[i]) + now;
+        }
+        rows[idx.length] = T.t("Сбросить все поправки");
+        Ui.menu(this, T.t("Поправка по каждому намазу"), rows, k -> {
+            if (k == idx.length) {
+                prefs.setPrayerAdj(new int[6]);
+                build();
+                return;
+            }
+            stepPrayerAdj(idx[k]);
+        });
+    }
+
+    private void stepPrayerAdj(final int i) {
+        final int[] adj = prefs.prayerAdj();
+        int[] t = Prayer.today(prefs, java.util.Calendar.getInstance());
+        String title = Prayer.name(i) + ": " + adjText(adj[i]) + (t == null || t[i] < 0 ? "" : " → " + Prayer.hm(t[i]));
+        final int[] steps = {1, 5, -1, -5, 0};
+        String[] rows = {T.f("+{0} мин", 1), T.f("+{0} мин", 5), T.f("−{0} мин", 1), T.f("−{0} мин", 5), T.t("Без поправки"), T.t("Готово")};
+        Ui.menu(this, title, rows, k -> {
+            if (k == rows.length - 1) { build(); openPrayerAdj(); return; }
+            adj[i] = steps[k] == 0 ? 0 : Math.max(-Prefs.ADJ_MAX, Math.min(Prefs.ADJ_MAX, adj[i] + steps[k]));
+            prefs.setPrayerAdj(adj);
+            stepPrayerAdj(i);
+        });
+    }
+
+    private static String adjText(int m) {
+        return m == 0 ? T.t("без поправки") : (m > 0 ? "+" : "−") + T.f("{0} мин", Math.abs(m));
     }
 
     private void rowsMem(Skin skin) {

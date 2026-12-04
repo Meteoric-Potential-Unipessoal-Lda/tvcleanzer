@@ -1239,5 +1239,9 @@
 "Live wallpaper as the screensaver",
 "When the TV sits idle. How many minutes — in «Photo frame» below.",
 "The live wallpaper will be the TV's screensaver",
-"Wallpaper dimming"
+"Wallpaper dimming",
+"min",
+"Per-prayer adjustment",
+"Your own minutes for each prayer, as in your mosque or app. For example, Zuhr +25.",
+"Reset all adjustments"
 ]

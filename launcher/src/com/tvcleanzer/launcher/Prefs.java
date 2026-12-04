@@ -96,6 +96,28 @@ final class Prefs {
     void setPrayerShift(int v) { sp.edit().putInt("prayerShift", clamp(v, -6, 6)).apply(); }
     int prayerFix()          { return clamp(sp.getInt("prayerFix", 0), -15, 15); }
     void setPrayerFix(int v) { sp.edit().putInt("prayerFix", clamp(v, -15, 15)).apply(); }
+    /** 2.23: minutes added to each of the six times on its own (Prayer index order), as the
+     *  owner's mosque or app has it (a tester in Nazran: Zuhr 12:20 there, 11:55 here). */
+    static final int ADJ_MAX = 90;
+    int[] prayerAdj() {
+        int[] out = new int[6];
+        String[] s = sp.getString("prayerAdj", "").split(",");
+        for (int i = 0; i < 6 && i < s.length; i++) {
+            try { out[i] = clamp(Integer.parseInt(s[i].trim()), -ADJ_MAX, ADJ_MAX); } catch (Exception ignored) {}
+        }
+        return out;
+    }
+    void setPrayerAdj(int[] v) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < 6; i++) { if (i > 0) b.append(','); b.append(clamp(i < v.length ? v[i] : 0, -ADJ_MAX, ADJ_MAX)); }
+        sp.edit().putString("prayerAdj", b.toString()).apply();
+    }
+    String prayerAdjText() {
+        int[] a = prayerAdj();
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < 6; i++) { if (i > 0) b.append(','); b.append(a[i]); }
+        return b.toString();
+    }
     /** 2.10: more light colours under the cursor (Alexander: «на цвет выделения добавь цветов»);
      *  index 1 is the theme's accent, the rest fixed. White stays the default. */
     static final int[] SEL_COLORS = {0xFFFFFFFF, 0, 0xFFFDE68A, 0xFF7DD3FC, 0xFF86EFAC, 0xFFF9A8D4, 0xFFC4B5FD, 0xFFFDBA74, 0xFFD1D5DB};

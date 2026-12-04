@@ -365,5 +365,11 @@
 "Скажите, что сделать": "Say what to do",
 "Я умею:": "I can:",
 "Например:": "For example:",
-"Говорите в телефон · TVCleanzer": "Speak into the phone · TVCleanzer"
+"Говорите в телефон · TVCleanzer": "Speak into the phone · TVCleanzer",
+"Свои минуты для каждого намаза, как в вашей мечети или приложении.": "Your own minutes for each prayer, as in your mosque or app.",
+"{0} из 6": "{0} of 6",
+"+{0} мин": "+{0} min",
+"−{0} мин": "−{0} min",
+"Без поправки": "No adjustment",
+"без поправки": "no adjustment"
 }

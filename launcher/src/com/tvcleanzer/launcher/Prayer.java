@@ -152,8 +152,11 @@ final class Prayer {
     /** Today's six times for the owner's place and settings; null without a place. */
     static int[] today(Prefs p, Calendar day) {
         if (!p.hasWeather() || (p.weatherLat() == 0f && p.weatherLon() == 0f)) return null;
-        return times(p.weatherLat(), p.weatherLon(), day, TimeZone.getDefault(), p.prayerMethod(), p.prayerHanafi(),
+        int[] t = times(p.weatherLat(), p.weatherLon(), day, TimeZone.getDefault(), p.prayerMethod(), p.prayerHanafi(),
                 p.prayerFix());
+        int[] adj = p.prayerAdj();
+        for (int i = 0; i < 6; i++) if (t[i] >= 0 && adj[i] != 0) t[i] = ((t[i] + adj[i]) % 1440 + 1440) % 1440;
+        return t;
     }
 
     /** {index, epoch millis} of the next prayer (not the sunrise) from now; with bellsOnly, only
