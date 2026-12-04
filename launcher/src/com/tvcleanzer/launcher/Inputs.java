@@ -295,6 +295,13 @@ final class Inputs {
         }
         Item tv = tunerId == null ? tv(c, tuner) : tv(c, tuner, tunerId);
         if (tv != null) out.add(0, tv);
+        // 2.26: the TV lists only its HDMI inputs to apps, its antenna, AV, YPbPr, SCART and VGA
+        // live in the firmware's own source screen (a CVTE/MStar set on Android 7: «после
+        // установки лаунчера пропадают кнопки выбора источника, кроме hdmi»). Offer that screen too.
+        if (tv == null && !out.isEmpty() && (out.get(0).id == null || !out.get(0).id.startsWith("vendor:"))) {
+            Item v = vendorSources(c, null);
+            if (v != null) out.add(new Item(v.id, T.t("Все источники (ТВ, AV…)"), v.open));
+        }
         return out;
     }
 
