@@ -127,11 +127,17 @@ final class Inputs {
 
     /** 2.27: Xiaomi's own number for an input (its log: HDMI1 = 23, HDMI2 = 24, HDMI3 = 25,
      *  TV = 1, AV = 2), from the input's label; -1 if not known. */
-    static int xiaomiSource(String label) {
-        if (label == null) return -1;
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?i)hdmi\\s*(\\d)").matcher(label);
-        if (m.find()) return 22 + Integer.parseInt(m.group(1));
-        if (label.trim().equalsIgnoreCase("AV")) return 2;
+    static int xiaomiSource(String label, String id) {
+        if (label != null) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?i)hdmi\\s*(\\d)").matcher(label);
+            if (m.find()) return 22 + Integer.parseInt(m.group(1));
+            if (label.trim().equalsIgnoreCase("AV")) return 2;
+        }
+        // a renamed input («Приставка»): MediaTek's HW5 / HW6 / HW7 are HDMI 1 / 2 / 3 (same log)
+        if (id != null) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("/HW(\\d+)$").matcher(id);
+            if (m.find()) { int n = Integer.parseInt(m.group(1)) - 4; if (n >= 1 && n <= 4) return 22 + n; }
+        }
         return -1;
     }
 
@@ -154,7 +160,7 @@ final class Inputs {
                 if (d.length > 2) for (String k : new String[]{"input_id", "INPUT_ID", "sourceId", "source_id", "tv_input_id", "input", "source", "inputSource"}) i.putExtra(k, id);
             }
             if ("com.xiaomi.mitv.tvplayer".equals(d[0])) {
-                int src = xiaomiSource(label);
+                int src = xiaomiSource(label, id);
                 if (src > 0) for (String k : new String[]{"source", "input", "inputSource", "sourceType", "source_type", "src"}) i.putExtra(k, src);
             }
             try {
