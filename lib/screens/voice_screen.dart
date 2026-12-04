@@ -445,11 +445,12 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
     bool ok(String out) => !RegExp(r'Error|Exception|unable to resolve|No Activity found', caseSensitive: false).hasMatch(out);
     final q = _sq(query);
     if (pkg.contains('youtube')) {
-      var out = await _remote.shell(tv.id, 'am start -a android.intent.action.SEARCH '
-          '-n $pkg/com.google.android.apps.youtube.tv.activity.ShellActivity --es query $q 2>&1');
+      // 1.3.255: the results page by link first (SEARCH only opened YouTube's home on a Xiaomi)
+      var out = await _remote.shell(tv.id,
+          'am start -a android.intent.action.VIEW -d ${_sq(AdbPackageManager.youtubeResultsUrl(query))} $pkg 2>&1');
       if (ok(out)) return true;
-      final url = 'https://www.youtube.com/results?search_query=${Uri.encodeQueryComponent(query)}';
-      out = await _remote.shell(tv.id, 'am start -a android.intent.action.VIEW -d ${_sq(url)} $pkg 2>&1');
+      out = await _remote.shell(tv.id, 'am start -a android.intent.action.SEARCH '
+          '-n $pkg/com.google.android.apps.youtube.tv.activity.ShellActivity --es query $q 2>&1');
       if (ok(out)) return true;
     } else {
       final out = await _remote.shell(tv.id, 'am start -a android.intent.action.SEARCH -p $pkg --es query $q 2>&1');

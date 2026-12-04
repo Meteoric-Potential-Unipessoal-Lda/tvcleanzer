@@ -2778,12 +2778,7 @@ class AdbPackageManager {
       final q = _sq(query);
       final front = await _frontPackage(adb);
       if (front == youtubeTv) {
-        var out = await adb.shell('am start -a android.intent.action.SEARCH '
-            '-n $youtubeTv/com.google.android.apps.youtube.tv.activity.ShellActivity --es query $q 2>&1');
-        if (started(out)) return youtubeTv;
-        final url = 'https://www.youtube.com/results?search_query=${Uri.encodeQueryComponent(query)}';
-        out = await adb.shell('am start -a android.intent.action.VIEW -d ${_sq(url)} $youtubeTv 2>&1');
-        if (started(out)) return youtubeTv;
+        if (await _youtubeSearch(adb, youtubeTv, query)) return youtubeTv;
       } else if (front != null && front != launcherPkg && front != 'android' &&
           !RegExp(r'systemui|launcher|tvhome|\.home').hasMatch(front)) {
         // an app, not a home screen: home screens go to the TV's own search below
@@ -2795,12 +2790,7 @@ class AdbPackageManager {
       final installed = await adb.shell('pm list packages youtube 2>/dev/null');
       for (final yt in const [youtubeTv, 'com.google.android.youtube.googletv']) {
         if (!installed.split(RegExp(r'\s+')).contains('package:$yt')) continue;
-        var out = await adb.shell('am start -a android.intent.action.SEARCH '
-            '-n $yt/com.google.android.apps.youtube.tv.activity.ShellActivity --es query $q 2>&1');
-        if (started(out)) return yt;
-        final url = 'https://www.youtube.com/results?search_query=${Uri.encodeQueryComponent(query)}';
-        out = await adb.shell('am start -a android.intent.action.VIEW -d ${_sq(url)} $yt 2>&1');
-        if (started(out)) return yt;
+        if (await _youtubeSearch(adb, yt, query)) return yt;
       }
       final out = await adb.shell('am start -a android.search.action.GLOBAL_SEARCH --es query $q 2>&1');
       if (!started(out)) await adb.shell('input keyevent 84');
@@ -2808,6 +2798,20 @@ class AdbPackageManager {
     } finally {
       adb.close();
     }
+  }
+
+  /// 1.3.255: YouTube's results page by link — the one way that shows the results on a Xiaomi
+  /// MiTV-MZTU0 (the SEARCH request only opened YouTube's home). Spaces as %20: with «+»
+  /// YouTube searched «один+дома+2». SEARCH stays as the second try.
+  static String youtubeResultsUrl(String query) =>
+      'https://www.youtube.com/results?search_query=${Uri.encodeComponent(query)}';
+
+  Future<bool> _youtubeSearch(AdbClient adb, String yt, String query) async {
+    var out = await adb.shell('am start -a android.intent.action.VIEW -d ${_sq(youtubeResultsUrl(query))} $yt 2>&1');
+    if (started(out)) return true;
+    out = await adb.shell('am start -a android.intent.action.SEARCH '
+        '-n $yt/com.google.android.apps.youtube.tv.activity.ShellActivity --es query ${_sq(query)} 2>&1');
+    return started(out);
   }
 
   /// A PNG of what the TV shows right now.
