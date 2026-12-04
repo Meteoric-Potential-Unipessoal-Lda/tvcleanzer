@@ -640,7 +640,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             child: Text(label, style: const TextStyle(fontSize: 13)),
           ),
         );
-    final note = _need(223);
+    final note = _need(224);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
