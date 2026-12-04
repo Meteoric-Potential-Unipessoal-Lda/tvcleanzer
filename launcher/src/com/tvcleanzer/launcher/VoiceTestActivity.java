@@ -24,7 +24,9 @@ import java.util.List;
  */
 public class VoiceTestActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
-    private TextView keyLine, micLine, recLine, hint;
+    private TextView keyLine, micLine, recLine, gLine, hint;
+    private boolean googleTried;
+    private static final int GOOGLE = 8;
     private int gotKey = -1;
     private boolean keyStep;
     private android.speech.SpeechRecognizer rec;
@@ -49,6 +51,7 @@ public class VoiceTestActivity extends Activity {
         keyLine = line(root, 18, 0xCCFFFFFF);
         micLine = line(root, 18, 0xCCFFFFFF);
         recLine = line(root, 18, 0xCCFFFFFF);
+        gLine = line(root, 18, 0xCCFFFFFF);
         TextView foot = line(root, 14, 0x80FFFFFF);
         ((LinearLayout.LayoutParams) foot.getLayoutParams()).topMargin = Ui.dp(this, 26);
         foot.setText(T.t("Результат попадёт в отчёт: на телефоне «Помощь» → «Сообщить о проблеме». «Назад» — выйти."));
@@ -56,6 +59,7 @@ public class VoiceTestActivity extends Activity {
         keyLine.setText("1. " + T.t("Кнопка микрофона") + ": …");
         micLine.setText("2. " + T.t("Микрофон") + ": …");
         recLine.setText("3. " + T.t("Распознавание речи") + ": …");
+        gLine.setText("4. " + T.t("Окно голоса Google") + ": …");
         HomeKeyService.log("voice test: start, sdk " + android.os.Build.VERSION.SDK_INT + ", " + android.os.Build.MODEL);
         stepKey();
     }
@@ -248,8 +252,44 @@ public class VoiceTestActivity extends Activity {
     }
 
     private void done() {
+        // 2.27, step 4: Google's own voice window. On Google TV the remote's microphone belongs to
+        // the system (Haier FF Pro: our recording was silent, the recognizer said «no match»), but
+        // the system's window hears the remote and can hand the words back to us.
+        if (!googleTried) {
+            googleTried = true;
+            ui.postDelayed(this::stepGoogle, 1500);
+            return;
+        }
         hint.setText(T.t("Готово. Отправьте отчёт с телефона: «Помощь» → «Сообщить о проблеме»."));
         HomeKeyService.log("voice test: done");
+    }
+
+    private void stepGoogle() {
+        hint.setText(T.t("Откроется окно Google — скажите в пульт: «открой ютуб»…"));
+        try {
+            Intent i = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "ru-RU")
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, T.t("Скажите: «открой ютуб»"));
+            startActivityForResult(i, GOOGLE);
+            HomeKeyService.log("voice test: google window asked");
+        } catch (Throwable t) {
+            gLine.setText("4. " + T.t("Окно голоса Google") + ": " + T.f("не открывается ({0})", t.getClass().getSimpleName()));
+            HomeKeyService.log("voice test: google window failed " + t);
+            done();
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != GOOGLE) return;
+        ArrayList<String> w = data == null ? null : data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
+        String heard = w == null || w.isEmpty() ? "" : w.get(0);
+        gLine.setText("4. " + T.t("Окно голоса Google") + ": " + (heard.isEmpty()
+                ? T.f("ничего не вернуло (код {0})", res) : T.f("работает — «{0}»", heard)));
+        HomeKeyService.log("voice test: google window result " + res + " «" + heard + "»");
+        done();
     }
 
     @Override

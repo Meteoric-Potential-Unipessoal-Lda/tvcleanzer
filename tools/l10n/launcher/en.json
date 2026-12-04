@@ -398,5 +398,9 @@
 "Готово. Отправьте отчёт с телефона: «Помощь» → «Сообщить о проблеме».": "Done. Send the report from the phone: «Help» → «Report a problem».",
 "Проверим кнопку микрофона, микрофон пульта и распознавание речи на этом телевизоре.": "Checks the microphone button, the remote's microphone and speech recognition on this TV.",
 "Все источники (ТВ, AV…)": "All sources (TV, AV…)",
-"Кнопка {0}": "Button {0}"
+"Кнопка {0}": "Button {0}",
+"Окно голоса Google": "Google voice window",
+"Откроется окно Google — скажите в пульт: «открой ютуб»…": "Google's window will open — say into the remote: «открой ютуб»…",
+"Скажите: «открой ютуб»": "Say: «открой ютуб»",
+"ничего не вернуло (код {0})": "returned nothing (code {0})"
 }
