@@ -265,21 +265,29 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
       return;
     }
     try {
-      _speechReady ??= await _speech.initialize(
-        onError: (_) {
-          if (mounted) setState(() => _listening = false);
-        },
-        onStatus: (s) {
-          if ((s == 'done' || s == 'notListening') && mounted) setState(() => _listening = false);
-        },
-      );
+      if (_speechReady == null) {
+        // 1.3.252: the default recognizer, then one looked up by intent (a Huawei found none)
+        Future<bool> init(bool lookup) => _speech.initialize(
+          onError: (e) {
+            AppLog.error('speech', e.errorMsg);
+            if (mounted) setState(() => _listening = false);
+          },
+          onStatus: (s) {
+            if ((s == 'done' || s == 'notListening') && mounted) setState(() => _listening = false);
+          },
+          options: [if (lookup) SpeechToText.androidIntentLookup],
+        );
+        _speechReady = await init(false);
+        if (_speechReady != true) _speechReady = await init(true);
+        if (_speechReady != true) AppLog.error('speech', 'no recognizer');
+      }
     } catch (e) {
       AppLog.error('speech init', e);
       _speechReady = false;
     }
     if (_speechReady != true) {
       _speechReady = null; // ask again next time: the owner may allow it in the settings
-      _snack(tr('Голосовой ввод недоступен: разрешите микрофон и распознавание речи в настройках телефона.'));
+      _snack(tr('Телефон не даёт приложениям распознавать речь. Нажмите на поле и скажите через микрофон клавиатуры.'));
       return;
     }
     HapticFeedback.selectionClick();

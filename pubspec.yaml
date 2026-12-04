@@ -1,6 +1,6 @@
 name: tvcleanzer
 description: TVCleanzer — free app to clean bloatware from Android TV
-version: 1.3.251+273
+version: 1.3.252+274
 
 environment:
   sdk: '>=3.0.0 <4.0.0'

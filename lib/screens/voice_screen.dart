@@ -43,6 +43,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
   Timer? _plateTimer;
   bool _handled = false; // the final words of this listen went to _do
   final _typed = TextEditingController();
+  final _typedFocus = FocusNode();
   late final RemoteController _remote;
   TvDevice? _tv;
 
@@ -71,6 +72,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
     _plateTimer?.cancel();
     _speech.cancel();
     _typed.dispose();
+    _typedFocus.dispose();
     final tv = _tv;
     if (tv != null && _st == _St.listen) _plate(tv, 'hide');
     super.dispose();
@@ -157,29 +159,37 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
       return;
     }
     try {
-      _ready ??= await _speech.initialize(
-        onError: (e) {
-          AppLog.error('voice: speech', '${e.errorMsg}${e.permanent ? ' (permanent)' : ''}');
-          if (!mounted || _st != _St.listen) return;
-          _plate(tv, 'hide');
-          _noSpeech();
-        },
-        onStatus: (s) {
-          if (s != 'done' && s != 'notListening') return;
-          // some phones end without a «final» result: take what was heard
-          Future.delayed(const Duration(milliseconds: 400), () {
-            if (!mounted || _st != _St.listen || _handled) return;
-            if (_heard.isEmpty) {
-              AppLog.error('voice: speech', 'ended without words ($s)');
-              _plate(tv, 'hide');
-              _noSpeech();
-            } else {
-              _handled = true;
-              _do(tv, _heard);
-            }
-          });
-        },
-      );
+      if (_ready == null) {
+        // 1.3.252: the phone's default recognizer first; where it isn't found (a Huawei HBN-L29:
+        // dictation in Telegram works, our microphone did nothing) look the service up by intent
+        Future<bool> init(bool lookup) => _speech.initialize(
+          onError: (e) {
+            AppLog.error('voice: speech', '${e.errorMsg}${e.permanent ? ' (permanent)' : ''}');
+            if (!mounted || _st != _St.listen) return;
+            _plate(tv, 'hide');
+            _noSpeech();
+          },
+          onStatus: (s) {
+            if (s != 'done' && s != 'notListening') return;
+            // some phones end without a «final» result: take what was heard
+            Future.delayed(const Duration(milliseconds: 400), () {
+              if (!mounted || _st != _St.listen || _handled) return;
+              if (_heard.isEmpty) {
+                AppLog.error('voice: speech', 'ended without words ($s)');
+                _plate(tv, 'hide');
+                _noSpeech();
+              } else {
+                _handled = true;
+                _do(tv, _heard);
+              }
+            });
+          },
+          options: [if (lookup) SpeechToText.androidIntentLookup],
+        );
+        _ready = await init(false);
+        if (_ready != true) _ready = await init(true);
+        AppLog.error('voice: speech', 'init ${_ready == true ? 'ok' : 'failed'}');
+      }
       if (_ready == true && _locale == null) {
         final all = await _speech.locales();
         final ru = all.where((l) => l.localeId.toLowerCase().startsWith('ru')).toList();
@@ -192,7 +202,9 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
     }
     if (_ready != true) {
       _ready = null;
-      _fail(tr('Голосовой ввод недоступен: разрешите микрофон и распознавание речи в настройках телефона.'));
+      // no recognizer for apps on this phone: the keyboard's own microphone usually still works
+      _fail(tr('Телефон не даёт приложениям распознавать речь. Нажмите на поле ниже и скажите команду через микрофон клавиатуры — или напишите её.'));
+      _typedFocus.requestFocus();
       return;
     }
     HapticFeedback.selectionClick();
@@ -246,6 +258,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
       _st = _St.fail;
       _title = tr('Не расслышал');
       _text = tr('Скажите ещё раз, ближе к телефону. Если так каждый раз — у телефона нет службы распознавания речи (бывает на Huawei без Google): напишите команду в поле ниже или скажите её через микрофон клавиатуры.');
+      _typedFocus.requestFocus();
       _icon = Icons.mic_off_rounded;
     });
   }
@@ -387,8 +400,15 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
           done = tr('Настройки');
           icon = Icons.settings_rounded;
         case VoiceKind.search:
-          await api.tvSearch(tv, c.query);
-          done = tr('Ищу «{0}»', [c.query]);
+          if (c.app != null) {
+            final inside = await _searchIn(tv, c.app!.pkg, c.query);
+            done = inside
+                ? tr('Ищу «{0}» в «{1}»', [c.query, c.app!.label])
+                : tr('Открыл «{0}»: поиск внутри него с телефона не запускается', [c.app!.label]);
+          } else {
+            await api.tvSearch(tv, c.query);
+            done = tr('Ищу «{0}»', [c.query]);
+          }
           icon = Icons.search_rounded;
         case VoiceKind.unknown:
           return;
@@ -414,6 +434,26 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
       _text = '';
       _icon = icon;
     });
+  }
+
+  /// 1.3.252: «найди … в кинопоиске»: the search inside that app (YouTube by its own screen,
+  /// others by Android's SEARCH request); an app that takes none is just opened.
+  Future<bool> _searchIn(TvDevice tv, String pkg, String query) async {
+    bool ok(String out) => !RegExp(r'Error|Exception|unable to resolve|No Activity found', caseSensitive: false).hasMatch(out);
+    final q = _sq(query);
+    if (pkg.contains('youtube')) {
+      var out = await _remote.shell(tv.id, 'am start -a android.intent.action.SEARCH '
+          '-n $pkg/com.google.android.apps.youtube.tv.activity.ShellActivity --es query $q 2>&1');
+      if (ok(out)) return true;
+      final url = 'https://www.youtube.com/results?search_query=${Uri.encodeQueryComponent(query)}';
+      out = await _remote.shell(tv.id, 'am start -a android.intent.action.VIEW -d ${_sq(url)} $pkg 2>&1');
+      if (ok(out)) return true;
+    } else {
+      final out = await _remote.shell(tv.id, 'am start -a android.intent.action.SEARCH -p $pkg --es query $q 2>&1');
+      if (ok(out)) return true;
+    }
+    await ref.read(adbServiceProvider).openApp(tv, pkg);
+    return false;
   }
 
   Future<void> _searchInstead(TvDevice tv) async {
@@ -529,6 +569,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
                 if (card) const Gap(18),
                 TextField(
                   controller: _typed,
+                  focusNode: _typedFocus,
                   textInputAction: TextInputAction.send,
                   enabled: _st != _St.busy && _st != _St.listen,
                   style: const TextStyle(color: AppColors.fg),

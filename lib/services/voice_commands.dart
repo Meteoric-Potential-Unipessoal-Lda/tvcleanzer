@@ -138,19 +138,40 @@ class VoiceCommands {
     if (_has(s, ['настройки телевизора', 'открой настройки', 'настройки'])) return c(VoiceKind.settings);
 
     // search: «найди…», «поищи…», «включи … на ютубе»
-    final find = RegExp(r'^(?:найди|поищи|ищи|найти|поиск|покажи)(?: мне)? (.+)$').firstMatch(s);
-    if (find != null) return c(VoiceKind.search, q: _clean(find.group(1)!));
+    final find = RegExp(r'^(?:найди|поищи|ищи|найти|поиск|покажи|хочу посмотреть|посмотреть)(?: мне)? (.+)$').firstMatch(s);
+    if (find != null) {
+      final (fq, fApp) = _inApp(find.group(1)!, apps);
+      return c(VoiceKind.search, q: fq, app: fApp);
+    }
 
     // open an app: «открой кинопоиск», «запусти ютуб», «включи окко», or just its name
     final open = RegExp(r'^(?:открой|запусти|включи|зайди в|перейди в|давай|хочу)(?: приложение)? (.+)$').firstMatch(s);
     final name = open != null ? open.group(1)! : s;
     final app = matchApp(name, apps);
     if (app != null) return c(VoiceKind.openApp, app: app);
-    if (open != null && open.group(0)!.startsWith('включи')) {
-      // «включи мультики про динозавров»: not an app — search for it
-      return c(VoiceKind.search, q: _clean(name));
-    }
+    // 1.3.252: anything else is something to watch — «Один дома 2» is searched for (a tester:
+    // the TV's own voice search finds films inside the apps); «… на ютубе» searches there
+    final (q, where) = _inApp(name, apps);
+    if (q.isNotEmpty) return c(VoiceKind.search, q: q, app: where);
     return c(VoiceKind.unknown);
+  }
+
+  /// «один дома 2 в кинопоиске» → («один дома 2», Кинопоиск); no app named → (all, null).
+  static (String, TvApp?) _inApp(String s, List<TvApp> apps) {
+    final m = RegExp(r'^(.+?) (?:в|во|на|через) (.+)$').firstMatch(s);
+    if (m != null) {
+      final app = matchApp(m.group(2)!, apps) ??
+          (RegExp(r'^(?:ютуб|ютюб|youtube)').hasMatch(m.group(2)!) ? _youtube(apps) : null);
+      if (app != null) return (m.group(1)!.trim(), app);
+    }
+    return (_clean(s), null);
+  }
+
+  static TvApp? _youtube(List<TvApp> apps) {
+    for (final a in apps) {
+      if (a.pkg.contains('youtube') && !a.pkg.contains('kids') && !a.pkg.contains('music')) return a;
+    }
+    return null;
   }
 
   static String _clean(String q) => q.replaceFirst(RegExp(r' (?:на|в) (?:ютуб\S*|youtube)$'), '').trim();
@@ -228,7 +249,8 @@ class VoiceCommands {
       } else {
         for (final e in _aliases.entries) {
           if ((label.contains(e.key) || pkg.contains(e.key.replaceAll(' ', ''))) &&
-              e.value.any((v) => q == v || q.startsWith('$v ') || q.endsWith(' $v'))) {
+              e.value.any((v) => q == v || q.startsWith('$v ') || q.endsWith(' $v') ||
+                  (v.length >= 4 && q.startsWith(v) && q.length - v.length <= 2))) {
             score = 0.85;
             break;
           }
