@@ -2137,7 +2137,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         greet.setLetterSpacing(0.16f);
         greet.setPadding(0, 0, Ui.dp(this, 8), 0);
         // «Приветствие» off: no greeting line (owners asked to drop it, 0.61)
-        if (prefs.greeting()) left.addView(greet); else greetView = null;
+        // 2.23: small clock beside the tall weather block — the greeting right over the time, not
+        // over the whole row (it hung far above the clock: «приветствие выше на самых мелких часах»)
+        final boolean greetOnClock = prefs.greeting() && prefs.showClock() && !prefs.oneLine() && prefs.barClock() == 2;
+        if (prefs.greeting() && !greetOnClock) left.addView(greet); else if (!prefs.greeting()) greetView = null;
 
         final boolean oneLine = prefs.oneLine();
         // 1.60: one line with the small clock — the time in the line's own size, bold (Sergey: «шрифт
@@ -2150,7 +2153,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         TextClock tc = bigClock(clockSp);
         // (1.60 forced bold here; 1.64: the «Шрифт часов» choice applies — Sergey: «шрифт часов не
         // меняется, если они мелкие»)
-        timeRow.addView(tc);
+        if (greetOnClock) {
+            LinearLayout clockCol = new LinearLayout(this);
+            clockCol.setOrientation(LinearLayout.VERTICAL);
+            clockCol.addView(greet);
+            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            cl.topMargin = Ui.dp(this, 2);
+            clockCol.addView(tc, cl);
+            timeRow.addView(clockCol);
+        } else {
+            timeRow.addView(tc);
+        }
 
         View divider = new View(this);
         divider.setBackgroundColor(0x40FFFFFF);

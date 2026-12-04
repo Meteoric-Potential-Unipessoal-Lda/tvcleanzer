@@ -467,10 +467,15 @@ public class SettingsActivity extends Activity {
         addToggle(skin, T.t("Часы, дата и погода"), prefs.showClock(), T.t("Показывать"), T.t("Скрыто"), prefs::setShowClock);
         addToggle(skin, T.t("Часы"), prefs.clock24(), T.t("24 часа"), T.t("12 часов"), prefs::setClock24);
         addChoice(skin, T.t("Часы: шрифт"), Prefs.CLOCK_FONT_NAMES, prefs.clockFont(), prefs::setClockFont);
-        final int[] sizes = {60, 80, 100, 120, 140, 160, 180};
-        String[] sizeNames = new String[sizes.length];
-        for (int i = 0; i < sizes.length; i++) sizeNames[i] = sizes[i] + "%";
-        addChoice(skin, T.t("Часы: размер"), sizeNames, indexOf(sizes, prefs.clockSize()), i -> prefs.setClockSize(sizes[i]));
+        // 2.23: the phone's four sizes and names; on the tiles screen «Часы вверху» sizes the clock,
+        // so this row shows there only for whoever changed it (a tester: sizes differ from the phone)
+        final int[] sizes = {80, 100, 130, 160};
+        if (prefs.style() != Prefs.STYLE_TILES || prefs.clockSize() != 100) {
+            int si = 0;
+            for (int i = 0; i < sizes.length; i++) if (Math.abs(sizes[i] - prefs.clockSize()) < Math.abs(sizes[si] - prefs.clockSize())) si = i;
+            addChoice(skin, T.t("Размер часов"), new String[]{T.t("Меньше"), T.t("Обычные"), T.t("Крупнее"), T.t("Огромные")},
+                    si, i -> prefs.setClockSize(sizes[i]));
+        }
         if (prefs.style() == Prefs.STYLE_CLOCK) {
             addChoice(skin, T.t("Часы: положение"), new String[]{T.t("Слева"), T.t("По центру")},
                     prefs.clockPos() == Prefs.CLOCK_CENTER ? 1 : 0,
@@ -555,11 +560,14 @@ public class SettingsActivity extends Activity {
         boolean hasWall = Wallpaper.exists(this);
         addRow(skin, T.t("Обои"), hasWall ? T.t("Своё фото") : T.t("Тема"), () -> startActivity(
                 new Intent(this, FilesActivity.class).putExtra(FilesActivity.MODE, FilesActivity.WALLPAPER)));
-        if (hasWall) {
-            final int[] dims = {0, 20, 40, 60, 80};
+        // 2.23: for the live wallpaper too, in the phone's steps (a tester: «этого пункта нет на ТВ»)
+        if (hasWall || LiveWall.exists(this)) {
+            final int[] dims = {0, 10, 20, 30, 40, 50, 60, 70, 80, 90};
             String[] dimNames = new String[dims.length];
             for (int i = 0; i < dims.length; i++) dimNames[i] = dims[i] + "%";
-            addChoice(skin, T.t("Затемнение фото"), dimNames, indexOf(dims, prefs.wallDim()), i -> prefs.setWallDim(dims[i]));
+            addChoice(skin, T.t("Затемнение обоев"), dimNames, indexOf(dims, Math.round(prefs.wallDim() / 10f) * 10), i -> prefs.setWallDim(dims[i]));
+        }
+        if (hasWall) {
             addRow(skin, T.t("Убрать обои"), "", () -> {
                 Wallpaper.delete(this);
                 prefs.bumpWallpaper();

@@ -452,7 +452,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
       const Gap(16),
       if (has || st.settings['liveWall'] == '1') ...[
         Row(children: [
-          Text(tr('Затемнение фото'), style: const TextStyle(color: AppColors.fg, fontSize: 14)),
+          Text(tr('Затемнение обоев'), style: const TextStyle(color: AppColors.fg, fontSize: 14)),
           const Spacer(),
           Text('${dim.round()}%', style: const TextStyle(color: AppColors.fgMid, fontSize: 13)),
         ]),
