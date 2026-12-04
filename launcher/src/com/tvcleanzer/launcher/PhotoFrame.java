@@ -189,6 +189,11 @@ final class PhotoFrame {
         }
 
         info = new LinearLayout(ctx);
+        // 2.27: never cut the words at the corner's edge (time and date were cut on the right on a
+        // MiTV-MOOQ1 and a Haier FF Pro, the date even with its room reserved)
+        info.setClipChildren(false);
+        info.setClipToPadding(false);
+        root.setClipChildren(false);
         info.setOrientation(LinearLayout.VERTICAL);
         TextClock clock = new TextClock(ctx);
         String fmt = prefs.clock24() ? "HH:mm" : "h:mm";
@@ -225,9 +230,13 @@ final class PhotoFrame {
         info.addView(weather, wl);
         updateWeather();
 
+        // photos: the corner as wide as the screen (minus its margins) — no wrap measurement to go
+        // wrong; the moving clock (no photos) keeps its own size to wander with
         FrameLayout.LayoutParams ilp = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
+                clockOnly ? FrameLayout.LayoutParams.WRAP_CONTENT : FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
                 clockOnly ? Gravity.TOP | Gravity.START : Gravity.BOTTOM | Gravity.START);
+        if (!clockOnly) ilp.rightMargin = Math.round(screenW * 0.07f);
         // 1.83: inside the TV's safe area on every side — a projector (Руслан) crops the picture's
         // edges, and the time and weather at 5 % / 7 % were cut off at the bottom left
         if (!clockOnly) {
