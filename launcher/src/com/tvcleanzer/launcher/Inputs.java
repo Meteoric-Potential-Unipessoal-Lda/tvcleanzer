@@ -119,6 +119,10 @@ final class Inputs {
             {"com.yandex.tv.live", "com.yandex.tv.live.playback.SourcePlaybackActivity"},
             // 1.86, untested: MediaTek's Live TV, the player of HARPER / Dexp and other MTK sets
             {"com.mediatek.wwtv.tvcenter", "com.mediatek.wwtv.tvcenter.nav.TurnkeyUiMainActivity"},
+            // 2.26: Xiaomi's China firmware (MiTV «baymax», MediaTek): its source menu starts
+            // ExternalSourceActivity with Xiaomi's own PLAY action (seen in a tester's log; the
+            // extras' names are not known yet, the usual ones are sent). Refused → as before.
+            {"com.xiaomi.mitv.tvplayer", "com.xiaomi.mitv.tvplayer.ExternalSourceActivity", "com.xiaomi.mitv.tvplayer.PLAY"},
     };
 
     private static List<Intent> directPlayers(Context c, android.net.Uri data) {
@@ -137,7 +141,7 @@ final class Inputs {
             if (id != null) {
                 i.putExtra("inputId", id);
                 i.putExtra("android.media.tv.extra.INPUT_ID", id);
-                if (d.length > 2) for (String k : new String[]{"input_id", "INPUT_ID", "sourceId", "source_id", "tv_input_id"}) i.putExtra(k, id);
+                if (d.length > 2) for (String k : new String[]{"input_id", "INPUT_ID", "sourceId", "source_id", "tv_input_id", "input", "source", "inputSource"}) i.putExtra(k, id);
             }
             try {
                 if (pm.resolveActivity(i, 0) != null) out.add(i);
