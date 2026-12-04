@@ -1243,5 +1243,8 @@
 "min",
 "Per-prayer adjustment",
 "Your own minutes for each prayer, as in your mosque or app. For example, Zuhr +25.",
-"Reset all adjustments"
+"Reset all adjustments",
+"Didn't hear you",
+"Say it again, closer to the phone. If it happens every time, the phone has no speech recognition service (Huawei without Google, for example): type the command below or say it with the keyboard's microphone.",
+"Or type a command: «открой ютуб»"
 ]

@@ -42,6 +42,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
   DateTime _lastPlate = DateTime(2000);
   Timer? _plateTimer;
   bool _handled = false; // the final words of this listen went to _do
+  final _typed = TextEditingController();
   late final RemoteController _remote;
   TvDevice? _tv;
 
@@ -69,6 +70,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
   void dispose() {
     _plateTimer?.cancel();
     _speech.cancel();
+    _typed.dispose();
     final tv = _tv;
     if (tv != null && _st == _St.listen) _plate(tv, 'hide');
     super.dispose();
@@ -157,9 +159,10 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
     try {
       _ready ??= await _speech.initialize(
         onError: (e) {
+          AppLog.error('voice: speech', '${e.errorMsg}${e.permanent ? ' (permanent)' : ''}');
           if (!mounted || _st != _St.listen) return;
-          setState(() => _st = _St.idle);
           _plate(tv, 'hide');
+          _noSpeech();
         },
         onStatus: (s) {
           if (s != 'done' && s != 'notListening') return;
@@ -167,8 +170,9 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
           Future.delayed(const Duration(milliseconds: 400), () {
             if (!mounted || _st != _St.listen || _handled) return;
             if (_heard.isEmpty) {
-              setState(() => _st = _St.idle);
+              AppLog.error('voice: speech', 'ended without words ($s)');
               _plate(tv, 'hide');
+              _noSpeech();
             } else {
               _handled = true;
               _do(tv, _heard);
@@ -180,6 +184,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
         final all = await _speech.locales();
         final ru = all.where((l) => l.localeId.toLowerCase().startsWith('ru')).toList();
         _locale = ru.isNotEmpty ? ru.first.localeId : '';
+        AppLog.error('voice: speech', 'ready, ${all.length} languages, using ${_locale!.isEmpty ? 'default' : _locale}');
       }
     } catch (e) {
       AppLog.error('voice init', e);
@@ -231,6 +236,18 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
       if (mounted) setState(() => _st = _St.idle);
       _plate(tv, 'hide');
     }
+  }
+
+  /// 1.3.251: the phone heard nothing. A Huawei without Google (HBN-L29): the plate came up on
+  /// the TV, no words ever came back. The keyboard's own microphone or typing works there.
+  void _noSpeech() {
+    if (!mounted) return;
+    setState(() {
+      _st = _St.fail;
+      _title = tr('Не расслышал');
+      _text = tr('Скажите ещё раз, ближе к телефону. Если так каждый раз — у телефона нет службы распознавания речи (бывает на Huawei без Google): напишите команду в поле ниже или скажите её через микрофон клавиатуры.');
+      _icon = Icons.mic_off_rounded;
+    });
   }
 
   void _fail(String m) {
@@ -510,6 +527,32 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
                     ]),
                   ),
                 if (card) const Gap(18),
+                TextField(
+                  controller: _typed,
+                  textInputAction: TextInputAction.send,
+                  enabled: _st != _St.busy && _st != _St.listen,
+                  style: const TextStyle(color: AppColors.fg),
+                  onSubmitted: (v) {
+                    final t = v.trim();
+                    if (t.isEmpty) return;
+                    _typed.clear();
+                    FocusScope.of(context).unfocus();
+                    _do(tv, t);
+                  },
+                  decoration: InputDecoration(
+                    hintText: tr('Или напишите команду: «открой ютуб»'),
+                    hintStyle: const TextStyle(color: AppColors.fgMuted),
+                    prefixIcon: const Icon(Icons.keyboard_rounded, color: AppColors.fgMid),
+                    filled: true,
+                    fillColor: AppColors.bgCard,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14),
+                        borderSide: const BorderSide(color: AppColors.cardBd)),
+                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14),
+                        borderSide: const BorderSide(color: AppColors.cardBd)),
+                  ),
+                ),
+                const Gap(18),
                 Text(tr('МОЖНО СКАЗАТЬ'),
                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: .8, color: AppColors.fgMuted)),
                 const Gap(8),
