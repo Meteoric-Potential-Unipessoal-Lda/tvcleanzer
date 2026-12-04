@@ -70,7 +70,7 @@ final class Inputs {
                 // could open HDMI, our tiles bounced back). Hand the same request to the TV's
                 // own player by name: TCL's TVActivity takes it (VIV, Smart TV Pro, tested).
                 // 1.87: each of them in turn — one that refuses (not open to other apps) is skipped
-                for (Intent direct : directPlayers(c, std.getData())) {
+                for (Intent direct : directPlayers(c, std.getData(), i.label)) {
                     String who = direct.getComponent() == null ? "?" : direct.getComponent().getShortClassName();
                     try {
                         c.startActivity(direct);
@@ -125,7 +125,17 @@ final class Inputs {
             {"com.xiaomi.mitv.tvplayer", "com.xiaomi.mitv.tvplayer.ExternalSourceActivity", "com.xiaomi.mitv.tvplayer.PLAY"},
     };
 
-    private static List<Intent> directPlayers(Context c, android.net.Uri data) {
+    /** 2.27: Xiaomi's own number for an input (its log: HDMI1 = 23, HDMI2 = 24, HDMI3 = 25,
+     *  TV = 1, AV = 2), from the input's label; -1 if not known. */
+    static int xiaomiSource(String label) {
+        if (label == null) return -1;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?i)hdmi\\s*(\\d)").matcher(label);
+        if (m.find()) return 22 + Integer.parseInt(m.group(1));
+        if (label.trim().equalsIgnoreCase("AV")) return 2;
+        return -1;
+    }
+
+    private static List<Intent> directPlayers(Context c, android.net.Uri data, String label) {
         List<Intent> out = new ArrayList<>();
         PackageManager pm = c.getPackageManager();
         for (String[] d : DIRECT) {
@@ -142,6 +152,10 @@ final class Inputs {
                 i.putExtra("inputId", id);
                 i.putExtra("android.media.tv.extra.INPUT_ID", id);
                 if (d.length > 2) for (String k : new String[]{"input_id", "INPUT_ID", "sourceId", "source_id", "tv_input_id", "input", "source", "inputSource"}) i.putExtra(k, id);
+            }
+            if ("com.xiaomi.mitv.tvplayer".equals(d[0])) {
+                int src = xiaomiSource(label);
+                if (src > 0) for (String k : new String[]{"source", "input", "inputSource", "sourceType", "source_type", "src"}) i.putExtra(k, src);
             }
             try {
                 if (pm.resolveActivity(i, 0) != null) out.add(i);
