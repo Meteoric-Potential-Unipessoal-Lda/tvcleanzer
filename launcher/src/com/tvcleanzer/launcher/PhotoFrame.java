@@ -200,6 +200,10 @@ final class PhotoFrame {
         clock.setSingleLine(true);
         clock.setShadowLayer(16, 0, 2, 0x99000000);
         clock.setTypeface(Prefs.clockFace(prefs.clockFont()));
+        // 2.27: room for the widest time in this font, measured now: the corner was sized before
+        // TextClock had its text and «19:07» / «4 декабря» were cut on the right (MiTV-MOOQ1)
+        clock.setMinWidth(Math.round(clock.getPaint().measureText(prefs.clock24() ? "88:88" : "18:88") * 1.12f));
+        clock.setPadding(0, 0, Ui.dp(ctx, 8), 0);
         info.addView(clock);
         TextClock date = new TextClock(ctx);
         date.setFormat12Hour("EEEE, d MMMM");
@@ -297,6 +301,8 @@ final class PhotoFrame {
         io.execute(() -> {
             if (Weather.refreshIfStale(prefs)) handler.post(this::updateWeather);
         });
+        // 2.27: measured again once the window has its final size and the clock its text
+        handler.postDelayed(() -> { if (info != null) info.requestLayout(); }, 1500);
         startMusic();
     }
 
