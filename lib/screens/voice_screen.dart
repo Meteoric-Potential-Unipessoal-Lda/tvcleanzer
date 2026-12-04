@@ -74,17 +74,54 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
     super.dispose();
   }
 
+  /// 1.3.250: the TV's apps for «открой …». First a quick list over the remote's own ADB link
+  /// (apps with a TV / phone icon, names from our launcher), then the full one if it comes.
+  /// A Xiaomi MiTV-AFKR0 (Android 14) never got the full list: every «Открой YouTube» → unknown
+  /// while volume, search and the timer worked.
   Future<void> _loadApps() async {
     final tv = ref.read(currentTvProvider);
     if (tv == null) return;
     try {
-      final apps = await ref.read(adbServiceProvider).listApps(tv);
-      if (mounted) setState(() => _apps = apps);
+      final quick = await _quickApps(tv).timeout(const Duration(seconds: 12));
+      if (mounted && quick.isNotEmpty && _apps.isEmpty) setState(() => _apps = quick);
+      AppLog.error('voice', 'apps (quick): ${quick.length}');
     } catch (e) {
-      AppLog.error('voice: apps', e);
+      AppLog.error('voice: quick apps', e);
     } finally {
       _appsLoaded = true;
     }
+    try {
+      final apps = await ref.read(adbServiceProvider).listApps(tv).timeout(const Duration(seconds: 30));
+      if (mounted && apps.where((a) => a.launchable).length >= _apps.length) setState(() => _apps = apps);
+      AppLog.error('voice', 'apps (full): ${apps.length}');
+    } catch (e) {
+      AppLog.error('voice: apps', e);
+    }
+  }
+
+  Future<List<TvApp>> _quickApps(TvDevice tv) async {
+    final labels = <String, String>{};
+    final lo = await _remote.shell(tv.id, 'content query --uri content://com.tvcleanzer.launcher.state/apps 2>/dev/null');
+    for (final m in RegExp(r'pkg=([^,]+),.*label=(.*)$', multiLine: true).allMatches(lo)) {
+      labels[m.group(1)!.trim()] = m.group(2)!.trim();
+    }
+    final out = await _remote.shell(tv.id,
+        'cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER 2>/dev/null; '
+        'cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER 2>/dev/null');
+    final pkgs = <String>{
+      ...labels.keys,
+      for (final m in RegExp(r'^\s*([A-Za-z][\w.]*)/', multiLine: true).allMatches(out)) m.group(1)!,
+    }..remove('com.tvcleanzer.launcher');
+    return [
+      for (final p in pkgs)
+        TvApp(pkg: p, label: labels[p] ?? _nameOf(p), user: false, launchable: true),
+    ];
+  }
+
+  /// «com.google.android.youtube.tv» → «youtube»: enough for VoiceCommands' aliases.
+  static String _nameOf(String pkg) {
+    final parts = pkg.split('.').where((s) => !const {'com', 'ru', 'tv', 'android', 'app', 'apps', 'google', 'atv', 'googletv', 'mobile', 'org', 'net'}.contains(s)).toList();
+    return parts.isEmpty ? pkg : parts.first;
   }
 
   // ── the TV's plate (our launcher; silently nothing without it) ──
@@ -215,7 +252,8 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
       }
     }
     final c = VoiceCommands.parse(heard, _apps);
-    AppLog.error('voice', '«$heard» → ${c.kind.name}${c.n > 0 ? ' ${c.n}' : ''}${c.app != null ? ' ${c.app!.pkg}' : ''}');
+    AppLog.error('voice', '«$heard» → ${c.kind.name}${c.n > 0 ? ' ${c.n}' : ''}${c.app != null ? ' ${c.app!.pkg}' : ''}'
+        '${c.kind == VoiceKind.unknown ? ' (apps ${_apps.length})' : ''}');
     if (!mounted) return;
     if (c.kind == VoiceKind.unknown) {
       setState(() {
@@ -349,6 +387,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
               : tr('Телевизор не ответил. Проверьте, что он включён и в той же Wi-Fi сети.'));
       return;
     }
+    AppLog.error('voice', 'done: $done');
     if (c.kind != VoiceKind.power) _plate(tv, 'done', done);
     if (!mounted) return;
     HapticFeedback.lightImpact();
