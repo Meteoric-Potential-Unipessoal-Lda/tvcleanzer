@@ -2790,6 +2790,18 @@ class AdbPackageManager {
         final out = await adb.shell('am start -a android.intent.action.SEARCH -p $front --es query $q 2>&1');
         if (started(out)) return front;
       }
+      // 1.3.254: from a home screen — YouTube first. On Google TV the TV's own search is the
+      // Assistant: «Один дома 2» got «извините, я не могу с этим помочь» (tester)
+      final installed = await adb.shell('pm list packages youtube 2>/dev/null');
+      for (final yt in const [youtubeTv, 'com.google.android.youtube.googletv']) {
+        if (!installed.split(RegExp(r'\s+')).contains('package:$yt')) continue;
+        var out = await adb.shell('am start -a android.intent.action.SEARCH '
+            '-n $yt/com.google.android.apps.youtube.tv.activity.ShellActivity --es query $q 2>&1');
+        if (started(out)) return yt;
+        final url = 'https://www.youtube.com/results?search_query=${Uri.encodeQueryComponent(query)}';
+        out = await adb.shell('am start -a android.intent.action.VIEW -d ${_sq(url)} $yt 2>&1');
+        if (started(out)) return yt;
+      }
       final out = await adb.shell('am start -a android.search.action.GLOBAL_SEARCH --es query $q 2>&1');
       if (!started(out)) await adb.shell('input keyevent 84');
       return '';

@@ -406,8 +406,11 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
                 ? tr('Ищу «{0}» в «{1}»', [c.query, c.app!.label])
                 : tr('Открыл «{0}»: поиск внутри него с телефона не запускается', [c.app!.label]);
           } else {
-            await api.tvSearch(tv, c.query);
-            done = tr('Ищу «{0}»', [c.query]);
+            // tvSearch: inside the app in front; from a home screen in YouTube (1.3.254)
+            final where = await api.tvSearch(tv, c.query);
+            done = where.contains('youtube')
+                ? tr('Ищу «{0}» в «{1}»', [c.query, 'YouTube'])
+                : tr('Ищу «{0}»', [c.query]);
           }
           icon = Icons.search_rounded;
         case VoiceKind.unknown:
