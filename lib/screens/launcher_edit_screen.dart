@@ -991,8 +991,10 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
   Future<void> _pickPhoto() async {
     final XFile? img;
     try {
+      // 1.3.256: up to 4K (a tester: «были чёткими в 4к, а теперь как размыло»). The TV decodes
+      // it down to its own screen width, so a 1080p screen keeps the memory it had.
       img = await ImagePicker().pickImage(
-          source: ImageSource.gallery, maxWidth: 1920, maxHeight: 1920, imageQuality: 85);
+          source: ImageSource.gallery, maxWidth: 3840, maxHeight: 3840, imageQuality: 92);
     } catch (e) {
       AppLog.error('pick photo', e);
       _snack(tr('Нет доступа к фото. Разрешите его в настройках телефона.'));
