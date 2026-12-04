@@ -17,7 +17,7 @@ final class Prefs {
             FAVORITES = "favorites", HIDDEN = "hidden",
             WALL_REV = "wallpaperRev", KIDS = "kids", KIDS_APPS = "kidsApps", PIN = "pinHash",
             ANIM = "anim", RING_ACCENT = "ringAccent", TILES = "tileSize", WALL_DIM = "wallDim",
-            AMBIENT = "ambient", INPUTS_POS = "inputsPos", FAV_COLS = "favCols", PHOTO_SEC = "photoSec", HOME_PHOTOS = "homePhotos", FRAME_MUSIC = "frameMusic", PHOTO_REV = "photoRev",
+            AMBIENT = "ambient", INPUTS_POS = "inputsPos", FAV_COLS = "favCols", PHOTO_SEC = "photoSec", HOME_PHOTOS = "homePhotos", FRAME_MUSIC = "frameMusic", FRAME_LIVE = "frameLive", PHOTO_REV = "photoRev",
             PREV_DREAM = "prevDream", AUTOSTART = "autostart", SPLASH = "splash", APPS_BELOW = "appsBelow", HERO_TITLE = "heroTitle", MEM_PILL = "memPill", STOCK_OFF = "stockOff", KEY_FILTER = "keyFilter", VOL_SMOOTH = "volSmooth", FAV_BOTTOM = "favBottom", SHELF = "shelf",
             ORDER = "order", AUTOSTART_BOOT = "autostartBoot", ICONS = "icons",
             STYLE = "style", CLOCK_POS = "clockPos", CLOCK_SIZE = "clockSize", CLOCK_FONT = "clockFont",
@@ -290,6 +290,9 @@ final class Prefs {
     boolean homePhotos()     { return sp.getBoolean(HOME_PHOTOS, false); }
     /** Music in the photo frame (when there are tracks); on unless the owner turned it off. */
     boolean frameMusic()     { return sp.getBoolean(FRAME_MUSIC, true); }
+    /** 2.23: the screensaver plays the live wallpaper (off until the owner turns it on). */
+    boolean frameLive()      { return sp.getBoolean(FRAME_LIVE, false); }
+    void setFrameLive(boolean v) { sp.edit().putBoolean(FRAME_LIVE, v).apply(); }
     /** «Живые обои» (0.61+): the phone's video behind the home screen, when there is one. */
     boolean liveWallOn()     { return sp.getBoolean("liveWallOn", true); }
     void setLiveWallOn(boolean v) { sp.edit().putBoolean("liveWallOn", v).apply(); }

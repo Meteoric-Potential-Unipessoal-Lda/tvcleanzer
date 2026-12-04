@@ -45,6 +45,8 @@ final class PhotoFrame {
     private View shade;
     private boolean clockOnly;
     private boolean started;
+    /** 2.23: «Живые обои в заставке» — the home screen's video instead of the photos. */
+    private LiveWall live;
 
     PhotoFrame(Context ctx) { this.ctx = ctx; }
 
@@ -158,7 +160,8 @@ final class PhotoFrame {
 
         photos = Photos.list(ctx);
         if (photos.isEmpty() && Wallpaper.exists(ctx)) photos.add(Wallpaper.file(ctx));
-        clockOnly = photos.isEmpty();
+        boolean video = prefs.frameLive() && LiveWall.exists(ctx);
+        clockOnly = photos.isEmpty() && !video;
 
         root = new FrameLayout(ctx);
         root.setBackgroundColor(0xFF000000);
@@ -171,6 +174,8 @@ final class PhotoFrame {
                     FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
             views[i] = v;
         }
+
+        if (video) addLive();
 
         int screenW = ctx.getResources().getDisplayMetrics().widthPixels;
         int screenH = ctx.getResources().getDisplayMetrics().heightPixels;
@@ -250,12 +255,42 @@ final class PhotoFrame {
         WeatherIcons.apply(ctx, prefs, weather);
     }
 
+    /** The live wallpaper under the clock (2.23; a tester: «живые обои, когда телик уходит в
+     *  спящий режим»). It can't play → the photos, as before. */
+    private void addLive() {
+        live = new LiveWall(ctx);
+        live.listener = why -> handler.post(this::liveFailed);
+        // the TextureView gave no picture: LiveWall remembered it, build it again as a SurfaceView
+        live.retry = () -> handler.post(() -> {
+            if (live == null || root == null) return;
+            live.stop();
+            root.removeView(live);
+            addLive();
+            if (started) live.play();
+        });
+        root.addView(live, 0, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+    }
+
+    private void liveFailed() {
+        if (live == null || root == null) return;
+        live.stop();
+        root.removeView(live);
+        live = null;
+        if (started && !photos.isEmpty()) {
+            index = random.nextInt(photos.size());
+            handler.post(next);
+        }
+    }
+
     void start() {
         if (started || views == null) return;
         started = true;
-        if (clockOnly) {
+        if (live != null) {
+            live.play();
+        } else if (clockOnly) {
             handler.post(moveClock);
-        } else {
+        } else if (!photos.isEmpty()) {
             index = random.nextInt(photos.size());
             handler.post(next);
         }
@@ -359,6 +394,7 @@ final class PhotoFrame {
         started = false;
         handler.removeCallbacksAndMessages(null);
         stopMusic();
+        if (live != null) live.stop(); // the decoder goes back to whatever plays next
     }
 
     void destroy() {

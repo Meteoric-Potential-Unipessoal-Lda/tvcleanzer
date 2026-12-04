@@ -155,6 +155,7 @@ public class ConfigReceiver extends BroadcastReceiver {
             if ("clear".equals(intent.getStringExtra("music"))) Music.clear(context); else Music.trim(context);
         }
         if (intent.hasExtra("frameMusic")) p.setFrameMusic(intent.getBooleanExtra("frameMusic", true));
+        if (intent.hasExtra("frameLive")) p.setFrameLive(intent.getBooleanExtra("frameLive", false));
         if (intent.hasExtra("photoSec")) p.setPhotoSec(intent.getIntExtra("photoSec", 30));
         if (intent.hasExtra("homePhotos")) p.setHomePhotos(intent.getBooleanExtra("homePhotos", false));
         if (intent.hasExtra("splash")) p.setSplash(intent.getBooleanExtra("splash", true));

@@ -1985,6 +1985,10 @@ class AdbPackageManager {
 
   Future<void> setFrameMusic(TvDevice device, bool on) => _apply(device, '--ez frameMusic $on');
 
+  /// 2.23: the screensaver (photo frame) plays the live wallpaper.
+  static const frameLiveLauncher = 223;
+  Future<void> setFrameLive(TvDevice device, bool on) => _apply(device, '--ez frameLive $on');
+
   Future<void> setPhotoOptions(TvDevice device, {int? seconds, bool? homePhotos}) => _apply(device,
       [if (seconds != null) '--ei photoSec $seconds', if (homePhotos != null) '--ez homePhotos $homePhotos'].join(' '));
 

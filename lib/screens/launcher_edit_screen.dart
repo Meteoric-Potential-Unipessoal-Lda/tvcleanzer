@@ -592,6 +592,26 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
               }),
             ),
           ),
+        // 1.3.248: the same video when the TV sits idle (testers: «живые обои, когда телик
+        // уходит в спящий режим», «или скринсейвер»). Turning it on makes our frame the screensaver.
+        if (has && st.version >= AdbPackageManager.frameLiveLauncher)
+          Material(
+            type: MaterialType.transparency,
+            child: SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: st.settings['frameLive'] == '1' && _dream.contains('PhotoDream'),
+              activeThumbColor: AppColors.accent,
+              title: Text(tr('Живые обои в заставке'), style: const TextStyle(color: AppColors.fg, fontSize: 14)),
+              subtitle: Text(tr('Когда телевизор постоит без дела. Через сколько минут — в разделе «Фоторамка» ниже.'),
+                  style: const TextStyle(color: AppColors.fgMid, fontSize: 12)),
+              onChanged: busy ? null : (v) => _run(
+                  v ? tr('Живые обои будут заставкой телевизора') : tr('Сохранено'), () async {
+                await ref.read(adbServiceProvider).setFrameLive(widget.tv, v);
+                if (v && !_dream.contains('PhotoDream')) await ref.read(adbServiceProvider).enablePhotoFrame(widget.tv);
+                await _load();
+              }),
+            ),
+          ),
       ],
     ];
   }
