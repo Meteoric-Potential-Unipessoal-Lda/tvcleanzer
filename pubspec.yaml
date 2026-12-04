@@ -46,9 +46,11 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/icon/icon.png"
-  adaptive_icon_foreground: "assets/icon/icon_fg.png"
-  adaptive_icon_background: "assets/icon/icon_bg.png"
+  # New Year until mid-January: the Santa hat on the TV's corner. Back after the holidays: drop
+  # «ny/» from these three paths and run `dart run flutter_launcher_icons`.
+  image_path: "assets/icon/ny/icon.png"
+  adaptive_icon_foreground: "assets/icon/ny/icon_fg.png"
+  adaptive_icon_background: "assets/icon/ny/icon_bg.png"
   min_sdk_android: 21
   remove_alpha_ios: true
   web:
