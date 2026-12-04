@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.tvcleanzer.launcher"
-    android:versionCode="224"
-    android:versionName="2.24">
+    android:versionCode="225"
+    android:versionName="2.25">
 
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
 
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- weather on the clock home screen (Open-Meteo); nothing else goes online -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 2.25: voice from the TV's remote (phase 2); granted by the phone over ADB, or asked once -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- 2.01: «Защищённое соединение» puts the partner's Happ on the TV -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
@@ -95,6 +97,10 @@
         <package android:name="ru.sberdevices.starlivetv" />
         <package android:name="ru.sberdevices.tv" />
         <package android:name="com.yandex.tv.live" />
+        <!-- 2.25: speech recognition services (Android 11+ hides them otherwise) -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
     </queries>
 
     <application
@@ -186,6 +192,13 @@
             android:name=".CastActivity"
             android:theme="@style/HomeTheme"
             android:exported="true"
+            android:screenOrientation="landscape" />
+
+        <!-- 2.25: «Голос с пульта: проверка» — what this TV allows (key, microphone, recognizer) -->
+        <activity
+            android:name=".VoiceTestActivity"
+            android:theme="@style/HomeTheme"
+            android:exported="false"
             android:screenOrientation="landscape" />
 
         <!-- the photo frame on request (1.24): where the TV won't start its screensaver at once -->

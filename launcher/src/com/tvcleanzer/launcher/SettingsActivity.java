@@ -624,6 +624,9 @@ public class SettingsActivity extends Activity {
 
     private void rowsRemote(Skin skin) {
         addRow(skin, T.t("Кнопки пульта"), "›", () -> startActivity(new Intent(this, KeyMapActivity.class)));
+        // 2.25: voice from this remote — first, what the TV allows (phase 2, step 1)
+        pendingHint = T.t("Проверим кнопку микрофона, микрофон пульта и распознавание речи на этом телевизоре.");
+        addRow(skin, T.t("Голос с пульта: проверка"), "›", () -> startActivity(new Intent(this, VoiceTestActivity.class)));
         if (Bt.adapter(this) != null && Bt.state(this) != Bt.OFF) {
             pendingHint = T.t("Если чужой телефон или колонка всё время просит подключиться с кодом. Ваш пульт останется подключён.");
             addRow(skin, T.t("Скрыть телевизор от чужого Bluetooth"), T.t("Скрыть"), () -> HomeActivity.hideBluetooth(this));

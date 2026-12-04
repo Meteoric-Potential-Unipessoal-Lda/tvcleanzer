@@ -1,0 +1,263 @@
+package com.tvcleanzer.launcher;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.KeyEvent;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 2.25, voice from the TV's own remote — phase 2, step 1: what this TV allows. Three checks,
+ * each result on screen and in the launcher's log (so «Сообщить о проблеме» brings it):
+ *  1. the remote's microphone / search / assistant key — does it reach us at all (the firmware
+ *     often keeps it for Google Assistant or its own voice search);
+ *  2. the microphone — can we record (RECORD_AUDIO, granted by the phone over ADB), from which
+ *     device, and is there any sound;
+ *  3. speech recognition on the TV — is there a service, and what it heard.
+ */
+public class VoiceTestActivity extends Activity {
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private TextView keyLine, micLine, recLine, hint;
+    private int gotKey = -1;
+    private boolean keyStep;
+    private android.speech.SpeechRecognizer rec;
+    private static final int PERM = 7;
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        Prefs prefs = new Prefs(this);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackground(Ui.background(prefs.skin()));
+        int pad = Math.round(getResources().getDisplayMetrics().widthPixels * 0.06f);
+        root.setPadding(pad, pad, pad, pad);
+        TextView title = Ui.text(this, 32, 0xFFFFFFFF, "sans-serif-medium");
+        title.setText(T.t("Голос с пульта: проверка"));
+        root.addView(title);
+        hint = line(root, 20, 0xFFFFFFFF);
+        LinearLayout.LayoutParams hl = (LinearLayout.LayoutParams) hint.getLayoutParams();
+        hl.topMargin = Ui.dp(this, 18);
+        hl.bottomMargin = Ui.dp(this, 22);
+        keyLine = line(root, 18, 0xCCFFFFFF);
+        micLine = line(root, 18, 0xCCFFFFFF);
+        recLine = line(root, 18, 0xCCFFFFFF);
+        TextView foot = line(root, 14, 0x80FFFFFF);
+        ((LinearLayout.LayoutParams) foot.getLayoutParams()).topMargin = Ui.dp(this, 26);
+        foot.setText(T.t("Результат попадёт в отчёт: на телефоне «Помощь» → «Сообщить о проблеме». «Назад» — выйти."));
+        setContentView(root);
+        keyLine.setText("1. " + T.t("Кнопка микрофона") + ": …");
+        micLine.setText("2. " + T.t("Микрофон") + ": …");
+        recLine.setText("3. " + T.t("Распознавание речи") + ": …");
+        HomeKeyService.log("voice test: start, sdk " + android.os.Build.VERSION.SDK_INT + ", " + android.os.Build.MODEL);
+        stepKey();
+    }
+
+    private TextView line(LinearLayout root, float sp, int color) {
+        TextView t = Ui.text(this, sp, color, "sans-serif");
+        t.setSingleLine(false);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = Ui.dp(this, 8);
+        root.addView(t, lp);
+        return t;
+    }
+
+    // ── 1. the key ──
+    private void stepKey() {
+        keyStep = true;
+        hint.setText(T.t("Нажмите на пульте кнопку микрофона (или поиска / Ассистента)…"));
+        HomeKeyService s = HomeKeyService.running;
+        if (s != null) {
+            HomeKeyService.learn = code -> ui.post(() -> key(code, "service"));
+            s.updateKeyFilter();
+        }
+        ui.postDelayed(() -> {
+            if (keyStep) {
+                keyStep = false;
+                stopLearn();
+                keyLine.setText("1. " + T.t("Кнопка микрофона") + ": " + T.t("не дошла — телевизор оставляет её себе. Голос можно будет повесить на другую кнопку."));
+                HomeKeyService.log("voice test: key — none in 15 s (service " + (s != null) + ")");
+                ui.postDelayed(this::stepMic, 1200);
+            }
+        }, 15_000);
+    }
+
+    private void key(int code, String via) {
+        if (!keyStep) return;
+        keyStep = false;
+        stopLearn();
+        gotKey = code;
+        String name = KeyEvent.keyCodeToString(code);
+        keyLine.setText("1. " + T.t("Кнопка микрофона") + ": " + T.f("дошла — {0}", name + " (" + code + ")"));
+        HomeKeyService.log("voice test: key " + name + " " + code + " via " + via);
+        ui.postDelayed(this::stepMic, 1200);
+    }
+
+    private void stopLearn() {
+        HomeKeyService.learn = null;
+        HomeKeyService s = HomeKeyService.running;
+        if (s != null) s.updateKeyFilter();
+    }
+
+    @Override
+    public boolean onKeyDown(int code, KeyEvent e) {
+        if (keyStep && code != KeyEvent.KEYCODE_BACK && Ui.focusDir(code) == 0
+                && code != KeyEvent.KEYCODE_DPAD_CENTER && code != KeyEvent.KEYCODE_ENTER) {
+            key(code, "screen");
+            return true;
+        }
+        return super.onKeyDown(code, e);
+    }
+
+    // ── 2. the microphone ──
+    private boolean micAllowed() {
+        return android.os.Build.VERSION.SDK_INT < 23
+                || checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void stepMic() {
+        if (!micAllowed() && android.os.Build.VERSION.SDK_INT >= 23) {
+            hint.setText(T.t("Телевизор спросит разрешение на микрофон — нажмите «Разрешить»."));
+            requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, PERM);
+            return;
+        }
+        record();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int req, String[] p, int[] r) {
+        if (req != PERM) return;
+        if (micAllowed()) record();
+        else {
+            micLine.setText("2. " + T.t("Микрофон") + ": " + T.t("нет разрешения. Откройте TVCleanzer на телефоне рядом с этим ТВ — он выдаст его сам."));
+            HomeKeyService.log("voice test: mic — permission denied");
+            ui.postDelayed(this::stepRec, 1200);
+        }
+    }
+
+    private void record() {
+        hint.setText(T.t("Говорите в пульт 4 секунды — что угодно…"));
+        new Thread(() -> {
+            String result;
+            int peak = 0;
+            String dev = "?";
+            android.media.AudioRecord ar = null;
+            try {
+                int rate = 16000;
+                int buf = Math.max(android.media.AudioRecord.getMinBufferSize(rate,
+                        android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT), 4096);
+                ar = new android.media.AudioRecord(android.media.MediaRecorder.AudioSource.VOICE_RECOGNITION, rate,
+                        android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, buf * 2);
+                if (ar.getState() != android.media.AudioRecord.STATE_INITIALIZED) throw new IllegalStateException("not initialized");
+                ar.startRecording();
+                short[] s = new short[buf / 2];
+                long end = System.currentTimeMillis() + 4000;
+                while (System.currentTimeMillis() < end) {
+                    int n = ar.read(s, 0, s.length);
+                    for (int i = 0; i < n; i++) peak = Math.max(peak, Math.abs((int) s[i]));
+                    final int lv = peak;
+                    ui.post(() -> micLine.setText("2. " + T.t("Микрофон") + ": " + T.f("слушаю, громкость {0}%", lv * 100 / 32767)));
+                }
+                if (android.os.Build.VERSION.SDK_INT >= 24 && ar.getRoutedDevice() != null) {
+                    android.media.AudioDeviceInfo d = ar.getRoutedDevice();
+                    dev = d.getProductName() + " / type " + d.getType();
+                }
+                result = peak > 800 ? T.f("есть звук ({0}%), устройство: {1}", peak * 100 / 32767, dev)
+                        : T.f("записывается, но тихо ({0}%) — у ТВ нет микрофона для приложений. Устройство: {1}", peak * 100 / 32767, dev);
+            } catch (Throwable t) {
+                result = T.f("не открывается ({0})", t.getClass().getSimpleName());
+                dev = String.valueOf(t);
+            } finally {
+                if (ar != null) { try { ar.stop(); } catch (Throwable ignored) {} ar.release(); }
+            }
+            final String r = result;
+            HomeKeyService.log("voice test: mic peak " + peak + ", device " + dev);
+            ui.post(() -> {
+                micLine.setText("2. " + T.t("Микрофон") + ": " + r);
+                ui.postDelayed(this::stepRec, 1200);
+            });
+        }).start();
+    }
+
+    // ── 3. speech recognition ──
+    private void stepRec() {
+        List<String> services = new ArrayList<>();
+        try {
+            for (android.content.pm.ResolveInfo ri : getPackageManager().queryIntentServices(
+                    new Intent("android.speech.RecognitionService"), 0)) {
+                services.add(ri.serviceInfo.packageName);
+            }
+        } catch (Throwable ignored) {}
+        boolean available = false;
+        try { available = android.speech.SpeechRecognizer.isRecognitionAvailable(this); } catch (Throwable ignored) {}
+        HomeKeyService.log("voice test: recognizer available " + available + ", services " + services);
+        if (!available) {
+            recLine.setText("3. " + T.t("Распознавание речи") + ": " + T.t("на этом ТВ нет службы распознавания."));
+            done();
+            return;
+        }
+        if (!micAllowed()) {
+            recLine.setText("3. " + T.f("Распознавание речи: есть ({0}), но без разрешения на микрофон не проверить.", String.valueOf(services)));
+            done();
+            return;
+        }
+        hint.setText(T.t("Скажите в пульт: «открой ютуб»…"));
+        try {
+            rec = android.speech.SpeechRecognizer.createSpeechRecognizer(this);
+            rec.setRecognitionListener(new android.speech.RecognitionListener() {
+                @Override public void onReadyForSpeech(Bundle p) { recLine.setText("3. " + T.t("Распознавание речи") + ": " + T.t("слушаю…")); }
+                @Override public void onBeginningOfSpeech() {}
+                @Override public void onRmsChanged(float v) {}
+                @Override public void onBufferReceived(byte[] b) {}
+                @Override public void onEndOfSpeech() {}
+                @Override public void onError(int err) {
+                    recLine.setText("3. " + T.t("Распознавание речи") + ": " + T.f("служба есть, но вернула ошибку {0}", err));
+                    HomeKeyService.log("voice test: recognizer error " + err + " " + services);
+                    done();
+                }
+                @Override public void onResults(Bundle r) {
+                    ArrayList<String> w = r.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
+                    String heard = w == null || w.isEmpty() ? "" : w.get(0);
+                    recLine.setText("3. " + T.t("Распознавание речи") + ": " + (heard.isEmpty() ? T.t("ничего не услышал") : T.f("работает — «{0}»", heard)));
+                    HomeKeyService.log("voice test: recognizer heard «" + heard + "» " + services);
+                    done();
+                }
+                @Override public void onPartialResults(Bundle r) {
+                    ArrayList<String> w = r.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
+                    if (w != null && !w.isEmpty()) recLine.setText("3. " + T.t("Распознавание речи") + ": " + w.get(0));
+                }
+                @Override public void onEvent(int t, Bundle p) {}
+            });
+            Intent i = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "ru-RU")
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+            rec.startListening(i);
+        } catch (Throwable t) {
+            recLine.setText("3. " + T.t("Распознавание речи") + ": " + T.f("не запускается ({0})", t.getClass().getSimpleName()));
+            HomeKeyService.log("voice test: recognizer failed " + t);
+            done();
+        }
+    }
+
+    private void done() {
+        hint.setText(T.t("Готово. Отправьте отчёт с телефона: «Помощь» → «Сообщить о проблеме»."));
+        HomeKeyService.log("voice test: done");
+    }
+
+    @Override
+    protected void onDestroy() {
+        keyStep = false;
+        stopLearn();
+        ui.removeCallbacksAndMessages(null);
+        if (rec != null) { try { rec.destroy(); } catch (Throwable ignored) {} rec = null; }
+        super.onDestroy();
+    }
+}
