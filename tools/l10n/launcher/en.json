@@ -397,5 +397,6 @@
 "не запускается ({0})": "won't start ({0})",
 "Готово. Отправьте отчёт с телефона: «Помощь» → «Сообщить о проблеме».": "Done. Send the report from the phone: «Help» → «Report a problem».",
 "Проверим кнопку микрофона, микрофон пульта и распознавание речи на этом телевизоре.": "Checks the microphone button, the remote's microphone and speech recognition on this TV.",
-"Все источники (ТВ, AV…)": "All sources (TV, AV…)"
+"Все источники (ТВ, AV…)": "All sources (TV, AV…)",
+"Кнопка {0}": "Button {0}"
 }

@@ -271,7 +271,7 @@ public class SettingsActivity extends Activity {
                         + " · " + T.t("Источники (ТВ, HDMI)") + ": " + pick(new String[]{T.t("Вверху"), T.t("Внизу"), T.t("Скрыты")}, prefs.inputsPos());
             case "top":
                 return T.t("Часы вверху") + ": " + pick(new String[]{T.t("Крупные"), T.t("Средние"), T.t("Мелкие")}, prefs.barClock())
-                        + " · " + T.t("Погода") + ": " + (prefs.hasWeather() ? prefs.weatherCity() : T.t("Выключена"));
+                        + " · " + T.t("Погода") + ": " + (prefs.hasWeather() ? prefs.cityName() : T.t("Выключена"));
             case "bg": {
                 int n = Photos.count(this);
                 return T.t("Обои") + ": " + (Wallpaper.exists(this) ? T.t("Своё фото") : T.t("Тема"))
@@ -485,8 +485,8 @@ public class SettingsActivity extends Activity {
         if (prefs.hasWeather()) {
             String now = Weather.line(prefs);
             w = !prefs.weatherError().isEmpty() && prefs.weatherTs() == 0
-                    ? T.f("{0}: нет связи ({1})", prefs.weatherCity(), prefs.weatherError())
-                    : now != null ? now : T.f("{0}: загружается…", prefs.weatherCity());
+                    ? T.f("{0}: нет связи ({1})", prefs.cityName(), prefs.weatherError())
+                    : now != null ? now : T.f("{0}: загружается…", prefs.cityName());
         }
         if (focusWeather) { focusWeather = false; focusIndex = list.getChildCount(); }
         addRow(skin, T.t("Погода"), w, this::weatherCity);
@@ -738,7 +738,7 @@ public class SettingsActivity extends Activity {
         // 2.13: no weather dialog over the prayer page (Andrey: «погоду настраиваешь — намаз вылазит»):
         // the city is the weather's, OK goes to «Погода» in «Верхняя строка»
         pendingHint = T.t("Город берётся из погоды. ОК — перейти к «Погода».");
-        addRow(skin, T.t("Город"), prefs.hasWeather() ? prefs.weatherCity() : T.t("Не задан"), () -> {
+        addRow(skin, T.t("Город"), prefs.hasWeather() ? prefs.cityName() : T.t("Не задан"), () -> {
             focusWeather = true;
             focusIndex = 0;
             section = "top";

@@ -42,7 +42,7 @@ public class ForecastActivity extends Activity {
         col.setPadding(pad, pad, pad, pad);
 
         TextView title = new TextView(this);
-        title.setText(prefs.weatherCity().isEmpty() ? T.t("Прогноз погоды") : T.t("Прогноз погоды") + " · " + prefs.weatherCity());
+        title.setText(prefs.weatherCity().isEmpty() ? T.t("Прогноз погоды") : T.t("Прогноз погоды") + " · " + prefs.cityName());
         title.setTextColor(0xFFFFFFFF);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
         col.addView(title);

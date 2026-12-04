@@ -166,6 +166,7 @@ public class KeyMapActivity extends Activity {
     }
 
     static String keyName(int code) {
+        if (code >= HomeKeyService.SCAN_BASE) return T.f("Кнопка {0}", "#" + (code - HomeKeyService.SCAN_BASE));
         String s = KeyEvent.keyCodeToString(code);
         if (s.startsWith("KEYCODE_")) s = s.substring(8);
         return s.replace('_', ' ');

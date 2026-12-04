@@ -272,6 +272,16 @@ final class Prefs {
 
     boolean hasWeather()     { return !weatherCity().isEmpty(); }
     String weatherCity()     { return sp.getString(W_CITY, ""); }
+    /** 2.26: the city as shown — in the TV's language when Weather found that name (an owner
+     *  in Austria: German interface, «Вена» typed on a Russian phone). */
+    String cityName() {
+        String c = weatherCity();
+        String key = sp.getString("cityLocKey", "");
+        String loc = sp.getString("cityLoc", "");
+        return !loc.isEmpty() && key.equals(c + "|" + java.util.Locale.getDefault().getLanguage()) ? loc : c;
+    }
+    String cityLocKey()      { return sp.getString("cityLocKey", ""); }
+    void setCityLoc(String key, String name) { sp.edit().putString("cityLocKey", key).putString("cityLoc", name).apply(); }
     float weatherLat()       { return sp.getFloat(W_LAT, 0f); }
     float weatherLon()       { return sp.getFloat(W_LON, 0f); }
     int weatherTemp()        { return sp.getInt(W_TEMP, 0); }

@@ -30,6 +30,7 @@ final class Weather {
                 "api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f"
                         + "&current=temperature_2m,weather_code&timezone=auto",
                 p.weatherLat(), p.weatherLon());
+        localizeCity(p);
         String err;
         try {
             fetch("https://" + q, p);
@@ -111,6 +112,23 @@ final class Weather {
     }
 
     /** A city found by name (typed on the TV). */
+    /** 2.26: the city's name in the TV's language, once per city and language: the geocoder's
+     *  result nearest to the saved coordinates (the phone sends the name as the owner typed it). */
+    private static void localizeCity(Prefs p) {
+        String lang = Locale.getDefault().getLanguage();
+        String key = p.weatherCity() + "|" + lang;
+        if (key.equals(p.cityLocKey())) return;
+        java.util.List<Place> found = search(p.weatherCity());
+        if (found == null) return; // no connection: next time
+        String best = "";
+        double bestD = 0.6; // degrees, ~50 km
+        for (Place pl : found) {
+            double d = Math.hypot(pl.lat - p.weatherLat(), pl.lon - p.weatherLon());
+            if (d < bestD) { bestD = d; best = pl.city; }
+        }
+        p.setCityLoc(key, best);
+    }
+
     static final class Place {
         final String city, label;
         final float lat, lon;
@@ -244,7 +262,7 @@ final class Weather {
         if (p.weatherTs() == 0) return p.weatherError().isEmpty() ? null : city(p) + T.t("погода недоступна");
         if (System.currentTimeMillis() - p.weatherTs() > 6 * 60 * 60 * 1000L) return null; // too old
         int t = p.weatherTemp();
-        return (t > 0 ? "+" : "") + t + "° · " + describe(p.weatherCode()) + (p.showCity() ? " · " + p.weatherCity() : "");
+        return (t > 0 ? "+" : "") + t + "° · " + describe(p.weatherCode()) + (p.showCity() ? " · " + p.cityName() : "");
     }
 
     /** «+16°» for the top bar's weather block (1.31), or null with no fresh answer. */
@@ -262,7 +280,7 @@ final class Weather {
     }
 
     /** «Оренбург · », or nothing where the owner hid the city (1.41). */
-    private static String city(Prefs p) { return p.showCity() ? p.weatherCity() + " · " : ""; }
+    private static String city(Prefs p) { return p.showCity() ? p.cityName() + " · " : ""; }
 
     /** WMO weather interpretation codes (Open-Meteo). */
     static String describe(int code) {

@@ -2919,7 +2919,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             title.setText(T.t("Время намаза"));
             head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             TextView city = Ui.text(this, 12, 0xB3FFFFFF, "sans-serif");
-            city.setText(prefs.weatherCity());
+            city.setText(prefs.cityName());
             city.setPadding(Ui.dp(this, 10), 0, 0, 0);
             head.addView(city);
             box.addView(head);

@@ -45,8 +45,17 @@ public class HomeKeyService extends AccessibilityService {
     /** Remote keys that open an app (Prefs.keyMap), cached for the key path. */
     private static volatile java.util.Map<Integer, String> keyMap = new java.util.HashMap<>();
 
+    /** The key's id for «Кнопки пульта»: its key code, or SCAN_BASE + scan code for a button
+     *  Android has no code for. */
+    static final int SCAN_BASE = 100000;
+    static int keyId(KeyEvent e) {
+        int code = e.getKeyCode();
+        return code == KeyEvent.KEYCODE_UNKNOWN && e.getScanCode() > 0 ? SCAN_BASE + e.getScanCode() : code;
+    }
+
     /** Navigation, volume, power and digits stay what they are. */
     static boolean remappable(int code) {
+        if (code >= SCAN_BASE) return true;
         switch (code) {
             case KeyEvent.KEYCODE_DPAD_UP: case KeyEvent.KEYCODE_DPAD_DOWN: case KeyEvent.KEYCODE_DPAD_LEFT:
             case KeyEvent.KEYCODE_DPAD_RIGHT: case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER:
@@ -686,20 +695,26 @@ public class HomeKeyService extends AccessibilityService {
         // 1.83: the rest of a press just learned (its repeats and UP) stays ours. The Mi key's UP
         // reached the Home path once learning was over: the app picker came up and the launcher
         // jumped home at once (Рустем, MiTV-MSSP1: «вылетает в лаунчер»)
-        if (code == learnedKey && SystemClock.uptimeMillis() - learnedAt < 3000) {
+        // 2.26: a button without an Android key code (KEYCODE_UNKNOWN) is told apart by its scan
+        // code: a Xiaomi remote's Prime Video key could not be assigned («не в какую не хочет»)
+        final int id = keyId(e);
+        if (id == learnedKey && SystemClock.uptimeMillis() - learnedAt < 3000) {
             if (e.getAction() == KeyEvent.ACTION_UP) learnedKey = -1;
             return true;
         }
         KeyLearn l = learn;
-        if (l != null && remappable(code)) {
+        if (l != null && e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
+            log("learn: key " + KeyEvent.keyCodeToString(code) + " " + code + ", scan " + e.getScanCode());
+        }
+        if (l != null && remappable(id)) {
             if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
-                learnedKey = code;
+                learnedKey = id;
                 learnedAt = SystemClock.uptimeMillis();
-                l.key(code);
+                l.key(id);
             }
             return true;
         }
-        String app = keyMap.get(code);
+        String app = keyMap.get(id);
         // 1.41: in kids mode a key mapped to an app opens only the kids' apps
         if (app != null && kidsLocked(app)) app = null;
         if (app != null) {
