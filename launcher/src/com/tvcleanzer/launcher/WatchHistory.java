@@ -141,6 +141,10 @@ final class WatchHistory {
                 // with the place, so the app is still one OK away
                 PlaybackState s0 = ctl.getPlaybackState();
                 if (s0 == null || s0.getPosition() <= 0) return;
+                // 2.44: only for a player that never names its items. YouTube does, and its
+                // moments without a title (an ad, the start of a video) made a «YouTube» card
+                // with no picture that stayed for good (a tester's video)
+                if (namesItems(c, ctl.getPackageName())) return;
                 t = appLabel(c, ctl.getPackageName());
                 if (TextUtils.isEmpty(t)) return;
                 if (m != null && !untitledTold.contains(ctl.getPackageName())) {
@@ -179,6 +183,13 @@ final class WatchHistory {
             } catch (Throwable ignored) {}
 
             List<Item> all = list(c);
+            if (!untitled) {
+                // a player that names its items: its nameless card (if one was made) goes
+                for (int i = all.size() - 1; i >= 0; i--) {
+                    Item o = all.get(i);
+                    if (o.nt && o.pkg.equals(it.pkg)) { deleteArt(o.art); all.remove(i); }
+                }
+            }
             String oldArt = "", oldUri = "";
             long oldSig = 0;
             Bitmap pic = artOf(m);
@@ -273,6 +284,13 @@ final class WatchHistory {
         long p = seekPos;
         seekPkg = null;
         return p;
+    }
+
+    /** The player names what it plays: YouTube always, any other once it has given a title. */
+    static boolean namesItems(Context c, String pkg) {
+        if (pkg.contains("youtube")) return true;
+        for (Item o : list(c)) if (o.pkg.equals(pkg) && !o.nt) return true;
+        return false;
     }
 
     private static String appLabel(Context c, String pkg) {

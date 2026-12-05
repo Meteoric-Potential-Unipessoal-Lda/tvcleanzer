@@ -3795,6 +3795,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         List<WatchHistory.Item> items = new ArrayList<>();
         for (WatchHistory.Item it : WatchHistory.list(this)) {
             // an app since removed: not shown (the list of apps may still be loading)
+            // 2.44: a nameless card of a player that names its items (the old «YouTube» one) is left out
+            if (it.nt && WatchHistory.namesItems(this, it.pkg)) continue;
             if (apps.isEmpty() || appOf(it.pkg) != null) items.add(it);
         }
         if (items.isEmpty()) return null;
