@@ -27,6 +27,8 @@ public class VoiceTestActivity extends Activity {
     private TextView keyLine, micLine, recLine, gLine, hint;
     private boolean googleTried;
     private static final int GOOGLE = 8;
+    /** 2.29: the Google window could not open / heard the owner (the verdict at the end). */
+    private boolean googleFailed, googleWorks;
     private int gotKey = -1;
     private boolean keyStep;
     private android.speech.SpeechRecognizer rec;
@@ -260,8 +262,13 @@ public class VoiceTestActivity extends Activity {
             ui.postDelayed(this::stepGoogle, 1500);
             return;
         }
-        hint.setText(T.t("Готово. Отправьте отчёт с телефона: «Помощь» → «Сообщить о проблеме»."));
-        HomeKeyService.log("voice test: done");
+        // 2.29: one plain answer first (HARPER 75Q850TS: no recognizer at all, the lines alone
+        // did not say that voice from this remote cannot work)
+        String verdict = googleWorks
+                ? T.t("Голос с пульта работает: Кнопки пульта → кнопка → Голос, или «Голос с пульта» в настройках.")
+                : T.t("Голос с пульта на этом ТВ не заработает. Говорите в телефон: TVCleanzer → Пульт → микрофон.");
+        hint.setText(verdict + "\n" + T.t("Готово. Отправьте отчёт с телефона: «Помощь» → «Сообщить о проблеме»."));
+        HomeKeyService.log("voice test: done, works " + googleWorks);
     }
 
     private void stepGoogle() {
@@ -274,7 +281,9 @@ public class VoiceTestActivity extends Activity {
             startActivityForResult(i, GOOGLE);
             HomeKeyService.log("voice test: google window asked");
         } catch (Throwable t) {
-            gLine.setText("4. " + T.t("Окно голоса Google") + ": " + T.f("не открывается ({0})", t.getClass().getSimpleName()));
+            googleFailed = true;
+            gLine.setText("4. " + T.t("Окно голоса Google") + ": " + (t instanceof android.content.ActivityNotFoundException
+                    ? T.t("на этом ТВ его нет") : T.f("не открывается ({0})", t.getClass().getSimpleName())));
             HomeKeyService.log("voice test: google window failed " + t);
             done();
         }
@@ -283,11 +292,12 @@ public class VoiceTestActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
-        if (req != GOOGLE) return;
+        if (req != GOOGLE || googleFailed) return; // 2.29: a late «cancelled» after a window that never opened
         ArrayList<String> w = data == null ? null : data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
         String heard = w == null || w.isEmpty() ? "" : w.get(0);
         gLine.setText("4. " + T.t("Окно голоса Google") + ": " + (heard.isEmpty()
                 ? T.f("ничего не вернуло (код {0})", res) : T.f("работает — «{0}»", heard)));
+        googleWorks = !heard.trim().isEmpty();
         HomeKeyService.log("voice test: google window result " + res + " «" + heard + "»");
         done();
     }

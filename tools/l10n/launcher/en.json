@@ -418,5 +418,8 @@
 "Громкость {0}": "Volume {0}",
 "Звук": "Sound",
 "Громче": "Louder",
-"Тише": "Quieter"
+"Тише": "Quieter",
+"Голос с пульта работает: Кнопки пульта → кнопка → Голос, или «Голос с пульта» в настройках.": "Voice from the remote works: Remote buttons → a button → Voice, or «Voice from the remote» in the settings.",
+"Голос с пульта на этом ТВ не заработает. Говорите в телефон: TVCleanzer → Пульт → микрофон.": "Voice from the remote will not work on this TV. Speak into your phone: TVCleanzer → Remote → microphone.",
+"на этом ТВ его нет": "this TV does not have it"
 }
