@@ -546,6 +546,14 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
   // versionCode 122 is «1.22», 99 is «0.99» (1.3.141: it said «0.122»)
   String _lv(int v) => '${v ~/ 100}.${(v % 100).toString().padLeft(2, '0')}';
 
+  /// «Приложения на главном»: right under the favourites / on the second screen (▼) / there too,
+  /// with the favourites at the bottom of the first one — as in the TV's own settings.
+  Widget _appsPlace(LauncherLook look) => _pills(
+      tr('Приложения на главном'),
+      [tr('Сразу под избранным'), tr('На втором экране (кнопка ▼)'), tr('На втором экране, избранное внизу')],
+      !look.appsBelow ? 0 : look.favBottom ? 2 : 1,
+      (v) => _setLook(look.copyWith(appsBelow: v > 0, favBottom: v == 2)));
+
   String? _need(int v) => v > 0 && _installed == true && _version != null && _version! < v
       ? tr('Нужен лаунчер {0} или новее — обновите его вверху', [_lv(v)])
       : null;
@@ -872,9 +880,10 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           if (favI == 0)
             _pills(tr('Рамка избранного'), [tr('Во всю ширину'), tr('Слева'), tr('По центру')], look.favAlign,
                 (v) => _setLook(look.copyWith(favAlign: v)), need: 68),
-          _sw(tr('Приложения на втором экране'), tr('На главном только избранное, приложения — ниже по кнопке ▼'),
-              look.appsBelow, (v) => _setLook(look.copyWith(appsBelow: v))),
+          // 1.3.259: the TV's three places (74150, Андрей: «на ТВ есть, в приложении нет»)
+          _appsPlace(look),
         ],
+        if (s2) _appsPlace(look),
         if (s2)
           _sw(tr('Название приложения над плитками'), null, look.heroTitle,
               (v) => _setLook(look.copyWith(heroTitle: v))),

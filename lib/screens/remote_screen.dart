@@ -290,7 +290,12 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
     }
     if (_speechReady != true) {
       _speechReady = null; // ask again next time: the owner may allow it in the settings
-      _snack(tr('Телефон не даёт приложениям распознавать речь. Нажмите на поле и скажите через микрофон клавиатуры.'));
+      if (Platform.isIOS) {
+        // 1.3.259: an iPhone said «no» to a permission once: show where to switch it on
+        if (mounted) showSpeechSettings(context);
+      } else {
+        _snack(tr('Телефон не даёт приложениям распознавать речь. Нажмите на поле и скажите через микрофон клавиатуры.'));
+      }
       return;
     }
     HapticFeedback.selectionClick();

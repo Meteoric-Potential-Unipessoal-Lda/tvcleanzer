@@ -169,9 +169,9 @@ final class LiveWall extends FrameLayout {
         }
     }
 
-    /** Silent unless the owner turned the sound on (1.05); quieter than the clip itself. */
+    /** Silent unless the owner turned the sound on (1.05); 2.29: at the level picked in the settings. */
     private void volume(MediaPlayer m) {
-        float v = new Prefs(getContext()).liveSound() ? 0.7f : 0f;
+        float v = new Prefs(getContext()).liveVol() / 100f; // 2.29: 10…100 %, 25 % by default
         try { m.setVolume(v, v); } catch (Exception ignored) {}
     }
 

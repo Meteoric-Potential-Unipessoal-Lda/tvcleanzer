@@ -15,6 +15,7 @@ import '../services/manual_tvs.dart';
 import '../services/tv_discovery.dart';
 import '../state/current_tv.dart';
 import '../theme/app_theme.dart';
+import '../widgets/launcher_update_banner.dart';
 import '../widgets/manual_connect.dart';
 import '../widgets/tv_card.dart';
 import 'help_screen.dart';
@@ -190,6 +191,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             sliver: SliverList(delegate: SliverChildListDelegate([
               const Gap(8),
               if (_update != null) ...[_buildUpdate(_update!), const Gap(12)],
+              LauncherUpdateBanner(devices: state.devices),
               _buildSearchStatus(state),
               const Gap(24),
               if (state.devices.isNotEmpty) ...[

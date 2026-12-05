@@ -138,20 +138,25 @@ class VoiceCommands {
     if (_has(s, ['настройки телевизора', 'открой настройки', 'настройки'])) return c(VoiceKind.settings);
 
     // search: «найди…», «поищи…», «включи … на ютубе»
-    final find = RegExp(r'^(?:найди|поищи|ищи|найти|поиск|покажи|хочу посмотреть|посмотреть)(?: мне)? (.+)$').firstMatch(s);
+    // 1.3.259: what to look for keeps its words — «один дома», not «1 дома»
+    final raw = norm(heard);
+    final findRe = RegExp(r'^(?:найди|поищи|ищи|найти|поиск|покажи|хочу посмотреть|посмотреть)(?: мне)? (.+)$');
+    final find = findRe.firstMatch(s);
     if (find != null) {
-      final (fq, fApp) = _inApp(find.group(1)!, apps);
+      final (fq, fApp) = _inApp((findRe.firstMatch(raw) ?? find).group(1)!, apps);
       return c(VoiceKind.search, q: fq, app: fApp);
     }
 
     // open an app: «открой кинопоиск», «запусти ютуб», «включи окко», or just its name
-    final open = RegExp(r'^(?:открой|запусти|включи|зайди в|перейди в|давай|хочу)(?: приложение)? (.+)$').firstMatch(s);
+    final openRe = RegExp(r'^(?:открой|запусти|включи|зайди в|перейди в|давай|хочу)(?: приложение)? (.+)$');
+    final open = openRe.firstMatch(s);
     final name = open != null ? open.group(1)! : s;
     final app = matchApp(name, apps);
     if (app != null) return c(VoiceKind.openApp, app: app);
     // 1.3.252: anything else is something to watch — «Один дома 2» is searched for (a tester:
     // the TV's own voice search finds films inside the apps); «… на ютубе» searches there
-    final (q, where) = _inApp(name, apps);
+    final openRaw = openRe.firstMatch(raw);
+    final (q, where) = _inApp(openRaw != null ? openRaw.group(1)! : raw, apps);
     if (q.isNotEmpty) return c(VoiceKind.search, q: q, app: where);
     return c(VoiceKind.unknown);
   }

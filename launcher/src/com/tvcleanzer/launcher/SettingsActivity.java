@@ -581,7 +581,15 @@ public class SettingsActivity extends Activity {
                 prefs.setLiveWallOn(v);
                 prefs.bumpWallpaper();
             });
-            addToggle(skin, T.t("Звук живых обоев"), prefs.liveSound(), T.t("Включено"), T.t("Выключено"), prefs::setLiveSound);
+            // 2.29: a level, not on/off (Андрей: «звук обоев громкий, сделать тише»)
+            final int[] vols = {0, 10, 25, 50, 75, 100};
+            String[] volNames = new String[vols.length];
+            int curVol = 0;
+            for (int i = 0; i < vols.length; i++) {
+                volNames[i] = vols[i] == 0 ? T.t("Выключен") : vols[i] + " %";
+                if (Math.abs(vols[i] - prefs.liveVol()) < Math.abs(vols[curVol] - prefs.liveVol())) curVol = i;
+            }
+            addChoice(skin, T.t("Звук живых обоев"), volNames, curVol, which -> prefs.setLiveVol(vols[which]));
             addRow(skin, T.t("Убрать живые обои"), "", () -> {
                 LiveWall.delete(this);
                 prefs.bumpWallpaper();
@@ -624,6 +632,9 @@ public class SettingsActivity extends Activity {
 
     private void rowsRemote(Skin skin) {
         addRow(skin, T.t("Кнопки пульта"), "›", () -> startActivity(new Intent(this, KeyMapActivity.class)));
+        // 2.29: voice on the TV itself — Google's voice window, its words become one TV action
+        pendingHint = T.t("Скажите «Открой YouTube», «Громче», «Включи HDMI 2», «Найди мультики». Чтобы открывать голос одной кнопкой: Кнопки пульта → кнопка → Голос.");
+        addRow(skin, T.t("Голос с пульта"), "›", () -> VoiceActivity.start(this));
         // 2.25: voice from this remote — first, what the TV allows (phase 2, step 1)
         pendingHint = T.t("Проверим кнопку микрофона, микрофон пульта и распознавание речи на этом телевизоре.");
         addRow(skin, T.t("Голос с пульта: проверка"), "›", () -> startActivity(new Intent(this, VoiceTestActivity.class)));
@@ -1579,11 +1590,27 @@ public class SettingsActivity extends Activity {
         final List<String> names = new java.util.ArrayList<>();
         keys.add("");
         names.add(T.t("Главный экран"));
+        // 2.29: the TV's inputs too — HDMI 1, «ТВ»… (Марин Дима: the TV is a screen for a box)
+        try {
+            for (Inputs.Item in : Inputs.load(this)) {
+                String key = "input:" + in.id;
+                if (keys.contains(key)) continue;
+                keys.add(key);
+                names.add(in.label);
+            }
+        } catch (Throwable ignored) {}
         for (String pkg : prefs.favorites()) {
+            if (keys.contains(pkg)) continue;
             keys.add(pkg);
             names.add(nameOf(pkg));
         }
-        int cur = Math.max(0, keys.indexOf(prefs.autostart()));
+        // the current choice set from the phone (an app not in the favourites, «ТВ»): kept in the list
+        String now = prefs.autostart();
+        if (!now.isEmpty() && !keys.contains(now)) {
+            keys.add(now);
+            names.add(nameOf(now));
+        }
+        int cur = Math.max(0, keys.indexOf(now));
         if (keys.size() == 1) {
             Toast.makeText(this, T.t("Сначала добавьте приложения в избранное"), Toast.LENGTH_LONG).show();
             return;

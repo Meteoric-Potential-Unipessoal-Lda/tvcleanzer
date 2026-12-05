@@ -115,6 +115,13 @@ public class KeyMapActivity extends Activity {
         HomeKeyService.learn = null;
         status.setText(T.f("Кнопка {0}: какое приложение открывать?", keyName(code)));
         list.removeAllViews();
+        // 2.29: voice — Google's voice window, what is said becomes a TV action
+        row("🎤 " + T.t("Голос"), T.t("Команды голосом"), () -> {
+            prefs.putKey(code, "voice:");
+            HomeKeyService s = HomeKeyService.running;
+            if (s != null) s.updateKeyFilter();
+            showMappings();
+        });
         // 1.73: a TV input too — «ТВ», HDMI 1, HDMI 2… (Ivan Ivanovich: an intercom on HDMI,
         // switched to by one button)
         try {
@@ -151,6 +158,7 @@ public class KeyMapActivity extends Activity {
     }
 
     private String appName(String pkg) {
+        if (pkg.startsWith("voice:")) return T.t("Голос");
         if (pkg.startsWith("input:")) {
             String id = pkg.substring(6);
             try {

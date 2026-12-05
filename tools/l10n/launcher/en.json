@@ -402,5 +402,21 @@
 "Окно голоса Google": "Google voice window",
 "Откроется окно Google — скажите в пульт: «открой ютуб»…": "Google's window will open — say into the remote: «открой ютуб»…",
 "Скажите: «открой ютуб»": "Say: «открой ютуб»",
-"ничего не вернуло (код {0})": "returned nothing (code {0})"
+"ничего не вернуло (код {0})": "returned nothing (code {0})",
+"Голос": "Voice",
+"Команды голосом": "Voice commands",
+"Голос с пульта": "Voice from the remote",
+"Голос с пульта · TVCleanzer": "Voice from the remote · TVCleanzer",
+"Скажите «Открой YouTube», «Громче», «Включи HDMI 2», «Найди мультики». Чтобы открывать голос одной кнопкой: Кнопки пульта → кнопка → Голос.": "Say «Open YouTube», «Louder», «Switch to HDMI 2», «Find cartoons». To open voice with one button: Remote buttons → a button → Voice.",
+"На этом телевизоре нет распознавания речи. Говорите в телефон: TVCleanzer → Голос": "This TV has no speech recognition. Speak into your phone: TVCleanzer → Voice",
+"Распознавание речи не запустилось": "Speech recognition did not start",
+"Выключение": "Power off",
+"Пауза / продолжить": "Pause / play",
+"Следующее": "Next",
+"Предыдущее": "Previous",
+"Вперёд": "Forward",
+"Громкость {0}": "Volume {0}",
+"Звук": "Sound",
+"Громче": "Louder",
+"Тише": "Quieter"
 }

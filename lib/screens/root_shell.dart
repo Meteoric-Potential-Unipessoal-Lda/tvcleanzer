@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/app_theme.dart';
+import '../widgets/launcher_update_banner.dart';
 import 'apps_screen.dart';
 import 'history_screen.dart';
 import 'home_screen.dart';
@@ -35,6 +36,26 @@ class _RootShellState extends State<RootShell> {
   int _index = 0;
 
   static const _appsTab = 2;
+
+  @override
+  void initState() {
+    super.initState();
+    rootTabRequest.addListener(_onTabRequest);
+  }
+
+  @override
+  void dispose() {
+    rootTabRequest.removeListener(_onTabRequest);
+    super.dispose();
+  }
+
+  /// 1.3.259: another screen asks for a tab (the «Обновите лаунчер» banner → «Лаунчер»).
+  void _onTabRequest() {
+    final i = rootTabRequest.value;
+    if (i < 0) return;
+    rootTabRequest.value = -1;
+    if (i < _tabs.length) _select(i);
+  }
 
   List<Widget> get _pages => [
         const HomeScreen(),

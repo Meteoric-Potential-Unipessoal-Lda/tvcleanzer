@@ -221,6 +221,7 @@ public class ConfigReceiver extends BroadcastReceiver {
         }
         if (intent.hasExtra("liveWallOn")) p.setLiveWallOn(intent.getBooleanExtra("liveWallOn", true));
         if (intent.hasExtra("liveSound")) p.setLiveSound(intent.getBooleanExtra("liveSound", false));
+        if (intent.hasExtra("liveVol")) p.setLiveVol(Math.max(0, Math.min(100, intent.getIntExtra("liveVol", 25))));
 
         String pin = intent.getStringExtra("pin");
         if (Pin.valid(pin)) p.setPin(pin);

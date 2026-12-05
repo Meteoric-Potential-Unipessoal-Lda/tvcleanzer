@@ -196,10 +196,17 @@ public class HomeKeyService extends AccessibilityService {
                 final String auto = p.autostart();
                 if (!auto.isEmpty() && !p.kids()) {
                     // the TV woke up: the app chosen to start with the TV, unless a key comes first
-                    lastKeyAt = 0;
+                    // 2.29: the power key that woke the TV (its UP, a WAKEUP after it) is not «a key
+                    // first» — it cancelled the autostart after standby (Марин Дима: HDMI 1)
+                    lastActKeyAt = 0;
                     final long armed = SystemClock.uptimeMillis();
                     handler.postDelayed(() -> {
-                        if (lastKeyAt <= armed) HomeActivity.openAutostart(HomeKeyService.this, auto);
+                        if (lastActKeyAt <= armed) {
+                            boolean ok = HomeActivity.openAutostart(HomeKeyService.this, auto);
+                            log("the TV woke up, autostart " + auto + (ok ? "" : " — not opened"));
+                        } else {
+                            log("the TV woke up, autostart skipped: a key came first");
+                        }
                     }, 2500);
                 } else {
                     checkFrontSoon();
@@ -271,6 +278,8 @@ public class HomeKeyService extends AccessibilityService {
     }
 
     private long lastKeyAt;
+    /** 2.29: the last key pressed that is not power / wake / sleep (the autostart after standby). */
+    private long lastActKeyAt;
 
     /** Kids mode is on and [pkg] is not one of the kids' apps. */
     private boolean kidsLocked(String pkg) {
@@ -690,6 +699,10 @@ public class HomeKeyService extends AccessibilityService {
         }
         lastKeyAt = SystemClock.uptimeMillis();
         lastKeyCode = code;
+        if (e.getAction() == KeyEvent.ACTION_DOWN && code != KeyEvent.KEYCODE_POWER && code != KeyEvent.KEYCODE_TV_POWER
+                && code != KeyEvent.KEYCODE_WAKEUP && code != KeyEvent.KEYCODE_SLEEP) {
+            lastActKeyAt = lastKeyAt;
+        }
         // 1.66: any other key ends our own Volume stepping (its UP may never have come)
         if (code != KeyEvent.KEYCODE_VOLUME_UP && code != KeyEvent.KEYCODE_VOLUME_DOWN) stopVolRepeat();
         // 1.83: the rest of a press just learned (its repeats and UP) stays ours. The Mi key's UP
@@ -716,9 +729,12 @@ public class HomeKeyService extends AccessibilityService {
         }
         String app = keyMap.get(id);
         // 1.41: in kids mode a key mapped to an app opens only the kids' apps
-        if (app != null && kidsLocked(app)) app = null;
+        if (app != null && !app.startsWith("voice:") && kidsLocked(app)) app = null;
         if (app != null) {
-            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0 && app.startsWith("input:")) {
+            if (app.startsWith("voice:")) {
+                // 2.29: a key mapped to voice — Google's voice window, its words become a TV action
+                if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) VoiceActivity.start(this);
+            } else if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0 && app.startsWith("input:")) {
                 // 1.73: a key mapped to a TV input (HDMI 1, «ТВ»…), opened as autostart does
                 try { HomeActivity.openAutostart(this, app); } catch (Throwable ignored) {}
             } else if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
@@ -942,8 +958,12 @@ public class HomeKeyService extends AccessibilityService {
 
     /** 2.23: «Слушаю…» from the phone (voice commands). */
     private VoicePlate voicePlate;
-    void voice(String state, String text) {
+    void voice(String state, String text) { voice(state, text, false); }
+
+    /** 2.29: [remote] — said into the TV's own voice window (VoiceActivity), not the phone. */
+    void voice(String state, String text, boolean remote) {
         if (voicePlate == null) voicePlate = new VoicePlate(this);
+        voicePlate.remote = remote;
         voicePlate.show(state, text);
     }
 

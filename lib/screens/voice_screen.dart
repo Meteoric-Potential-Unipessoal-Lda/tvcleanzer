@@ -3,12 +3,14 @@
 // With our launcher on the TV, a «Слушаю…» plate shows there too.
 
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:speech_to_text/speech_to_text.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/l10n.dart';
 import '../models/tv_device.dart';
@@ -210,7 +212,13 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
     if (_ready != true) {
       _ready = null;
       // no recognizer for apps on this phone: the keyboard's own microphone usually still works
-      _fail(tr('Телефон не даёт приложениям распознавать речь. Нажмите на поле ниже и скажите команду через микрофон клавиатуры — или напишите её.'));
+      if (Platform.isIOS) {
+        // 1.3.259: on an iPhone it is a permission said «no» once (testers: «speech: init failed»)
+        _fail(speechIosHint());
+        if (mounted) showSpeechSettings(context);
+      } else {
+        _fail(tr('Телефон не даёт приложениям распознавать речь. Нажмите на поле ниже и скажите команду через микрофон клавиатуры — или напишите её.'));
+      }
       _typedFocus.requestFocus();
       return;
     }
@@ -666,4 +674,20 @@ class _MicButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 1.3.259: what to switch on when an iPhone gives us no speech recognition: the two
+/// permissions (asked once; a «no» stays until changed in the settings) and Dictation.
+String speechIosHint() => tr('iPhone не дал распознавать речь. В настройках iPhone → TVCleanzer включите «Микрофон» и «Распознавание речи». Если не помогло — включите «Диктовку»: Основные → Клавиатура.');
+
+/// A snack with «Открыть настройки» — the app's own page in the iPhone's settings.
+void showSpeechSettings(BuildContext context) {
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+    duration: const Duration(seconds: 8),
+    content: Text(tr('Нужны «Микрофон» и «Распознавание речи»')),
+    action: SnackBarAction(
+      label: tr('Открыть настройки'),
+      onPressed: () => launchUrl(Uri.parse('app-settings:')),
+    ),
+  ));
 }

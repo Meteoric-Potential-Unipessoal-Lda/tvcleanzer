@@ -28,6 +28,9 @@ final class VoicePlate {
 
     VoicePlate(Context c) { this.c = c; }
 
+    /** 2.29: the words came from the TV's own voice window (VoiceActivity), not the phone. */
+    boolean remote;
+
     private WindowManager wm() { return (WindowManager) c.getSystemService(Context.WINDOW_SERVICE); }
 
     private static final int MISS = 0xFFFB923C;
@@ -70,8 +73,9 @@ final class VoicePlate {
             hints.setVisibility(showHints ? View.VISIBLE : View.GONE);
             hints.setText((miss ? T.t("Я умею:") + "  " : T.t("Например:") + "  ")
                     + "«Открой YouTube»" + "   ·   " + "«Громче»" + "   ·   " + "«Включи HDMI 2»"
-                    + "   ·   " + "«Без звука»" + "   ·   " + "«Выключи через час»"
+                    + "   ·   " + "«Без звука»" + "   ·   " + (remote ? "«Пауза»" : "«Выключи через час»")
                     + "   ·   " + "«Найди мультики»");
+            if (footer != null) footer.setText(remote ? T.t("Голос с пульта · TVCleanzer") : T.t("Говорите в телефон · TVCleanzer"));
             h.postDelayed(hide, miss ? 6000 : 20000);
         } catch (Throwable t) {
             HomeKeyService.log("voice: plate failed " + t);

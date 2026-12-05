@@ -105,6 +105,9 @@ class LauncherLook {
 
   /// launcher 1.46: ⚙ and ⋯ in the clock home's dock (off: in the top right corner).
   final bool dockButtons;
+  /// launcher 0.25 (phone 1.3.259): with [appsBelow], the favourites sit at the bottom of the
+  /// first screen, over the photo («На втором экране, избранное внизу»).
+  final bool favBottom;
   /// 2.08: «Время намаза» — the column beside the big clock, a plate and a sound at each prayer.
   /// method: 0 MWL, 1 Egypt, 2 Umm al-Qura, 3 ISNA, 4 Karachi; sound: 0 none, 1 signal, 2 own azan;
   /// bells: bits by prayer (0 Fajr, 2 Dhuhr, 3 Asr, 4 Maghrib, 5 Isha); fix: minutes added to all.
@@ -176,6 +179,7 @@ class LauncherLook {
     this.nowPlaying = false,
     this.weatherFx = false,
     this.dockButtons = true,
+    this.favBottom = false,
     this.prayerOn = false,
     this.prayerMethod = 0,
     this.prayerHanafi = false,
@@ -195,7 +199,7 @@ class LauncherLook {
           bool? ambient, bool? clock24, bool? labels, int? inputs, int? favCols, int? style, int? clockPos,
           int? clockSize, int? clockFont, String? weatherCity, double? lat, double? lon, bool? appsBelow, int? icons, bool? heroTitle, bool? memPill, bool? cleanBar, int? skinAuto, int? ambientSec,
           bool? greeting, int? barClock, bool? oneLine, int? iconShape, bool? btPill,
-          int? barStyle, int? favAlign, bool? clockGlass, int? shelf, bool? noLabels, bool? ringOff, bool? ringGlow, bool? ringDot, bool? memLabel, bool? showClock, bool? dateBold, bool? showCity, bool? powerIcon, bool? btBattery, bool? nowPlaying, bool? weatherFx, bool? dockButtons,
+          int? barStyle, int? favAlign, bool? clockGlass, int? shelf, bool? noLabels, bool? ringOff, bool? ringGlow, bool? ringDot, bool? memLabel, bool? showClock, bool? dateBold, bool? showCity, bool? powerIcon, bool? btBattery, bool? nowPlaying, bool? weatherFx, bool? dockButtons, bool? favBottom,
           bool? prayerOn, int? prayerMethod, bool? prayerHanafi, bool? prayerSunrise, int? prayerSound, int? prayerBells, int? prayerFix, String? prayerAdj, int? prayerBg, int? prayerSize, int? prayerShift, bool? topBig, bool? topLevel}) =>
       LauncherLook(
         anim: anim ?? this.anim,
@@ -247,6 +251,7 @@ class LauncherLook {
         nowPlaying: nowPlaying ?? this.nowPlaying,
         weatherFx: weatherFx ?? this.weatherFx,
         dockButtons: dockButtons ?? this.dockButtons,
+        favBottom: favBottom ?? this.favBottom,
         prayerOn: prayerOn ?? this.prayerOn,
         prayerMethod: prayerMethod ?? this.prayerMethod,
         prayerHanafi: prayerHanafi ?? this.prayerHanafi,
@@ -266,7 +271,7 @@ class LauncherLook {
   String get extras => '--ei anim $anim --ez ringAccent $ringAccent --ei tiles $tiles '
       '--ei wallDim $wallDim --ei panelDim $panelDim --ei themeBg $themeBg --ei themeAccent $themeAccent --ei themeSel $themeSel --ez ambient $ambient --ez clock24 $clock24 --ez labels $labels '
       '--ei inputs $inputs --ei favCols $favCols --ei style $style --ei clockPos $clockPos --ei clockSize $clockSize '
-      '--ei clockFont $clockFont --ez appsBelow $appsBelow --ei icons $icons --ez heroTitle $heroTitle --ez memPill $memPill --ez cleanBar $cleanBar --ei skinAuto $skinAuto --ei ambientSec $ambientSec --ez greeting $greeting --ei barClock $barClock --ez oneLine $oneLine --ei iconShape $iconShape --ez btPill $btPill --ei barStyle $barStyle --ei favAlign $favAlign --ez clockGlass $clockGlass --ei shelf $shelf --ez noLabels $noLabels --ez ringOff $ringOff --ez ringGlow $ringGlow --ez ringDot $ringDot --ez memLabel $memLabel --ez showClock $showClock --ez dateBold $dateBold --ez showCity $showCity --ez powerIcon $powerIcon --ez btBattery $btBattery --ez nowPlaying $nowPlaying --ez weatherFx $weatherFx --ez dockButtons $dockButtons '
+      '--ei clockFont $clockFont --ez appsBelow $appsBelow --ei icons $icons --ez heroTitle $heroTitle --ez memPill $memPill --ez cleanBar $cleanBar --ei skinAuto $skinAuto --ei ambientSec $ambientSec --ez greeting $greeting --ei barClock $barClock --ez oneLine $oneLine --ei iconShape $iconShape --ez btPill $btPill --ei barStyle $barStyle --ei favAlign $favAlign --ez clockGlass $clockGlass --ei shelf $shelf --ez noLabels $noLabels --ez ringOff $ringOff --ez ringGlow $ringGlow --ez ringDot $ringDot --ez memLabel $memLabel --ez showClock $showClock --ez dateBold $dateBold --ez showCity $showCity --ez powerIcon $powerIcon --ez btBattery $btBattery --ez nowPlaying $nowPlaying --ez weatherFx $weatherFx --ez dockButtons $dockButtons --ez favBottom $favBottom '
       '--ez prayerOn $prayerOn --ei prayerMethod $prayerMethod --ez prayerHanafi $prayerHanafi --ez prayerSunrise $prayerSunrise '
       '--ei prayerSound $prayerSound --ei prayerBells $prayerBells --ei prayerFix $prayerFix --es prayerAdj $prayerAdj --ei prayerBg $prayerBg --ei prayerSize $prayerSize --ei prayerShift $prayerShift --ez topBig $topBig --ez topLevel $topLevel --es weatherCity ${_q(weatherCity)}'
       '${weatherCity.isEmpty ? '' : ' --ef lat ${lat.toStringAsFixed(4)} --ef lon ${lon.toStringAsFixed(4)}'}';
@@ -320,6 +325,7 @@ class LauncherLook {
         'nowPlaying': nowPlaying,
         'weatherFx': weatherFx,
         'dockButtons': dockButtons,
+        'favBottom': favBottom,
         'prayerOn': prayerOn,
         'prayerMethod': prayerMethod,
         'prayerHanafi': prayerHanafi,
@@ -397,6 +403,7 @@ class LauncherLook {
         nowPlaying: _b(m['nowPlaying'], false),
         weatherFx: _b(m['weatherFx'], false),
         dockButtons: _b(m['dockButtons'], true),
+        favBottom: _b(m['favBottom'], false),
         prayerOn: _b(m['prayerOn'], false),
         prayerMethod: _i(m['prayerMethod'], 0, 0, 4),
         prayerHanafi: _b(m['prayerHanafi'], false),

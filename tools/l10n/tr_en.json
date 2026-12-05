@@ -1250,5 +1250,14 @@
 "The phone doesn't let apps recognize speech. Tap the field below and say the command with the keyboard's microphone, or type it.",
 "The phone doesn't let apps recognize speech. Tap the field and use the keyboard's microphone.",
 "Searching for «{0}» in «{1}»",
-"Opened «{0}»: its search can't be started from the phone"
+"Opened «{0}»: its search can't be started from the phone",
+"Apps on the home screen",
+"Right below favourites",
+"On a second screen (▼ button)",
+"On a second screen, favourites at the bottom",
+"Update the launcher on your TV",
+"The TV has {0}, the app has {1}. Favourites and settings are kept.",
+"The iPhone did not allow speech recognition. In iPhone Settings → TVCleanzer, turn on «Microphone» and «Speech Recognition». If that does not help, turn on «Dictation»: General → Keyboard.",
+"«Microphone» and «Speech Recognition» are needed",
+"Open Settings"
 ]

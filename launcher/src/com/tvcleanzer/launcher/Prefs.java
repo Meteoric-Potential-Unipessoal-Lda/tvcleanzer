@@ -330,7 +330,17 @@ final class Prefs {
     void setLiveWallOn(boolean v) { sp.edit().putBoolean("liveWallOn", v).apply(); }
     /** 1.05: the clip's own sound on the home screen (an owner: a fireplace without its crackle). */
     boolean liveSound()      { return sp.getBoolean("liveSound", false); }
-    void setLiveSound(boolean v) { sp.edit().putBoolean("liveSound", v).apply(); }
+    void setLiveSound(boolean v) {
+        // the phone's switch (on/off): on keeps the level picked on the TV, or 25 %
+        int vol = v ? (liveVol() > 0 ? liveVol() : 25) : 0;
+        sp.edit().putBoolean("liveSound", v).putInt("liveVol", vol).apply();
+    }
+    /** 2.29: how loud the clip is, in percent, 0 = silent (a tester: too loud at the old 70 %).
+     *  Before 2.29 only on/off: on becomes 25 %. */
+    int liveVol() {
+        return sp.contains("liveVol") ? Math.max(0, Math.min(100, sp.getInt("liveVol", 25))) : (liveSound() ? 25 : 0);
+    }
+    void setLiveVol(int v) { sp.edit().putInt("liveVol", v).putBoolean("liveSound", v > 0).apply(); }
     void setFrameMusic(boolean v) { sp.edit().putBoolean(FRAME_MUSIC, v).apply(); }
     /** Loading screen with the logo while the launcher starts. */
     boolean splash()         { return sp.getBoolean(SPLASH, true); }
