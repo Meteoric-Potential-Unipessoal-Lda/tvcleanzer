@@ -27,6 +27,8 @@ public class NowPlayingListener extends NotificationListenerService {
     private MediaSessionManager msm;
     private MediaSessionManager.OnActiveSessionsChangedListener changed;
     private final Map<MediaSession_Token, Watched> watched = new HashMap<>();
+    /** 2.37: Android has the listener connected now (HomeActivity asks it back when not). */
+    static volatile boolean connected;
 
     /** A session's token as a map key. */
     private static final class MediaSession_Token {
@@ -93,6 +95,7 @@ public class NowPlayingListener extends NotificationListenerService {
     @Override
     public void onListenerConnected() {
         super.onListenerConnected();
+        connected = true;
         try {
             msm = (MediaSessionManager) getSystemService(MEDIA_SESSION_SERVICE);
             ComponentName me = new ComponentName(this, NowPlayingListener.class);
@@ -107,12 +110,14 @@ public class NowPlayingListener extends NotificationListenerService {
 
     @Override
     public void onListenerDisconnected() {
+        connected = false;
         stopFollowing();
         super.onListenerDisconnected();
     }
 
     @Override
     public void onDestroy() {
+        connected = false;
         stopFollowing();
         super.onDestroy();
     }

@@ -230,6 +230,20 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         KeeperJob.schedule(this); // 1.50: a force stop (an update) cancels it
         if (blockDay != null) { main.removeCallbacks(blockDateTick); main.post(blockDateTick); }
         if (prefs.nextSkinIfDue()) dirty = true; // «Автосмена темы»
+        // 2.37: the players' listener is allowed but Android has not connected it (a TCL
+        // BeyondTV after the launcher's update: access given, nothing ever recorded): ask again
+        if ((prefs.watchRow() || prefs.nowPlaying()) && !NowPlayingListener.connected
+                && android.os.Build.VERSION.SDK_INT >= 24 && NowPlaying.allowed(this)
+                && android.os.SystemClock.elapsedRealtime() - rebindAsked > 60_000) {
+            rebindAsked = android.os.SystemClock.elapsedRealtime();
+            try {
+                android.service.notification.NotificationListenerService.requestRebind(
+                        new android.content.ComponentName(this, NowPlayingListener.class));
+                HomeKeyService.log("watch: the players' listener was not connected, asked to rebind");
+            } catch (Throwable t) {
+                HomeKeyService.log("watch: rebind failed " + t);
+            }
+        }
         // 2.31: something new to continue (watched while we were away): the row follows
         if (WatchHistory.rev != watchBuiltRev && prefs.watchRow() && !prefs.kids()) dirty = true;
         if (dirty) { dirty = false; build(); } else startAmbient();
@@ -3764,6 +3778,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     // ── 2.31 «Продолжить просмотр» ────────────────────────────────────────
 
     private int watchBuiltRev = -1;
+    private long rebindAsked = -60_000;
 
     private AppEntry appOf(String pkg) {
         for (AppEntry a : apps) if (a.pkg.equals(pkg)) return a;
