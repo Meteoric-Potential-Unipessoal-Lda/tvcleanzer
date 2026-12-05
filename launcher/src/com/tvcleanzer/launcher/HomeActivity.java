@@ -1101,7 +1101,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
         // 2.31 «Продолжить просмотр»: no glass here, like the favourites; its title goes up into
         // the big heading while a card is selected
-        final View watch = watchRow(skin, Math.round(contentW * (prefs.watchCompact() ? 0.19f : 0.235f)), contentW, anim, ringColor,
+        final View watch = watchRow(skin, Math.round(contentW * 0.235f), contentW, anim, ringColor,
                 false, prefs.sectionTitles(), false);
         if (watch != null && (prefs.watchPos() == 0 || favorites.isEmpty())) {
             LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(
@@ -1977,7 +1977,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // 2.31 «Продолжить просмотр», as wide a card as a fifth of the row
         // 2.35: wide cards, about a quarter of the row each (fewer: the glass is as wide as they are)
         final View watch = kids ? null : watchRow(skin,
-                Math.round(contentW * (prefs.watchCompact() ? 0.19f : 0.235f)), contentW,
+                Math.round(contentW * 0.235f), contentW,
                 anim, ringColor, true, prefs.sectionTitles(), prefs.favAlign() != Prefs.FAV_FULL);
         if (watch != null && (prefs.watchPos() == 0 || favorites.isEmpty())) {
             LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(
@@ -3793,10 +3793,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private View watchRow(Skin skin, int cardW, int availW, int anim, int ringColor, boolean inGlass, boolean titled, boolean center) {
         if (prefs.kids() || !prefs.watchRow()) return null;
         List<WatchHistory.Item> items = new ArrayList<>();
+        java.util.Set<String> onePerApp = new java.util.HashSet<>();
         for (WatchHistory.Item it : WatchHistory.list(this)) {
             // an app since removed: not shown (the list of apps may still be loading)
             // 2.44: a nameless card of a player that names its items (the old «YouTube» one) is left out
             if (it.nt && WatchHistory.namesItems(this, it.pkg)) continue;
+            // 2.46: one card a player, its last item (the list is newest first)
+            if (!onePerApp.add(it.pkg)) continue;
             if (apps.isEmpty() || appOf(it.pkg) != null) items.add(it);
         }
         if (items.isEmpty()) return null;

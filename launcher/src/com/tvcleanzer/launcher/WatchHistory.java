@@ -212,11 +212,15 @@ final class WatchHistory {
                     if (TextUtils.isEmpty(it.mid)) it.mid = o.mid;
                     if (!TextUtils.isEmpty(o.art)) { oldArt = o.art; oldSig = o.sig; oldUri = o.uri == null ? "" : o.uri; }
                     all.remove(i);
-                } else if (o.pkg.equals(it.pkg) && sig != 0 && o.sig == sig) {
+                } else if (o.pkg.equals(it.pkg)) {
                     // 2.35: the same picture as another item of this player — the last video's,
                     // not this one's yet (YouTube changes the title first: the owner's video,
                     // «Большой барьерный риф» showed «Тибет»'s picture)
-                    stale = true;
+                    if (sig != 0 && o.sig == sig) stale = true;
+                    // 2.46: one item a player, its last one (the owner: «на одно приложение
+                    // одна история, самая последняя»)
+                    deleteArt(o.art);
+                    all.remove(i);
                 }
             }
             it.pos = it.dur > 0 ? Math.min(pos, it.dur) : pos;
