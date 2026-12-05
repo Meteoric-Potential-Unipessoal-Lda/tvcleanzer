@@ -3016,6 +3016,12 @@ class AdbPackageManager {
     if (launcher && o.contains('VERSION_DOWNGRADE')) {
       return tr('На телевизоре лаунчер новее, чем в этом приложении. Обновите TVCleanzer на телефоне.');
     }
+    // 1.3.259: a box whose firmware refuses every other launcher — both ways end in «-116: Failed
+    // to prepare for install» while ordinary apps install (Yusup, «oppen» Amlogic on Android 11
+    // passing itself off as «Google»: Projectivy refused the same way)
+    if (launcher && o.contains('Failed to prepare for install')) {
+      return tr('Прошивка этого телевизора не даёт ставить сторонние лаунчеры (ошибка -116). Очистка, пульт и установка приложений работают.');
+    }
     if (launcher && needsCleanReinstall(o)) {
       return tr('Старый лаунчер не удалось заменить: {0}. Пришлите отчёт через «?».', [_installReason(o)]);
     }
