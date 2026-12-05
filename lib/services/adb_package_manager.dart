@@ -3039,9 +3039,13 @@ class AdbPackageManager {
   static String _installReason(String o) {
     final lines = o.split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty).toList();
     if (lines.isEmpty) return '—';
+    // 1.3.259: both tries when both failed — the stream («-116: Failed to prepare for install»
+    // on a Google TV) and the file way after it; only the first one was shown
+    final fails = <String>[];
     for (final l in lines) {
-      if (l.contains('Failure') || l.contains('INSTALL_FAILED')) return l;
+      if ((l.contains('Failure') || l.contains('INSTALL_FAILED')) && !fails.contains(l)) fails.add(l);
     }
+    if (fails.isNotEmpty) return fails.join(' · ');
     // 1.3.258: «Exception occurred while executing 'install':» is only the header — the reason is
     // the line after it, and the report showed nothing else (Денис, Haier A11: 1.65 → 2.25 refused
     // three times with just that header).
