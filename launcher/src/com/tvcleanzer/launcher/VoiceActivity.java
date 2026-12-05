@@ -30,6 +30,21 @@ public class VoiceActivity extends Activity {
     private static final int ASK = 1;
     /** A second press while the window is up does not open another one. */
     private static long startedAt;
+    /** 2.30: Google's window that never hears anything is closed after this (Damir, MiTV-MSSP1:
+     *  the Mi key opened it, the remote sent no sound, the window hung over the home screen). */
+    private static final long GIVE_UP_MS = 15_000;
+    private final Handler h = new Handler(Looper.getMainLooper());
+    private boolean answered;
+    private final Runnable giveUp = () -> {
+        if (answered || isFinishing()) return;
+        answered = true;
+        HomeKeyService.log("voice: remote, no answer in " + GIVE_UP_MS / 1000 + " s — window closed");
+        try { finishActivity(ASK); } catch (Throwable ignored) {}
+        Toast.makeText(getApplicationContext(),
+                T.t("Пульт не передал звук. На этом ТВ микрофон пульта работает только со своей кнопкой — говорите в телефон: TVCleanzer → Пульт → микрофон"),
+                Toast.LENGTH_LONG).show();
+        finish();
+    };
 
     @Override
     protected void onCreate(Bundle state) {
@@ -45,6 +60,7 @@ public class VoiceActivity extends Activity {
         try {
             startActivityForResult(i, ASK);
             HomeKeyService.log("voice: remote, recognizer window opened");
+            h.postDelayed(giveUp, GIVE_UP_MS);
         } catch (ActivityNotFoundException e) {
             HomeKeyService.log("voice: remote, no recognizer on this TV");
             tell(T.t("На этом телевизоре нет распознавания речи. Говорите в телефон: TVCleanzer → Голос"));
@@ -66,7 +82,9 @@ public class VoiceActivity extends Activity {
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
-        if (request != ASK) return;
+        if (request != ASK || answered) return;
+        answered = true;
+        h.removeCallbacks(giveUp);
         ArrayList<String> heard = null;
         try {
             if (data != null) heard = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
@@ -219,6 +237,12 @@ public class VoiceActivity extends Activity {
             return app.label;
         } catch (Throwable ignored) {}
         return null;
+    }
+
+    @Override
+    protected void onDestroy() {
+        h.removeCallbacks(giveUp);
+        super.onDestroy();
     }
 
     private void tell(String s) {

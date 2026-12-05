@@ -421,5 +421,6 @@
 "Тише": "Quieter",
 "Голос с пульта работает: Кнопки пульта → кнопка → Голос, или «Голос с пульта» в настройках.": "Voice from the remote works: Remote buttons → a button → Voice, or «Voice from the remote» in the settings.",
 "Голос с пульта на этом ТВ не заработает. Говорите в телефон: TVCleanzer → Пульт → микрофон.": "Voice from the remote will not work on this TV. Speak into your phone: TVCleanzer → Remote → microphone.",
-"на этом ТВ его нет": "this TV does not have it"
+"на этом ТВ его нет": "this TV does not have it",
+"Пульт не передал звук. На этом ТВ микрофон пульта работает только со своей кнопкой — говорите в телефон: TVCleanzer → Пульт → микрофон": "The remote sent no sound. On this TV the remote's microphone works only with its own button — speak into your phone: TVCleanzer → Remote → microphone"
 }
