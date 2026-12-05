@@ -16,6 +16,9 @@ class Protection {
     r'^com\.(google\.)?android\.(adservices\.api|ondevicepersonalization\.services|federatedcompute|health\.connect\.backuprestore)$',
     // Philips firmware keeps these on whatever pm says (same report).
     r'^org\.droidtv\.(ipcontrol|control4adapterservice|matter)$',
+    // Philips 50PUS8506/60 (Artem, 5.12.2026): org.droidtv.xtvsystem depends on nettvregistration —
+    // with it hidden the system service crashed and restarted in a loop, filling the logs.
+    r'^org\.droidtv\.(nettvregistration|xtvsystem)$',
     // Live Channels: on many Android TVs (Xiaomi Mi TV 4S and others) it is the antenna/cable player
     // behind «Live TV»; without it Live TV only shows the last HDMI input (MiTV L55M5-5ARU report).
     r'^com\.google\.android\.tv$',
@@ -65,6 +68,12 @@ class Protection {
     // CVTE/MStar boards (Yandex, Sber, Haier, Hi, Leff…): factory menu and test tools, firmware updates, TV API.
     r'factory|(^|[._])fac([._]|$)|hisensefac|hkcfac|(^|[._])aging([._]|$)|autotest|(^|[._])burn([._]|$)|license\.at$',
     r'^com\.cvte\.tv\.(setting|api.*|tools)$',
+    // A CVTE/Amlogic «Wisdom Share» TV (HX-50U01FB, Android 15) hung on its boot logo after
+    // com.cvte.industries and com.android.managedprovisioning were hidden along with 11 harmless
+    // apps (Егор, 5.12.2026). The vendor's «industries» service and Android's provisioning both
+    // run at boot: neither is offered any more.
+    r'^com\.cvte\.industries$',
+    r'^com\.android\.managedprovisioning$',
     r'^com\.cultraview\.osupdate$',
     r'^com\.example\.upgrad$',
     // TCL Google TV: «Quick Panel» is what the remote's ⚙ and Source keys open; the shortcut menu

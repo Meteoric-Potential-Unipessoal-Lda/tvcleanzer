@@ -738,7 +738,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 227;
+  static const bundledLauncherVersion = 228;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -3042,7 +3042,11 @@ class AdbPackageManager {
     for (final l in lines) {
       if (l.contains('Failure') || l.contains('INSTALL_FAILED')) return l;
     }
+    // 1.3.258: «Exception occurred while executing 'install':» is only the header — the reason is
+    // the line after it, and the report showed nothing else (Денис, Haier A11: 1.65 → 2.25 refused
+    // three times with just that header).
     for (final l in lines) {
+      if (l.startsWith('Exception occurred while executing')) continue;
       if (!l.startsWith('at ') && !l.startsWith('...') && RegExp(r'Exception|Error').hasMatch(l)) {
         return l.length > 200 ? l.substring(0, 200) : l;
       }

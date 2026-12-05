@@ -155,8 +155,15 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
   // ── listening ──
   Future<void> _mic(TvDevice tv) async {
     if (_st == _St.listen) {
-      await _speech.stop();
-      return;
+      // 1.3.258: the recognizer may have ended without telling this screen (SpeechToText is one
+      // instance; the remote screen's initialize kept its own onStatus) — the mic then only ever
+      // «stopped» and never listened again until the screen was left (Damir). Not listening any
+      // more: start over instead.
+      if (_speech.isListening) {
+        await _speech.stop();
+        return;
+      }
+      setState(() => _st = _St.idle);
     }
     try {
       if (_ready == null) {
@@ -221,8 +228,9 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
           partialResults: true,
           cancelOnError: true,
           listenMode: ListenMode.confirmation,
-          pauseFor: const Duration(seconds: 2),
-          listenFor: const Duration(seconds: 15),
+          // 1.3.258: 2 s of silence ended it mid-phrase («найди…» heard as «на», SU N, Xiaomi MOOQ0)
+          pauseFor: const Duration(seconds: 4),
+          listenFor: const Duration(seconds: 20),
         ),
         onResult: (r) {
           if (!mounted) return;

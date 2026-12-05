@@ -899,7 +899,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final int extras = (withInput ? 1 : 0) + (dockButtons ? 2 : 0);
         final boolean round = prefs.icons() != Prefs.ICONS_BANNERS && prefs.iconShape() == Prefs.SHAPE_CIRCLE;
         // Like a Mac's dock: few apps — bigger icons (the size setting still scales them).
-        int n = Math.min(8, favorites.size());
+        // 2.28: up to 12 (Areg: «больше 7 иконок»); the fit loop below still shrinks or drops some
+        int n = Math.min(12, favorites.size());
         icon = Math.round(icon * (n <= 4 ? 1.12f : n <= 6 ? 1.05f : 1f));
         // The whole dock must fit the screen (a centred dock wider than the screen loses both
         // ends): shrink the icons, then show fewer favourites, if needed.

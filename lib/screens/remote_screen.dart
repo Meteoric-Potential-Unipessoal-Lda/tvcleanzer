@@ -259,6 +259,9 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
   bool _listening = false;
 
   Future<void> _voice(TvDevice tv) async {
+    // 1.3.258: ended without telling us (the voice screen's callbacks held the shared recognizer):
+    // start over instead of only «stopping» forever (Damir)
+    if (_listening && !_speech.isListening) _listening = false;
     if (_listening) {
       await _speech.stop();
       if (mounted) setState(() => _listening = false);
