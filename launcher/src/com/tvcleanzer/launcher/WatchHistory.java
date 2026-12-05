@@ -145,6 +145,15 @@ final class WatchHistory {
                 // moments without a title (an ad, the start of a video) made a «YouTube» card
                 // with no picture that stayed for good (a tester's video)
                 if (namesItems(c, ctl.getPackageName())) return;
+                // 2.45: a much shorter one on a nameless player is an ad or a trailer before the
+                // film (Wink: 0/165 s took the place of the film's 250/6493 s)
+                long d0 = m == null ? 0 : m.getLong(MediaMetadata.METADATA_KEY_DURATION);
+                for (Item o : list(c)) {
+                    if (o.nt && o.pkg.equals(ctl.getPackageName()) && o.dur > 0 && d0 > 0 && d0 < o.dur / 2) {
+                        HomeKeyService.log("watch: " + ctl.getPackageName() + " " + d0 / 1000 + " s item skipped (an ad or a trailer?)");
+                        return;
+                    }
+                }
                 t = appLabel(c, ctl.getPackageName());
                 if (TextUtils.isEmpty(t)) return;
                 if (m != null && !untitledTold.contains(ctl.getPackageName())) {
@@ -261,7 +270,7 @@ final class WatchHistory {
     // beginning (a tester's video). The card's place is kept for a few minutes; when that player
     // shows the same title, NowPlayingListener moves it there (its own «seek to»).
     private static String seekPkg, seekTitle;
-    private static long seekPos, seekUntil;
+    private static long seekPos, seekUntil, seekDur;
     private static boolean seekAnyTitle;
 
     static synchronized void wantPlace(Item it) {
@@ -270,10 +279,11 @@ final class WatchHistory {
         seekTitle = it.title;
         seekAnyTitle = it.nt;
         seekPos = it.pos;
+        seekDur = it.dur;
         seekUntil = SystemClock.elapsedRealtime() + 5 * 60_000;
     }
 
-    /** The place to move this player to, once (0: none). */
+    /** The place to move this player to (0: none); placeDone() once it is there. */
     static synchronized long placeFor(MediaController ctl) {
         if (seekPkg == null || ctl == null || SystemClock.elapsedRealtime() > seekUntil) return 0;
         if (!seekPkg.equals(ctl.getPackageName())) return 0;
@@ -281,10 +291,13 @@ final class WatchHistory {
         CharSequence t = m == null ? null : m.getText(MediaMetadata.METADATA_KEY_TITLE);
         // a player without titles (Wink): its next item is the one the card opened
         if (seekAnyTitle ? !TextUtils.isEmpty(t) : t == null || !seekTitle.equals(t.toString())) return 0;
-        long p = seekPos;
-        seekPkg = null;
-        return p;
+        // 2.45: not a trailer or an ad of another length (Wink played 0/165 s before the film)
+        long d = m == null ? 0 : m.getLong(MediaMetadata.METADATA_KEY_DURATION);
+        if (seekDur > 0 && d > 0 && Math.abs(d - seekDur) > seekDur / 10) return 0;
+        return seekPos;
     }
+
+    static synchronized void placeDone() { seekPkg = null; }
 
     /** The player names what it plays: YouTube always, any other once it has given a title. */
     static boolean namesItems(Context c, String pkg) {

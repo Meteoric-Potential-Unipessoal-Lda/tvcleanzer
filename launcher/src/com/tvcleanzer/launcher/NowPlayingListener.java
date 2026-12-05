@@ -96,11 +96,17 @@ public class NowPlayingListener extends NotificationListenerService {
             if (want <= 0) return;
             long now = s == null ? 0 : s.getPosition();
             if (now >= want - 20_000) {
-                HomeKeyService.log("watch: " + ctl.getPackageName() + " is at its place already (" + now / 1000 + " s)");
+                // 2.45: done only when it plays there — a paused session left from before could say
+                // so while the film itself then starts from 0 (Wink)
+                if (s != null && s.getState() == PlaybackState.STATE_PLAYING) {
+                    WatchHistory.placeDone();
+                    HomeKeyService.log("watch: " + ctl.getPackageName() + " plays at its place already (" + now / 1000 + " s)");
+                }
                 return;
             }
             long to = Math.max(0, want - 3_000); // a few seconds back: the thread is easy to pick up
             ctl.getTransportControls().seekTo(to);
+            WatchHistory.placeDone();
             HomeKeyService.log("watch: " + ctl.getPackageName() + " moved to " + to / 1000 + " s"
                     + (s != null && (s.getActions() & PlaybackState.ACTION_SEEK_TO) == 0 ? " (it does not say it can)" : ""));
         } catch (Throwable t) {
