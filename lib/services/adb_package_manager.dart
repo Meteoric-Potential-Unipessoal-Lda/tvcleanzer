@@ -738,7 +738,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 251;
+  static const bundledLauncherVersion = 252;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -2326,11 +2326,11 @@ class AdbPackageManager {
     }
   }
 
-  /// 1.3.261: «Продолжить просмотр» (on by default) sees the players through the launcher's
-  /// notification listener — given on install and update, not only when «Сейчас играет» or the
-  /// row is switched on. Only when the owner has not switched the row off on the phone.
+  /// 1.3.261: «Продолжить просмотр» sees the players through the launcher's notification
+  /// listener. 1.3.282: the row is off by default, so the listener is given on install only when
+  /// the row or «Сейчас играет» is on (switching either on gives it, see applyLauncherLook).
   Future<void> _allowWatch(AdbClient adb, LauncherLook? look) async {
-    if (look != null && !look.watchRow && !look.nowPlaying) return;
+    if (look == null || (!look.watchRow && !look.nowPlaying)) return;
     try {
       await adb.shell('cmd notification allow_listener $launcherPkg/$launcherPkg.NowPlayingListener >/dev/null 2>&1');
     } catch (e) {

@@ -107,7 +107,7 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("kidsBedTo")) KidsTime.setBedTo(p, intent.getIntExtra("kidsBedTo", 7 * 60));
         if (intent.hasExtra("kidsWarn")) KidsTime.setWarn(p, intent.getIntExtra("kidsWarn", 5));
         if (intent.hasExtra("kidsExtend")) KidsTime.extend(context, p, intent.getIntExtra("kidsExtend", 30));
-        if (intent.hasExtra("watchRow")) p.setWatchRow(intent.getBooleanExtra("watchRow", true));
+        if (intent.hasExtra("watchRow")) p.setWatchRow(intent.getBooleanExtra("watchRow", false));
         if (intent.hasExtra("watchPos")) p.setWatchPos(intent.getIntExtra("watchPos", 0));
         if (intent.hasExtra("watchMax")) p.setWatchMax(intent.getIntExtra("watchMax", 0));
         if (intent.hasExtra("watchCompact")) p.setWatchCompact(intent.getBooleanExtra("watchCompact", false));

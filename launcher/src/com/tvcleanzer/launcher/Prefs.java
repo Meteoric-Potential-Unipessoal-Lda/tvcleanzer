@@ -167,9 +167,9 @@ final class Prefs {
     boolean nowPlaying()     { return sp.getBoolean("nowPlaying", false); }
     void setNowPlaying(boolean v) { sp.edit().putBoolean("nowPlaying", v).apply(); }
     boolean weatherFx()      { return sp.getBoolean("weatherFx", false); }
-    /** 2.31 «Продолжить просмотр»: the row (on by default), where it stands (0 above the
+    /** 2.31 «Продолжить просмотр»: the row (2.52: off by default — the owner: experimental, turned on in the settings), where it stands (0 above the
      *  favourites, 1 below them), cards with the title under them or the picture only. */
-    boolean watchRow()       { return sp.getBoolean("watchRow", true); }
+    boolean watchRow()       { return sp.getBoolean("watchRow", false); }
     void setWatchRow(boolean v) { sp.edit().putBoolean("watchRow", v).apply(); }
     int watchPos()           { return clamp(sp.getInt("watchPos", 0), 0, 1); }
     void setWatchPos(int v)  { sp.edit().putInt("watchPos", clamp(v, 0, 1)).apply(); }

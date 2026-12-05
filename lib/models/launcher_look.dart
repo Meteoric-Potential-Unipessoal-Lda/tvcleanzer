@@ -103,7 +103,7 @@ class LauncherLook {
   final bool nowPlaying;
   final bool weatherFx;
 
-  /// launcher 2.31 «Продолжить просмотр»: the row of what was left unfinished (on by default),
+  /// launcher 2.31 «Продолжить просмотр»: the row of what was left unfinished (1.3.282: off by default),
   /// where it stands (0 above the favourites, 1 below), picture-only cards.
   final bool watchRow;
   final int watchPos;
@@ -192,7 +192,7 @@ class LauncherLook {
     this.btBattery = false,
     this.nowPlaying = false,
     this.weatherFx = false,
-    this.watchRow = true,
+    this.watchRow = false,
     this.watchPos = 0,
     this.watchCompact = false,
     this.watchMax = 0,
@@ -440,7 +440,7 @@ class LauncherLook {
         btBattery: _b(m['btBattery'], false),
         nowPlaying: _b(m['nowPlaying'], false),
         weatherFx: _b(m['weatherFx'], false),
-        watchRow: _b(m['watchRow'], true),
+        watchRow: _b(m['watchRow'], false),
         watchPos: _i(m['watchPos'], 0, 0, 1),
         watchCompact: _b(m['watchCompact'], false),
         watchMax: const [0, 3, 4, 5].contains(_i(m['watchMax'], 0, 0, 5)) ? _i(m['watchMax'], 0, 0, 5) : 0,
