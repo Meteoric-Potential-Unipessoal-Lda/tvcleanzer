@@ -1881,6 +1881,57 @@ class AdbPackageManager {
 
   Future<void> clearPhotos(TvDevice device) => _apply(device, '--es photos clear');
 
+  /// 1.3.259 / launcher 2.29: the photo frame's photos one by one — see them, delete the chosen
+  /// ones (testers: «не удалять всё, чтобы убрать одно фото»).
+  static const photoEditLauncher = 229;
+  static final _photoName = RegExp(r'^[\w.\-]+$');
+
+  /// File names of the photos on the TV, oldest first (as the frame shows them).
+  Future<List<String>> photoNames(TvDevice device) async {
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    try {
+      await adb.connect();
+      final out = await adb.shell('content query --uri content://$launcherPkg.state/photos 2>/dev/null');
+      return [
+        for (final m in RegExp(r'name=([^,\s]+)').allMatches(out))
+          if (_photoName.hasMatch(m.group(1)!)) m.group(1)!,
+      ];
+    } finally {
+      adb.close();
+    }
+  }
+
+  /// Small copies (≈320 px JPEG) of [names], one connection for all; [onThumb] gets null for a
+  /// photo the TV could not give.
+  Future<void> photoThumbs(TvDevice device, List<String> names,
+      void Function(String name, Uint8List? jpeg) onThumb, {bool Function()? cancelled}) async {
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    try {
+      await adb.connect();
+      for (final n in names) {
+        if (cancelled?.call() ?? false) return;
+        Uint8List? jpeg;
+        try {
+          final b = await adb.execOut('content read --uri content://$launcherPkg.state/thumb/$n',
+              timeout: const Duration(seconds: 20));
+          if (b.length > 3 && b[0] == 0xFF && b[1] == 0xD8) jpeg = b;
+        } catch (e) {
+          AppLog.error('photo thumb', e);
+        }
+        onThumb(n, jpeg);
+      }
+    } finally {
+      adb.close();
+    }
+  }
+
+  /// Deletes the photos named; the frame and the home background go on with the rest.
+  Future<void> deletePhotos(TvDevice device, List<String> names) {
+    final ok = names.where(_photoName.hasMatch).toList();
+    if (ok.isEmpty) return Future.value();
+    return _apply(device, '--es photoDel ${ok.join(',')}');
+  }
+
   // ── Music in the photo frame (launcher 0.61+) ────────────────────────────
 
   static const musicExts = ['mp3', 'm4a', 'aac', 'ogg', 'oga', 'opus', 'flac', 'wav'];

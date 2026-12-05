@@ -16,6 +16,7 @@ import '../services/adb_package_manager.dart';
 import '../services/app_log.dart';
 import '../state/launcher_look_state.dart';
 import '../theme/app_theme.dart';
+import 'photo_frame_edit_screen.dart';
 
 import '../l10n/l10n.dart';
 /// Set up the launcher on the TV from the phone: favourites order,
@@ -721,6 +722,22 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
             ),
           ],
         ]),
+        // 1.3.259: see the photos and delete only the chosen ones
+        if (count > 0) ...[
+          const Gap(8),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.fg,
+                side: const BorderSide(color: AppColors.cardBd),
+              ),
+              icon: const Icon(Icons.photo_library_outlined, size: 18),
+              label: Text(tr('Посмотреть и удалить выбранные')),
+              onPressed: busy ? null : () => _editPhotos(st),
+            ),
+          ),
+        ],
         const Gap(6),
         Text(tr('До 30 фото. Они уменьшаются до 1920 пикселей и занимают немного места.'),
             style: const TextStyle(color: AppColors.fgMuted, fontSize: 12, height: 1.4)),
@@ -947,6 +964,19 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
     }
     if (mounted) setState(() => _musicStep = null);
     await _load();
+  }
+
+  Future<void> _editPhotos(LauncherState st) async {
+    if (st.version < AdbPackageManager.photoEditLauncher) {
+      _snack(tr('Эта настройка появилась в новой версии лаунчера: обновите его на вкладке «Лаунчер».'));
+      return;
+    }
+    final deleted = await Navigator.of(context).push<bool>(
+        MaterialPageRoute(builder: (_) => PhotoFrameEditScreen(tv: widget.tv)));
+    if (deleted == true) {
+      _snack(tr('Фото удалены'));
+      await _load();
+    }
   }
 
   Future<void> _addPhotos() async {

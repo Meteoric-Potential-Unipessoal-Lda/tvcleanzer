@@ -1260,5 +1260,12 @@
 "The iPhone did not allow speech recognition. In iPhone Settings → TVCleanzer, turn on «Microphone» and «Speech Recognition». If that does not help, turn on «Dictation»: General → Keyboard.",
 "«Microphone» and «Speech Recognition» are needed",
 "Open Settings",
-"This TV's firmware does not allow other launchers (error -116). Cleaning, the remote and installing apps still work."
+"This TV's firmware does not allow other launchers (error -116). Cleaning, the remote and installing apps still work.",
+"View and delete selected",
+"Photos on the TV",
+"Clear selection",
+"Select all",
+"Tick the photos to remove",
+"Delete selected: {0}",
+"No photos on the TV"
 ]

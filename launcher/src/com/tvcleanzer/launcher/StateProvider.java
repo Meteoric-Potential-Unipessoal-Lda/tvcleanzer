@@ -116,6 +116,12 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"prevDream", p.prevDream().isEmpty() ? "-" : p.prevDream()});
             return c;
         }
+        if ("photos".equals(path)) {
+            // 2.29: the photo frame's photos, for the phone's «Выбрать фото» (thumbnails: openFile thumb/<name>)
+            MatrixCursor c = new MatrixCursor(new String[]{"name", "size"});
+            for (File f : Photos.list(getContext())) c.addRow(new Object[]{f.getName(), f.length()});
+            return c;
+        }
         if ("inputs".equals(path)) {
             // HDMI/AV and «ТВ», for «when the TV is switched on, open …» on the phone (0.31+)
             MatrixCursor c = new MatrixCursor(new String[]{"id", "label"});
@@ -141,6 +147,12 @@ public class StateProvider extends ContentProvider {
     public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
         String seg = uri.getLastPathSegment();
         java.util.List<String> parts = uri.getPathSegments();
+        if (getContext() != null && !mode.contains("w") && parts.size() == 2 && "thumb".equals(parts.get(0))) {
+            // 2.29: content read --uri …/thumb/<name>: a small copy of one photo for the phone
+            File src = Photos.find(getContext(), parts.get(1));
+            if (src == null) throw new FileNotFoundException(uri.toString());
+            return ParcelFileDescriptor.open(Photos.thumb(getContext(), src), ParcelFileDescriptor.MODE_READ_ONLY);
+        }
         if (getContext() != null && mode.contains("w") && "wallvideo".equals(seg)) {
             // «Живые обои» (0.61+); ConfigReceiver --es liveWall set redraws the home screen
             return ParcelFileDescriptor.open(LiveWall.internal(getContext()), ParcelFileDescriptor.MODE_WRITE_ONLY

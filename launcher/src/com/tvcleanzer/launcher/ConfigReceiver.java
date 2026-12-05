@@ -152,6 +152,11 @@ public class ConfigReceiver extends BroadcastReceiver {
                 p.setWeatherPlace(city, lat, lon);
             }
         }
+        if (intent.hasExtra("photoDel")) {
+            // 2.29: chosen photos only, from the phone's «Выбрать фото» (a chat wish: not all or nothing)
+            Photos.delete(context, intent.getStringExtra("photoDel"));
+            p.bumpPhotos();
+        }
         if (intent.hasExtra("photos")) {
             String what = intent.getStringExtra("photos");
             if ("clear".equals(what)) Photos.clear(context); else Photos.trim(context);
