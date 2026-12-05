@@ -39,7 +39,9 @@ final class FavScroll extends HorizontalScrollView {
         boolean moreLeft = row != null && row.getLeft() < x - 1;
         boolean moreRight = row != null && row.getRight() > x + getWidth() + 1;
         c.save();
-        c.clipRect(x + (moreLeft ? clip : -getWidth()), 0, x + getWidth() - (moreRight ? clip : -getWidth()), getHeight());
+        // 2.33: only the ends are cut — above and below, the selected app's «Свечение» spreads
+        // over the glass's edge (Виктор, Haier: the halo was cut by the shelf)
+        c.clipRect(x + (moreLeft ? clip : -getWidth()), -getHeight(), x + getWidth() - (moreRight ? clip : -getWidth()), 2 * getHeight());
         super.dispatchDraw(c);
         c.restore();
     }

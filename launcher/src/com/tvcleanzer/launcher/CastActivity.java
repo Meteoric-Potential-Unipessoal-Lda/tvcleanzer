@@ -195,7 +195,7 @@ public class CastActivity extends Activity {
         while (o.outWidth / (s * 2) >= w && o.outHeight / (s * 2) >= h) s *= 2;
         o = new BitmapFactory.Options();
         o.inSampleSize = s;
-        return BitmapFactory.decodeFile(f.getPath(), o);
+        return Wallpaper.upright(BitmapFactory.decodeFile(f.getPath(), o), f);
     }
 
     @Override

@@ -470,6 +470,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             powerAsked = 0;
             android.widget.Toast.makeText(this, T.t("Меню питания открывается, когда включена служба «TVCleanzer: кнопка Домой» (Настройки → Специальные возможности)."),
                     android.widget.Toast.LENGTH_LONG).show();
+            // 2.34: and straight to where it is switched on (Яндекс ТВ drops the service: HARTENS)
+            HomeKeyService.log("power: no Home-key service, opening its settings");
+            try {
+                startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (Throwable t) {
+                try { startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Throwable ignored) {}
+            }
         } else {
             android.widget.Toast.makeText(this, T.t("Открываю меню питания…"), android.widget.Toast.LENGTH_SHORT).show();
         }
@@ -2039,7 +2046,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 final int dd = d;
                 v.post(() -> v.setPadding(v.getPaddingLeft(), v.getPaddingTop() + dd, v.getPaddingRight(), v.getPaddingBottom() - dd));
             });
-            hs.setClipChildren(true);
+            // 2.33: FavScroll cuts the ends itself; above and below, «Свечение» may leave the glass
+            // (Виктор, Haier: the halo was cut by the shelf's edge)
+            final boolean haloOut = prefs.ringGlow();
+            hs.setClipChildren(!haloOut);
+            if (haloOut) shelf.setClipChildren(false);
             hs.setClipToPadding(false);
             hs.setHorizontalScrollBarEnabled(false);
             hs.setOverScrollMode(View.OVER_SCROLL_NEVER);

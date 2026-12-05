@@ -98,7 +98,8 @@ final class Photos {
 
     /** 2.29: a small copy (≈320 px) for the phone's list of photos, made once and kept in the cache. */
     static File thumb(Context c, File src) throws java.io.FileNotFoundException {
-        File t = new File(thumbDir(c), src.getName() + "_" + src.lastModified() + ".jpg");
+        // «u»: 2.33 — made upright (EXIF); the older sideways copies are not used again
+        File t = new File(thumbDir(c), src.getName() + "_" + src.lastModified() + "u.jpg");
         if (t.isFile() && t.length() > 0) return t;
         android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
         o.inJustDecodeBounds = true;
@@ -107,7 +108,7 @@ final class Photos {
         while (Math.max(o.outWidth, o.outHeight) / (s * 2) >= 320) s *= 2;
         android.graphics.BitmapFactory.Options o2 = new android.graphics.BitmapFactory.Options();
         o2.inSampleSize = s;
-        Bitmap b = android.graphics.BitmapFactory.decodeFile(src.getPath(), o2);
+        Bitmap b = Wallpaper.upright(android.graphics.BitmapFactory.decodeFile(src.getPath(), o2), src);
         if (b == null) throw new java.io.FileNotFoundException(src.getName());
         try (java.io.FileOutputStream out = new java.io.FileOutputStream(t)) {
             b.compress(Bitmap.CompressFormat.JPEG, 80, out);

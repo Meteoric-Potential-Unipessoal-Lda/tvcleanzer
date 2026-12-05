@@ -192,8 +192,13 @@ public class VoiceActivity extends Activity {
                 return T.t("Настройки");
             case SEARCH:
                 return search(c, cmd);
+            case SOURCE:
+                // 2.34: the home's own list of inputs (as the remote's Source key where we answer it)
+                c.startActivity(new Intent(c, HomeActivity.class).putExtra(HomeActivity.EXTRA_INPUTS, true)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+                return T.t("Источник");
             default:
-                // SLEEP, SLEEP_CANCEL, SOURCE, CH_UP, CH_DOWN, UNKNOWN: not from the launcher
+                // SLEEP, SLEEP_CANCEL, CH_UP, CH_DOWN, UNKNOWN: not from the launcher
                 return null;
         }
     }

@@ -258,16 +258,7 @@ public class FilesActivity extends Activity {
         }
     }
 
-    private static int rotation(File f) {
-        try {
-            int o = new android.media.ExifInterface(f.getAbsolutePath())
-                    .getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, android.media.ExifInterface.ORIENTATION_NORMAL);
-            if (o == android.media.ExifInterface.ORIENTATION_ROTATE_90) return 90;
-            if (o == android.media.ExifInterface.ORIENTATION_ROTATE_180) return 180;
-            if (o == android.media.ExifInterface.ORIENTATION_ROTATE_270) return 270;
-        } catch (Throwable ignored) {}
-        return 0;
-    }
+    private static int rotation(File f) { return Wallpaper.rotation(f); }
 
     private void row(String name, String value, Runnable action) {
         LinearLayout row = new LinearLayout(this);

@@ -64,9 +64,38 @@ final class Wallpaper {
             d.inSampleSize = sample;
             // full colour: RGB_565 showed bands on skies and faces («сжатые» photos in a review)
             d.inPreferredConfig = Bitmap.Config.ARGB_8888;
-            return BitmapFactory.decodeFile(f.getAbsolutePath(), d);
+            return upright(BitmapFactory.decodeFile(f.getAbsolutePath(), d), f);
         } catch (Throwable t) {
             return null;
         }
+    }
+
+    /** 2.33: a phone's photo keeps the camera's turn in its EXIF, not in its pixels: shown as it
+     *  was stored, it lay on its side (Instagram comments: обои и фото с телефона «боком»). */
+    static Bitmap upright(Bitmap b, File f) {
+        if (b == null) return null;
+        int deg = rotation(f);
+        if (deg == 0) return b;
+        try {
+            android.graphics.Matrix m = new android.graphics.Matrix();
+            m.postRotate(deg);
+            Bitmap r = Bitmap.createBitmap(b, 0, 0, b.getWidth(), b.getHeight(), m, true);
+            if (r != b) b.recycle();
+            return r;
+        } catch (Throwable t) {
+            return b; // no memory for the turned copy: sideways beats nothing
+        }
+    }
+
+    /** The camera's turn written in a JPEG (0, 90, 180, 270). */
+    static int rotation(File f) {
+        try {
+            int o = new android.media.ExifInterface(f.getAbsolutePath())
+                    .getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, android.media.ExifInterface.ORIENTATION_NORMAL);
+            if (o == android.media.ExifInterface.ORIENTATION_ROTATE_90) return 90;
+            if (o == android.media.ExifInterface.ORIENTATION_ROTATE_180) return 180;
+            if (o == android.media.ExifInterface.ORIENTATION_ROTATE_270) return 270;
+        } catch (Throwable ignored) {}
+        return 0;
     }
 }

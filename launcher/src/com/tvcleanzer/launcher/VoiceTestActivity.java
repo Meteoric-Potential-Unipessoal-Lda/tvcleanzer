@@ -193,51 +193,86 @@ public class VoiceTestActivity extends Activity {
     }
 
     // ── 3. speech recognition ──
+    // 2.34: every recognition service on the TV in turn, not only the default one (Xiaomi
+    // MOOQ0 has katniss and «ru.local.tvvoice»; the default answered error 7 and the other was
+    // never asked). Each one gets its own «открой ютуб».
+    private final List<android.content.ComponentName> recs = new ArrayList<>();
+    private final StringBuilder recSum = new StringBuilder();
+    private int recIdx, recToken;
+
     private void stepRec() {
-        List<String> services = new ArrayList<>();
+        recs.clear();
         try {
             for (android.content.pm.ResolveInfo ri : getPackageManager().queryIntentServices(
                     new Intent("android.speech.RecognitionService"), 0)) {
-                services.add(ri.serviceInfo.packageName);
+                recs.add(new android.content.ComponentName(ri.serviceInfo.packageName, ri.serviceInfo.name));
             }
         } catch (Throwable ignored) {}
         boolean available = false;
         try { available = android.speech.SpeechRecognizer.isRecognitionAvailable(this); } catch (Throwable ignored) {}
-        HomeKeyService.log("voice test: recognizer available " + available + ", services " + services);
-        if (!available) {
+        HomeKeyService.log("voice test: recognizer available " + available + ", services " + recs);
+        if (!available && recs.isEmpty()) {
             recLine.setText("3. " + T.t("Распознавание речи") + ": " + T.t("на этом ТВ нет службы распознавания."));
             done();
             return;
         }
         if (!micAllowed()) {
-            recLine.setText("3. " + T.f("Распознавание речи: есть ({0}), но без разрешения на микрофон не проверить.", String.valueOf(services)));
+            recLine.setText("3. " + T.f("Распознавание речи: есть ({0}), но без разрешения на микрофон не проверить.", names()));
             done();
             return;
         }
-        hint.setText(T.t("Скажите в пульт: «открой ютуб»…"));
+        recSum.setLength(0);
+        recIdx = 0;
+        tryRec();
+    }
+
+    private String names() {
+        StringBuilder b = new StringBuilder();
+        for (android.content.ComponentName c : recs) b.append(b.length() > 0 ? ", " : "").append(c.getPackageName());
+        return b.length() == 0 ? "—" : b.toString();
+    }
+
+    /** The next service, or the summary when all were tried. */
+    private void tryRec() {
+        if (rec != null) {
+            try { rec.destroy(); } catch (Throwable ignored) {}
+            rec = null;
+        }
+        final int n = Math.max(1, recs.size());
+        if (recIdx >= n) {
+            recLine.setText("3. " + T.t("Распознавание речи") + ":\n" + recSum);
+            done();
+            return;
+        }
+        final android.content.ComponentName comp = recs.isEmpty() ? null : recs.get(recIdx);
+        final String who = comp == null ? T.t("по умолчанию") : comp.getPackageName();
+        final int token = ++recToken;
+        hint.setText(T.f("Скажите в пульт: «открой ютуб» — служба {0} из {1}", recIdx + 1, n));
+        recLine.setText("3. " + T.t("Распознавание речи") + ": " + who + " — " + T.t("слушаю…"));
+        // a service that never answers must not stop the test
+        ui.postDelayed(() -> { if (token == recToken) recDone(who, T.t("не ответила за 12 с"), "timeout"); }, 12000);
         try {
-            rec = android.speech.SpeechRecognizer.createSpeechRecognizer(this);
+            rec = comp == null ? android.speech.SpeechRecognizer.createSpeechRecognizer(this)
+                    : android.speech.SpeechRecognizer.createSpeechRecognizer(this, comp);
             rec.setRecognitionListener(new android.speech.RecognitionListener() {
-                @Override public void onReadyForSpeech(Bundle p) { recLine.setText("3. " + T.t("Распознавание речи") + ": " + T.t("слушаю…")); }
+                @Override public void onReadyForSpeech(Bundle p) {}
                 @Override public void onBeginningOfSpeech() {}
                 @Override public void onRmsChanged(float v) {}
                 @Override public void onBufferReceived(byte[] b) {}
                 @Override public void onEndOfSpeech() {}
                 @Override public void onError(int err) {
-                    recLine.setText("3. " + T.t("Распознавание речи") + ": " + T.f("служба есть, но вернула ошибку {0}", err));
-                    HomeKeyService.log("voice test: recognizer error " + err + " " + services);
-                    done();
+                    if (token == recToken) recDone(who, T.f("ошибка {0}", err), "error " + err);
                 }
                 @Override public void onResults(Bundle r) {
+                    if (token != recToken) return;
                     ArrayList<String> w = r.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
-                    String heard = w == null || w.isEmpty() ? "" : w.get(0);
-                    recLine.setText("3. " + T.t("Распознавание речи") + ": " + (heard.isEmpty() ? T.t("ничего не услышал") : T.f("работает — «{0}»", heard)));
-                    HomeKeyService.log("voice test: recognizer heard «" + heard + "» " + services);
-                    done();
+                    String heard = w == null || w.isEmpty() || w.get(0) == null ? "" : w.get(0);
+                    recDone(who, heard.isEmpty() ? T.t("ничего не услышал") : T.f("работает — «{0}»", heard), "heard «" + heard + "»");
                 }
                 @Override public void onPartialResults(Bundle r) {
+                    if (token != recToken) return;
                     ArrayList<String> w = r.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
-                    if (w != null && !w.isEmpty()) recLine.setText("3. " + T.t("Распознавание речи") + ": " + w.get(0));
+                    if (w != null && !w.isEmpty()) recLine.setText("3. " + T.t("Распознавание речи") + ": " + who + " — " + w.get(0));
                 }
                 @Override public void onEvent(int t, Bundle p) {}
             });
@@ -247,10 +282,16 @@ public class VoiceTestActivity extends Activity {
                     .putExtra(android.speech.RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
             rec.startListening(i);
         } catch (Throwable t) {
-            recLine.setText("3. " + T.t("Распознавание речи") + ": " + T.f("не запускается ({0})", t.getClass().getSimpleName()));
-            HomeKeyService.log("voice test: recognizer failed " + t);
-            done();
+            recDone(who, T.f("не запускается ({0})", t.getClass().getSimpleName()), "failed " + t);
         }
+    }
+
+    private void recDone(String who, String line, String log) {
+        recToken++; // late answers of this one are not counted
+        HomeKeyService.log("voice test: recognizer " + who + " " + log);
+        recSum.append(recSum.length() > 0 ? "\n" : "").append("   ").append(who).append(": ").append(line);
+        recIdx++;
+        ui.postDelayed(this::tryRec, 800);
     }
 
     private void done() {
