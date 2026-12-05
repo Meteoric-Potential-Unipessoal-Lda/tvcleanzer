@@ -958,7 +958,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             wl.bottomMargin = Ui.dp(this, 14);
             col.addView(watch, wl);
-            col.addView(hs);
+            // 2.32: its own width, in the middle — a vertical LinearLayout's default is «as wide as
+            // the column», which was the row's: the dock started at the row's left edge and ran
+            // off the screen (the owner's Xiaomi, «Часы и док»)
+            LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            dl.gravity = Gravity.CENTER_HORIZONTAL;
+            col.addView(hs, dl);
             root.addView(col, dlp);
         } else {
             root.addView(hs, dlp);
