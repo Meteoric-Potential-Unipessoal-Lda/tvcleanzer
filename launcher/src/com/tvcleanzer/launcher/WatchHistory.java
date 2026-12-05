@@ -124,6 +124,18 @@ final class WatchHistory {
         sp(c).edit().putStringSet(GONE, g).apply();
     }
 
+    /** 2.49: what the row shows, roughly (a card a player; the place by the minute). */
+    static synchronized String shown(Context c) {
+        StringBuilder b = new StringBuilder();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (Item o : list(c)) {
+            if (!seen.add(o.pkg)) continue;
+            b.append(o.pkg).append('|').append(o.title).append('|').append(o.art).append('|')
+                    .append(o.pos / 60_000).append('|').append(o.dur / 60_000).append(';');
+        }
+        return b.toString();
+    }
+
     /** «Убрать из списка». */
     static synchronized void remove(Context c, String pkg, String title) {
         List<Item> all = list(c);

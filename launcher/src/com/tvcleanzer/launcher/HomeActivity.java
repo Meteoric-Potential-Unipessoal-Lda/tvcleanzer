@@ -247,7 +247,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // 2.39: the kids' time is over / bedtime: the lock screen, not the home
         if (KidsTime.state(this) != KidsTime.FREE && !KidsLockActivity.up) KidsLockActivity.show(this, "home");
         // 2.31: something new to continue (watched while we were away): the row follows
-        if (WatchHistory.rev != watchBuiltRev && prefs.watchRow() && !prefs.kids()) dirty = true;
+        // 2.49: only when what the row shows changed — a rebuild puts the focus back and a press
+        // that falls into it lands elsewhere (a tester's video: OK on the YouTube card opened
+        // Google Play, the first favourite, the home having been rebuilt that moment)
+        if (WatchHistory.rev != watchBuiltRev && prefs.watchRow() && !prefs.kids()) {
+            watchBuiltRev = WatchHistory.rev;
+            if (!WatchHistory.shown(this).equals(watchShown)) dirty = true;
+        }
         if (dirty) { dirty = false; build(); } else startAmbient();
         if (liveWall != null) liveWall.play();
         if (prayerCard != null) { main.removeCallbacks(prayerTick); main.post(prayerTick); }
@@ -1792,6 +1798,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             } catch (Throwable ignored) {}
         }
         watchBuiltRev = WatchHistory.rev;
+        watchShown = WatchHistory.shown(this);
         blockDay = null;
         blockDate = null;
         main.removeCallbacks(blockDateTick);
@@ -1803,6 +1810,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         String focusPkg = null;
         View cf = getCurrentFocus();
         if (cf instanceof AppTile) focusPkg = ((AppTile) cf).app.pkg;
+        // 2.49: a card of «Продолжить просмотр» keeps the focus through a rebuild
+        final String watchFocus = cf instanceof WatchCard ? ((WatchCard) cf).item.pkg : null;
+        if (watchFocus != null) main.post(() -> {
+            View card = findWatchCard(root, watchFocus);
+            if (card != null) card.requestFocus();
+        });
 
         final Skin skin = prefs.skin();
         final boolean labelsAlways = prefs.labelsAlways();
@@ -3780,6 +3793,19 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     // ── 2.31 «Продолжить просмотр» ────────────────────────────────────────
 
     private int watchBuiltRev = -1;
+    private String watchShown = "";
+
+    private static View findWatchCard(View v, String pkg) {
+        if (v instanceof WatchCard) return ((WatchCard) v).item.pkg.equals(pkg) ? v : null;
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                View f = findWatchCard(g.getChildAt(i), pkg);
+                if (f != null) return f;
+            }
+        }
+        return null;
+    }
     private long rebindAsked = -60_000;
 
     private AppEntry appOf(String pkg) {
@@ -3954,6 +3980,21 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 return;
             } catch (Throwable t) {
                 HomeKeyService.log("watch: wink link failed " + t);
+            }
+        }
+        // 2.49: YouTube without the video's id, watched lately: YouTube itself brought back — it
+        // drops its session on the way home (TCL), but its screen with the video stays
+        if (it.pkg.contains("youtube") && System.currentTimeMillis() - it.at < 2 * 3600_000L) {
+            AppEntry ya = appOf(it.pkg);
+            Intent yi = ya != null ? ya.launchIntent() : getPackageManager().getLeanbackLaunchIntentForPackage(it.pkg);
+            if (yi != null) {
+                try {
+                    startActivity(yi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    HomeKeyService.log("watch: open " + it.pkg + " back where it was (watched lately)");
+                    return;
+                } catch (Throwable t) {
+                    HomeKeyService.log("watch: youtube back failed " + t);
+                }
             }
         }
         // 2.40: YouTube without the video's id (a TCL BeyondTV gives none): its search for the

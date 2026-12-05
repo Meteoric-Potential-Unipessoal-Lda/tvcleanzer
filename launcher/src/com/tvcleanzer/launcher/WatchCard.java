@@ -107,7 +107,7 @@ final class WatchCard extends LinearLayout {
         }
 
         // how much is watched, in the theme's accent
-        if (it.dur > 0 && it.pos > 0) {
+        if (it.dur > 0) { // 2.49: from the start too (a tester: «шкалы просмотра нет» at 0 min)
             LinearLayout bar = new LinearLayout(c);
             bar.setBackgroundColor(0x40FFFFFF);
             View done = new View(c);
