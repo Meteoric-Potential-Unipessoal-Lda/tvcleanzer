@@ -639,6 +639,9 @@ public class SettingsActivity extends Activity {
         });
         if (prefs.watchRow()) {
             addChoice(skin, T.t("Где ряд"), new String[]{T.t("Над избранным"), T.t("Под избранным")}, prefs.watchPos(), prefs::setWatchPos);
+            final int[] maxes = {0, 3, 4, 5};
+            addChoice(skin, T.t("Сколько карточек"), new String[]{T.t("Авто"), "3", "4", "5"},
+                    Math.max(0, indexOf(maxes, prefs.watchMax())), i -> prefs.setWatchMax(maxes[i]));
             addToggle(skin, T.t("Карточки"), !prefs.watchCompact(), T.t("С названием"), T.t("Только картинка"), v -> prefs.setWatchCompact(!v));
             addRow(skin, T.t("Очистить список просмотра"), "", () -> {
                 WatchHistory.clear(this);

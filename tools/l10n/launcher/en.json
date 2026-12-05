@@ -440,5 +440,9 @@
 "Очистить список просмотра": "Clear the watch list",
 "Список очищен": "List cleared",
 "Что вы недосмотрели в YouTube, Лайте и других приложениях — ОК продолжает. Долгое ОК — убрать.": "What you didn't finish in YouTube, Lift and other apps — OK continues. Long OK — remove.",
-"Вернуть ряд: настройки лаунчера → «Продолжить просмотр»": "To bring the row back: launcher settings → «Continue watching»"
+"Вернуть ряд: настройки лаунчера → «Продолжить просмотр»": "To bring the row back: launcher settings → «Continue watching»",
+"ещё {0} мин": "{0} min left",
+"ещё {0} ч {1} мин": "{0} h {1} min left",
+"Сколько карточек": "How many cards",
+"Авто": "Auto"
 }

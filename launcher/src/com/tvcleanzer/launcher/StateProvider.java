@@ -58,6 +58,7 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"watchRow", p.watchRow() ? 1 : 0});
             c.addRow(new Object[]{"watchPos", p.watchPos()});
             c.addRow(new Object[]{"watchCompact", p.watchCompact() ? 1 : 0});
+            c.addRow(new Object[]{"watchMax", p.watchMax()});
             c.addRow(new Object[]{"tiles", p.tileSize()});
             c.addRow(new Object[]{"wallDim", p.wallDim()});
             c.addRow(new Object[]{"panelDim", p.panelDim()});

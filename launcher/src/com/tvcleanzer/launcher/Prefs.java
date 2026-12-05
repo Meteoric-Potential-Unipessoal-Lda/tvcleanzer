@@ -175,6 +175,9 @@ final class Prefs {
     void setWatchPos(int v)  { sp.edit().putInt("watchPos", clamp(v, 0, 1)).apply(); }
     boolean watchCompact()   { return sp.getBoolean("watchCompact", false); }
     void setWatchCompact(boolean v) { sp.edit().putBoolean("watchCompact", v).apply(); }
+    /** 2.33: how many cards: 0 Авто (by the screen's size), else 3–5. */
+    int watchMax()           { int v = sp.getInt("watchMax", 0); return v == 3 || v == 4 || v == 5 ? v : 0; }
+    void setWatchMax(int v)  { sp.edit().putInt("watchMax", v).apply(); }
     void setWeatherFx(boolean v) { sp.edit().putBoolean("weatherFx", v).apply(); }
     /** 1.42: a power button in the top corner (a chat wish: switch off / restart from home). */
     boolean powerIcon()      { return sp.getBoolean("powerIcon", false); }

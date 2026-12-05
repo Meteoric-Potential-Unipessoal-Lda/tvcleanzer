@@ -103,6 +103,7 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("weatherFx")) p.setWeatherFx(intent.getBooleanExtra("weatherFx", false));
         if (intent.hasExtra("watchRow")) p.setWatchRow(intent.getBooleanExtra("watchRow", true));
         if (intent.hasExtra("watchPos")) p.setWatchPos(intent.getIntExtra("watchPos", 0));
+        if (intent.hasExtra("watchMax")) p.setWatchMax(intent.getIntExtra("watchMax", 0));
         if (intent.hasExtra("watchCompact")) p.setWatchCompact(intent.getBooleanExtra("watchCompact", false));
         if (intent.hasExtra("topBig")) p.setTopBig(intent.getBooleanExtra("topBig", false));
         if (intent.hasExtra("topLevel")) p.setTopLevel(intent.getBooleanExtra("topLevel", false));

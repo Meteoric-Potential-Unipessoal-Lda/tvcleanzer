@@ -108,6 +108,8 @@ class LauncherLook {
   final bool watchRow;
   final int watchPos;
   final bool watchCompact;
+  /// launcher 2.33: how many cards — 0 Авто (by the TV's size), else 3–5.
+  final int watchMax;
 
   /// launcher 1.46: ⚙ and ⋯ in the clock home's dock (off: in the top right corner).
   final bool dockButtons;
@@ -187,6 +189,7 @@ class LauncherLook {
     this.watchRow = true,
     this.watchPos = 0,
     this.watchCompact = false,
+    this.watchMax = 0,
     this.dockButtons = true,
     this.favBottom = false,
     this.prayerOn = false,
@@ -208,7 +211,7 @@ class LauncherLook {
           bool? ambient, bool? clock24, bool? labels, int? inputs, int? favCols, int? style, int? clockPos,
           int? clockSize, int? clockFont, String? weatherCity, double? lat, double? lon, bool? appsBelow, int? icons, bool? heroTitle, bool? memPill, bool? cleanBar, int? skinAuto, int? ambientSec,
           bool? greeting, int? barClock, bool? oneLine, int? iconShape, bool? btPill,
-          int? barStyle, int? favAlign, bool? clockGlass, int? shelf, bool? noLabels, bool? ringOff, bool? ringGlow, bool? ringDot, bool? memLabel, bool? showClock, bool? dateBold, bool? showCity, bool? powerIcon, bool? btBattery, bool? nowPlaying, bool? weatherFx, bool? watchRow, int? watchPos, bool? watchCompact, bool? dockButtons, bool? favBottom,
+          int? barStyle, int? favAlign, bool? clockGlass, int? shelf, bool? noLabels, bool? ringOff, bool? ringGlow, bool? ringDot, bool? memLabel, bool? showClock, bool? dateBold, bool? showCity, bool? powerIcon, bool? btBattery, bool? nowPlaying, bool? weatherFx, bool? watchRow, int? watchPos, bool? watchCompact, int? watchMax, bool? dockButtons, bool? favBottom,
           bool? prayerOn, int? prayerMethod, bool? prayerHanafi, bool? prayerSunrise, int? prayerSound, int? prayerBells, int? prayerFix, String? prayerAdj, int? prayerBg, int? prayerSize, int? prayerShift, bool? topBig, bool? topLevel}) =>
       LauncherLook(
         anim: anim ?? this.anim,
@@ -262,6 +265,7 @@ class LauncherLook {
         watchRow: watchRow ?? this.watchRow,
         watchPos: watchPos ?? this.watchPos,
         watchCompact: watchCompact ?? this.watchCompact,
+        watchMax: watchMax ?? this.watchMax,
         dockButtons: dockButtons ?? this.dockButtons,
         favBottom: favBottom ?? this.favBottom,
         prayerOn: prayerOn ?? this.prayerOn,
@@ -283,7 +287,7 @@ class LauncherLook {
   String get extras => '--ei anim $anim --ez ringAccent $ringAccent --ei tiles $tiles '
       '--ei wallDim $wallDim --ei panelDim $panelDim --ei themeBg $themeBg --ei themeAccent $themeAccent --ei themeSel $themeSel --ez ambient $ambient --ez clock24 $clock24 --ez labels $labels '
       '--ei inputs $inputs --ei favCols $favCols --ei style $style --ei clockPos $clockPos --ei clockSize $clockSize '
-      '--ei clockFont $clockFont --ez appsBelow $appsBelow --ei icons $icons --ez heroTitle $heroTitle --ez memPill $memPill --ez cleanBar $cleanBar --ei skinAuto $skinAuto --ei ambientSec $ambientSec --ez greeting $greeting --ei barClock $barClock --ez oneLine $oneLine --ei iconShape $iconShape --ez btPill $btPill --ei barStyle $barStyle --ei favAlign $favAlign --ez clockGlass $clockGlass --ei shelf $shelf --ez noLabels $noLabels --ez ringOff $ringOff --ez ringGlow $ringGlow --ez ringDot $ringDot --ez memLabel $memLabel --ez showClock $showClock --ez dateBold $dateBold --ez showCity $showCity --ez powerIcon $powerIcon --ez btBattery $btBattery --ez nowPlaying $nowPlaying --ez weatherFx $weatherFx --ez watchRow $watchRow --ei watchPos $watchPos --ez watchCompact $watchCompact --ez dockButtons $dockButtons --ez favBottom $favBottom '
+      '--ei clockFont $clockFont --ez appsBelow $appsBelow --ei icons $icons --ez heroTitle $heroTitle --ez memPill $memPill --ez cleanBar $cleanBar --ei skinAuto $skinAuto --ei ambientSec $ambientSec --ez greeting $greeting --ei barClock $barClock --ez oneLine $oneLine --ei iconShape $iconShape --ez btPill $btPill --ei barStyle $barStyle --ei favAlign $favAlign --ez clockGlass $clockGlass --ei shelf $shelf --ez noLabels $noLabels --ez ringOff $ringOff --ez ringGlow $ringGlow --ez ringDot $ringDot --ez memLabel $memLabel --ez showClock $showClock --ez dateBold $dateBold --ez showCity $showCity --ez powerIcon $powerIcon --ez btBattery $btBattery --ez nowPlaying $nowPlaying --ez weatherFx $weatherFx --ez watchRow $watchRow --ei watchPos $watchPos --ez watchCompact $watchCompact --ei watchMax $watchMax --ez dockButtons $dockButtons --ez favBottom $favBottom '
       '--ez prayerOn $prayerOn --ei prayerMethod $prayerMethod --ez prayerHanafi $prayerHanafi --ez prayerSunrise $prayerSunrise '
       '--ei prayerSound $prayerSound --ei prayerBells $prayerBells --ei prayerFix $prayerFix --es prayerAdj $prayerAdj --ei prayerBg $prayerBg --ei prayerSize $prayerSize --ei prayerShift $prayerShift --ez topBig $topBig --ez topLevel $topLevel --es weatherCity ${_q(weatherCity)}'
       '${weatherCity.isEmpty ? '' : ' --ef lat ${lat.toStringAsFixed(4)} --ef lon ${lon.toStringAsFixed(4)}'}';
@@ -339,6 +343,7 @@ class LauncherLook {
         'watchRow': watchRow,
         'watchPos': watchPos,
         'watchCompact': watchCompact,
+        'watchMax': watchMax,
         'dockButtons': dockButtons,
         'favBottom': favBottom,
         'prayerOn': prayerOn,
@@ -420,6 +425,7 @@ class LauncherLook {
         watchRow: _b(m['watchRow'], true),
         watchPos: _i(m['watchPos'], 0, 0, 1),
         watchCompact: _b(m['watchCompact'], false),
+        watchMax: const [0, 3, 4, 5].contains(_i(m['watchMax'], 0, 0, 5)) ? _i(m['watchMax'], 0, 0, 5) : 0,
         dockButtons: _b(m['dockButtons'], true),
         favBottom: _b(m['favBottom'], false),
         prayerOn: _b(m['prayerOn'], false),

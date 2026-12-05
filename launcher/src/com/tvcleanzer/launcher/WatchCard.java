@@ -15,9 +15,10 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * 2.31: one card of «Продолжить просмотр» — the player's picture (or the app's icon on the theme's
- * tile colour), the app at the top, the time left, a bar of what is watched in the accent, the
- * title and the line under it below. Selected, it lifts and shows the same highlight as the app
+ * 2.31: one card of «Продолжить просмотр» — the player's picture (or the app's round icon on its
+ * own colours), the app's round icon at the top, the time left, a bar of what is watched in the
+ * accent, the title and the line under it below. 2.33: square and larger (the owner: the picture
+ * should be well seen; all icons round, as in the dock). Selected, it lifts and shows the same highlight as the app
  * tiles («Рамка», «Свечение», accent or white ring), so the row follows every look setting.
  */
 final class WatchCard extends LinearLayout {
@@ -28,7 +29,7 @@ final class WatchCard extends LinearLayout {
     private static final DecelerateInterpolator EASE = new DecelerateInterpolator(1.6f);
 
     private final FrameLayout holder, card;
-    private final ImageView art, icon, badgeIcon;
+    private final ImageView art, icon, badgeIcon, wash;
     private final View ringView, gloss;
     private final Glow glow;
     private final int w, h, anim, duration;
@@ -43,7 +44,7 @@ final class WatchCard extends LinearLayout {
         duration = anim == Prefs.ANIM_OFF ? 0 : anim == Prefs.ANIM_SOFT ? 260 : 180;
         int room = Math.round(outW * (focusScale - 1f) / 2f) + Ui.dp(c, 6);
         w = Math.max(1, outW - 2 * room);
-        h = w * 9 / 16;
+        h = w; // 2.33: square
         setPadding(room, room, room, compact ? room : Ui.dp(c, 2));
         setOrientation(VERTICAL);
         setClipChildren(false);
@@ -53,7 +54,7 @@ final class WatchCard extends LinearLayout {
         setLongClickable(true);
         if (android.os.Build.VERSION.SDK_INT >= 26) setDefaultFocusHighlightEnabled(false);
 
-        float radius = Ui.dp(c, 14);
+        float radius = Math.max(Ui.dp(c, 16), w * 0.1f);
         holder = new FrameLayout(c);
         holder.setClipChildren(false);
         holder.setClipToPadding(false);
@@ -64,35 +65,33 @@ final class WatchCard extends LinearLayout {
         card.setClipToOutline(true);
         card.setElevation(Ui.dp(c, 2));
 
-        // no picture from the player: the app's icon in the middle
+        // no picture from the player: the app's own colours, its round icon in the middle
+        wash = new ImageView(c);
+        wash.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        wash.setAlpha(0.85f);
+        card.addView(wash, new FrameLayout.LayoutParams(-1, -1));
         icon = new ImageView(c);
         icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        int is = Math.round(h * 0.4f);
-        card.addView(icon, new FrameLayout.LayoutParams(is, is, Gravity.CENTER));
+        int is = Math.round(h * 0.38f);
+        FrameLayout.LayoutParams il = new FrameLayout.LayoutParams(is, is, Gravity.CENTER);
+        il.bottomMargin = Math.round(h * 0.04f);
+        card.addView(icon, il);
         art = new ImageView(c);
         art.setScaleType(ImageView.ScaleType.CENTER_CROP);
         card.addView(art, new FrameLayout.LayoutParams(-1, -1));
 
-        // the app, top left
-        LinearLayout badge = new LinearLayout(c);
-        badge.setOrientation(HORIZONTAL);
-        badge.setGravity(Gravity.CENTER_VERTICAL);
-        badge.setBackground(Ui.round(0x99000000, Ui.dp(c, 12)));
-        badge.setPadding(Ui.dp(c, 4), Ui.dp(c, 3), Ui.dp(c, 9), Ui.dp(c, 3));
+        // the app, top left: its round icon (the name is in the settings' words, not needed here)
         badgeIcon = new ImageView(c);
         badgeIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        badge.addView(badgeIcon, new LinearLayout.LayoutParams(Ui.dp(c, 16), Ui.dp(c, 16)));
-        TextView bl = Ui.text(c, 11, 0xF2FFFFFF, "sans-serif-medium");
-        bl.setSingleLine(true);
-        bl.setEllipsize(TextUtils.TruncateAt.END);
-        bl.setMaxWidth(Math.round(w * 0.6f));
-        bl.setText(appLabel);
-        LinearLayout.LayoutParams bll = new LinearLayout.LayoutParams(-2, -2);
-        bll.leftMargin = Ui.dp(c, 5);
-        badge.addView(bl, bll);
-        FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START);
-        blp.setMargins(Ui.dp(c, 7), Ui.dp(c, 7), Ui.dp(c, 7), 0);
-        card.addView(badge, blp);
+        badgeIcon.setElevation(Ui.dp(c, 3));
+        badgeIcon.setOutlineProvider(new ViewOutlineProvider() {
+            @Override public void getOutline(View v, android.graphics.Outline o) { o.setOval(0, 0, v.getWidth(), v.getHeight()); }
+        });
+        int bs = Math.max(Ui.dp(c, 24), Math.round(w * 0.15f));
+        FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(bs, bs, Gravity.TOP | Gravity.START);
+        blp.setMargins(Ui.dp(c, 8), Ui.dp(c, 8), 0, 0);
+        card.addView(badgeIcon, blp);
+        badgeIcon.setContentDescription(appLabel);
 
         // time left, bottom right
         String left = left(c, it);
@@ -101,8 +100,10 @@ final class WatchCard extends LinearLayout {
             t.setText(left);
             t.setBackground(Ui.round(0xA6000000, Ui.dp(c, 6)));
             t.setPadding(Ui.dp(c, 6), Ui.dp(c, 1), Ui.dp(c, 6), Ui.dp(c, 2));
-            FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END);
-            tl.setMargins(0, 0, Ui.dp(c, 7), Ui.dp(c, 10));
+            t.setSingleLine(true);
+            t.setMaxWidth(w - Ui.dp(c, 16));
+            FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START);
+            tl.setMargins(Ui.dp(c, 8), 0, 0, Ui.dp(c, 11));
             card.addView(t, tl);
         }
 
@@ -176,7 +177,7 @@ final class WatchCard extends LinearLayout {
     static String left(Context c, WatchHistory.Item it) {
         if (it.dur > 0) {
             long m = Math.max(1, (it.dur - it.pos + 30_000) / 60_000);
-            return m >= 60 ? T.f("осталось {0} ч {1} мин", m / 60, m % 60) : T.f("осталось {0} мин", m);
+            return m >= 60 ? T.f("ещё {0} ч {1} мин", m / 60, m % 60) : T.f("ещё {0} мин", m);
         }
         if (it.pos < 1000) return "";
         long s = it.pos / 1000;
@@ -186,20 +187,26 @@ final class WatchCard extends LinearLayout {
 
     int cardHeight() { return h; }
 
-    void setPictures(Bitmap picture, Drawable appIcon) {
-        if (appIcon != null) badgeIcon.setImageDrawable(appIcon);
+    /** [picture] the player's; [badge] and [big] the app's round icon in two sizes; [colours] its
+     *  wash for a card without a picture. Made off the screen's thread (HomeActivity.watchRow). */
+    void setPictures(Bitmap picture, Bitmap badge, Bitmap big, Bitmap colours, int glowColour) {
+        if (badge != null) badgeIcon.setImageBitmap(badge);
         if (picture != null) {
             art.setImageBitmap(picture);
             icon.setVisibility(GONE);
-        } else if (appIcon != null) {
-            icon.setImageDrawable(appIcon);
+            wash.setVisibility(GONE);
+        } else {
+            if (big != null) icon.setImageBitmap(big);
+            if (colours != null) wash.setImageBitmap(colours);
         }
-        if (glow != null && picture == null && appIcon != null) glow.setColor(Glow.colourOf(appIcon));
+        if (glow != null && glowColour != 0) glow.setColor(glowColour);
         if (anim != Prefs.ANIM_OFF && picture != null) {
             art.setAlpha(0f);
             art.animate().alpha(1f).setDuration(180).start();
         }
     }
+
+    int cardWidth() { return w; }
 
     private void onFocus(boolean has) {
         android.view.ViewParent parent = getParent();

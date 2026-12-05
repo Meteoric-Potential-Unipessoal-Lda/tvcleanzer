@@ -947,7 +947,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         hs.setClipToPadding(false);
         hs.addView(dock);
         // 2.31 «Продолжить просмотр» right above the dock, in the same glass
-        View watch = watchRow(skin, Math.round(screenW * 0.135f), anim, ringColor, true, prefs.sectionTitles(), true);
+        // 2.33: square; smaller under the big clock so the two do not meet
+        boolean bigClock = prefs.showClock() && !prefs.oneLine();
+        View watch = watchRow(skin, Math.round(screenW * (bigClock ? 0.105f : 0.145f)), anim, ringColor, true, prefs.sectionTitles(), true);
         if (watch != null) {
             LinearLayout col = new LinearLayout(this);
             col.setOrientation(LinearLayout.VERTICAL);
@@ -1075,7 +1077,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
         // 2.31 «Продолжить просмотр»: no glass here, like the favourites; its title goes up into
         // the big heading while a card is selected
-        final View watch = watchRow(skin, Math.round(tw * (prefs.watchCompact() ? 0.8f : 0.95f)), anim, ringColor,
+        final View watch = watchRow(skin, Math.round(tw * (prefs.watchCompact() ? 0.65f : 0.75f)), anim, ringColor,
                 false, prefs.sectionTitles(), false);
         if (watch != null && (prefs.watchPos() == 0 || favorites.isEmpty())) {
             LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(
@@ -1934,9 +1936,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
 
         // 2.31 «Продолжить просмотр», as wide a card as a fifth of the row
+        // 2.33: square cards, a sixth of the row each (fewer than six: the glass is as wide as they are)
         final View watch = kids ? null : watchRow(skin,
-                (contentW - 2 * Ui.dp(this, 14) - 4 * Ui.dp(this, 12)) / (prefs.watchCompact() ? 6 : 5),
-                anim, ringColor, true, prefs.sectionTitles(), false);
+                (contentW - 2 * Ui.dp(this, 14) - 5 * Ui.dp(this, 12)) / (prefs.watchCompact() ? 7 : 6),
+                anim, ringColor, true, prefs.sectionTitles(), prefs.favAlign() != Prefs.FAV_FULL);
         if (watch != null && (prefs.watchPos() == 0 || favorites.isEmpty())) {
             LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -3735,6 +3738,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private int watchBuiltRev = -1;
 
+    /** About 55" and up, by the screen's own size (a TV that reports nonsense counts as small). */
+    private boolean bigTv() {
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        if (dm.xdpi < 10 || dm.ydpi < 10) return false;
+        double in = Math.hypot(dm.widthPixels / dm.xdpi, dm.heightPixels / dm.ydpi);
+        return in >= 54 && in < 150;
+    }
+
     private AppEntry appOf(String pkg) {
         for (AppEntry a : apps) if (a.pkg.equals(pkg)) return a;
         return null;
@@ -3751,6 +3762,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (apps.isEmpty() || appOf(it.pkg) != null) items.add(it);
         }
         if (items.isEmpty()) return null;
+        // 2.33: «Сколько карточек» — Авто: 5 on a big TV, 4 otherwise (the owner: «максимум 5, там 4»)
+        int max = prefs.watchMax() > 0 ? prefs.watchMax() : bigTv() ? 5 : 4;
+        if (items.size() > max) items = new ArrayList<>(items.subList(0, max));
         final boolean compact = prefs.watchCompact();
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -3805,7 +3819,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             hl.leftMargin = -cards.get(0).getPaddingLeft();
             box.addView(hs, hl);
         }
-        // pictures and icons off the screen's thread
+        // pictures and round icons off the screen's thread
         final android.content.pm.PackageManager pm = getPackageManager();
         io.execute(() -> {
             for (final WatchCard c : cards) {
@@ -3816,11 +3830,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 android.graphics.drawable.Drawable ic = null;
                 try {
                     AppEntry a = appOf(c.item.pkg);
-                    ic = a != null ? a.loadIcon(pm) : pm.getApplicationIcon(c.item.pkg);
+                    ic = a != null ? IconArt.icon(pm, a) : pm.getApplicationIcon(c.item.pkg);
                 } catch (Throwable ignored) {}
+                int cw = c.cardWidth();
                 final android.graphics.Bitmap fb = b;
-                final android.graphics.drawable.Drawable fi = ic;
-                main.post(() -> c.setPictures(fb, fi));
+                final android.graphics.Bitmap badge = IconArt.circle(ic, Math.max(Ui.dp(this, 24), Math.round(cw * 0.15f)));
+                final android.graphics.Bitmap big = b != null ? null : IconArt.circle(ic, Math.round(cw * 0.38f));
+                final android.graphics.Bitmap colours = b != null ? null : IconArt.wash(ic);
+                final int glowC = ic != null ? Glow.colourOf(ic) : 0;
+                main.post(() -> c.setPictures(fb, badge, big, colours, glowC));
             }
         });
         return box;

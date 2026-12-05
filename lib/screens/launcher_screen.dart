@@ -1055,6 +1055,8 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         if (look.watchRow) ...[
           _pills(tr('Где ряд «Продолжить просмотр»'), [tr('Над избранным'), tr('Под избранным')], look.watchPos,
               (v) => _setLook(look.copyWith(watchPos: v)), need: 231),
+          _pills(tr('Сколько карточек'), [tr('Авто'), '3', '4', '5'], const [0, 3, 4, 5].indexOf(look.watchMax).clamp(0, 3),
+              (v) => _setLook(look.copyWith(watchMax: const [0, 3, 4, 5][v])), need: 233),
           _pills(tr('Карточки'), [tr('С названием'), tr('Только картинка')], look.watchCompact ? 1 : 0,
               (v) => _setLook(look.copyWith(watchCompact: v == 1)), need: 231),
         ],
