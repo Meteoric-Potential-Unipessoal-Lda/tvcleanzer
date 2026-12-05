@@ -1,12 +1,134 @@
 package com.tvcleanzer.launcher;
 
+import android.content.ComponentName;
+import android.media.MediaMetadata;
+import android.media.session.MediaController;
+import android.media.session.MediaSessionManager;
+import android.media.session.PlaybackState;
+import android.os.Handler;
+import android.os.Looper;
 import android.service.notification.NotificationListenerService;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 1.46: only the key to the TV's media sessions for «Сейчас играет» (NowPlaying). Android lets an
  * app see what plays only through an allowed notification listener; the phone allows it over ADB
  * when the owner switches the card on (cmd notification allow_listener) and takes it back when
  * it is switched off. Notifications themselves are never read.
+ *
+ * 2.30: while allowed, it also follows the players for «Продолжить просмотр» (WatchHistory): the
+ * item is kept when it pauses, stops, ends or changes.
  */
 public class NowPlayingListener extends NotificationListenerService {
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private MediaSessionManager msm;
+    private MediaSessionManager.OnActiveSessionsChangedListener changed;
+    private final Map<MediaSession_Token, Watched> watched = new HashMap<>();
+
+    /** A session's token as a map key. */
+    private static final class MediaSession_Token {
+        final android.media.session.MediaSession.Token t;
+        MediaSession_Token(android.media.session.MediaSession.Token t) { this.t = t; }
+        @Override public boolean equals(Object o) { return o instanceof MediaSession_Token && ((MediaSession_Token) o).t.equals(t); }
+        @Override public int hashCode() { return t.hashCode(); }
+    }
+
+    /** One player followed: its last item is recorded on pause / stop / a new item. */
+    private final class Watched extends MediaController.Callback {
+        final MediaController ctl;
+        int lastState = -1;
+        String lastTitle;
+        long lastSaved;
+
+        Watched(MediaController ctl) {
+            this.ctl = ctl;
+            lastTitle = title(ctl.getMetadata());
+            PlaybackState s = ctl.getPlaybackState();
+            lastState = s == null ? -1 : s.getState();
+        }
+
+        @Override public void onPlaybackStateChanged(PlaybackState s) {
+            int st = s == null ? -1 : s.getState();
+            if (st != lastState && (st == PlaybackState.STATE_PAUSED || st == PlaybackState.STATE_STOPPED)) {
+                WatchHistory.record(NowPlayingListener.this, ctl, "paused");
+                lastSaved = System.currentTimeMillis();
+            } else if (st == PlaybackState.STATE_PLAYING && System.currentTimeMillis() - lastSaved > 60_000) {
+                // now and then while it plays: a TV switched off mid-film still keeps the place
+                WatchHistory.record(NowPlayingListener.this, ctl, "playing");
+                lastSaved = System.currentTimeMillis();
+            }
+            lastState = st;
+        }
+
+        @Override public void onMetadataChanged(MediaMetadata m) {
+            String t = title(m);
+            if (t != null && !t.equals(lastTitle)) {
+                lastTitle = t;
+                WatchHistory.record(NowPlayingListener.this, ctl, "new item");
+                lastSaved = System.currentTimeMillis();
+            }
+        }
+
+        @Override public void onSessionDestroyed() {
+            main.post(() -> watched.remove(new MediaSession_Token(ctl.getSessionToken())));
+        }
+    }
+
+    private static String title(MediaMetadata m) {
+        CharSequence t = m == null ? null : m.getText(MediaMetadata.METADATA_KEY_TITLE);
+        return t == null ? null : t.toString();
+    }
+
+    @Override
+    public void onListenerConnected() {
+        super.onListenerConnected();
+        try {
+            msm = (MediaSessionManager) getSystemService(MEDIA_SESSION_SERVICE);
+            ComponentName me = new ComponentName(this, NowPlayingListener.class);
+            changed = list -> main.post(() -> follow(list));
+            msm.addOnActiveSessionsChangedListener(changed, me, main);
+            follow(msm.getActiveSessions(me));
+            HomeKeyService.log("watch: following the players");
+        } catch (Throwable t) {
+            HomeKeyService.log("watch: cannot follow the players " + t);
+        }
+    }
+
+    @Override
+    public void onListenerDisconnected() {
+        stopFollowing();
+        super.onListenerDisconnected();
+    }
+
+    @Override
+    public void onDestroy() {
+        stopFollowing();
+        super.onDestroy();
+    }
+
+    private void stopFollowing() {
+        try { if (msm != null && changed != null) msm.removeOnActiveSessionsChangedListener(changed); } catch (Throwable ignored) {}
+        changed = null;
+        for (Watched w : watched.values()) {
+            try { w.ctl.unregisterCallback(w); } catch (Throwable ignored) {}
+        }
+        watched.clear();
+    }
+
+    private void follow(List<MediaController> list) {
+        if (list == null) return;
+        for (MediaController c : list) {
+            if (getPackageName().equals(c.getPackageName())) continue;
+            MediaSession_Token k = new MediaSession_Token(c.getSessionToken());
+            if (watched.containsKey(k)) continue;
+            Watched w = new Watched(c);
+            try {
+                c.registerCallback(w, main);
+                watched.put(k, w);
+            } catch (Throwable ignored) {}
+        }
+    }
 }
