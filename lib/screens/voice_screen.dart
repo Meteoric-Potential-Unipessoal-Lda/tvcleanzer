@@ -200,7 +200,12 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
         AppLog.error('voice: speech', 'init ${_ready == true ? 'ok' : 'failed'}');
       }
       if (_ready == true && _locale == null) {
-        final all = await _speech.locales();
+        // 1.3.260: on a OnePlus 10 Pro (Android 15) the list of languages never came back — the
+        // button looked dead after «init ok». Not waiting more than 3 s: the phone's default then.
+        final all = await _speech.locales().timeout(const Duration(seconds: 3), onTimeout: () {
+          AppLog.error('voice: speech', 'languages: no answer in 3 s, using default');
+          return <LocaleName>[];
+        });
         final ru = all.where((l) => l.localeId.toLowerCase().startsWith('ru')).toList();
         _locale = ru.isNotEmpty ? ru.first.localeId : '';
         AppLog.error('voice: speech', 'ready, ${all.length} languages, using ${_locale!.isEmpty ? 'default' : _locale}');
