@@ -1247,7 +1247,22 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             final ScrollView sc = scroll;
             if (now != null && sc != null && favShelf != null && sc.getScrollY() > 0
                     && isInside(now, favShelf) && (was == null || !isInside(was, favShelf))) {
-                sc.post(() -> sc.smoothScrollTo(0, 0));
+                // 2.36: up only as far as the favourites stay whole on the screen. With
+                // «Продолжить просмотр» above them they can end below the first screen: the old
+                // scroll to the very top hid the selected favourite (a tester's video, «Плитки»,
+                // apps on the second screen — the selection went off the screen)
+                sc.post(() -> {
+                    View shelf = favShelf;
+                    if (shelf == null || !(sc.getChildAt(0) instanceof ViewGroup)) return;
+                    android.graphics.Rect r = new android.graphics.Rect(0, 0, shelf.getWidth(), shelf.getHeight());
+                    try {
+                        ((ViewGroup) sc.getChildAt(0)).offsetDescendantRectToMyCoords(shelf, r);
+                    } catch (IllegalArgumentException notThere) {
+                        return;
+                    }
+                    int need = Math.max(0, r.bottom + Ui.dp(this, 24) - sc.getHeight());
+                    if (need < sc.getScrollY()) sc.smoothScrollTo(0, need);
+                });
             }
         });
     }
