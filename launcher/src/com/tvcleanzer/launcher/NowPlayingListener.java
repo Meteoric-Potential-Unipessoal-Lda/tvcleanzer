@@ -114,6 +114,20 @@ public class NowPlayingListener extends NotificationListenerService {
         }
     }
 
+    /** 2.48: the player's session that still holds this item (paused in the background), or null. */
+    static MediaController live(android.content.Context c, String pkg, String title, boolean anyTitle) {
+        try {
+            MediaSessionManager m = (MediaSessionManager) c.getSystemService(MEDIA_SESSION_SERVICE);
+            List<MediaController> list = m.getActiveSessions(new ComponentName(c, NowPlayingListener.class));
+            for (MediaController ctl : list) {
+                if (!pkg.equals(ctl.getPackageName())) continue;
+                String t = title(ctl.getMetadata());
+                if (anyTitle || title.equals(t)) return ctl;
+            }
+        } catch (Throwable ignored) {}
+        return null;
+    }
+
     private static String title(MediaMetadata m) {
         CharSequence t = m == null ? null : m.getText(MediaMetadata.METADATA_KEY_TITLE);
         return t == null ? null : t.toString();

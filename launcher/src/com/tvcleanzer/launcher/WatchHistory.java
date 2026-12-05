@@ -214,6 +214,20 @@ final class WatchHistory {
             CharSequence id = m.getText(MediaMetadata.METADATA_KEY_MEDIA_ID);
             it.mid = id == null ? "" : id.toString();
             it.uri = artUri(m);
+            if (TextUtils.isEmpty(it.mid) && !untitledTold.contains("keys:" + it.pkg)) {
+                // 2.48: once per player without an id — what it does give (looking for a way to the
+                // very video: YouTube on a TCL gives no id)
+                untitledTold.add("keys:" + it.pkg);
+                StringBuilder k = new StringBuilder("watch: " + it.pkg + " gives keys " + m.keySet());
+                try {
+                    android.os.Bundle ex = ctl.getExtras();
+                    if (ex != null) k.append(", extras ").append(ex.keySet());
+                    List<android.media.session.MediaSession.QueueItem> q = ctl.getQueue();
+                    if (q != null && !q.isEmpty()) k.append(", queue ").append(q.size()).append(" first ").append(q.get(0).getDescription().getMediaId());
+                    k.append(ctl.getSessionActivity() != null ? ", has an open intent" : ", no open intent");
+                } catch (Throwable ignored) {}
+                HomeKeyService.log(k.toString());
+            }
             // YouTube's picture address carries the video's id (i.ytimg.com/vi/<id>/…)
             java.util.regex.Matcher yt = java.util.regex.Pattern.compile("ytimg\\.com/vi(?:_webp)?/([A-Za-z0-9_-]{11})/").matcher(it.uri);
             if (yt.find() && !it.mid.matches("[A-Za-z0-9_-]{11}")) it.mid = yt.group(1);

@@ -168,7 +168,7 @@ public class SettingsActivity extends Activity {
         }
 
         // 1.98: no small «ЛАУНЧЕР / НАСТРОЙКИ» line above the title (a tester: cleaner without it)
-        TextView title = Ui.text(this, 32, 0xFFFFFFFF, "sans-serif-medium");
+        TextView title = Ui.text(this, 30, 0xFFFFFFFF, "sans-serif-medium"); // 2.48: a size smaller (the owner)
         title.setText(pickLabels != null || multiNames != null ? pickTitle : section == null ? T.t("Настройки") : sectionName(section));
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -209,7 +209,7 @@ public class SettingsActivity extends Activity {
             turn = 0;
         }
 
-        TextView foot = Ui.text(this, 12, 0xB8FFFFFF, "sans-serif");
+        TextView foot = Ui.text(this, 11, 0xB8FFFFFF, "sans-serif");
         foot.setSingleLine(false);
         foot.setText(section == null
                 ? T.t("ОК — открыть раздел · ◀ — показать экран целиком · Назад — закрыть")
@@ -991,7 +991,7 @@ public class SettingsActivity extends Activity {
         box.setAlpha(0.55f);
         android.widget.ImageView qr = qrView(Ui.dp(this, 64));
         if (qr != null) box.addView(qr);
-        TextView t = Ui.text(this, 13, 0xCCFFFFFF, "sans-serif");
+        TextView t = Ui.text(this, 12, 0xCCFFFFFF, "sans-serif");
         t.setSingleLine(false);
         t.setText(T.f("Автор — {0}", AUTHOR) + "\n" + AUTHOR_LINK);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(
@@ -1026,7 +1026,7 @@ public class SettingsActivity extends Activity {
         v.setPadding(p, p, p, p);
         android.widget.ImageView qr = qrView(Ui.dp(this, 180));
         if (qr != null) v.addView(qr);
-        TextView t = Ui.text(this, 16, 0xFFFFFFFF, "sans-serif");
+        TextView t = Ui.text(this, 15, 0xFFFFFFFF, "sans-serif");
         t.setSingleLine(false);
         t.setGravity(Gravity.CENTER_HORIZONTAL);
         t.setText("TVCleanzer Launcher " + version() + "\n" + T.f("Автор — {0}", AUTHOR) + " · " + AUTHOR_LINK
@@ -1167,12 +1167,12 @@ public class SettingsActivity extends Activity {
             pendingDotOn = false;
         }
 
-        TextView n = Ui.text(this, 16, 0xFFFFFFFF, "sans-serif-medium");
+        TextView n = Ui.text(this, 15, 0xFFFFFFFF, "sans-serif-medium"); // 2.48: a size smaller (the owner)
         n.setText(name);
         n.setSingleLine(false);
         n.setMaxLines(2);
         // 1.94: a line of explanation under the name (set in pendingHint just before the row)
-        final TextView hint = pendingHint == null ? null : Ui.text(this, 12, 0xB8FFFFFF, "sans-serif");
+        final TextView hint = pendingHint == null ? null : Ui.text(this, 11, 0xB8FFFFFF, "sans-serif");
         LinearLayout names = new LinearLayout(this);
         names.setOrientation(LinearLayout.VERTICAL);
         names.addView(n);
@@ -1184,7 +1184,7 @@ public class SettingsActivity extends Activity {
             names.addView(hint);
         }
         pendingHint = null;
-        TextView val = Ui.text(this, 14, 0x99FFFFFF, "sans-serif");
+        TextView val = Ui.text(this, 13, 0x99FFFFFF, "sans-serif");
         val.setText(value);
         // a long value no longer squeezes the name into «Заставка…» (seen on an owner's video)
         // 2.02: a long value («На втором экране, избранное внизу») in two lines, not cut (Роман)
@@ -1213,10 +1213,10 @@ public class SettingsActivity extends Activity {
             // 2.02: the words get a size larger instead of being drawn larger — drawn larger they ran
             // past the row and were cut (a tester: «текст не влезает»); now the row makes room
             // 2.12: the sizes slide over 160 ms (Alexander: «эффекта увеличения нету, топорно»)
-            Ui.size(n, has ? 18.5f : 16); // 2.03: plainly larger (Alexander: «не увеличивается»)
-            Ui.size(val, has ? 16 : 14);
+            Ui.size(n, has ? 17.5f : 15); // 2.03: plainly larger (Alexander: «не увеличивается»)
+            Ui.size(val, has ? 15 : 13);
             val.setMaxWidth(has ? valMax * 16 / 14 : valMax);
-            if (hint != null) Ui.size(hint, has ? 13 : 12);
+            if (hint != null) Ui.size(hint, has ? 12 : 11);
         });
         if (action != null) {
             row.setOnClickListener(v -> {
@@ -1503,7 +1503,7 @@ public class SettingsActivity extends Activity {
     }
 
     private void addHeader(Skin skin, String text) {
-        TextView h = Ui.text(this, 15, skin.accent, "sans-serif-medium");
+        TextView h = Ui.text(this, 14, skin.accent, "sans-serif-medium");
         h.setText(text.toUpperCase(java.util.Locale.getDefault()));
         h.setLetterSpacing(0.08f);
         h.setFocusable(false);

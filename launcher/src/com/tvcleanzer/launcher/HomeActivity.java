@@ -3916,6 +3916,34 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 HomeKeyService.log("watch: youtube link failed " + t);
             }
         }
+        // 2.48: the player still holds this very item (YouTube paused in the background — the usual
+        // case: watched, went home, came back): its app comes to the front where it was and goes
+        // on playing, instead of a search (a tester's video: the YouTube card opened the search)
+        final android.media.session.MediaController live = NowPlayingListener.live(this, it.pkg, it.title, it.nt);
+        if (live != null) {
+            AppEntry la = appOf(it.pkg);
+            Intent li = la != null ? la.launchIntent() : getPackageManager().getLeanbackLaunchIntentForPackage(it.pkg);
+            if (li == null) li = getPackageManager().getLaunchIntentForPackage(it.pkg);
+            if (li != null) {
+                try {
+                    HomeKeyService.allowedStockPkg = null;
+                    startActivity(li.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    HomeKeyService.log("watch: open " + it.pkg + ", its session still holds the item");
+                    main.postDelayed(() -> {
+                        try {
+                            android.media.session.PlaybackState ps = live.getPlaybackState();
+                            if (ps == null || ps.getState() != android.media.session.PlaybackState.STATE_PLAYING) {
+                                live.getTransportControls().play();
+                                HomeKeyService.log("watch: " + it.pkg + " asked to play on");
+                            }
+                        } catch (Throwable ignored) {}
+                    }, 1500);
+                    return;
+                } catch (Throwable t) {
+                    HomeKeyService.log("watch: bring the app back failed " + t);
+                }
+            }
+        }
         // 2.43: Wink by the film's number (a tester's «stepup»: wink.ru/media_items/<id> opened
         // the film's own page in the app)
         if (it.pkg.equals("ru.rt.video.app.tv") && it.mid != null && it.mid.matches("\\d{3,}")) {
