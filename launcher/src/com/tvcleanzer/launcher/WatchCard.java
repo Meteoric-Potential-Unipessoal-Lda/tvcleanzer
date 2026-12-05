@@ -39,12 +39,11 @@ final class WatchCard extends LinearLayout {
         super(c);
         this.item = it;
         this.anim = anim;
-        float scale = ringColor == 0 || ringColor == 1 || ringColor == AppTile.RING_DOT ? 1.12f : 1.08f;
-        focusScale = anim == Prefs.ANIM_OFF ? 1f : anim == Prefs.ANIM_SOFT ? 1f + (scale - 1f) * 0.5f : scale;
+        focusScale = scale(ringColor, anim);
         duration = anim == Prefs.ANIM_OFF ? 0 : anim == Prefs.ANIM_SOFT ? 260 : 180;
-        int room = Math.round(outW * (focusScale - 1f) / 2f) + Ui.dp(c, 6);
+        int room = room(c, outW, ringColor, anim);
         w = Math.max(1, outW - 2 * room);
-        h = w; // 2.33: square
+        h = w * 9 / 16; // 2.35: wide again, and larger (the owner: squares good, wide ones better)
         setPadding(room, room, room, compact ? room : Ui.dp(c, 2));
         setOrientation(VERTICAL);
         setClipChildren(false);
@@ -72,7 +71,7 @@ final class WatchCard extends LinearLayout {
         card.addView(wash, new FrameLayout.LayoutParams(-1, -1));
         icon = new ImageView(c);
         icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        int is = Math.round(h * 0.38f);
+        int is = Math.round(h * 0.42f);
         FrameLayout.LayoutParams il = new FrameLayout.LayoutParams(is, is, Gravity.CENTER);
         il.bottomMargin = Math.round(h * 0.04f);
         card.addView(icon, il);
@@ -87,7 +86,7 @@ final class WatchCard extends LinearLayout {
         badgeIcon.setOutlineProvider(new ViewOutlineProvider() {
             @Override public void getOutline(View v, android.graphics.Outline o) { o.setOval(0, 0, v.getWidth(), v.getHeight()); }
         });
-        int bs = Math.max(Ui.dp(c, 24), Math.round(w * 0.15f));
+        int bs = Math.max(Ui.dp(c, 24), Math.round(w * 0.1f));
         FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(bs, bs, Gravity.TOP | Gravity.START);
         blp.setMargins(Ui.dp(c, 8), Ui.dp(c, 8), 0, 0);
         card.addView(badgeIcon, blp);
@@ -171,6 +170,16 @@ final class WatchCard extends LinearLayout {
             }
         }
         setOnFocusChangeListener((v, has) -> onFocus(has));
+    }
+
+    static float scale(int ringColor, int anim) {
+        float s = ringColor == 0 || ringColor == 1 || ringColor == AppTile.RING_DOT ? 1.12f : 1.08f;
+        return anim == Prefs.ANIM_OFF ? 1f : anim == Prefs.ANIM_SOFT ? 1f + (s - 1f) * 0.5f : s;
+    }
+
+    /** The room a card of [outW] keeps round itself for its zoom (HomeActivity counts what fits). */
+    static int room(Context c, int outW, int ringColor, int anim) {
+        return Math.round(outW * (scale(ringColor, anim) - 1f) / 2f) + Ui.dp(c, 6);
     }
 
     /** «осталось 38 мин» with a length; the place («1:37:12») without one. */

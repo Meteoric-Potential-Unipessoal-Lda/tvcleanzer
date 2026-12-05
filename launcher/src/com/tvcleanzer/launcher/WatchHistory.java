@@ -37,8 +37,8 @@ final class WatchHistory {
     private static final String KEY = "watchHistory";
 
     static final class Item {
-        String pkg, title, sub, art, mid;
-        long pos, dur, at;
+        String pkg, title, sub, art, mid, uri;
+        long pos, dur, at, sig;
     }
 
     /** Changes with every save: the home redraws its row on return when it differs. */
@@ -68,6 +68,8 @@ final class WatchHistory {
                 it.sub = o.optString("sub");
                 it.art = o.optString("art");
                 it.mid = o.optString("mid");
+                it.uri = o.optString("uri");
+                it.sig = o.optLong("sig");
                 it.pos = o.optLong("pos");
                 it.dur = o.optLong("dur");
                 it.at = o.optLong("at");
@@ -87,6 +89,8 @@ final class WatchHistory {
                 o.put("sub", it.sub == null ? "" : it.sub);
                 o.put("art", it.art == null ? "" : it.art);
                 o.put("mid", it.mid == null ? "" : it.mid);
+                o.put("uri", it.uri == null ? "" : it.uri);
+                o.put("sig", it.sig);
                 o.put("pos", it.pos);
                 o.put("dur", it.dur);
                 o.put("at", it.at);
@@ -141,6 +145,10 @@ final class WatchHistory {
             it.dur = Math.max(0, m.getLong(MediaMetadata.METADATA_KEY_DURATION));
             CharSequence id = m.getText(MediaMetadata.METADATA_KEY_MEDIA_ID);
             it.mid = id == null ? "" : id.toString();
+            it.uri = artUri(m);
+            // YouTube's picture address carries the video's id (i.ytimg.com/vi/<id>/…)
+            java.util.regex.Matcher yt = java.util.regex.Pattern.compile("ytimg\\.com/vi(?:_webp)?/([A-Za-z0-9_-]{11})/").matcher(it.uri);
+            if (yt.find() && !it.mid.matches("[A-Za-z0-9_-]{11}")) it.mid = yt.group(1);
             it.at = System.currentTimeMillis();
             try {
                 android.app.PendingIntent pi = ctl.getSessionActivity();
@@ -148,15 +156,24 @@ final class WatchHistory {
             } catch (Throwable ignored) {}
 
             List<Item> all = list(c);
-            String oldArt = "";
+            String oldArt = "", oldUri = "";
+            long oldSig = 0;
+            Bitmap pic = artOf(m);
+            long sig = sig(pic);
+            boolean stale = false;
             for (int i = all.size() - 1; i >= 0; i--) {
                 Item o = all.get(i);
                 if (o.pkg.equals(it.pkg) && o.title.equals(it.title)) {
                     // Лайт sends its length a moment after the title: a 0 keeps the known one
                     if (it.dur <= 0) it.dur = o.dur;
                     if (TextUtils.isEmpty(it.mid)) it.mid = o.mid;
-                    if (!TextUtils.isEmpty(o.art)) oldArt = o.art;
+                    if (!TextUtils.isEmpty(o.art)) { oldArt = o.art; oldSig = o.sig; oldUri = o.uri == null ? "" : o.uri; }
                     all.remove(i);
+                } else if (o.pkg.equals(it.pkg) && sig != 0 && o.sig == sig) {
+                    // 2.35: the same picture as another item of this player — the last video's,
+                    // not this one's yet (YouTube changes the title first: the owner's video,
+                    // «Большой барьерный риф» showed «Тибет»'s picture)
+                    stale = true;
                 }
             }
             it.pos = it.dur > 0 ? Math.min(pos, it.dur) : pos;
@@ -167,9 +184,24 @@ final class WatchHistory {
                 HomeKeyService.log("watch: " + why + " " + it.pkg + " «" + clip(it.title) + "» finished, off the list");
                 return;
             }
-            it.art = saveArt(c, m, it.pkg + "|" + it.title);
-            if (TextUtils.isEmpty(it.art)) it.art = oldArt;
+            boolean web = it.uri.startsWith("http");
+            if (web && it.uri.equals(oldUri) && !TextUtils.isEmpty(oldArt)) {
+                it.art = oldArt; // fetched from its address already
+                it.sig = oldSig;
+            } else if (!web && pic != null && !stale) {
+                it.art = saveArt(c, pic, it.pkg + "|" + it.title);
+                it.sig = sig;
+            }
+            if (TextUtils.isEmpty(it.art) && !stale) {
+                it.art = oldArt;
+                it.sig = oldSig;
+            } else if (TextUtils.isEmpty(it.art) && stale && oldSig != sig) {
+                it.art = oldArt; // an earlier, right picture of this item
+                it.sig = oldSig;
+            }
             all.add(0, it);
+            // the player's picture by its address (the surest one): fetched aside, put in later
+            if (web && !(it.uri.equals(oldUri) && !TextUtils.isEmpty(oldArt))) fetchArt(c, it.pkg, it.title, it.uri);
             while (all.size() > MAX) {
                 Item gone = all.remove(all.size() - 1);
                 deleteArt(gone.art);
@@ -178,6 +210,8 @@ final class WatchHistory {
             HomeKeyService.log("watch: " + why + " " + it.pkg + " «" + clip(it.title) + "» "
                     + it.pos / 1000 + "/" + it.dur / 1000 + " s" + (TextUtils.isEmpty(it.art) ? "" : ", picture")
                     + (TextUtils.isEmpty(it.mid) ? "" : ", id " + clip(it.mid))
+                    + (TextUtils.isEmpty(it.uri) ? "" : ", art " + clip(it.uri))
+                    + (stale ? ", last item's picture skipped" : "")
                     + (opener(it) != null ? ", opens" : ""));
         } catch (Throwable e) {
             HomeKeyService.log("watch: " + e);
@@ -186,11 +220,86 @@ final class WatchHistory {
 
     private static String clip(String s) { return s.length() > 40 ? s.substring(0, 40) + "…" : s; }
 
-    /** The item's picture, ≤ 480 px wide, in the app's files («» if the player gives none). */
-    private static String saveArt(Context c, MediaMetadata m, String key) {
+    static Bitmap artOf(MediaMetadata m) {
+        if (m == null) return null;
         Bitmap b = m.getBitmap(MediaMetadata.METADATA_KEY_ART);
         if (b == null) b = m.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
         if (b == null) b = m.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON);
+        return b;
+    }
+
+    static String artUri(MediaMetadata m) {
+        if (m == null) return "";
+        for (String k : new String[]{MediaMetadata.METADATA_KEY_ART_URI, MediaMetadata.METADATA_KEY_ALBUM_ART_URI,
+                MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI}) {
+            CharSequence u = m.getText(k);
+            if (!TextUtils.isEmpty(u)) return u.toString();
+        }
+        return "";
+    }
+
+    /** A picture's fingerprint (8×8 colours): the same picture gives the same number. 0: none. */
+    static long sig(Bitmap b) {
+        if (b == null) return 0;
+        try {
+            Bitmap s = Bitmap.createScaledBitmap(b, 8, 8, true);
+            long h = 1125899906842597L;
+            for (int y = 0; y < 8; y++) for (int x = 0; x < 8; x++) h = 31 * h + (s.getPixel(x, y) & 0xF0F0F0);
+            if (s != b) s.recycle();
+            return h == 0 ? 1 : h;
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    /** The picture from its web address, off the main thread; put into the item when it comes. */
+    private static void fetchArt(final Context c, final String pkg, final String title, final String uri) {
+        final Context app = c.getApplicationContext();
+        new Thread(() -> {
+            Bitmap b = null;
+            java.net.HttpURLConnection h = null;
+            try {
+                h = (java.net.HttpURLConnection) new java.net.URL(uri).openConnection();
+                h.setConnectTimeout(5000);
+                h.setReadTimeout(5000);
+                java.io.InputStream in = h.getInputStream();
+                java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream();
+                byte[] chunk = new byte[16384];
+                for (int r; (r = in.read(chunk)) > 0 && buf.size() < 4_000_000; ) buf.write(chunk, 0, r);
+                in.close();
+                byte[] data = buf.toByteArray();
+                android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+                o.inJustDecodeBounds = true;
+                android.graphics.BitmapFactory.decodeByteArray(data, 0, data.length, o);
+                int s = 1;
+                while (o.outWidth / (s * 2) >= 480) s *= 2;
+                o = new android.graphics.BitmapFactory.Options();
+                o.inSampleSize = s;
+                b = android.graphics.BitmapFactory.decodeByteArray(data, 0, data.length, o);
+            } catch (Throwable t) {
+                HomeKeyService.log("watch: picture by address failed " + t.getClass().getSimpleName());
+            } finally {
+                if (h != null) h.disconnect();
+            }
+            if (b == null) return;
+            synchronized (WatchHistory.class) {
+                List<Item> all = list(app);
+                for (Item it : all) {
+                    if (!it.pkg.equals(pkg) || !it.title.equals(title)) continue;
+                    String path = saveArt(app, b, pkg + "|" + title);
+                    if (TextUtils.isEmpty(path)) return;
+                    it.art = path;
+                    it.sig = sig(b);
+                    save(app, all);
+                    HomeKeyService.log("watch: picture by address for «" + clip(title) + "»");
+                    return;
+                }
+            }
+        }, "watch-art").start();
+    }
+
+    /** The item's picture, ≤ 480 px wide, in the app's files («» if none). */
+    private static String saveArt(Context c, Bitmap b, String key) {
         if (b == null) return "";
         File d = new File(c.getFilesDir(), "watch");
         //noinspection ResultOfMethodCallIgnored

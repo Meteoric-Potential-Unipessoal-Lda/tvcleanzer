@@ -41,11 +41,12 @@ public class NowPlayingListener extends NotificationListenerService {
         final MediaController ctl;
         int lastState = -1;
         String lastTitle;
-        long lastSaved;
+        long lastSaved, lastSig;
 
         Watched(MediaController ctl) {
             this.ctl = ctl;
             lastTitle = title(ctl.getMetadata());
+            lastSig = WatchHistory.sig(WatchHistory.artOf(ctl.getMetadata()));
             PlaybackState s = ctl.getPlaybackState();
             lastState = s == null ? -1 : s.getState();
         }
@@ -65,9 +66,16 @@ public class NowPlayingListener extends NotificationListenerService {
 
         @Override public void onMetadataChanged(MediaMetadata m) {
             String t = title(m);
+            long sig = WatchHistory.sig(WatchHistory.artOf(m));
             if (t != null && !t.equals(lastTitle)) {
                 lastTitle = t;
+                lastSig = sig;
                 WatchHistory.record(NowPlayingListener.this, ctl, "new item");
+                lastSaved = System.currentTimeMillis();
+            } else if (t != null && sig != 0 && sig != lastSig) {
+                // 2.35: the same item, its own picture came a moment after the title
+                lastSig = sig;
+                WatchHistory.record(NowPlayingListener.this, ctl, "new picture");
                 lastSaved = System.currentTimeMillis();
             }
         }
