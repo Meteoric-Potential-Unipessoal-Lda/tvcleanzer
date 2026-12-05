@@ -79,6 +79,11 @@ class Protection {
     // TCL Google TV: «Quick Panel» is what the remote's ⚙ and Source keys open; the shortcut menu
     // and TCL's own TV player sit behind them too (TCL C7L / Smart TV Pro owners lost both keys).
     r'^com\.tcl\.(suspension|common\.shortcutmenu|tv|sourcemenu)$',
+    // TCL BeyondTV (UK firmware, Android 11): programmes stopped switching after the Freeview
+    // set was hidden (5.12.2026). tifbridge brings the tuner's channels into Android's TV input
+    // framework; the distributor, config and MDS client run it. The Freeview players stay offered.
+    r'^uk\.co\.freeview\.(tifbridge|systemdistributor|fvpconfigauth|mdsclient)$',
+    r'tifbridge',
   ].map((p) => RegExp(p, caseSensitive: false)).toList();
 
   static final _launcher = RegExp('launcher', caseSensitive: false);
