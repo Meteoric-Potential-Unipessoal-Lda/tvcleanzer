@@ -866,9 +866,15 @@ public class HomeKeyService extends AccessibilityService {
         }
         String app = keyMap.get(id);
         // 1.41: in kids mode a key mapped to an app opens only the kids' apps
-        if (app != null && !app.startsWith("voice:") && kidsLocked(app)) app = null;
+        if (app != null && !app.startsWith("voice:") && !app.startsWith("recents:") && kidsLocked(app)) app = null;
         if (app != null) {
-            if (app.startsWith("voice:")) {
+            if (app.startsWith("recents:")) {
+                // 2.53: a key mapped to «Запущенные» — jump between running apps (Ragimov, chat)
+                if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
+                    recentsAt = SystemClock.uptimeMillis();
+                    recents();
+                }
+            } else if (app.startsWith("voice:")) {
                 // 2.29: a key mapped to voice — Google's voice window, its words become a TV action
                 if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) VoiceActivity.start(this);
             } else if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0 && app.startsWith("input:")) {

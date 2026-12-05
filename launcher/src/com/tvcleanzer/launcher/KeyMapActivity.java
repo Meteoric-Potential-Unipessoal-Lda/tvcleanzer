@@ -122,6 +122,13 @@ public class KeyMapActivity extends Activity {
             if (s != null) s.updateKeyFilter();
             showMappings();
         });
+        // 2.53: running apps — one key to jump between them (Ragimov, chat)
+        row(T.t("Запущенные"), T.t("Переключение между приложениями"), () -> {
+            prefs.putKey(code, "recents:");
+            HomeKeyService s = HomeKeyService.running;
+            if (s != null) s.updateKeyFilter();
+            showMappings();
+        });
         // 1.73: a TV input too — «ТВ», HDMI 1, HDMI 2… (Ivan Ivanovich: an intercom on HDMI,
         // switched to by one button)
         try {
@@ -159,6 +166,7 @@ public class KeyMapActivity extends Activity {
 
     private String appName(String pkg) {
         if (pkg.startsWith("voice:")) return T.t("Голос");
+        if (pkg.startsWith("recents:")) return T.t("Запущенные");
         if (pkg.startsWith("input:")) {
             String id = pkg.substring(6);
             try {
