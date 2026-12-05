@@ -108,12 +108,31 @@ final class WatchHistory {
         rev++;
     }
 
+    // 2.47: what the owner took off stays off until it is played again. A player whose session
+    // lives on (YouTube paused in the background) told its state again on the way home and the
+    // card came back (a tester: «очищаешь список — карточки не пропадают»).
+    private static final String GONE = "watchGone";
+
+    private static java.util.Set<String> gone(Context c) {
+        return new java.util.HashSet<>(sp(c).getStringSet(GONE, new java.util.HashSet<String>()));
+    }
+
+    private static void forget(Context c, java.util.Collection<Item> items) {
+        java.util.Set<String> g = gone(c);
+        if (g.size() > 40) g.clear();
+        for (Item o : items) g.add(o.pkg + "|" + o.title);
+        sp(c).edit().putStringSet(GONE, g).apply();
+    }
+
     /** «Убрать из списка». */
     static synchronized void remove(Context c, String pkg, String title) {
         List<Item> all = list(c);
+        List<Item> off = new ArrayList<>();
+        for (Item o : all) if (o.pkg.equals(pkg)) off.add(o);
+        forget(c, off);
         for (int i = all.size() - 1; i >= 0; i--) {
             Item o = all.get(i);
-            if (o.pkg.equals(pkg) && o.title.equals(title)) {
+            if (o.pkg.equals(pkg)) { // 2.46: one card a player — all of it goes
                 deleteArt(o.art);
                 all.remove(i);
             }
@@ -123,7 +142,10 @@ final class WatchHistory {
 
     /** «Очистить весь список». */
     static synchronized void clear(Context c) {
-        for (Item o : list(c)) deleteArt(o.art);
+        List<Item> all = list(c);
+        forget(c, all);
+        HomeKeyService.log("watch: list cleared (" + all.size() + ")");
+        for (Item o : all) deleteArt(o.art);
         save(c, new ArrayList<Item>());
     }
 
@@ -175,6 +197,16 @@ final class WatchHistory {
             it.pkg = ctl.getPackageName();
             it.title = t.toString();
             it.nt = untitled;
+            {
+                java.util.Set<String> g = gone(c);
+                String key = it.pkg + "|" + it.title;
+                if (g.contains(key)) {
+                    PlaybackState ps = ctl.getPlaybackState();
+                    if (ps == null || ps.getState() != PlaybackState.STATE_PLAYING) return; // still the one taken off
+                    g.remove(key); // watched again: back on the list
+                    sp(c).edit().putStringSet(GONE, g).apply();
+                }
+            }
             CharSequence a = m.getText(MediaMetadata.METADATA_KEY_ARTIST);
             if (TextUtils.isEmpty(a)) a = m.getText(MediaMetadata.METADATA_KEY_ALBUM);
             it.sub = a == null ? "" : a.toString();
