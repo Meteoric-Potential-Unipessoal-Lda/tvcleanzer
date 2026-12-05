@@ -24,6 +24,23 @@ import java.util.Map;
  */
 public class NowPlayingListener extends NotificationListenerService {
     private final Handler main = new Handler(Looper.getMainLooper());
+    /** 2.50: the recording (JSON, the picture's JPEG, its fingerprint) off the main thread — a
+     *  tester's TCL (2 GB) hung after much switching between videos. One thread, in order. */
+    private static Handler work;
+
+    private static synchronized Handler work() {
+        if (work == null) {
+            android.os.HandlerThread t = new android.os.HandlerThread("watch", android.os.Process.THREAD_PRIORITY_BACKGROUND);
+            t.start();
+            work = new Handler(t.getLooper());
+        }
+        return work;
+    }
+
+    private void record(final MediaController ctl, final String why) {
+        final android.content.Context c = getApplicationContext();
+        work().post(() -> WatchHistory.record(c, ctl, why));
+    }
     private MediaSessionManager msm;
     private MediaSessionManager.OnActiveSessionsChangedListener changed;
     private final Map<MediaSession_Token, Watched> watched = new HashMap<>();
@@ -44,6 +61,7 @@ public class NowPlayingListener extends NotificationListenerService {
         int lastState = -1;
         String lastTitle;
         long lastSaved, lastSig;
+        android.graphics.Bitmap lastPic;
 
         Watched(MediaController ctl) {
             this.ctl = ctl;
@@ -57,11 +75,11 @@ public class NowPlayingListener extends NotificationListenerService {
             int st = s == null ? -1 : s.getState();
             if (st == PlaybackState.STATE_PLAYING) toPlace(ctl, s);
             if (st != lastState && (st == PlaybackState.STATE_PAUSED || st == PlaybackState.STATE_STOPPED)) {
-                WatchHistory.record(NowPlayingListener.this, ctl, "paused");
+                record(ctl, "paused");
                 lastSaved = System.currentTimeMillis();
             } else if (st == PlaybackState.STATE_PLAYING && System.currentTimeMillis() - lastSaved > 60_000) {
                 // now and then while it plays: a TV switched off mid-film still keeps the place
-                WatchHistory.record(NowPlayingListener.this, ctl, "playing");
+                record(ctl, "playing");
                 lastSaved = System.currentTimeMillis();
             }
             lastState = st;
@@ -69,17 +87,20 @@ public class NowPlayingListener extends NotificationListenerService {
 
         @Override public void onMetadataChanged(MediaMetadata m) {
             String t = title(m);
-            long sig = WatchHistory.sig(WatchHistory.artOf(m));
+            // 2.50: the fingerprint only for a picture not seen yet (players send metadata often)
+            android.graphics.Bitmap pic = WatchHistory.artOf(m);
+            long sig = pic == lastPic ? lastSig : WatchHistory.sig(pic);
+            lastPic = pic;
             if (t != null && !t.equals(lastTitle)) {
                 lastTitle = t;
                 lastSig = sig;
                 toPlace(ctl, ctl.getPlaybackState());
-                WatchHistory.record(NowPlayingListener.this, ctl, "new item");
+                record(ctl, "new item");
                 lastSaved = System.currentTimeMillis();
             } else if (t != null && sig != 0 && sig != lastSig) {
                 // 2.35: the same item, its own picture came a moment after the title
                 lastSig = sig;
-                WatchHistory.record(NowPlayingListener.this, ctl, "new picture");
+                record(ctl, "new picture");
                 lastSaved = System.currentTimeMillis();
             }
         }
