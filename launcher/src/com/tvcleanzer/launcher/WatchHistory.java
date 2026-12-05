@@ -39,6 +39,8 @@ final class WatchHistory {
     static final class Item {
         String pkg, title, sub, art, mid, uri;
         long pos, dur, at, sig;
+        /** 2.43: the player gave no title; [title] is the app's name. */
+        boolean nt;
     }
 
     /** Changes with every save: the home redraws its row on return when it differs. */
@@ -73,6 +75,7 @@ final class WatchHistory {
                 it.mid = o.optString("mid");
                 it.uri = o.optString("uri");
                 it.sig = o.optLong("sig");
+                it.nt = o.optBoolean("nt");
                 it.pos = o.optLong("pos");
                 it.dur = o.optLong("dur");
                 it.at = o.optLong("at");
@@ -94,6 +97,7 @@ final class WatchHistory {
                 o.put("mid", it.mid == null ? "" : it.mid);
                 o.put("uri", it.uri == null ? "" : it.uri);
                 o.put("sig", it.sig);
+                o.put("nt", it.nt);
                 o.put("pos", it.pos);
                 o.put("dur", it.dur);
                 o.put("at", it.at);
@@ -130,7 +134,8 @@ final class WatchHistory {
             MediaMetadata m = ctl.getMetadata();
             CharSequence t = m == null ? null : m.getText(MediaMetadata.METADATA_KEY_TITLE);
             if (TextUtils.isEmpty(t) && m != null) t = m.getText(MediaMetadata.METADATA_KEY_DISPLAY_TITLE);
-            if (TextUtils.isEmpty(t)) {
+            boolean untitled = TextUtils.isEmpty(t);
+            if (untitled) {
                 // 2.41: a player that tells its place but no title (Wink, a tester's «stepup»:
                 // paused at 384 s, metadata of 3 keys, no name): one card under the app's name,
                 // with the place, so the app is still one OK away
@@ -156,6 +161,7 @@ final class WatchHistory {
             Item it = new Item();
             it.pkg = ctl.getPackageName();
             it.title = t.toString();
+            it.nt = untitled;
             CharSequence a = m.getText(MediaMetadata.METADATA_KEY_ARTIST);
             if (TextUtils.isEmpty(a)) a = m.getText(MediaMetadata.METADATA_KEY_ALBUM);
             it.sub = a == null ? "" : a.toString();
@@ -245,11 +251,13 @@ final class WatchHistory {
     // shows the same title, NowPlayingListener moves it there (its own «seek to»).
     private static String seekPkg, seekTitle;
     private static long seekPos, seekUntil;
+    private static boolean seekAnyTitle;
 
     static synchronized void wantPlace(Item it) {
         if (it.pos < 15_000 || it.title == null) { seekPkg = null; return; }
         seekPkg = it.pkg;
         seekTitle = it.title;
+        seekAnyTitle = it.nt;
         seekPos = it.pos;
         seekUntil = SystemClock.elapsedRealtime() + 5 * 60_000;
     }
@@ -260,7 +268,8 @@ final class WatchHistory {
         if (!seekPkg.equals(ctl.getPackageName())) return 0;
         MediaMetadata m = ctl.getMetadata();
         CharSequence t = m == null ? null : m.getText(MediaMetadata.METADATA_KEY_TITLE);
-        if (t == null || !seekTitle.equals(t.toString())) return 0;
+        // a player without titles (Wink): its next item is the one the card opened
+        if (seekAnyTitle ? !TextUtils.isEmpty(t) : t == null || !seekTitle.equals(t.toString())) return 0;
         long p = seekPos;
         seekPkg = null;
         return p;

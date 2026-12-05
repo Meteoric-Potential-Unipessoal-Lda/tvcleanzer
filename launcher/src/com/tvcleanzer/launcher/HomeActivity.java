@@ -3911,6 +3911,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 HomeKeyService.log("watch: youtube link failed " + t);
             }
         }
+        // 2.43: Wink by the film's number (a tester's «stepup»: wink.ru/media_items/<id> opened
+        // the film's own page in the app)
+        if (it.pkg.equals("ru.rt.video.app.tv") && it.mid != null && it.mid.matches("\\d{3,}")) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://wink.ru/media_items/" + it.mid))
+                        .setPackage(it.pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                HomeKeyService.log("watch: open " + it.pkg + " by the film's number");
+                return;
+            } catch (Throwable t) {
+                HomeKeyService.log("watch: wink link failed " + t);
+            }
+        }
         // 2.40: YouTube without the video's id (a TCL BeyondTV gives none): its search for the
         // title — the video is the first result — rather than whatever YouTube had last
         if (it.pkg.contains("youtube")) {
