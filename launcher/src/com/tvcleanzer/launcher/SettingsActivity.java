@@ -628,6 +628,23 @@ public class SettingsActivity extends Activity {
             }
         });
         addToggle(skin, T.t("Погода на обоях"), prefs.weatherFx(), T.t("Включена"), T.t("Выключена"), prefs::setWeatherFx);
+        // 2.31: what was left unfinished in YouTube, Лайт and the other players
+        pendingHint = T.t("Что вы недосмотрели в YouTube, Лайте и других приложениях — ОК продолжает. Долгое ОК — убрать.");
+        addToggle(skin, T.t("Продолжить просмотр"), prefs.watchRow(), T.t("Показывать"), T.t("Скрыто"), v -> {
+            prefs.setWatchRow(v);
+            if (v && !NowPlaying.allowed(this)) {
+                Toast.makeText(this, T.t("Включите «Сейчас играет» в TVCleanzer на телефоне (Лаунчер → Дополнительно): телефон даст лаунчеру доступ к плееру."),
+                        Toast.LENGTH_LONG).show();
+            }
+        });
+        if (prefs.watchRow()) {
+            addChoice(skin, T.t("Где ряд"), new String[]{T.t("Над избранным"), T.t("Под избранным")}, prefs.watchPos(), prefs::setWatchPos);
+            addToggle(skin, T.t("Карточки"), !prefs.watchCompact(), T.t("С названием"), T.t("Только картинка"), v -> prefs.setWatchCompact(!v));
+            addRow(skin, T.t("Очистить список просмотра"), "", () -> {
+                WatchHistory.clear(this);
+                Toast.makeText(this, T.t("Список очищен"), Toast.LENGTH_SHORT).show();
+            });
+        }
     }
 
     private void rowsRemote(Skin skin) {

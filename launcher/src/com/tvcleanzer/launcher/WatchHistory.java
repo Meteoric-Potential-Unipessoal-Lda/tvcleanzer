@@ -23,8 +23,12 @@ import java.util.List;
  * watch_next_program is empty for apps and the shell, Xiaomi MZTU0), but the players' media
  * sessions say what plays: app, title, picture, position, length (YouTube on the same TV:
  * «… Summer Vibes #154», paused at 54 s). Seen through the «Сейчас играет» access
- * (NowPlayingListener), recorded on pause / stop / a new item. No row on the home screen yet —
- * the look is to be agreed first; the report lists what was recorded.
+ * (NowPlayingListener), recorded on pause / stop / a new item.
+ *
+ * 2.31: the row on the home screen (HomeActivity.watchRow). Checked on the owner's Xiaomi MZTU0:
+ * YouTube gives title, place, length and picture; Лайт title and place, its length a moment
+ * later, no picture. A length that comes as 0 keeps the one recorded before; an item watched
+ * to the end (95 %) leaves the list.
  */
 final class WatchHistory {
     private WatchHistory() {}
@@ -33,15 +37,26 @@ final class WatchHistory {
     private static final String KEY = "watchHistory";
 
     static final class Item {
-        String pkg, title, sub, art;
+        String pkg, title, sub, art, mid;
         long pos, dur, at;
+    }
+
+    /** Changes with every save: the home redraws its row on return when it differs. */
+    static volatile int rev;
+
+    /** The player's own «open what plays» (its session activity), while this process lives: the
+     *  surest way back to the very item. Kept by pkg|title. */
+    private static final java.util.Map<String, android.app.PendingIntent> OPEN = new java.util.HashMap<>();
+
+    static synchronized android.app.PendingIntent opener(Item it) {
+        return OPEN.get(it.pkg + "|" + it.title);
     }
 
     private static SharedPreferences sp(Context c) {
         return c.getSharedPreferences("watch", Context.MODE_PRIVATE);
     }
 
-    static List<Item> list(Context c) {
+    static synchronized List<Item> list(Context c) {
         List<Item> out = new ArrayList<>();
         try {
             JSONArray a = new JSONArray(sp(c).getString(KEY, "[]"));
@@ -52,6 +67,7 @@ final class WatchHistory {
                 it.title = o.optString("title");
                 it.sub = o.optString("sub");
                 it.art = o.optString("art");
+                it.mid = o.optString("mid");
                 it.pos = o.optLong("pos");
                 it.dur = o.optLong("dur");
                 it.at = o.optLong("at");
@@ -70,6 +86,7 @@ final class WatchHistory {
                 o.put("title", it.title);
                 o.put("sub", it.sub == null ? "" : it.sub);
                 o.put("art", it.art == null ? "" : it.art);
+                o.put("mid", it.mid == null ? "" : it.mid);
                 o.put("pos", it.pos);
                 o.put("dur", it.dur);
                 o.put("at", it.at);
@@ -77,10 +94,30 @@ final class WatchHistory {
             }
         } catch (Throwable ignored) {}
         sp(c).edit().putString(KEY, a.toString()).apply();
+        rev++;
+    }
+
+    /** «Убрать из списка». */
+    static synchronized void remove(Context c, String pkg, String title) {
+        List<Item> all = list(c);
+        for (int i = all.size() - 1; i >= 0; i--) {
+            Item o = all.get(i);
+            if (o.pkg.equals(pkg) && o.title.equals(title)) {
+                deleteArt(o.art);
+                all.remove(i);
+            }
+        }
+        save(c, all);
+    }
+
+    /** «Очистить весь список». */
+    static synchronized void clear(Context c) {
+        for (Item o : list(c)) deleteArt(o.art);
+        save(c, new ArrayList<Item>());
     }
 
     /** One player's present item: kept at the top of the list (the same title only once). */
-    static void record(Context c, MediaController ctl, String why) {
+    static synchronized void record(Context c, MediaController ctl, String why) {
         try {
             if (ctl == null || c.getPackageName().equals(ctl.getPackageName())) return;
             MediaMetadata m = ctl.getMetadata();
@@ -102,18 +139,36 @@ final class WatchHistory {
             if (TextUtils.isEmpty(a)) a = m.getText(MediaMetadata.METADATA_KEY_ALBUM);
             it.sub = a == null ? "" : a.toString();
             it.dur = Math.max(0, m.getLong(MediaMetadata.METADATA_KEY_DURATION));
-            it.pos = it.dur > 0 ? Math.min(pos, it.dur) : pos;
+            CharSequence id = m.getText(MediaMetadata.METADATA_KEY_MEDIA_ID);
+            it.mid = id == null ? "" : id.toString();
             it.at = System.currentTimeMillis();
-            it.art = saveArt(c, m, it.pkg + "|" + it.title);
+            try {
+                android.app.PendingIntent pi = ctl.getSessionActivity();
+                if (pi != null) OPEN.put(it.pkg + "|" + it.title, pi);
+            } catch (Throwable ignored) {}
 
             List<Item> all = list(c);
+            String oldArt = "";
             for (int i = all.size() - 1; i >= 0; i--) {
                 Item o = all.get(i);
                 if (o.pkg.equals(it.pkg) && o.title.equals(it.title)) {
-                    if (TextUtils.isEmpty(it.art)) it.art = o.art;
+                    // Лайт sends its length a moment after the title: a 0 keeps the known one
+                    if (it.dur <= 0) it.dur = o.dur;
+                    if (TextUtils.isEmpty(it.mid)) it.mid = o.mid;
+                    if (!TextUtils.isEmpty(o.art)) oldArt = o.art;
                     all.remove(i);
                 }
             }
+            it.pos = it.dur > 0 ? Math.min(pos, it.dur) : pos;
+            if (it.dur > 60_000 && it.pos >= it.dur * 0.95) {
+                // watched to the end: nothing to continue
+                deleteArt(oldArt);
+                save(c, all);
+                HomeKeyService.log("watch: " + why + " " + it.pkg + " «" + clip(it.title) + "» finished, off the list");
+                return;
+            }
+            it.art = saveArt(c, m, it.pkg + "|" + it.title);
+            if (TextUtils.isEmpty(it.art)) it.art = oldArt;
             all.add(0, it);
             while (all.size() > MAX) {
                 Item gone = all.remove(all.size() - 1);
@@ -121,7 +176,9 @@ final class WatchHistory {
             }
             save(c, all);
             HomeKeyService.log("watch: " + why + " " + it.pkg + " «" + clip(it.title) + "» "
-                    + it.pos / 1000 + "/" + it.dur / 1000 + " s" + (TextUtils.isEmpty(it.art) ? "" : ", picture"));
+                    + it.pos / 1000 + "/" + it.dur / 1000 + " s" + (TextUtils.isEmpty(it.art) ? "" : ", picture")
+                    + (TextUtils.isEmpty(it.mid) ? "" : ", id " + clip(it.mid))
+                    + (opener(it) != null ? ", opens" : ""));
         } catch (Throwable e) {
             HomeKeyService.log("watch: " + e);
         }

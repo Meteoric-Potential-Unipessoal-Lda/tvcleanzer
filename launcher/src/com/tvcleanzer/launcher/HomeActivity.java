@@ -230,6 +230,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         KeeperJob.schedule(this); // 1.50: a force stop (an update) cancels it
         if (blockDay != null) { main.removeCallbacks(blockDateTick); main.post(blockDateTick); }
         if (prefs.nextSkinIfDue()) dirty = true; // «Автосмена темы»
+        // 2.31: something new to continue (watched while we were away): the row follows
+        if (WatchHistory.rev != watchBuiltRev && prefs.watchRow() && !prefs.kids()) dirty = true;
         if (dirty) { dirty = false; build(); } else startAmbient();
         if (liveWall != null) liveWall.play();
         if (prayerCard != null) { main.removeCallbacks(prayerTick); main.post(prayerTick); }
@@ -944,7 +946,23 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         hs.setClipChildren(false);
         hs.setClipToPadding(false);
         hs.addView(dock);
-        root.addView(hs, dlp);
+        // 2.31 «Продолжить просмотр» right above the dock, in the same glass
+        View watch = watchRow(skin, Math.round(screenW * 0.135f), anim, ringColor, true, prefs.sectionTitles(), true);
+        if (watch != null) {
+            LinearLayout col = new LinearLayout(this);
+            col.setOrientation(LinearLayout.VERTICAL);
+            col.setGravity(Gravity.CENTER_HORIZONTAL);
+            col.setClipChildren(false);
+            col.setClipToPadding(false);
+            LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            wl.bottomMargin = Ui.dp(this, 14);
+            col.addView(watch, wl);
+            col.addView(hs);
+            root.addView(col, dlp);
+        } else {
+            root.addView(hs, dlp);
+        }
         // Wi-Fi / VPN, Bluetooth and the TV's settings up in the corner, like a tablet (the dock
         // has the gear already)
         // the corner whatever «Верхняя панель» says (that choice is hidden in «Часы», 0.98)
@@ -1049,6 +1067,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final int zoomPad = Math.round(th * 0.09f) + Ui.dp(this, 8) + (prefs.ringGlow() ? Math.round(th * 0.2f) : 0);
         List<AppTile> tiles = new ArrayList<>();
 
+        // 2.31 «Продолжить просмотр»: no glass here, like the favourites; its title goes up into
+        // the big heading while a card is selected
+        final View watch = watchRow(skin, Math.round(tw * (prefs.watchCompact() ? 0.8f : 0.95f)), anim, ringColor,
+                false, prefs.sectionTitles(), false);
+        if (watch != null && (prefs.watchPos() == 0 || favorites.isEmpty())) {
+            LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            wl.topMargin = Ui.dp(this, 14);
+            page.addView(watch, wl);
+        }
+
         // One row of large tiles: the favourites
         favGridCols = 0;
         if (!favorites.isEmpty()) {
@@ -1077,6 +1106,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             slp.leftMargin = -zoomPad;
             slp.rightMargin = -zoomPad;
             page.addView(hs, slp);
+        }
+        if (watch != null && watch.getParent() == null) {
+            LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            wl.topMargin = Ui.dp(this, 10);
+            page.addView(watch, wl);
         }
 
         // All other apps, same tiles, a grid below
@@ -1403,6 +1438,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     code == KeyEvent.KEYCODE_DPAD_LEFT ? View.FOCUS_LEFT : View.FOCUS_RIGHT);
             if (nx == null) return true;
         }
+        // 2.31: the same at the ends of «Продолжить просмотр»
+        if ((code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT)
+                && e.getAction() == KeyEvent.ACTION_DOWN && before instanceof WatchCard
+                && before.getParent() instanceof View && before.getParent().getParent() instanceof ViewGroup) {
+            View nx = android.view.FocusFinder.getInstance().findNextFocus((ViewGroup) before.getParent().getParent(), before,
+                    code == KeyEvent.KEYCODE_DPAD_LEFT ? View.FOCUS_LEFT : View.FOCUS_RIGHT);
+            if (nx == null) return true;
+        }
         // 0.96: ▼ from the one-row favourites goes straight to the app below (an owner: with «apps on
         // the second screen» it took two presses — the first only scrolled the page)
         if (code == KeyEvent.KEYCODE_DPAD_DOWN && e.getAction() == KeyEvent.ACTION_DOWN && favGridCols == 0
@@ -1419,14 +1462,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             java.util.ArrayList<View> all = root.getFocusables(View.FOCUS_DOWN);
             int rowTop = Integer.MAX_VALUE;
             for (View c : all) {
-                if (!(c instanceof AppTile) || inside(c, favShelf) || !c.isShown()) continue;
+                if (!(c instanceof AppTile || c instanceof WatchCard) || inside(c, favShelf) || !c.isShown()) continue;
                 c.getLocationOnScreen(p);
                 if (p[1] >= shelfBottom - 2) rowTop = Math.min(rowTop, p[1]);
             }
             View best = null;
             int bd = Integer.MAX_VALUE;
             for (View c : all) {
-                if (!(c instanceof AppTile) || inside(c, favShelf) || !c.isShown()) continue;
+                if (!(c instanceof AppTile || c instanceof WatchCard) || inside(c, favShelf) || !c.isShown()) continue;
                 c.getLocationOnScreen(p);
                 if (Math.abs(p[1] - rowTop) > Ui.dp(this, 12)) continue;
                 int d = Math.abs(p[0] + c.getWidth() / 2 - fx);
@@ -1701,6 +1744,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 HomeKeyService.log("home built #" + buildsTold + ": " + who);
             } catch (Throwable ignored) {}
         }
+        watchBuiltRev = WatchHistory.rev;
         blockDay = null;
         blockDate = null;
         main.removeCallbacks(blockDateTick);
@@ -1883,6 +1927,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             page.addView(npSlot, sl);
         }
 
+        // 2.31 «Продолжить просмотр», as wide a card as a fifth of the row
+        final View watch = kids ? null : watchRow(skin,
+                (contentW - 2 * Ui.dp(this, 14) - 4 * Ui.dp(this, 12)) / (prefs.watchCompact() ? 6 : 5),
+                anim, ringColor, true, prefs.sectionTitles(), false);
+        if (watch != null && (prefs.watchPos() == 0 || favorites.isEmpty())) {
+            LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            wl.topMargin = Ui.dp(this, 26);
+            page.addView(watch, wl);
+        }
+
         List<AppTile> tiles = new ArrayList<>();
         if (!favorites.isEmpty()) {
             favTitle = sectionTitle(T.t("Избранное"), Ui.dp(this, 30));
@@ -2013,6 +2068,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             shelf.addView(hs);
             page.addView(shelf, shp);
             }
+        }
+        if (watch != null && watch.getParent() == null) {
+            LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            wl.topMargin = Ui.dp(this, 22);
+            page.addView(watch, wl);
         }
 
         List<AppEntry> rest = new ArrayList<>();
@@ -3662,6 +3723,171 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         } catch (ActivityNotFoundException | SecurityException e) {
             Toast.makeText(this, T.f("Не удалось открыть {0}", a.label), Toast.LENGTH_SHORT).show();
         }
+    }
+
+    // ── 2.31 «Продолжить просмотр» ────────────────────────────────────────
+
+    private int watchBuiltRev = -1;
+
+    private AppEntry appOf(String pkg) {
+        for (AppEntry a : apps) if (a.pkg.equals(pkg)) return a;
+        return null;
+    }
+
+    /** The row of what was left unfinished (WatchHistory), in this home's look: the theme's tile
+     *  colour and accent, the same glass, highlight and animations as the app tiles. Null when
+     *  off, for kids, or when there is nothing to continue. [cardW] is a card with its zoom room. */
+    private View watchRow(Skin skin, int cardW, int anim, int ringColor, boolean inGlass, boolean titled, boolean center) {
+        if (prefs.kids() || !prefs.watchRow()) return null;
+        List<WatchHistory.Item> items = new ArrayList<>();
+        for (WatchHistory.Item it : WatchHistory.list(this)) {
+            // an app since removed: not shown (the list of apps may still be loading)
+            if (apps.isEmpty() || appOf(it.pkg) != null) items.add(it);
+        }
+        if (items.isEmpty()) return null;
+        final boolean compact = prefs.watchCompact();
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setClipChildren(false);
+        box.setClipToPadding(false);
+        if (center) box.setGravity(Gravity.CENTER_HORIZONTAL);
+        if (titled) {
+            TextView t = sectionTitle(T.t("Продолжить просмотр"), 0);
+            if (center) ((LinearLayout.LayoutParams) t.getLayoutParams()).gravity = Gravity.CENTER_HORIZONTAL;
+            box.addView(t);
+        }
+        HorizontalScrollView hs = new HorizontalScrollView(this);
+        hs.setHorizontalScrollBarEnabled(false);
+        hs.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        hs.setClipChildren(false);
+        hs.setClipToPadding(false);
+        LinearLayout row = row();
+        final List<WatchCard> cards = new ArrayList<>();
+        for (int i = 0; i < items.size(); i++) {
+            final WatchHistory.Item it = items.get(i);
+            AppEntry a = appOf(it.pkg);
+            final WatchCard c = new WatchCard(this, it, a != null ? a.label : it.pkg, cardW, skin, ringColor, anim, compact);
+            c.setOnClickListener(v -> openWatch(it));
+            c.setOnLongClickListener(v -> {
+                whenOkReleased(() -> { if (!isFinishing()) watchMenu(it); });
+                return true;
+            });
+            if (heroTitle != null) c.focusHook = () -> { if (heroTitle != null) heroTitle.setText(it.title); };
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            if (i > 0) lp.leftMargin = Ui.dp(this, 12) - 2 * c.getPaddingLeft();
+            row.addView(c, lp);
+            cards.add(c);
+        }
+        hs.addView(row);
+        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(
+                center ? ViewGroup.LayoutParams.WRAP_CONTENT : ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        if (inGlass) {
+            FrameLayout shelf = new FrameLayout(this);
+            shelf.setClipChildren(false);
+            shelf.setClipToPadding(false);
+            int side = Math.max(0, Ui.dp(this, 14) - cards.get(0).getPaddingLeft());
+            int vert = Math.max(0, Ui.dp(this, 12) - cards.get(0).getPaddingTop());
+            shelf.setPadding(side, vert, side, vert + (compact ? 0 : Ui.dp(this, 6)));
+            shelf.setBackground(glass(shelf, glassR()));
+            shelf.addView(hs);
+            hl.topMargin = titled ? Ui.dp(this, 12) : 0;
+            box.addView(shelf, hl);
+        } else {
+            hl.topMargin = titled ? Ui.dp(this, 4) : 0;
+            hl.leftMargin = -cards.get(0).getPaddingLeft();
+            box.addView(hs, hl);
+        }
+        // pictures and icons off the screen's thread
+        final android.content.pm.PackageManager pm = getPackageManager();
+        io.execute(() -> {
+            for (final WatchCard c : cards) {
+                android.graphics.Bitmap b = null;
+                try {
+                    if (!android.text.TextUtils.isEmpty(c.item.art)) b = android.graphics.BitmapFactory.decodeFile(c.item.art);
+                } catch (Throwable ignored) {}
+                android.graphics.drawable.Drawable ic = null;
+                try {
+                    AppEntry a = appOf(c.item.pkg);
+                    ic = a != null ? a.loadIcon(pm) : pm.getApplicationIcon(c.item.pkg);
+                } catch (Throwable ignored) {}
+                final android.graphics.Bitmap fb = b;
+                final android.graphics.drawable.Drawable fi = ic;
+                main.post(() -> c.setPictures(fb, fi));
+            }
+        });
+        return box;
+    }
+
+    /** OK on a card: the player's own way back to that item if it gave one; YouTube by the
+     *  video's id; else the app (Лайт, for one, opens on the film where it stopped). */
+    private void openWatch(WatchHistory.Item it) {
+        android.app.PendingIntent pi = WatchHistory.opener(it);
+        if (pi != null) {
+            try {
+                pi.send();
+                HomeKeyService.log("watch: open " + it.pkg + " by the player's own intent");
+                return;
+            } catch (Throwable t) {
+                HomeKeyService.log("watch: the player's intent failed " + t);
+            }
+        }
+        if (it.pkg.contains("youtube") && it.mid != null && it.mid.matches("[A-Za-z0-9_-]{11}")) {
+            try {
+                Uri u = Uri.parse("https://www.youtube.com/watch?v=" + it.mid + "&t=" + it.pos / 1000 + "s");
+                startActivity(new Intent(Intent.ACTION_VIEW, u).setPackage(it.pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                HomeKeyService.log("watch: open " + it.pkg + " by the video's id");
+                return;
+            } catch (Throwable t) {
+                HomeKeyService.log("watch: youtube link failed " + t);
+            }
+        }
+        AppEntry a = appOf(it.pkg);
+        if (a != null) {
+            HomeKeyService.log("watch: open " + it.pkg + " (the app)");
+            launch(a);
+            return;
+        }
+        Intent i = getPackageManager().getLeanbackLaunchIntentForPackage(it.pkg);
+        if (i == null) i = getPackageManager().getLaunchIntentForPackage(it.pkg);
+        try {
+            if (i == null) throw new ActivityNotFoundException();
+            startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Throwable t) {
+            Toast.makeText(this, T.f("Не удалось открыть {0}", it.pkg), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /** Long OK on a card. */
+    private void watchMenu(final WatchHistory.Item it) {
+        String[] items = {T.t("Продолжить"), T.t("Открыть приложение"), T.t("Убрать из списка"),
+                T.t("Очистить весь список"), T.t("Скрыть ряд")};
+        android.app.AlertDialog d = Ui.menu(this, it.title, items, which -> {
+            switch (which) {
+                case 0: openWatch(it); break;
+                case 1: {
+                    AppEntry a = appOf(it.pkg);
+                    if (a != null) launch(a);
+                    break;
+                }
+                case 2: WatchHistory.remove(this, it.pkg, it.title); build(); break;
+                case 3: WatchHistory.clear(this); build(); break;
+                case 4:
+                    prefs.setWatchRow(false); // the settings listener redraws the home
+                    Toast.makeText(this, T.t("Вернуть ряд: настройки лаунчера → «Продолжить просмотр»"), Toast.LENGTH_LONG).show();
+                    break;
+            }
+        });
+        // the OK that opened it may still be down: its repeats and release are not a pick (#15)
+        d.setOnKeyListener((dd, code, ev) -> {
+            if (okSwallow && okKey(code)) {
+                if (ev.getAction() == KeyEvent.ACTION_UP) okSwallow = false;
+                return true;
+            }
+            okSwallow = false;
+            return false;
+        });
     }
 
     // ── Long-press / Menu: edit favourites, hide, app info ─────────────────

@@ -738,7 +738,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 230;
+  static const bundledLauncherVersion = 231;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -803,6 +803,7 @@ class AdbPackageManager {
       if (!res.contains('Success')) throw AdbException(_installError(res, launcher: true));
 
       if (!keep) await adb.shell(_applyCommand(skin, look));
+      await _allowWatch(adb, look);
       final bind = await _bind(adb, sdk, onStep: onStep);
       if (saved != null) {
         try {
@@ -862,6 +863,7 @@ class AdbPackageManager {
         AppLog.error('launcher auto-update', 'v$v: ${res.trim()}');
         return null;
       }
+      await _allowWatch(adb, null);
       final b = await _bind(adb, sdk, gentle: true);
       AppLog.error('launcher auto-update', 'v$v → v$bundledLauncherVersion, home: ${b.name}');
       return bundledLauncherVersion;
@@ -2324,6 +2326,18 @@ class AdbPackageManager {
     }
   }
 
+  /// 1.3.261: «Продолжить просмотр» (on by default) sees the players through the launcher's
+  /// notification listener — given on install and update, not only when «Сейчас играет» or the
+  /// row is switched on. Only when the owner has not switched the row off on the phone.
+  Future<void> _allowWatch(AdbClient adb, LauncherLook? look) async {
+    if (look != null && !look.watchRow && !look.nowPlaying) return;
+    try {
+      await adb.shell('cmd notification allow_listener $launcherPkg/$launcherPkg.NowPlayingListener >/dev/null 2>&1');
+    } catch (e) {
+      AppLog.error('watch listener', e);
+    }
+  }
+
   static String _applyCommand(String skin, [LauncherLook? look]) =>
       'am broadcast -n $launcherPkg/.ConfigReceiver '
       '-a com.tvcleanzer.launcher.APPLY --es skin $skin${look == null ? '' : ' ${look.extras}'}';
@@ -2370,7 +2384,9 @@ class AdbPackageManager {
       // 1.3.168 «Сейчас играет»: the launcher sees the TV's players only through an allowed
       // notification listener (it reads no notifications); taken back when switched off
       const listener = '$launcherPkg/$launcherPkg.NowPlayingListener';
-      await adb.shell('cmd notification ${look.nowPlaying ? 'allow_listener' : 'disallow_listener'} $listener >/dev/null 2>&1; '
+      // 1.3.261: «Продолжить просмотр» sees the players through the same listener
+      final listen = look.nowPlaying || look.watchRow;
+      await adb.shell('cmd notification ${listen ? 'allow_listener' : 'disallow_listener'} $listener >/dev/null 2>&1; '
           'am broadcast -n $launcherPkg/.ConfigReceiver '
           '-a com.tvcleanzer.launcher.APPLY ${only ?? look.extras}');
     } finally {

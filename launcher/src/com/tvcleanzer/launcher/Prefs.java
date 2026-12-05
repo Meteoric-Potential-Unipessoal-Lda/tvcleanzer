@@ -167,6 +167,14 @@ final class Prefs {
     boolean nowPlaying()     { return sp.getBoolean("nowPlaying", false); }
     void setNowPlaying(boolean v) { sp.edit().putBoolean("nowPlaying", v).apply(); }
     boolean weatherFx()      { return sp.getBoolean("weatherFx", false); }
+    /** 2.31 «Продолжить просмотр»: the row (on by default), where it stands (0 above the
+     *  favourites, 1 below them), cards with the title under them or the picture only. */
+    boolean watchRow()       { return sp.getBoolean("watchRow", true); }
+    void setWatchRow(boolean v) { sp.edit().putBoolean("watchRow", v).apply(); }
+    int watchPos()           { return clamp(sp.getInt("watchPos", 0), 0, 1); }
+    void setWatchPos(int v)  { sp.edit().putInt("watchPos", clamp(v, 0, 1)).apply(); }
+    boolean watchCompact()   { return sp.getBoolean("watchCompact", false); }
+    void setWatchCompact(boolean v) { sp.edit().putBoolean("watchCompact", v).apply(); }
     void setWeatherFx(boolean v) { sp.edit().putBoolean("weatherFx", v).apply(); }
     /** 1.42: a power button in the top corner (a chat wish: switch off / restart from home). */
     boolean powerIcon()      { return sp.getBoolean("powerIcon", false); }
