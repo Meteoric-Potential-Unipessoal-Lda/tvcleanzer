@@ -239,6 +239,33 @@ final class WatchHistory {
 
     private static final java.util.Set<String> untitledTold = new java.util.HashSet<>();
 
+    // ── 2.42: back to the place ──
+    // A card opened by search (YouTube without a video id) or the app starts the video from its
+    // beginning (a tester's video). The card's place is kept for a few minutes; when that player
+    // shows the same title, NowPlayingListener moves it there (its own «seek to»).
+    private static String seekPkg, seekTitle;
+    private static long seekPos, seekUntil;
+
+    static synchronized void wantPlace(Item it) {
+        if (it.pos < 15_000 || it.title == null) { seekPkg = null; return; }
+        seekPkg = it.pkg;
+        seekTitle = it.title;
+        seekPos = it.pos;
+        seekUntil = SystemClock.elapsedRealtime() + 5 * 60_000;
+    }
+
+    /** The place to move this player to, once (0: none). */
+    static synchronized long placeFor(MediaController ctl) {
+        if (seekPkg == null || ctl == null || SystemClock.elapsedRealtime() > seekUntil) return 0;
+        if (!seekPkg.equals(ctl.getPackageName())) return 0;
+        MediaMetadata m = ctl.getMetadata();
+        CharSequence t = m == null ? null : m.getText(MediaMetadata.METADATA_KEY_TITLE);
+        if (t == null || !seekTitle.equals(t.toString())) return 0;
+        long p = seekPos;
+        seekPkg = null;
+        return p;
+    }
+
     private static String appLabel(Context c, String pkg) {
         try {
             android.content.pm.PackageManager pm = c.getPackageManager();

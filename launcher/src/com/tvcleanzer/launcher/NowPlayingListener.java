@@ -55,6 +55,7 @@ public class NowPlayingListener extends NotificationListenerService {
 
         @Override public void onPlaybackStateChanged(PlaybackState s) {
             int st = s == null ? -1 : s.getState();
+            if (st == PlaybackState.STATE_PLAYING) toPlace(ctl, s);
             if (st != lastState && (st == PlaybackState.STATE_PAUSED || st == PlaybackState.STATE_STOPPED)) {
                 WatchHistory.record(NowPlayingListener.this, ctl, "paused");
                 lastSaved = System.currentTimeMillis();
@@ -72,6 +73,7 @@ public class NowPlayingListener extends NotificationListenerService {
             if (t != null && !t.equals(lastTitle)) {
                 lastTitle = t;
                 lastSig = sig;
+                toPlace(ctl, ctl.getPlaybackState());
                 WatchHistory.record(NowPlayingListener.this, ctl, "new item");
                 lastSaved = System.currentTimeMillis();
             } else if (t != null && sig != 0 && sig != lastSig) {
@@ -84,6 +86,25 @@ public class NowPlayingListener extends NotificationListenerService {
 
         @Override public void onSessionDestroyed() {
             main.post(() -> watched.remove(new MediaSession_Token(ctl.getSessionToken())));
+        }
+    }
+
+    /** 2.42: a card was opened for this item: on to where it was left, if it starts earlier. */
+    private static void toPlace(MediaController ctl, PlaybackState s) {
+        try {
+            long want = WatchHistory.placeFor(ctl);
+            if (want <= 0) return;
+            long now = s == null ? 0 : s.getPosition();
+            if (now >= want - 20_000) {
+                HomeKeyService.log("watch: " + ctl.getPackageName() + " is at its place already (" + now / 1000 + " s)");
+                return;
+            }
+            long to = Math.max(0, want - 3_000); // a few seconds back: the thread is easy to pick up
+            ctl.getTransportControls().seekTo(to);
+            HomeKeyService.log("watch: " + ctl.getPackageName() + " moved to " + to / 1000 + " s"
+                    + (s != null && (s.getActions() & PlaybackState.ACTION_SEEK_TO) == 0 ? " (it does not say it can)" : ""));
+        } catch (Throwable t) {
+            HomeKeyService.log("watch: move to the place failed " + t);
         }
     }
 
@@ -141,6 +162,8 @@ public class NowPlayingListener extends NotificationListenerService {
             try {
                 c.registerCallback(w, main);
                 watched.put(k, w);
+                // 2.42: a session that came up already playing the card's item
+                toPlace(c, c.getPlaybackState());
             } catch (Throwable ignored) {}
         }
     }

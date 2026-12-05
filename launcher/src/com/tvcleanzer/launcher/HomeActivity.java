@@ -3889,6 +3889,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** OK on a card: the player's own way back to that item if it gave one; YouTube by the
      *  video's id; else the app (Лайт, for one, opens on the film where it stopped). */
     private void openWatch(WatchHistory.Item it) {
+        // 2.42: whatever opens it, the player is moved to the card's place when it shows this title
+        WatchHistory.wantPlace(it);
         android.app.PendingIntent pi = WatchHistory.opener(it);
         if (pi != null) {
             try {
