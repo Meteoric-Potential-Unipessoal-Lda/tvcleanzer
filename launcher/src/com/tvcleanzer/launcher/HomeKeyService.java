@@ -585,6 +585,9 @@ public class HomeKeyService extends AccessibilityService {
         int code = e.getKeyCode();
         if (code != KeyEvent.KEYCODE_SETTINGS && code != KeyEvent.KEYCODE_TV && code != KeyEvent.KEYCODE_TV_INPUT) return false;
         if (!new Prefs(this).stockOff() && !stockHomeOff(this)) return false;
+        // 2.53: ⚙ while live TV is up belongs to the TV app (its own bar: guide, favourites, picture);
+        // we opened the system settings instead (Xiaomi MSSP3, TurnkeyUiMainActivity).
+        if (code == KeyEvent.KEYCODE_SETTINGS && lastPkg != null && tvPlayers.contains(lastPkg)) return false;
         if (e.getAction() == KeyEvent.ACTION_UP) {
             Intent i = null;
             if (code == KeyEvent.KEYCODE_SETTINGS) {
