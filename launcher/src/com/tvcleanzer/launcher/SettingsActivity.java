@@ -47,7 +47,7 @@ public class SettingsActivity extends Activity {
      *  values change); the sections first, OK opens one, Back returns. The same sections, in the
      *  same order, as in the phone app. */
     static volatile boolean showing;
-    private static final String[] SECTIONS = {"look", "home", "watch", "top", "bg", "remote", "power", "mem", "tv"};
+    private static final String[] SECTIONS = {"look", "home", "watch", "top", "bg", "remote", "power", "kids", "mem", "tv"};
     private String section;       // null: the list of sections
     private int sectionFocus;
     private boolean peek, peekClose;
@@ -256,7 +256,8 @@ public class SettingsActivity extends Activity {
             case "bg": return T.t("Фон и фоторамка");
             case "remote": return T.t("Пульт и кнопки");
             case "power": return T.t("Включение и сон");
-            case "mem": return T.t("Память и дети");
+            case "kids": return T.t("Детский режим");
+            case "mem": return T.t("Память и система");
             case "prayer": return T.t("Время намаза");
             default: return T.t("Телевизор");
         }
@@ -289,6 +290,13 @@ public class SettingsActivity extends Activity {
             case "power":
                 return autostartName() + " · " + T.t("Ночной режим") + ": "
                         + pick(new String[]{T.t("Выключен"), T.t("Всегда"), T.t("По расписанию")}, prefs.nightMode());
+            case "kids": {
+                // 2.39: the kids' time in its own section (the approved mockup)
+                if (!prefs.kids()) return prefs.hasPin() ? T.t("Выключен") : T.t("Настроить");
+                int lim = KidsTime.limit(prefs), bed = KidsTime.bedFrom(prefs);
+                return T.t("Включён") + (lim > 0 ? " · " + T.f("{0} в день", KidsTime.dur(lim * 60_000L)) : "")
+                        + (bed >= 0 ? " · " + T.f("отбой {0}", KidsTime.hhmm(bed)) : "");
+            }
             case "mem":
                 return T.t("Освобождать память по «Домой»") + ": " + (prefs.freeOnHome() ? T.t("Включено") : T.t("Выключено"));
             default:
@@ -309,6 +317,7 @@ public class SettingsActivity extends Activity {
             case "bg": rowsBg(skin); break;
             case "remote": rowsRemote(skin); break;
             case "power": rowsPower(skin); break;
+            case "kids": rowsKids(skin); break;
             case "mem": rowsMem(skin); break;
             case "prayer": rowsPrayer(skin); break;
             default: rowsTv(skin); break;
@@ -894,10 +903,31 @@ public class SettingsActivity extends Activity {
             if (v) Toast.makeText(this, T.t("По кнопке «Домой» лаунчер закроет фоновые приложения, кроме того, из которого вы вышли. Для телевизоров, где мало памяти"),
                     Toast.LENGTH_LONG).show();
         });
+    }
+
+    /** 2.39: the kids mode with its time (was two rows in «Память и дети»). */
+    private void rowsKids(Skin skin) {
         pendingHint = T.t("Остаются только выбранные приложения, выход по PIN. Это не настоящая блокировка.");
         addRow(skin, T.t("Детский режим"), prefs.kids() ? T.t("Включён") : (prefs.hasPin() ? T.t("Выключен") : T.t("Настроить")),
                 this::kidsMode);
-        if (prefs.hasPin()) addRow(skin, T.t("PIN детского режима"), T.t("Сменить"), this::changePin);
+        if (!prefs.hasPin()) return;
+        pendingHint = T.t("Сколько можно смотреть за сутки. Когда время выйдет, продлить можно только по PIN.");
+        final int[] lims = {0, 30, 60, 90, 120, 180};
+        addChoice(skin, T.t("Время в день"), new String[]{T.t("Без лимита"), T.f("{0} мин", 30), T.f("{0} ч", 1),
+                T.f("{0} ч {1} мин", 1, 30), T.f("{0} ч", 2), T.f("{0} ч", 3)},
+                indexOf(lims, KidsTime.limit(prefs)), i -> KidsTime.setLimit(prefs, lims[i]));
+        pendingHint = T.t("В это время телевизор в детском режиме показывает «Пора спать».");
+        final int[] froms = {-1, 19 * 60, 20 * 60, 21 * 60, 22 * 60, 23 * 60};
+        addChoice(skin, T.t("Отбой"), new String[]{T.t("Нет"), "19:00", "20:00", "21:00", "22:00", "23:00"},
+                indexOf(froms, KidsTime.bedFrom(prefs)), i -> KidsTime.setBedFrom(prefs, froms[i]));
+        final int[] tos = {6 * 60, 7 * 60, 8 * 60, 9 * 60};
+        addChoice(skin, T.t("Отбой до"), new String[]{"06:00", "07:00", "08:00", "09:00"},
+                indexOf(tos, KidsTime.bedTo(prefs)), i -> KidsTime.setBedTo(prefs, tos[i]));
+        final int[] warns = {0, 5, 10};
+        addChoice(skin, T.t("Предупреждать"), new String[]{T.t("Нет"), T.f("за {0} мин", 5), T.f("за {0} мин", 10)},
+                indexOf(warns, KidsTime.warn(prefs)), i -> KidsTime.setWarn(prefs, warns[i]));
+        addRow(skin, KidsTime.today(this), "", null);
+        addRow(skin, T.t("PIN детского режима"), T.t("Сменить"), this::changePin);
     }
 
     private void rowsTv(Skin skin) {

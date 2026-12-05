@@ -56,6 +56,11 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"nowPlaying", p.nowPlaying() ? 1 : 0});
             c.addRow(new Object[]{"weatherFx", p.weatherFx() ? 1 : 0});
             c.addRow(new Object[]{"watchRow", p.watchRow() ? 1 : 0});
+            c.addRow(new Object[]{"kidsLimit", KidsTime.limit(p)});
+            c.addRow(new Object[]{"kidsBedFrom", KidsTime.bedFrom(p)});
+            c.addRow(new Object[]{"kidsBedTo", KidsTime.bedTo(p)});
+            c.addRow(new Object[]{"kidsWarn", KidsTime.warn(p)});
+            c.addRow(new Object[]{"kidsUsedMin", KidsTime.usedMs(getContext(), p) / 60_000});
             c.addRow(new Object[]{"watchPos", p.watchPos()});
             c.addRow(new Object[]{"watchCompact", p.watchCompact() ? 1 : 0});
             c.addRow(new Object[]{"watchMax", p.watchMax()});

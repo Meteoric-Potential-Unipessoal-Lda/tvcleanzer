@@ -244,6 +244,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 HomeKeyService.log("watch: rebind failed " + t);
             }
         }
+        // 2.39: the kids' time is over / bedtime: the lock screen, not the home
+        if (KidsTime.state(this) != KidsTime.FREE && !KidsLockActivity.up) KidsLockActivity.show(this, "home");
         // 2.31: something new to continue (watched while we were away): the row follows
         if (WatchHistory.rev != watchBuiltRev && prefs.watchRow() && !prefs.kids()) dirty = true;
         if (dirty) { dirty = false; build(); } else startAmbient();

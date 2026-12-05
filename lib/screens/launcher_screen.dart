@@ -281,6 +281,30 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     });
   }
 
+  static String _hhmm(int m) => '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
+
+  static String _kidsDur(int m) =>
+      m < 60 ? tr('{0} мин', [m]) : m % 60 == 0 ? tr('{0} ч', [m ~/ 60]) : tr('{0} ч {1} мин', [m ~/ 60, m % 60]);
+
+  /// 1.3.269: more time for today in the kids mode, sent at once (not a setting).
+  Future<void> _kidsExtend(int min) async {
+    final tv = ref.read(currentTvProvider);
+    if (tv == null || _installed != true) return;
+    HapticFeedback.selectionClick();
+    try {
+      await ref.read(adbServiceProvider).applyLauncherLook(tv, ref.read(launcherLookProvider), only: '--ei kidsExtend $min');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(min < 0
+            ? tr('Сегодня без лимита')
+            : tr('Добавлено {0}', [_kidsDur(min)]))));
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Не получилось: телевизор не отвечает.'))));
+      }
+    }
+  }
+
   Future<void> _pickCity(LauncherLook look) async {
     final picked = await showModalBottomSheet<GeoPlace?>(
       context: context,
@@ -1054,6 +1078,34 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           _pills(tr('Карточки'), [tr('С названием'), tr('Только картинка')], look.watchCompact ? 1 : 0,
               (v) => _setLook(look.copyWith(watchCompact: v == 1)), need: 231),
         ],
+      ]),
+      // 1.3.269: the kids' time (Илья: «родительский контроль с таймером»; the approved mockup)
+      _group('kidsTime', Icons.child_care_rounded, tr('Время в детском режиме'),
+          join([
+            look.kidsLimit > 0 ? tr('{0} в день', [_kidsDur(look.kidsLimit)]) : tr('Без лимита'),
+            if (look.kidsBedFrom >= 0) tr('отбой {0}', [_hhmm(look.kidsBedFrom)]),
+          ]), [
+        Text(tr('Работает, когда на телевизоре включён детский режим. Когда время выйдет, продлить можно по PIN на телевизоре или кнопкой ниже.'),
+            style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
+        _pills(tr('Время в день'), [tr('Без лимита'), _kidsDur(30), _kidsDur(60), _kidsDur(90), _kidsDur(120), _kidsDur(180)],
+            const [0, 30, 60, 90, 120, 180].indexOf(look.kidsLimit).clamp(0, 5),
+            (v) => _setLook(look.copyWith(kidsLimit: const [0, 30, 60, 90, 120, 180][v])), need: 239),
+        _pills(tr('Отбой'), [tr('Нет'), '19:00', '20:00', '21:00', '22:00', '23:00'],
+            const [-1, 1140, 1200, 1260, 1320, 1380].indexOf(look.kidsBedFrom).clamp(0, 5),
+            (v) => _setLook(look.copyWith(kidsBedFrom: const [-1, 1140, 1200, 1260, 1320, 1380][v])), need: 239),
+        if (look.kidsBedFrom >= 0)
+          _pills(tr('Отбой до'), const ['06:00', '07:00', '08:00', '09:00'],
+              const [360, 420, 480, 540].indexOf(look.kidsBedTo).clamp(0, 3),
+              (v) => _setLook(look.copyWith(kidsBedTo: const [360, 420, 480, 540][v])), need: 239),
+        _pills(tr('Предупреждать'), [tr('Нет'), tr('за {0} мин', [5]), tr('за {0} мин', [10])],
+            const [0, 5, 10].indexOf(look.kidsWarn).clamp(0, 2),
+            (v) => _setLook(look.copyWith(kidsWarn: const [0, 5, 10][v])), need: 239),
+        const Gap(4),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final m in const [15, 30, 60])
+            OutlinedButton(onPressed: () => _kidsExtend(m), child: Text('+${_kidsDur(m)}')),
+          OutlinedButton(onPressed: () => _kidsExtend(-1), child: Text(tr('До конца дня'))),
+        ]),
       ]),
       // 1.3.168: extras, all off by default (ideas from couch-tv), and the look as a code
       _group('extra', Icons.extension_rounded, tr('Дополнительно'),

@@ -176,6 +176,9 @@ public class HomeKeyService extends AccessibilityService {
             if (am0 != null) volIdle = am0.getStreamVolume(AudioManager.STREAM_MUSIC);
         } catch (Throwable ignored) {}
         running = this;
+        // 2.39: the kids' time (KidsTime) counted and watched from here
+        handler.removeCallbacks(kidsTick);
+        handler.postDelayed(kidsTick, 5000);
         connectedAt = SystemClock.elapsedRealtime();
         log("connected, " + SystemClock.elapsedRealtime() / 1000 + " s after boot");
         new Prefs(this).setServiceWanted(true);
@@ -280,6 +283,118 @@ public class HomeKeyService extends AccessibilityService {
     private long lastKeyAt;
     /** 2.29: the last key pressed that is not power / wake / sleep (the autostart after standby). */
     private long lastActKeyAt;
+
+    // ── 2.39: the kids' time ──
+
+    /** The TV's own settings: closed in the kids mode (the time could be switched off there). */
+    private static final Set<String> TV_SETTINGS = new HashSet<>(Arrays.asList(
+            "com.android.tv.settings", "com.android.settings", "com.tcl.settings", "com.xiaomi.mitv.settings"));
+
+    private static boolean notAnApp(String pkg, String cls) {
+        return pkg.equals("android") || pkg.equals("com.android.systemui") || cls.startsWith("android.inputmethodservice.")
+                || pkg.contains("inputmethod") || pkg.contains("keyboard") || pkg.contains(".ime");
+    }
+
+    /** A window came up: in the kids mode the lock screen when the time is over, and no TV settings. */
+    private void kidsWindow(String pkg, String cls) {
+        try {
+            if (pkg.equals(getPackageName()) || notAnApp(pkg, cls)) return;
+            Prefs p = new Prefs(this);
+            if (!p.kids()) return;
+            if (TV_SETTINGS.contains(pkg)) {
+                log("kids: the TV's settings closed (" + pkg + ")");
+                openHome();
+                android.widget.Toast.makeText(this, T.t("Настройки телевизора — только после выхода из детского режима (по PIN)"),
+                        android.widget.Toast.LENGTH_LONG).show();
+                return;
+            }
+            if (KidsTime.state(this) != KidsTime.FREE && !KidsLockActivity.up) KidsLockActivity.show(this, pkg);
+        } catch (Throwable t) {
+            log("kids: " + t);
+        }
+    }
+
+    private long kidsLastTick;
+
+    /** Every 15 s: time on screen counted while an app (not our home) is up on a lit screen. */
+    private final Runnable kidsTick = new Runnable() {
+        @Override public void run() {
+            handler.removeCallbacks(this);
+            long now = SystemClock.elapsedRealtime();
+            long dt = kidsLastTick == 0 ? 0 : Math.min(30_000, now - kidsLastTick);
+            kidsLastTick = now;
+            try {
+                Prefs p = new Prefs(HomeKeyService.this);
+                if (KidsTime.active(p)) {
+                    android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+                    boolean lit = pm == null || pm.isInteractive();
+                    String front = lastPkg == null ? "" : lastPkg;
+                    boolean app = lit && !front.isEmpty() && !front.equals(getPackageName()) && !notAnApp(front, lastCls == null ? "" : lastCls);
+                    int st = KidsTime.state(HomeKeyService.this);
+                    if (app && st == KidsTime.FREE) KidsTime.addUsed(HomeKeyService.this, p, dt);
+                    st = KidsTime.state(HomeKeyService.this);
+                    if (st != KidsTime.FREE && lit && !KidsLockActivity.up) {
+                        KidsLockActivity.show(HomeKeyService.this, st == KidsTime.BEDTIME ? "bedtime" : "time is over");
+                    } else if (app && KidsTime.warnNow(HomeKeyService.this, p)) {
+                        kidsWarn(KidsTime.leftMs(HomeKeyService.this, p));
+                    }
+                }
+            } catch (Throwable t) {
+                log("kids tick: " + t);
+            }
+            handler.postDelayed(this, 15_000);
+        }
+    };
+
+    private android.view.View kidsWarnView;
+
+    /** «Осталось 5 минут» in the top right corner over the picture, 10 s. */
+    private void kidsWarn(long leftMs) {
+        try {
+            final android.view.WindowManager wm = (android.view.WindowManager) getSystemService(WINDOW_SERVICE);
+            if (kidsWarnView != null) { try { wm.removeView(kidsWarnView); } catch (Throwable ignored) {} }
+            Skin skin = new Prefs(this).skin();
+            android.widget.LinearLayout card = new android.widget.LinearLayout(this);
+            card.setOrientation(android.widget.LinearLayout.VERTICAL);
+            card.setBackground(Ui.round(0xE60E121C, Ui.dp(this, 18)));
+            card.setPadding(Ui.dp(this, 20), Ui.dp(this, 14), Ui.dp(this, 22), Ui.dp(this, 14));
+            android.widget.TextView t = Ui.text(this, 18, 0xFFFFFFFF, "sans-serif-medium");
+            t.setText(T.f("Осталось {0}", KidsTime.dur(leftMs)));
+            t.setCompoundDrawablePadding(Ui.dp(this, 10));
+            android.graphics.drawable.Drawable ic = getResources().getDrawable(
+                    getResources().getIdentifier("kids_timer", "drawable", getPackageName()));
+            if (ic != null) {
+                ic.setBounds(0, 0, Ui.dp(this, 26), Ui.dp(this, 26));
+                ic.setTint(skin.accent);
+                t.setCompoundDrawables(ic, null, null, null);
+            }
+            card.addView(t);
+            android.widget.TextView s = Ui.text(this, 13, 0xB3FFFFFF, "sans-serif");
+            s.setText(T.t("Потом время на сегодня закончится"));
+            android.widget.LinearLayout.LayoutParams sl = new android.widget.LinearLayout.LayoutParams(-2, -2);
+            sl.topMargin = Ui.dp(this, 4);
+            card.addView(s, sl);
+            android.view.WindowManager.LayoutParams lp = new android.view.WindowManager.LayoutParams(
+                    android.view.WindowManager.LayoutParams.WRAP_CONTENT, android.view.WindowManager.LayoutParams.WRAP_CONTENT,
+                    android.view.WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                    android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+                    android.graphics.PixelFormat.TRANSLUCENT);
+            lp.gravity = android.view.Gravity.TOP | android.view.Gravity.END;
+            lp.x = Ui.dp(this, 28);
+            lp.y = Ui.dp(this, 28);
+            wm.addView(card, lp);
+            kidsWarnView = card;
+            log("kids: warned, " + leftMs / 60_000 + " min left");
+            handler.postDelayed(() -> {
+                if (kidsWarnView == card) {
+                    try { wm.removeView(card); } catch (Throwable ignored) {}
+                    kidsWarnView = null;
+                }
+            }, 10_000);
+        } catch (Throwable t) {
+            log("kids warn: " + t);
+        }
+    }
 
     /** Kids mode is on and [pkg] is not one of the kids' apps. */
     private boolean kidsLocked(String pkg) {
@@ -1105,6 +1220,7 @@ public class HomeKeyService extends AccessibilityService {
         // «The owner is still in it»: Google TV draws its panels from the home package, so there
         // it means the same screen, not the same package (TCL Smart TV Pro, 0.65: a launcherx
         // screen came first and its home screen was then never replaced — «same true»)
+        kidsWindow(pkg, cls);
         boolean wasSame = pkg.equals(lastPkg) && (!CLASS_STRICT.contains(pkg) || cls.equals(lastCls));
         lastPkg = pkg;
         lastCls = cls;

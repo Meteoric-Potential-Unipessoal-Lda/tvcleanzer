@@ -1277,5 +1277,19 @@
 "With title",
 "Picture only",
 "How many cards",
-"Hidden"
+"Hidden",
+"Time in kids mode",
+"{0} a day",
+"No limit",
+"bedtime {0}",
+"Works when kids mode is on on the TV. When the time is over, give more with the PIN on the TV or with a button below.",
+"Time a day",
+"Bedtime",
+"Bedtime until",
+"Warn",
+"{0} min before",
+"To the end of the day",
+"No limit today",
+"Added {0}",
+"{0} h {1} min"
 ]

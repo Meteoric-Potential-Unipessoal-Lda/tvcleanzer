@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.tvcleanzer.launcher"
-    android:versionCode="238"
-    android:versionName="2.38">
+    android:versionCode="239"
+    android:versionName="2.39">
 
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
 
@@ -195,6 +195,15 @@
             android:screenOrientation="landscape" />
 
         <!-- 2.25: «Голос с пульта: проверка» — what this TV allows (key, microphone, recognizer) -->
+        <!-- 2.39: the kids' time is over / bedtime: over everything until the parent's PIN -->
+        <activity
+            android:name=".KidsLockActivity"
+            android:theme="@style/HomeTheme"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape" />
+
         <activity
             android:name=".VoiceTestActivity"
             android:theme="@style/HomeTheme"
