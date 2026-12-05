@@ -346,6 +346,9 @@ public class HomeKeyService extends AccessibilityService {
         // stock launcher (com.family.atlas.launcher) is the keyboard too: every time it came up
         // in the browser, we took it for the stock home and threw the owner back to ours.
         if (cls != null && cls.startsWith("android.inputmethodservice.")) return false;
+        // 2.29: the stock home's own video / music player is not its home screen (Homatics Box R
+        // 4K Plus: a file opened in Dune's player showed for a second, then ours covered it)
+        if (cls != null && mediaClasses.contains(cls)) return false;
         if (!CLASS_STRICT.contains(pkg)) return true;
         return cls != null && homeClasses.contains(cls) && !tvPlayerClasses.contains(cls);
     }
@@ -353,6 +356,9 @@ public class HomeKeyService extends AccessibilityService {
     /** The HOME activities of the stock launchers. Google TV draws its Inputs and Settings
      *  panels from the same package: only its home screen itself is replaced. */
     private final Set<String> homeClasses = new HashSet<>();
+
+    /** 2.29: screens of the stock homes' packages that play files (VIEW video / audio). */
+    private final Set<String> mediaClasses = new HashSet<>();
 
     /** Launchers whose other screens (panels, dialogs) belong to the TV, not to the home. */
     static final Set<String> CLASS_STRICT = new HashSet<>(Arrays.asList(
@@ -416,8 +422,21 @@ public class HomeKeyService extends AccessibilityService {
         } catch (Throwable ignored) {}
         // in case the system hides them from the HOME query (package visibility)
         homeClasses.add("com.google.android.apps.tv.launcherx.home.HomeActivity");
+        // 2.29: a player inside a stock home's package (Dune on Homatics) is left alone
+        mediaClasses.clear();
+        for (String type : new String[]{"video/*", "audio/*", "video/mp4", "video/x-matroska"}) {
+            try {
+                Intent view = new Intent(Intent.ACTION_VIEW).setDataAndType(android.net.Uri.parse("file:///sdcard/x"), type);
+                for (ResolveInfo ri : getPackageManager().queryIntentActivities(view, 0)) {
+                    if (!stockHomes.contains(ri.activityInfo.packageName)) continue;
+                    String c = ri.activityInfo.targetActivity != null ? ri.activityInfo.targetActivity : ri.activityInfo.name;
+                    if (!homeClasses.contains(c)) mediaClasses.add(c);
+                    if (!homeClasses.contains(ri.activityInfo.name)) mediaClasses.add(ri.activityInfo.name);
+                }
+            } catch (Throwable ignored) {}
+        }
         log("stock homes " + stockHomes + "; home screens " + homeClasses + "; players " + tvPlayers
-                + "; inputs in " + playsInputs + " " + tvPlayerClasses);
+                + "; inputs in " + playsInputs + " " + tvPlayerClasses + "; their players " + mediaClasses);
     }
 
     private int lastKeyCode;
