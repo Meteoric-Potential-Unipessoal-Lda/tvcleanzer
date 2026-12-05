@@ -1280,6 +1280,7 @@ const Map<String, Map<String, String>> translations = {
     'С названием': 'With title',
     'Только картинка': 'Picture only',
     'Сколько карточек': 'How many cards',
+    'Скрыто': 'Hidden',
   },
   'uk': {
     'Полночь': 'Північ',
@@ -2472,6 +2473,7 @@ const Map<String, Map<String, String>> translations = {
     'С названием': 'З назвою',
     'Только картинка': 'Лише картинка',
     'Сколько карточек': 'Скільки карток',
+    'Скрыто': 'Приховано',
   },
   'es': {
     'Полночь': 'Medianoche',

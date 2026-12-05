@@ -448,5 +448,6 @@
 "по умолчанию": "default",
 "не ответила за 12 с": "no answer in 12 s",
 "ошибка {0}": "error {0}",
-"Скажите в пульт: «открой ютуб» — служба {0} из {1}": "Say into the remote: «open YouTube» — service {0} of {1}"
+"Скажите в пульт: «открой ютуб» — служба {0} из {1}": "Say into the remote: «open YouTube» — service {0} of {1}",
+"Включите «Продолжить просмотр» в TVCleanzer на телефоне (вкладка «Лаунчер»): телефон даст лаунчеру доступ к плеерам.": "Turn on «Continue watching» in TVCleanzer on the phone (the «Launcher» tab): the phone gives the launcher access to the players."
 }
