@@ -129,7 +129,21 @@ final class WatchHistory {
             if (ctl == null || c.getPackageName().equals(ctl.getPackageName())) return;
             MediaMetadata m = ctl.getMetadata();
             CharSequence t = m == null ? null : m.getText(MediaMetadata.METADATA_KEY_TITLE);
-            if (TextUtils.isEmpty(t)) return;
+            if (TextUtils.isEmpty(t) && m != null) t = m.getText(MediaMetadata.METADATA_KEY_DISPLAY_TITLE);
+            if (TextUtils.isEmpty(t)) {
+                // 2.41: a player that tells its place but no title (Wink, a tester's «stepup»:
+                // paused at 384 s, metadata of 3 keys, no name): one card under the app's name,
+                // with the place, so the app is still one OK away
+                PlaybackState s0 = ctl.getPlaybackState();
+                if (s0 == null || s0.getPosition() <= 0) return;
+                t = appLabel(c, ctl.getPackageName());
+                if (TextUtils.isEmpty(t)) return;
+                if (m != null && !untitledTold.contains(ctl.getPackageName())) {
+                    untitledTold.add(ctl.getPackageName());
+                    HomeKeyService.log("watch: " + ctl.getPackageName() + " gives no title, keys " + m.keySet());
+                }
+            }
+            if (m == null) m = new MediaMetadata.Builder().build();
             PlaybackState s = ctl.getPlaybackState();
             long pos = 0;
             if (s != null) {
@@ -222,6 +236,17 @@ final class WatchHistory {
     }
 
     private static String clip(String s) { return s.length() > 40 ? s.substring(0, 40) + "…" : s; }
+
+    private static final java.util.Set<String> untitledTold = new java.util.HashSet<>();
+
+    private static String appLabel(Context c, String pkg) {
+        try {
+            android.content.pm.PackageManager pm = c.getPackageManager();
+            return pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString();
+        } catch (Throwable e) {
+            return "";
+        }
+    }
 
     static Bitmap artOf(MediaMetadata m) {
         if (m == null) return null;
