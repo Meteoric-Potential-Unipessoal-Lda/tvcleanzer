@@ -44,12 +44,15 @@ final class WatchHistory {
     /** Changes with every save: the home redraws its row on return when it differs. */
     static volatile int rev;
 
-    /** The player's own «open what plays» (its session activity), while this process lives: the
-     *  surest way back to the very item. Kept by pkg|title. */
-    private static final java.util.Map<String, android.app.PendingIntent> OPEN = new java.util.HashMap<>();
+    /** The player's own «open what plays» (its session activity), while this process lives. It
+     *  opens the player's PRESENT item, whatever card asked (2.40: a tester's video — the «Pink
+     *  Floyd» card opened another video, the last one YouTube had), so it is kept per player with
+     *  the title it belongs to, and used only for the card of that very item. */
+    private static final java.util.Map<String, Object[]> OPEN = new java.util.HashMap<>();
 
     static synchronized android.app.PendingIntent opener(Item it) {
-        return OPEN.get(it.pkg + "|" + it.title);
+        Object[] o = OPEN.get(it.pkg);
+        return o != null && it.title.equals(o[0]) ? (android.app.PendingIntent) o[1] : null;
     }
 
     private static SharedPreferences sp(Context c) {
@@ -152,7 +155,7 @@ final class WatchHistory {
             it.at = System.currentTimeMillis();
             try {
                 android.app.PendingIntent pi = ctl.getSessionActivity();
-                if (pi != null) OPEN.put(it.pkg + "|" + it.title, pi);
+                if (pi != null) OPEN.put(it.pkg, new Object[]{it.title, pi});
             } catch (Throwable ignored) {}
 
             List<Item> all = list(c);

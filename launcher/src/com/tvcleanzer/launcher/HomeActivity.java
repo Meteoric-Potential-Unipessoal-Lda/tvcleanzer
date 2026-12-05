@@ -3909,6 +3909,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 HomeKeyService.log("watch: youtube link failed " + t);
             }
         }
+        // 2.40: YouTube without the video's id (a TCL BeyondTV gives none): its search for the
+        // title — the video is the first result — rather than whatever YouTube had last
+        if (it.pkg.contains("youtube")) {
+            try {
+                Uri u = Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(it.title));
+                startActivity(new Intent(Intent.ACTION_VIEW, u).setPackage(it.pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                HomeKeyService.log("watch: open " + it.pkg + " by searching the title");
+                return;
+            } catch (Throwable t) {
+                HomeKeyService.log("watch: youtube search failed " + t);
+            }
+        }
         AppEntry a = appOf(it.pkg);
         if (a != null) {
             HomeKeyService.log("watch: open " + it.pkg + " (the app)");
