@@ -3086,7 +3086,8 @@ class AdbPackageManager {
     if (o.contains('VERSION_DOWNGRADE')) {
       return tr('На телевизоре уже стоит более новая версия. Удалите её в списке ниже, если нужна именно эта.');
     }
-    if (o.contains('INSUFFICIENT_STORAGE')) return tr('На телевизоре не хватает места. Сначала сделайте очистку.');
+    // 1.3.260: «Requested internal only, but not enough space» (KIVI, Android 11) is the same
+    if (o.contains('INSUFFICIENT_STORAGE') || o.contains('not enough space')) return tr('На телевизоре не хватает места. Сначала сделайте очистку.');
     if (o.contains('INVALID_APK') || o.contains('PARSE_FAILED')) return tr('Файл повреждён или это не приложение Android.');
     return tr('Установка не удалась: {0}', [_installReason(o)]);
   }
