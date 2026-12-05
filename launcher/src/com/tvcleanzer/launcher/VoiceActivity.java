@@ -231,6 +231,18 @@ public class VoiceActivity extends Activity {
                 return label;
             } catch (Throwable ignored) {}
         }
+        // 2.51: the app's search page by its own web address, where one is known (as the phone)
+        String url = searchUrl(app.pkg, cmd.query);
+        if (url != null) {
+            try {
+                c.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).setPackage(app.pkg)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                HomeKeyService.log("voice: search link taken by " + app.pkg);
+                return label;
+            } catch (Throwable ignored) {
+                HomeKeyService.log("voice: search link not taken by " + app.pkg);
+            }
+        }
         try {
             c.startActivity(new Intent(Intent.ACTION_SEARCH).setPackage(app.pkg)
                     .putExtra(SearchManager.QUERY, cmd.query).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -248,6 +260,24 @@ public class VoiceActivity extends Activity {
     protected void onDestroy() {
         h.removeCallbacks(giveUp);
         super.onDestroy();
+    }
+
+    /** The same list as the phone's AdbPackageManager.appSearchUrl. */
+    static String searchUrl(String pkg, String query) {
+        String[][] urls = {
+                {"kinopoisk", "https://hd.kinopoisk.ru/search?text="},
+                {"ru.more.play", "https://okko.tv/search/"},
+                {"ru.ivi.", "https://www.ivi.ru/search/?q="},
+                {"ru.rt.video", "https://wink.ru/search?query="},
+                {"ru.mts.mtstv", "https://kion.ru/search?text="},
+                {"premier", "https://premier.one/search?query="},
+                {"ru.start.", "https://start.ru/search?q="},
+                {"com.vk.", "https://vkvideo.ru/?q="},
+                {"vkvideo", "https://vkvideo.ru/?q="},
+                {"rutube", "https://rutube.ru/search/?query="},
+        };
+        for (String[] u : urls) if (pkg.contains(u[0])) return u[1] + Uri.encode(query);
+        return null;
     }
 
     private void tell(String s) {

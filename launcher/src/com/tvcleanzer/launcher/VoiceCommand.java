@@ -305,6 +305,15 @@ final class VoiceCommand {
     }
 
     /** The app the owner named, or null. Exact names first, then aliases, then a close spelling. */
+    /** The consonants of a Latin word, near ones made one, doubles and vowels gone. */
+    static String skeleton(String lat) {
+        String w = lat.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
+        w = w.replace("ph", "f").replaceAll("[cq]", "k").replace("w", "v").replace("x", "ks").replaceAll("[aeiouyj]", "");
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < w.length(); i++) if (i == 0 || w.charAt(i) != w.charAt(i - 1)) b.append(w.charAt(i));
+        return b.toString();
+    }
+
     static AppEntry matchApp(String said, List<AppEntry> apps) {
         String q = norm(said).replaceFirst("^(?:в |на )", "");
         if (q.isEmpty()) return null;
@@ -335,11 +344,30 @@ final class VoiceCommand {
                     }
                 }
                 if (score == 0) {
+                    // 2.51: one word of a longer name
+                    for (String w : key.split(" ")) {
+                        if (w.length() >= 4 && (w.equals(q) || latin(w).equals(qLat))) { score = 0.88; break; }
+                    }
+                }
+                if (score == 0) {
                     String lLat = latin(key).replace(" ", "");
                     if (lLat.length() >= 3 && qLat.length() >= 3) {
                         int d = lev(qLat, lLat);
                         double r = 1 - (double) d / Math.max(qLat.length(), lLat.length());
                         if (r >= 0.7) score = r * 0.8;
+                    }
+                }
+                if (score == 0) {
+                    // 2.51: by the sound's skeleton («тивимейт» → TiviMate, «фмплей» → FMPLAY)
+                    String qs = skeleton(qLat);
+                    if (qs.length() >= 3) {
+                        java.util.List<String> words = new java.util.ArrayList<>();
+                        words.add(latin(key).replace(" ", ""));
+                        words.addAll(java.util.Arrays.asList(latin(key).split(" ")));
+                        words.addAll(java.util.Arrays.asList(pkg.split("\\.")));
+                        for (String w : words) {
+                            if (w.length() >= 3 && skeleton(w).equals(qs)) { score = 0.76; break; }
+                        }
                     }
                 }
             }

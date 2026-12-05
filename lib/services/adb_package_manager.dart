@@ -738,7 +738,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 250;
+  static const bundledLauncherVersion = 251;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -2849,6 +2849,11 @@ class AdbPackageManager {
       } else if (front != null && front != launcherPkg && front != 'android' &&
           !RegExp(r'systemui|launcher|tvhome|\.home').hasMatch(front)) {
         // an app, not a home screen: home screens go to the TV's own search below
+        final url = appSearchUrl(front, query);
+        if (url != null) {
+          final o = await adb.shell('am start -a android.intent.action.VIEW -d ${_sq(url)} $front 2>&1');
+          if (started(o)) return front;
+        }
         final out = await adb.shell('am start -a android.intent.action.SEARCH -p $front --es query $q 2>&1');
         if (started(out)) return front;
       }
@@ -2870,6 +2875,30 @@ class AdbPackageManager {
   /// 1.3.255: YouTube's results page by link — the one way that shows the results on a Xiaomi
   /// MiTV-MZTU0 (the SEARCH request only opened YouTube's home). Spaces as %20: with «+»
   /// YouTube searched «один+дома+2». SEARCH stays as the second try.
+  /// 1.3.281: the search page of a video app by its own web address — an app that opens its
+  /// site's links (Wink opened wink.ru/media_items/<id> on a tester's TV) may open its search
+  /// that way, where Android's SEARCH request is not taken. Null for an app not listed; an app
+  /// that does not take the link is asked by SEARCH next, then just opened.
+  static String? appSearchUrl(String pkg, String query) {
+    final q = Uri.encodeComponent(query);
+    const urls = {
+      'kinopoisk': 'https://hd.kinopoisk.ru/search?text=',
+      'ru.more.play': 'https://okko.tv/search/',
+      'ru.ivi.': 'https://www.ivi.ru/search/?q=',
+      'ru.rt.video': 'https://wink.ru/search?query=',
+      'ru.mts.mtstv': 'https://kion.ru/search?text=',
+      'premier': 'https://premier.one/search?query=',
+      'ru.start.': 'https://start.ru/search?q=',
+      'com.vk.': 'https://vkvideo.ru/?q=',
+      'vkvideo': 'https://vkvideo.ru/?q=',
+      'rutube': 'https://rutube.ru/search/?query=',
+    };
+    for (final e in urls.entries) {
+      if (pkg.contains(e.key)) return '${e.value}$q';
+    }
+    return null;
+  }
+
   static String youtubeResultsUrl(String query) =>
       'https://www.youtube.com/results?search_query=${Uri.encodeComponent(query)}';
 

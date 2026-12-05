@@ -261,11 +261,27 @@ class VoiceCommands {
           }
         }
         if (score == 0) {
+          // 1.3.281: one word of a longer name («Lampa» in «Lampa — фильмы», «Тиви» …)
+          for (final w in key.split(' ')) {
+            if (w.length >= 4 && (w == q || latin(w) == qLat)) { score = 0.88; break; }
+          }
+        }
+        if (score == 0) {
           final lLat = latin(key).replaceAll(' ', '');
           if (lLat.length >= 3 && qLat.length >= 3) {
             final d = _lev(qLat, lLat);
             final r = 1 - d / (qLat.length > lLat.length ? qLat.length : lLat.length);
             if (r >= 0.7) score = r * 0.8;
+          }
+        }
+        if (score == 0) {
+          // 1.3.281: by the sound's skeleton — the recognizer writes a Latin name in Russian its
+          // own way: «тивимейт» is TiviMate, «фмплей» FMPLAY (consonants alike, vowels aside)
+          final qs = skeleton(qLat);
+          if (qs.length >= 3) {
+            for (final w in [latin(key).replaceAll(' ', ''), ...latin(key).split(' '), ...pkg.split('.')]) {
+              if (w.length >= 3 && skeleton(w) == qs) { score = 0.76; break; }
+            }
           }
         }
       }
@@ -275,6 +291,18 @@ class VoiceCommands {
       }
     }
     return best;
+  }
+
+  /// The consonants of a Latin word, near ones made one (c/k/q, v/w, ph/f), doubles and vowels gone.
+  static String skeleton(String lat) {
+    var w = lat.toLowerCase().replaceAll(RegExp(r'[^a-z]'), '');
+    w = w.replaceAll('ph', 'f').replaceAll(RegExp(r'[cq]'), 'k').replaceAll('w', 'v').replaceAll('x', 'ks')
+        .replaceAll(RegExp(r'[aeiouyj]'), '');
+    final b = StringBuffer();
+    for (var i = 0; i < w.length; i++) {
+      if (i == 0 || w[i] != w[i - 1]) b.write(w[i]);
+    }
+    return b.toString();
   }
 
   static int _lev(String a, String b) {

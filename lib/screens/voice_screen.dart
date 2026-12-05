@@ -474,6 +474,13 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
           '-n $pkg/com.google.android.apps.youtube.tv.activity.ShellActivity --es query $q 2>&1');
       if (ok(out)) return true;
     } else {
+      // 1.3.281: its search page by the app's own web address first, where one is known
+      final url = AdbPackageManager.appSearchUrl(pkg, query);
+      if (url != null) {
+        final o = await _remote.shell(tv.id, 'am start -a android.intent.action.VIEW -d ${_sq(url)} $pkg 2>&1');
+        AppLog.error('voice', 'search link for $pkg: ${ok(o) ? 'taken' : 'not taken'}');
+        if (ok(o)) return true;
+      }
       final out = await _remote.shell(tv.id, 'am start -a android.intent.action.SEARCH -p $pkg --es query $q 2>&1');
       if (ok(out)) return true;
     }
