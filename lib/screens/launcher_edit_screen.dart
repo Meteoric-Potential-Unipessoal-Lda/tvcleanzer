@@ -593,6 +593,24 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
               }),
             ),
           ),
+        // 2.53: the level, as on the TV (was only on/off here)
+        if (has && st.version >= 253 && st.settings['liveSound'] == '1')
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final v in const [10, 25, 50, 75, 100])
+                ChoiceChip(
+                  label: Text('$v %'),
+                  selected: (int.tryParse(st.settings['liveVol'] ?? '') ?? 25) == v,
+                  onSelected: busy
+                      ? null
+                      : (_) => _run(tr('Сохранено'), () async {
+                            await ref.read(adbServiceProvider).setLiveVol(widget.tv, v);
+                            await _load();
+                          }),
+                ),
+            ]),
+          ),
         // 1.3.248: the same video when the TV sits idle (testers: «живые обои, когда телик
         // уходит в спящий режим», «или скринсейвер»). Turning it on makes our frame the screensaver.
         if (has && st.version >= AdbPackageManager.frameLiveLauncher)

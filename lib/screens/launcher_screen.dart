@@ -55,6 +55,8 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
   String? _step;        // install/uninstall progress text
   String? _installError;
   int? _version;        // launcher versionCode on the TV
+  /// 2.53: the TV's own settings rows (night mode, memory…), for what the look does not carry.
+  Map<String, String> _tv = const {};
   String? _bindMsg;     // result of the last «make it the home screen»
   bool _bindOk = true;
   String? _weatherErr;  // launcher 0.8+: why the TV could not get the weather
@@ -108,6 +110,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       if ((_version ?? 0) >= 8) {
         final st = await api.launcherState(tv);
         if (stale()) return;
+        _tv = st.settings;
         // What the TV has now, not the phone's old copy: settings changed on the TV itself
         // (launcher 0.54+) were overwritten by the phone's look on the next change or update
         // («слетают многие настройки», an owner).
@@ -279,6 +282,30 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         }
       });
     });
+  }
+
+  /// 2.53: settings the look does not carry, read from the TV and sent one at a time.
+  int _ti(String k, int def) => int.tryParse(_tv[k] ?? '') ?? def;
+
+  bool _tb(String k, bool def) {
+    final v = _tv[k];
+    return v == null ? def : v == '1' || v == 'true';
+  }
+
+  Future<void> _tvOne(String type, String key, Object value) async {
+    final tv = ref.read(currentTvProvider);
+    if (tv == null || _installed != true) return;
+    HapticFeedback.selectionClick();
+    final shown = value is bool ? (value ? '1' : '0') : '$value';
+    setState(() => _tv = {..._tv, key: shown});
+    try {
+      await ref.read(adbServiceProvider).applyLauncherLook(tv, ref.read(launcherLookProvider), only: '--$type $key $value');
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(tr('Не получилось: телевизор не отвечает.'))));
+      }
+    }
   }
 
   static String _hhmm(int m) => '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
@@ -911,6 +938,8 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         if (s2)
           _sw(tr('Название приложения над плитками'), null, look.heroTitle,
               (v) => _setLook(look.copyWith(heroTitle: v))),
+        _sw(tr('Названия разделов'), tr('Подписи «Избранное» и «Приложения» на главном экране'), _tb('sectionTitles', true),
+            (v) => _tvOne('ez', 'sectionTitles', v), need: 253),
         if (look.style == 1)
           _sw(tr('Значки ⚙ и ⋯ в доке'), look.dockButtons ? null : tr('Скрыты — они в правом верхнем углу'),
               look.dockButtons, (v) => _setLook(look.copyWith(dockButtons: v)), need: 146),
@@ -975,6 +1004,8 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
               (v) => _setLook(look.copyWith(btPill: v)), need: 63),
         _sw(tr('Только шестерёнка вверху'), tr('Без плашек сети и «Настройки ТВ»: шестерёнка открывает настройки ТВ, удержание — настройки лаунчера'),
             look.cleanBar, (v) => _setLook(look.copyWith(cleanBar: v)), need: 49),
+        if (!look.cleanBar)
+          _sw(tr('Шестерёнка лаунчера вверху'), null, _tb('gearTop', true), (v) => _tvOne('ez', 'gearTop', v), need: 253),
       ]),
       _group('clock', Icons.schedule_rounded, tr('Часы'),
           join([
@@ -1043,6 +1074,8 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         _pills(tr('Стекло'), [tr('Светлое'), tr('Прозрачное'), tr('Тёмное'), tr('Матовое')], look.shelf,
             (v) => _setLook(look.copyWith(shelf: v)),
             hint: tr('Под избранным, доком, часами и значками вверху'), need: 72),
+        if (look.shelf == 3 && look.style == 0)
+          _sw(tr('Стекло под приложениями'), null, _tb('appsGlass', true), (v) => _tvOne('ez', 'appsGlass', v), need: 253),
         _pills(tr('Прозрачность панели настроек'),
             const ['90%', '70%', '50%', '30%', '10%'], look.panelDim,
             (v) => _setLook(look.copyWith(panelDim: v)),
@@ -1080,11 +1113,32 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         ],
       ]),
       // 1.3.269: the kids' time (Илья: «родительский контроль с таймером»; the approved mockup)
-      _group('kidsTime', Icons.child_care_rounded, tr('Время в детском режиме'),
+      _group('kidsTime', Icons.child_care_rounded, tr('Детский режим'),
           join([
+            if (_tv.containsKey('kidsOn')) _tb('kidsOn', false) ? tr('Включён') : tr('Выключен'),
             look.kidsLimit > 0 ? tr('{0} в день', [_kidsDur(look.kidsLimit)]) : tr('Без лимита'),
             if (look.kidsBedFrom >= 0) tr('отбой {0}', [_hhmm(look.kidsBedFrom)]),
           ]), [
+        // 2.53: one section, as on the TV (Андрей): switching on, the apps and the PIN live in
+        // the editor (they need the app list), the time and today's minutes right here
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: OutlinedButton.icon(
+            icon: const Icon(Icons.apps_rounded, size: 18),
+            label: Text(tr('Включить, приложения и PIN')),
+            onPressed: () {
+              final tv = ref.read(currentTvProvider);
+              if (tv == null) return;
+              Navigator.push(context, MaterialPageRoute(builder: (_) => LauncherEditScreen(tv: tv)));
+            },
+          ),
+        ),
+        if (_tv.containsKey('kidsUsedMin'))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text(tr('Сегодня посмотрено: {0}', [_kidsDur(_ti('kidsUsedMin', 0))]),
+                style: const TextStyle(fontSize: 14, color: AppColors.fg)),
+          ),
         Text(tr('Работает, когда на телевизоре включён детский режим. Когда время выйдет, продлить можно по PIN на телевизоре или кнопкой ниже.'),
             style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
         _pills(tr('Время в день'), [tr('Без лимита'), _kidsDur(30), _kidsDur(60), _kidsDur(90), _kidsDur(120), _kidsDur(180)],
@@ -1106,6 +1160,38 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             OutlinedButton(onPressed: () => _kidsExtend(m), child: Text('+${_kidsDur(m)}')),
           OutlinedButton(onPressed: () => _kidsExtend(-1), child: Text(tr('До конца дня'))),
         ]),
+      ]),
+      // 2.53: the TV's «Питание» and «Память и система» sections, here too (Андрей: «все функции
+      // и настройки — и в телефоне, и на телеке»)
+      _group('night', Icons.nightlight_round, tr('Ночной режим'),
+          [tr('Выключен'), tr('Всегда'), tr('По расписанию')][_ti('nightMode', 0).clamp(0, 2)], [
+        _pills(tr('Ночной режим'), [tr('Выключен'), tr('Всегда'), tr('По расписанию')], _ti('nightMode', 0).clamp(0, 2),
+            (v) => _tvOne('ei', 'nightMode', v), need: 253),
+        if (_ti('nightMode', 0) != 0)
+          _pills(tr('Сила'), const ['1', '2', '3', '4', '5'], (_ti('nightLevel', 3) - 1).clamp(0, 4),
+              (v) => _tvOne('ei', 'nightLevel', v + 1), need: 253),
+        if (_ti('nightMode', 0) == 2) ...[
+          _pills(tr('Включать в'), const ['18:00', '19:00', '20:00', '21:00', '22:00', '23:00'],
+              const [1080, 1140, 1200, 1260, 1320, 1380].indexOf(_ti('nightFrom', 1200)).clamp(0, 5),
+              (v) => _tvOne('ei', 'nightFrom', const [1080, 1140, 1200, 1260, 1320, 1380][v]), need: 253),
+          _pills(tr('Выключать в'), const ['05:00', '06:00', '07:00', '08:00', '09:00'],
+              const [300, 360, 420, 480, 540].indexOf(_ti('nightTo', 420)).clamp(0, 4),
+              (v) => _tvOne('ei', 'nightTo', const [300, 360, 420, 480, 540][v]), need: 253),
+        ],
+      ]),
+      _group('system', Icons.memory_rounded, tr('Память и система'),
+          join([
+            if (_tb('freeOnHome', false)) tr('Освобождать память по «Домой»'),
+            tr('Громкость при зажатии') + ': ' + (_tb('volSmooth', true) ? tr('Плавно') : tr('Шагами')),
+          ]), [
+        _sw(tr('Освобождать память по «Домой»'),
+            tr('Закрывает фоновые приложения, когда вы выходите домой. Для телевизоров с малой памятью.'),
+            _tb('freeOnHome', false), (v) => _tvOne('ez', 'freeOnHome', v), need: 253),
+        _pills(tr('Громкость при зажатии'), [tr('Плавно'), tr('Шагами')], _tb('volSmooth', true) ? 0 : 1,
+            (v) => _tvOne('ez', 'volSmooth', v == 0), need: 253),
+        _sw(tr('Пульт с телефона по Wi-Fi'), null, _tb('lanRemote', true),
+            (v) => _tvOne('ez', 'lanRemote', v), need: 253),
+        _sw(tr('Заставка при запуске'), null, _tb('splash', true), (v) => _tvOne('ez', 'splash', v), need: 253),
       ]),
       // 1.3.168: extras, all off by default (ideas from couch-tv), and the look as a code
       _group('extra', Icons.extension_rounded, tr('Дополнительно'),

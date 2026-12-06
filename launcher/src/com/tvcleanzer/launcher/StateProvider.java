@@ -61,6 +61,20 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"kidsBedTo", KidsTime.bedTo(p)});
             c.addRow(new Object[]{"kidsWarn", KidsTime.warn(p)});
             c.addRow(new Object[]{"kidsUsedMin", KidsTime.usedMs(getContext(), p) / 60_000});
+            // 2.53: the rest of the TV's settings, so the phone shows (and keeps) what is set here
+            c.addRow(new Object[]{"nightMode", p.nightMode()});
+            c.addRow(new Object[]{"nightLevel", p.nightLevel()});
+            c.addRow(new Object[]{"nightFrom", p.nightFrom()});
+            c.addRow(new Object[]{"nightTo", p.nightTo()});
+            c.addRow(new Object[]{"freeOnHome", p.freeOnHome() ? 1 : 0});
+            c.addRow(new Object[]{"gearTop", p.gearTop() ? 1 : 0});
+            c.addRow(new Object[]{"sectionTitles", p.sectionTitles() ? 1 : 0});
+            c.addRow(new Object[]{"appsGlass", p.appsGlass() ? 1 : 0});
+            c.addRow(new Object[]{"lanRemote", p.lanRemote() ? 1 : 0});
+            c.addRow(new Object[]{"liveVol", p.liveVol()});
+            c.addRow(new Object[]{"volSmooth", HomeKeyService.volumeFiltered(getContext(), p) ? 0 : 1});
+            c.addRow(new Object[]{"keysMapped", p.keyMap().size()});
+            c.addRow(new Object[]{"kidsOn", p.kids() ? 1 : 0});
             c.addRow(new Object[]{"watchPos", p.watchPos()});
             c.addRow(new Object[]{"watchCompact", p.watchCompact() ? 1 : 0});
             c.addRow(new Object[]{"watchMax", p.watchMax()});

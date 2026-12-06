@@ -3218,10 +3218,22 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void bluetoothMenu() {
         final boolean on = Bt.state(this) != Bt.OFF;
         java.util.List<String> names = Bt.withBattery(this); // 1.46: «Пульт · 80%» where it tells
-        String title = names.isEmpty() ? "Bluetooth" : "Bluetooth: " + android.text.TextUtils.join(", ", names);
-        Ui.menu(this, title, on ? new String[]{T.t("Выключить Bluetooth"), T.t("Настройки Bluetooth"),
-                        T.t("Скрыть телевизор от чужих устройств")}
-                        : new String[]{T.t("Включить Bluetooth"), T.t("Настройки Bluetooth")}, which -> {
+        // 2.53: each device on its own line at the top of the menu. In the title they were cut
+        // after the first one («Bluetooth: Пульт · 8…»), so the remote's and the headphones'
+        // percent were gone (Павел, a review: «раньше видел заряд, сейчас просто меню»).
+        final int devs = names.size();
+        String[] acts = on ? new String[]{T.t("Выключить Bluetooth"), T.t("Настройки Bluetooth"),
+                T.t("Скрыть телевизор от чужих устройств")}
+                : new String[]{T.t("Включить Bluetooth"), T.t("Настройки Bluetooth")};
+        String[] items = new String[devs + acts.length];
+        for (int i = 0; i < devs; i++) items[i] = "• " + names.get(i);
+        System.arraycopy(acts, 0, items, devs, acts.length);
+        Ui.menu(this, "Bluetooth", items, picked -> {
+                    if (picked < devs) { // a device line: its settings
+                        openBluetoothSettings();
+                        return;
+                    }
+                    int which = picked - devs;
                     if (which == 2) {
                         hideBluetooth(this);
                     } else if (which == 1) {

@@ -1819,6 +1819,8 @@ class AdbPackageManager {
 
   /// The clip's own sound on the home screen (launcher 1.05+).
   Future<void> setLiveSound(TvDevice device, bool on) => _apply(device, '--ez liveSound $on');
+  /// 2.53: how loud the live wallpaper plays (the TV's «Звук живых обоев», 0–100 %).
+  Future<void> setLiveVol(TvDevice device, int v) => _apply(device, '--ei liveVol $v');
   static const liveSoundLauncher = 105;
 
   Future<void> removeWallpaper(TvDevice device) async {

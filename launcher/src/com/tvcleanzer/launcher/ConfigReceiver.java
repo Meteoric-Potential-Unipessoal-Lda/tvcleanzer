@@ -101,6 +101,20 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("btBattery")) p.setBtBattery(intent.getBooleanExtra("btBattery", false));
         if (intent.hasExtra("nowPlaying")) p.setNowPlaying(intent.getBooleanExtra("nowPlaying", false));
         if (intent.hasExtra("weatherFx")) p.setWeatherFx(intent.getBooleanExtra("weatherFx", false));
+        // 2.53: what only the TV's own settings could change, now from the phone too (Андрей:
+        // «все функции и настройки — и в телефоне, и на телеке»)
+        if (intent.hasExtra("nightMode") || intent.hasExtra("nightLevel") || intent.hasExtra("nightFrom") || intent.hasExtra("nightTo")) {
+            if (intent.hasExtra("nightMode")) p.setNightMode(intent.getIntExtra("nightMode", p.nightMode()));
+            if (intent.hasExtra("nightLevel")) p.setNightLevel(intent.getIntExtra("nightLevel", p.nightLevel()));
+            if (intent.hasExtra("nightFrom")) p.setNightFrom(intent.getIntExtra("nightFrom", p.nightFrom()));
+            if (intent.hasExtra("nightTo")) p.setNightTo(intent.getIntExtra("nightTo", p.nightTo()));
+            HomeKeyService s = HomeKeyService.running;
+            if (s != null) s.updateNight();
+        }
+        if (intent.hasExtra("freeOnHome")) p.setFreeOnHome(intent.getBooleanExtra("freeOnHome", false));
+        if (intent.hasExtra("gearTop")) p.setGearTop(intent.getBooleanExtra("gearTop", true));
+        if (intent.hasExtra("sectionTitles")) p.setSectionTitles(intent.getBooleanExtra("sectionTitles", true));
+        if (intent.hasExtra("appsGlass")) p.setAppsGlass(intent.getBooleanExtra("appsGlass", true));
         // 2.39: the kids' time, from the phone
         if (intent.hasExtra("kidsLimit")) KidsTime.setLimit(p, intent.getIntExtra("kidsLimit", 0));
         if (intent.hasExtra("kidsBedFrom")) KidsTime.setBedFrom(p, intent.getIntExtra("kidsBedFrom", -1));
