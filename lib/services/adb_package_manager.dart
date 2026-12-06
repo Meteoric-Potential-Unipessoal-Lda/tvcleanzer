@@ -510,8 +510,7 @@ class AdbPackageManager {
       if (removed.contains(dreamPkg)) {
         var clock = false;
         if (installed.contains(launcherPkg)) {
-          final v = await adb.shell('dumpsys package $launcherPkg | grep -m1 versionCode');
-          if ((int.tryParse(RegExp(r'versionCode=(\d+)').firstMatch(v)?.group(1) ?? '') ?? 0) >= 5) {
+          if (await _launcherVer(adb) >= 5) {
             await adb.shell('settings put secure screensaver_components $launcherPkg/.ClockDream');
             clock = true;
           }
@@ -848,8 +847,7 @@ class AdbPackageManager {
     try {
       await adb.connect();
       await _healUnsafePins(adb);
-      final out = await adb.shell('dumpsys package $launcherPkg | grep -m1 versionCode');
-      final v = int.tryParse(RegExp(r'versionCode=(\d+)').firstMatch(out)?.group(1) ?? '') ?? 0;
+      final v = await _launcherVer(adb);
       if (v <= 0 || v >= bundledLauncherVersion) return null;
       final front = await _frontPackage(adb);
       if (front != launcherPkg) {
@@ -2502,11 +2500,25 @@ class AdbPackageManager {
     final adb = AdbClient.open(host: device.ipAddress, port: device.port);
     try {
       await adb.connect();
-      final out = await adb.shell('dumpsys package $launcherPkg | grep -m1 versionCode');
-      return int.tryParse(RegExp(r'versionCode=(\d+)').firstMatch(out)?.group(1) ?? '') ?? 0;
+      return await _launcherVer(adb);
     } finally {
       adb.close();
     }
+  }
+
+  /// versionCode of the launcher, 0 if it is not installed. 1.3.283: Sber's StarOS (SaluteTV,
+  /// MediaTek m7332, Android 9) answers `dumpsys package` with nothing — the launcher read as
+  /// 0.00, «Установка не удалась» after every update and its settings were never read. The
+  /// package list and the launcher's own state row next.
+  Future<int> _launcherVer(AdbClient adb) async {
+    final out = await adb.shell('dumpsys package $launcherPkg | grep -m1 versionCode');
+    final v = int.tryParse(RegExp(r'versionCode=(\d+)').firstMatch(out)?.group(1) ?? '') ?? 0;
+    if (v > 0) return v;
+    final pm = await adb.shell('pm list packages --show-versioncode $launcherPkg 2>/dev/null');
+    final v2 = int.tryParse(RegExp(r'versionCode:(\d+)').firstMatch(pm)?.group(1) ?? '') ?? 0;
+    if (v2 > 0) return v2;
+    final st = await adb.shell('content query --uri content://$launcherPkg.state/settings 2>/dev/null');
+    return int.tryParse(RegExp(r'key=version, value=(\d+)').firstMatch(st)?.group(1) ?? '') ?? 0;
   }
 
   // ── Apps: install APK, open on the TV, uninstall ────────────────────────────
