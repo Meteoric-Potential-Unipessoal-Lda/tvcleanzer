@@ -150,6 +150,9 @@ public class HomeKeyService extends AccessibilityService {
     /** Homes that also host the TV's own features (Alice search, Sber assistant, Google TV
      *  search): replaced only right after Home / power-on / wake, never while the owner uses them.
      *  (Google TV's launcherx stays out: there it is the real home that Back returns to.) */
+    /** Apps that declare HOME but are opened as apps (a media centre's own shell): never replaced. */
+    static final Set<String> APP_HOMES = new HashSet<>(Arrays.asList("com.dunehd.app"));
+
     static final Set<String> FEATURE_HOMES = new HashSet<>(Arrays.asList(
             "com.yandex.tv.home", "ru.sberdevices.starlauncher"));
 
@@ -527,7 +530,9 @@ public class HomeKeyService extends AccessibilityService {
             for (ResolveInfo ri : list) {
                 String p = ri.activityInfo.packageName;
                 // "android" = chooser, Settings has a fallback home on some TVs
-                if (!p.equals(getPackageName()) && !p.equals("android")
+                // 2.53: Dune HD's shell answers HOME too, but on a Homatics box it is an app the
+                // owner opens on purpose: replaced the moment it came up (Leon Z, Box R 4K Plus)
+                if (!p.equals(getPackageName()) && !p.equals("android") && !APP_HOMES.contains(p)
                         && !p.equals("com.android.settings") && !p.equals("com.android.tv.settings")) {
                     stockHomes.add(p);
                     homeClasses.add(ri.activityInfo.name);
