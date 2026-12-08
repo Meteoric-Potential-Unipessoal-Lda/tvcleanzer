@@ -484,5 +484,7 @@
 "Потом время на сегодня закончится": "Then the time for today is over",
 "Настройки телевизора — только после выхода из детского режима (по PIN)": "TV settings — only after leaving kids mode (with PIN)",
 "Запущенные": "Running apps",
-"Переключение между приложениями": "Switch between apps"
+"Переключение между приложениями": "Switch between apps",
+"Плеер и история": "Player and history",
+"Включите «Сейчас играет» в TVCleanzer на телефоне (Лаунчер → Плеер и история): телефон даст лаунчеру доступ к плееру.": "Turn on «Now playing» in TVCleanzer on the phone (Launcher → Player and history): the phone gives the launcher access to the player."
 }

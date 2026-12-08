@@ -29,6 +29,12 @@ final class Pin {
                 .create();
         if (d.getWindow() != null) {
             d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+            // 2.54: in the upper part of the screen — the TV's keyboard took the lower half and the
+            // OK / Отмена buttons ended up at its edge (a tester: «кнопки поднять выше»)
+            d.getWindow().setGravity(android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL);
+            WindowManager.LayoutParams lp = d.getWindow().getAttributes();
+            lp.y = Ui.dp(a, 48);
+            d.getWindow().setAttributes(lp);
         }
         d.show();
         e.requestFocus();

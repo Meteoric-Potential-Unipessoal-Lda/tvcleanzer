@@ -1316,6 +1316,7 @@ const Map<String, Map<String, String>> translations = {
     'Сегодня посмотрено: {0}': 'Watched today: {0}',
     'Шагами': 'In steps',
     'Включён': 'On',
+    'Плеер и история': 'Player and history',
   },
   'uk': {
     'Полночь': 'Північ',
@@ -2544,6 +2545,7 @@ const Map<String, Map<String, String>> translations = {
     'Сегодня посмотрено: {0}': 'Сьогодні переглянуто: {0}',
     'Шагами': 'Кроками',
     'Включён': 'Увімкнено',
+    'Плеер и история': 'Плеєр та історія',
   },
   'es': {
     'Полночь': 'Medianoche',

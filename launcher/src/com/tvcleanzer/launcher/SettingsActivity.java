@@ -251,7 +251,7 @@ public class SettingsActivity extends Activity {
         switch (id) {
             case "look": return T.t("Внешний вид");
             case "home": return T.t("Главный экран");
-            case "watch": return T.t("Продолжить просмотр");
+            case "watch": return T.t("Плеер и история");
             case "top": return T.t("Верхняя строка");
             case "bg": return T.t("Фон и фоторамка");
             case "remote": return T.t("Пульт и кнопки");
@@ -273,9 +273,10 @@ public class SettingsActivity extends Activity {
                         + " · " + T.t("Источники (ТВ, HDMI)") + ": " + pick(new String[]{T.t("Вверху"), T.t("Внизу"), T.t("Скрыты")}, prefs.inputsPos());
             case "watch":
                 // 2.38: its own section (a tester's video: not hidden among the background's rows)
-                return !prefs.watchRow() ? T.t("Скрыто")
+                return (prefs.nowPlaying() ? T.t("Сейчас играет") + " · " : "")
+                        + (!prefs.watchRow() ? T.t("Продолжить просмотр") + ": " + T.t("Скрыто")
                         : pick(new String[]{T.t("Над избранным"), T.t("Под избранным")}, prefs.watchPos())
-                        + " · " + T.t("Сколько карточек") + ": " + (prefs.watchMax() > 0 ? String.valueOf(prefs.watchMax()) : T.t("Авто"));
+                        + " · " + T.t("Сколько карточек") + ": " + (prefs.watchMax() > 0 ? String.valueOf(prefs.watchMax()) : T.t("Авто")));
             case "top":
                 return T.t("Часы вверху") + ": " + pick(new String[]{T.t("Крупные"), T.t("Средние"), T.t("Мелкие")}, prefs.barClock())
                         + " · " + T.t("Погода") + ": " + (prefs.hasWeather() ? prefs.cityName() : T.t("Выключена"));
@@ -635,19 +636,21 @@ public class SettingsActivity extends Activity {
                 Toast.makeText(this, T.t("Музыка убрана"), Toast.LENGTH_SHORT).show();
             });
         }
-        pendingHint = T.t("Обложка и кнопки ⏮ ⏯ ⏭ на главном экране. Доступ даётся с телефона.");
-        addToggle(skin, T.t("Сейчас играет"), prefs.nowPlaying(), T.t("Показывать"), T.t("Скрыто"), v -> {
-            prefs.setNowPlaying(v);
-            if (v && !NowPlaying.allowed(this)) {
-                Toast.makeText(this, T.t("Включите «Сейчас играет» в TVCleanzer на телефоне (Лаунчер → Дополнительно): телефон даст лаунчеру доступ к плееру."),
-                        Toast.LENGTH_LONG).show();
-            }
-        });
         addToggle(skin, T.t("Погода на обоях"), prefs.weatherFx(), T.t("Включена"), T.t("Выключена"), prefs::setWeatherFx);
     }
 
     /** 2.38 «Продолжить просмотр»: its own section (was at the end of «Фон и фоторамка»). */
     private void rowsWatch(Skin skin) {
+        // 2.54: «Сейчас играет» here, next to the row it shares the players' access with (was in
+        // «Фон и фоторамка»; a tester looked for it here). The section is «Плеер и история» now.
+        pendingHint = T.t("Обложка и кнопки ⏮ ⏯ ⏭ на главном экране. Доступ даётся с телефона.");
+        addToggle(skin, T.t("Сейчас играет"), prefs.nowPlaying(), T.t("Показывать"), T.t("Скрыто"), v -> {
+            prefs.setNowPlaying(v);
+            if (v && !NowPlaying.allowed(this)) {
+                Toast.makeText(this, T.t("Включите «Сейчас играет» в TVCleanzer на телефоне (Лаунчер → Плеер и история): телефон даст лаунчеру доступ к плееру."),
+                        Toast.LENGTH_LONG).show();
+            }
+        });
         // 2.31: what was left unfinished in YouTube, Лайт and the other players
         pendingHint = T.t("Что вы недосмотрели в YouTube, Лайте и других приложениях — ОК продолжает. Долгое ОК — убрать.");
         addToggle(skin, T.t("Продолжить просмотр"), prefs.watchRow(), T.t("Показывать"), T.t("Скрыто"), v -> {

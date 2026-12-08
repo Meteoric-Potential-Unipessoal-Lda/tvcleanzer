@@ -1093,13 +1093,16 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       ]),
       // 1.3.268: «Продолжить просмотр» in a group of its own, as on the TV (a tester: not inside
       // «Дополнительно»)
-      _group('watch', Icons.history_rounded, tr('Продолжить просмотр'),
-          !look.watchRow
-              ? tr('Скрыто')
-              : join([
-                  look.watchPos == 0 ? tr('Над избранным') : tr('Под избранным'),
-                  '${tr('Сколько карточек')}: ${look.watchMax > 0 ? look.watchMax : tr('Авто')}',
-                ]), [
+      // 1.3.286: «Плеер и история» — «Сейчас играет» moved here from «Дополнительно», as on the TV
+      _group('watch', Icons.history_rounded, tr('Плеер и история'),
+          join([
+            if (look.nowPlaying) tr('Сейчас играет'),
+            if (!look.watchRow) '${tr('Продолжить просмотр')}: ${tr('Скрыто')}',
+            if (look.watchRow) look.watchPos == 0 ? tr('Над избранным') : tr('Под избранным'),
+            if (look.watchRow) '${tr('Сколько карточек')}: ${look.watchMax > 0 ? look.watchMax : tr('Авто')}',
+          ]), [
+        _sw(tr('Сейчас играет'), tr('Музыка или видео на паузе: обложка и кнопки ⏮ ⏯ ⏭ на главном экране'),
+            look.nowPlaying, (v) => _setLook(look.copyWith(nowPlaying: v)), need: 146),
         // 1.3.261: what was left unfinished in YouTube, Лайт and the other players
         _sw(tr('Продолжить просмотр'), tr('Ряд с тем, что вы недосмотрели в YouTube, Лайте и других приложениях: ОК — продолжить'),
             look.watchRow, (v) => _setLook(look.copyWith(watchRow: v)), need: 231),
@@ -1197,14 +1200,11 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       _group('extra', Icons.extension_rounded, tr('Дополнительно'),
           join([
             if (look.btBattery) tr('Заряд пульта'),
-            if (look.nowPlaying) tr('Сейчас играет'),
             if (look.weatherFx) tr('Погода на обоях'),
-            if (!look.btBattery && !look.nowPlaying && !look.weatherFx) tr('Всё выключено'),
+            if (!look.btBattery && !look.weatherFx) tr('Всё выключено'),
           ]), [
         _sw(tr('Заряд пульта у значка Bluetooth'), tr('Сколько осталось у Bluetooth-пульта; оранжевым, когда пора заряжать'),
             look.btBattery, (v) => _setLook(look.copyWith(btBattery: v)), need: 146),
-        _sw(tr('Сейчас играет'), tr('Музыка или видео на паузе: обложка и кнопки ⏮ ⏯ ⏭ на главном экране'),
-            look.nowPlaying, (v) => _setLook(look.copyWith(nowPlaying: v)), need: 146),
         _sw(tr('Погода на обоях'), tr('Дождь, снег, туман или гроза поверх фона — по погоде в вашем городе'),
             look.weatherFx, (v) => _setLook(look.copyWith(weatherFx: v)), need: 146),
         const Gap(8),

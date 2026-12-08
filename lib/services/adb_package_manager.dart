@@ -737,7 +737,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 254;
+  static const bundledLauncherVersion = 255;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -856,13 +856,17 @@ class AdbPackageManager {
       }
       final sdk = int.tryParse((await adb.shell('getprop ro.build.version.sdk')).trim()) ?? device.sdkVersion;
       if (sdk > 0 && sdk < 21) return null;
+      final wasListed = (await adb.shell('settings get secure enabled_accessibility_services'))
+          .trim()
+          .split(':')
+          .any(_isHomeKeyService);
       final res = await _installOne(adb, apk, const Duration(seconds: 90), flags: '-r');
       if (!res.contains('Success')) {
         AppLog.error('launcher auto-update', 'v$v: ${res.trim()}');
         return null;
       }
       await _allowWatch(adb, null);
-      final b = await _bind(adb, sdk, gentle: true);
+      final b = await _bind(adb, sdk, gentle: true, keepService: wasListed);
       AppLog.error('launcher auto-update', 'v$v → v$bundledLauncherVersion, home: ${b.name}');
       return bundledLauncherVersion;
     } finally {
@@ -1006,8 +1010,9 @@ class AdbPackageManager {
   ///  [gentle] (the automatic update): HOME setting, key filter and the Home-key service only —
   ///  nothing of the firmware is taken off (no PatchWall, no stock homes, no Google TV).
   Future<LauncherBind> _bind(AdbClient adb, int sdk,
-      {void Function(String step)? onStep, bool googleTvHard = false, bool gentle = false}) async {
-    final b = await _bindOnce(adb, sdk, onStep: onStep, googleTvHard: googleTvHard, gentle: gentle);
+      {void Function(String step)? onStep, bool googleTvHard = false, bool gentle = false, bool keepService = false}) async {
+    final b = await _bindOnce(adb, sdk,
+        onStep: onStep, googleTvHard: googleTvHard, gentle: gentle, keepService: keepService);
     if (b != LauncherBind.failed && b != LauncherBind.needsGoogleTvHard) await _syncStockOff(adb);
     return b;
   }
@@ -1029,7 +1034,7 @@ class AdbPackageManager {
   }
 
   Future<LauncherBind> _bindOnce(AdbClient adb, int sdk,
-      {void Function(String step)? onStep, bool googleTvHard = false, bool gentle = false}) async {
+      {void Function(String step)? onStep, bool googleTvHard = false, bool gentle = false, bool keepService = false}) async {
     onStep?.call(tr('Делаем главным экраном…'));
     await _keepGuardLog(adb);
     await _healUnsafePins(adb);
@@ -1091,7 +1096,11 @@ class AdbPackageManager {
         .trim()
         .split(':')
         .any(_isHomeKeyService);
-    if (!gentle || serviceListed) await _ensureHomeKeyService(adb);
+    // 1.3.286: [keepService] — listed before the update. Yandex TV drops it from the list while
+    // the package is replaced, and the gentle bind took that for the owner's choice: after the
+    // update to 2.52 the service never came back (Иля, Владимир, Максим: YNDX-00075 — Yandex's
+    // home at every Home and power-on, the watch fighting it)
+    if (!gentle || serviceListed || keepService) await _ensureHomeKeyService(adb);
 
     onStep?.call(tr('Проверяем кнопку «Домой»…'));
     final resolved = _pkgOf(await _resolvedHome(adb));
