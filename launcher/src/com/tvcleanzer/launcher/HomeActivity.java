@@ -255,6 +255,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (!WatchHistory.shown(this).equals(watchShown)) dirty = true;
         }
         if (dirty) { dirty = false; build(); } else startAmbient();
+        main.removeCallbacks(liveStop);
         if (liveWall != null) liveWall.play();
         if (prayerCard != null) { main.removeCallbacks(prayerTick); main.post(prayerTick); }
         maybeAutostart();
@@ -1371,7 +1372,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         main.removeCallbacks(homePhotoTick);
         main.removeCallbacks(prayerTick);
         stopAmbient();
-        if (liveWall != null) liveWall.stop(); // the decoder goes back to the app in front
+        // 2.54: a moment later, not at once — Home on our own home pauses and resumes us, and the
+        // video went black for a second and started over (Андрей, Philips Google TV)
+        main.removeCallbacks(liveStop);
+        main.postDelayed(liveStop, 700); // then the decoder goes back to the app in front
         super.onPause();
     }
 
@@ -3314,6 +3318,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     // ── «Живые обои» (0.61+): a video view under [root] in [frame], kept across redraws ──
     private LiveWall liveWall;
+    private final Runnable liveStop = () -> { if (!resumed && liveWall != null) liveWall.stop(); };
     /** The wallpaper revision whose video could not play here: the photo is shown instead. */
     private long liveFailedRev = -1;
     private long liveRev;
