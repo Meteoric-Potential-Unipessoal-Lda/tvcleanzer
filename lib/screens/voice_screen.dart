@@ -176,6 +176,12 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
             AppLog.error('voice: speech', '${e.errorMsg}${e.permanent ? ' (permanent)' : ''}');
             if (!mounted || _st != _St.listen) return;
             _plate(tv, 'hide');
+            // 1.3.288: «Не расслышал» told nothing about a refused microphone — Max (Samsung S21)
+            // pressed again and again: error_permission every time after the first command worked
+            if (e.errorMsg == 'error_permission') {
+              _fail(tr('Телефон не даёт доступ к микрофону для распознавания речи. В настройках телефона разрешите «Микрофон» для TVCleanzer и для приложения Google (оно распознаёт речь), потом попробуйте снова.'));
+              return;
+            }
             _noSpeech();
           },
           onStatus: (s) {
