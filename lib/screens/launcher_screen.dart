@@ -1182,7 +1182,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       _group('system', Icons.memory_rounded, tr('Память и система'),
           join([
             if (_tb('freeOnHome', false)) tr('Освобождать память по «Домой»'),
-            tr('Громкость при зажатии') + ': ' + (_tb('volSmooth', true) ? tr('Плавно') : tr('Шагами')),
+            '${tr('Громкость при зажатии')}: ${_tb('volSmooth', true) ? tr('Плавно') : tr('Шагами')}',
           ]), [
         _sw(tr('Освобождать память по «Домой»'),
             tr('Закрывает фоновые приложения, когда вы выходите домой. Для телевизоров с малой памятью.'),
