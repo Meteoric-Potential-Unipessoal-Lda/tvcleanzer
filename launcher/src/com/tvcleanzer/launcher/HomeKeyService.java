@@ -147,12 +147,12 @@ public class HomeKeyService extends AccessibilityService {
             "com.google.android.apps.tv.launcherx", "com.google.android.leanbacklauncher",
             "com.yandex.tv.home", "ru.sberdevices.starlauncher", "com.tcl.waterfall.overseas"));
 
-    /** Homes that also host the TV's own features (Alice search, Sber assistant, Google TV
-     *  search): replaced only right after Home / power-on / wake, never while the owner uses them.
-     *  (Google TV's launcherx stays out: there it is the real home that Back returns to.) */
     /** Apps that declare HOME but are opened as apps (a media centre's own shell): never replaced. */
     static final Set<String> APP_HOMES = new HashSet<>(Arrays.asList("com.dunehd.app"));
 
+    /** Homes that also host the TV's own features (Alice search, Sber assistant, Google TV
+     *  search): replaced only right after Home / power-on / wake, never while the owner uses them.
+     *  (Google TV's launcherx stays out: there it is the real home that Back returns to.) */
     static final Set<String> FEATURE_HOMES = new HashSet<>(Arrays.asList(
             "com.yandex.tv.home", "ru.sberdevices.starlauncher"));
 
