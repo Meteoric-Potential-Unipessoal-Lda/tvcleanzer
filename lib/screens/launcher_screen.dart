@@ -1071,6 +1071,10 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             tr('Анимации: {0}', [animL[look.anim]]),
             if (look.skinAuto > 0) autoL[look.skinAuto],
           ]), [
+        // 1.3.286 «Лёгкий режим» for weak TVs (Андрей): the heavy things off at once, the choices kept
+        _sw(tr('Лёгкий режим'),
+            tr('Для слабых телевизоров: без анимаций, живых обоев, фоторамки, погоды на обоях, «Продолжить просмотр» и «Сейчас играет». Настройки сохраняются и вернутся, когда выключите.'),
+            _tb('light', false), (v) => _tvOne('ez', 'light', v), need: 255),
         _pills(tr('Стекло'), [tr('Светлое'), tr('Прозрачное'), tr('Тёмное'), tr('Матовое')], look.shelf,
             (v) => _setLook(look.copyWith(shelf: v)),
             hint: tr('Под избранным, доком, часами и значками вверху'), need: 72),

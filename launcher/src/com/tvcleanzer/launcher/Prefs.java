@@ -133,7 +133,7 @@ final class Prefs {
     boolean labelsAlways()   { return sp.getBoolean(LABELS, false); }
     void setLabelsAlways(boolean v) { sp.edit().putBoolean(LABELS, v).apply(); }
 
-    int anim()               { return clamp(sp.getInt(ANIM, ANIM_FULL), 0, 2); }
+    int anim()               { return light() ? ANIM_OFF : clamp(sp.getInt(ANIM, ANIM_FULL), 0, 2); }
     void setAnim(int v)      { sp.edit().putInt(ANIM, clamp(v, 0, 2)).apply(); }
     /** Focus ring in the skin's accent colour instead of white. */
     boolean ringAccent()     { return sp.getBoolean(RING_ACCENT, false); }
@@ -141,7 +141,7 @@ final class Prefs {
     boolean ringOff()        { return sp.getBoolean("ringOff", false); }
     void setRingOff(boolean v) { sp.edit().putBoolean("ringOff", v).apply(); }
     /** 0.92 «Свечение»: a soft halo in the app's own colour instead of a frame. */
-    boolean ringGlow()       { return sp.getBoolean("ringGlow", false); }
+    boolean ringGlow()       { return !light() && sp.getBoolean("ringGlow", false); }
     void setRingGlow(boolean v) { sp.edit().putBoolean("ringGlow", v).apply(); }
     /** «Точка» (1.23, an owner's picture): a small blue dot beside the selected app, no frame. */
     boolean ringDot()        { return sp.getBoolean("ringDot", false); }
@@ -164,12 +164,12 @@ final class Prefs {
     void setDockButtons(boolean v) { sp.edit().putBoolean("dockButtons", v).apply(); }
     boolean btBattery()      { return sp.getBoolean("btBattery", false); }
     void setBtBattery(boolean v) { sp.edit().putBoolean("btBattery", v).apply(); }
-    boolean nowPlaying()     { return sp.getBoolean("nowPlaying", false); }
+    boolean nowPlaying()     { return !light() && sp.getBoolean("nowPlaying", false); }
     void setNowPlaying(boolean v) { sp.edit().putBoolean("nowPlaying", v).apply(); }
-    boolean weatherFx()      { return sp.getBoolean("weatherFx", false); }
+    boolean weatherFx()      { return !light() && sp.getBoolean("weatherFx", false); }
     /** 2.31 «Продолжить просмотр»: the row (2.52: off by default — the owner: experimental, turned on in the settings), where it stands (0 above the
      *  favourites, 1 below them), cards with the title under them or the picture only. */
-    boolean watchRow()       { return sp.getBoolean("watchRow", false); }
+    boolean watchRow()       { return !light() && sp.getBoolean("watchRow", false); }
     void setWatchRow(boolean v) { sp.edit().putBoolean("watchRow", v).apply(); }
     int watchPos()           { return clamp(sp.getInt("watchPos", 0), 0, 1); }
     void setWatchPos(int v)  { sp.edit().putInt("watchPos", clamp(v, 0, 1)).apply(); }
@@ -205,7 +205,7 @@ final class Prefs {
     int wallDim()            { return clamp(sp.getInt(WALL_DIM, 40), 0, 90); }
     void setWallDim(int v)   { sp.edit().putInt(WALL_DIM, clamp(v, 0, 90)).apply(); }
     /** Slowly drifting accent glow behind the home screen (skins without a photo). */
-    boolean ambient()        { return sp.getBoolean(AMBIENT, true); }
+    boolean ambient()        { return !light() && sp.getBoolean(AMBIENT, true); }
     void setAmbient(boolean v) { sp.edit().putBoolean(AMBIENT, v).apply(); }
     int inputsPos()          { return clamp(sp.getInt(INPUTS_POS, INPUTS_TOP), 0, 2); }
     void setInputsPos(int v) { sp.edit().putInt(INPUTS_POS, clamp(v, 0, 2)).apply(); }
@@ -330,14 +330,14 @@ final class Prefs {
     int photoSec()           { return clamp(sp.getInt(PHOTO_SEC, 30), 10, 600); }
     void setPhotoSec(int v)  { sp.edit().putInt(PHOTO_SEC, clamp(v, 10, 600)).apply(); }
     /** The home background changes through the photos too (off by default). */
-    boolean homePhotos()     { return sp.getBoolean(HOME_PHOTOS, false); }
+    boolean homePhotos()     { return !light() && sp.getBoolean(HOME_PHOTOS, false); }
     /** Music in the photo frame (when there are tracks); on unless the owner turned it off. */
     boolean frameMusic()     { return sp.getBoolean(FRAME_MUSIC, true); }
     /** 2.23: the screensaver plays the live wallpaper (off until the owner turns it on). */
     boolean frameLive()      { return sp.getBoolean(FRAME_LIVE, false); }
     void setFrameLive(boolean v) { sp.edit().putBoolean(FRAME_LIVE, v).apply(); }
     /** «Живые обои» (0.61+): the phone's video behind the home screen, when there is one. */
-    boolean liveWallOn()     { return sp.getBoolean("liveWallOn", true); }
+    boolean liveWallOn()     { return !light() && sp.getBoolean("liveWallOn", true); }
     void setLiveWallOn(boolean v) { sp.edit().putBoolean("liveWallOn", v).apply(); }
     /** 1.05: the clip's own sound on the home screen (an owner: a fireplace without its crackle). */
     boolean liveSound()      { return sp.getBoolean("liveSound", false); }
@@ -354,7 +354,16 @@ final class Prefs {
     void setLiveVol(int v) { sp.edit().putInt("liveVol", v).putBoolean("liveSound", v > 0).apply(); }
     void setFrameMusic(boolean v) { sp.edit().putBoolean(FRAME_MUSIC, v).apply(); }
     /** Loading screen with the logo while the launcher starts. */
-    boolean splash()         { return sp.getBoolean(SPLASH, true); }
+    boolean splash()         { return !light() && sp.getBoolean(SPLASH, true); }
+
+    /** 2.55 «Лёгкий режим» for weak TVs (Андрей: «минимум анимации, без живых обоев, всё, что
+     *  виснет»): the heavy things read as off while it is on; what the owner chose stays stored and
+     *  comes back when it is switched off. The settings screen and the phone see the stored
+     *  choices ([ignoreLight]), so nothing is overwritten by the light values. */
+    boolean ignoreLight;
+    boolean light()          { return !ignoreLight && sp.getBoolean("light", false); }
+    boolean lightOn()        { return sp.getBoolean("light", false); }
+    void setLight(boolean v) { sp.edit().putBoolean("light", v).apply(); }
     void setSplash(boolean v) { sp.edit().putBoolean(SPLASH, v).apply(); }
     /** Tiles style: the app grid starts on the second screen (only favourites on the first). */
     boolean appsBelow()      { return sp.getBoolean(APPS_BELOW, false); }

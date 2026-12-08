@@ -27,6 +27,7 @@ public class StateProvider extends ContentProvider {
     public Cursor query(Uri uri, String[] projection, String selection, String[] args, String sort) {
         if (getContext() == null) return null;
         Prefs p = new Prefs(getContext());
+        p.ignoreLight = true; // 2.55: the stored choices, not what «Лёгкий режим» shows
         String path = uri.getLastPathSegment();
         if ("settings".equals(path)) {
             MatrixCursor c = new MatrixCursor(new String[]{"key", "value"});
@@ -75,6 +76,7 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"volSmooth", HomeKeyService.volumeFiltered(getContext(), p) ? 0 : 1});
             c.addRow(new Object[]{"keysMapped", p.keyMap().size()});
             c.addRow(new Object[]{"kidsOn", p.kids() ? 1 : 0});
+            c.addRow(new Object[]{"light", p.lightOn() ? 1 : 0});
             c.addRow(new Object[]{"watchPos", p.watchPos()});
             c.addRow(new Object[]{"watchCompact", p.watchCompact() ? 1 : 0});
             c.addRow(new Object[]{"watchMax", p.watchMax()});

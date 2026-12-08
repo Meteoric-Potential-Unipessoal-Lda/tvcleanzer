@@ -28,6 +28,7 @@ public class SettingsActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         prefs = new Prefs(this);
+        prefs.ignoreLight = true; // 2.55: the rows show the stored choices
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.HORIZONTAL);
         setContentView(root);
@@ -326,6 +327,10 @@ public class SettingsActivity extends Activity {
     }
 
     private void rowsLook(Skin skin) {
+        // 2.55: for weak TVs — no animations, live or photo wallpapers, weather effects, «Продолжить
+        // просмотр», «Сейчас играет», glow or splash; the choices below stay and come back
+        pendingHint = T.t("Для слабых телевизоров: без анимаций, живых обоев, фоторамки, погоды на обоях, «Продолжить просмотр» и «Сейчас играет». Настройки ниже сохраняются и вернутся, когда выключите.");
+        addToggle(skin, T.t("Лёгкий режим"), prefs.lightOn(), T.t("Включён"), T.t("Выключен"), prefs::setLight);
         final String[] skinNames = new String[Skin.ALL.length];
         int skinIdx = 0;
         for (int i = 0; i < Skin.ALL.length; i++) {

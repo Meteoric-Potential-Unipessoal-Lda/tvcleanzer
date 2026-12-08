@@ -112,6 +112,7 @@ public class ConfigReceiver extends BroadcastReceiver {
             if (s != null) s.updateNight();
         }
         if (intent.hasExtra("freeOnHome")) p.setFreeOnHome(intent.getBooleanExtra("freeOnHome", false));
+        if (intent.hasExtra("light")) p.setLight(intent.getBooleanExtra("light", false));
         if (intent.hasExtra("gearTop")) p.setGearTop(intent.getBooleanExtra("gearTop", true));
         if (intent.hasExtra("sectionTitles")) p.setSectionTitles(intent.getBooleanExtra("sectionTitles", true));
         if (intent.hasExtra("appsGlass")) p.setAppsGlass(intent.getBooleanExtra("appsGlass", true));
