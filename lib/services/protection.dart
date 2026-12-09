@@ -32,6 +32,11 @@ class Protection {
     r'^mitv\.service$',
     r'^com\.mitv\.overseaservice$',
     r'vpn|proxy',
+    // 9.12.2026: the Bluetooth pairing request (a soundbar, a Yandex Station) hung with nothing to
+    // press on a Xiaomi and a TCL; putting back Passpoint sign-in and TCL's StartandroidService
+    // fixed it (two chat owners)
+    r'^com\.android\.hotspot2\.osulogin$',
+    r'^com\.tcl\.xian\.StartandroidService$',
     r'webview',
     r'tclhome|smarttvhome|litehome|tvhome_master',
     r'^com\.mitv\.tvhome(\.atv)?$',
