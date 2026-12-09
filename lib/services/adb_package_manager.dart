@@ -1075,7 +1075,15 @@ class AdbPackageManager {
     if (sdk >= 23) {
       await adb.shell('appops set $launcherPkg WRITE_SETTINGS allow 2>&1');
       // launcher 2.01: «Защищённое соединение» puts Happ on the TV without the extra permission screen
-      if (sdk >= 26) await adb.shell('appops set $launcherPkg REQUEST_INSTALL_PACKAGES allow 2>&1');
+      // 1.3.289: only when not allowed yet — Android 11 kills the app on every set of this op
+      // («Killing …: REQUEST_INSTALL_PACKAGES changed», Xiaomi AFKR0): the Home-key service
+      // crashed right after being bound, three times in one «Сделать главным»
+      if (sdk >= 26) {
+        final op = await adb.shell('appops get $launcherPkg REQUEST_INSTALL_PACKAGES 2>&1');
+        if (!op.contains('allow')) {
+          await adb.shell('appops set $launcherPkg REQUEST_INSTALL_PACKAGES allow 2>&1');
+        }
+      }
     }
     // Where Home already opens us through the HOME setting, the service must not catch keys:
     // that costs key repeat — held Volume moves one step (Haier FF Pro, Xiaomi MOEU1, and many
