@@ -868,6 +868,18 @@ class AdbPackageManager {
       await _allowWatch(adb, null);
       final b = await _bind(adb, sdk, gentle: true, keepService: wasListed);
       AppLog.error('launcher auto-update', 'v$v → v$bundledLauncherVersion, home: ${b.name}');
+      // 1.3.289: never leave a black screen behind an update. A W2 box (Android 11, stock home
+      // off) went black after an update from an iPhone while the box itself was alive. If Home
+      // does not bring the new launcher up and its process is not even running, the stock
+      // home screens come back (no-op where they were never switched off).
+      if (!await _homeOpensOurs(adb)) {
+        final pid = (await adb.shell('pidof $launcherPkg 2>/dev/null')).trim();
+        if (pid.isEmpty) {
+          AppLog.error('launcher auto-update', 'v$bundledLauncherVersion does not start: stock home back');
+          await _restoreStockHomes(adb);
+          await adb.shell('input keyevent 3');
+        }
+      }
       return bundledLauncherVersion;
     } finally {
       adb.close();
