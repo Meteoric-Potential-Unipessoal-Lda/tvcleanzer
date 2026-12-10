@@ -136,11 +136,3 @@ APK подписан ключом форка (`launcher/signing/launcher.jks`), 
 * `tools/l10n/*`, `T.java`, `lib/l10n/strings.dart` — 11 новых строк × 29 языков;
 * `styles.xml`, `pubspec.yaml`, workflow, `build_launcher.ps1`, `build-windows.ps1` —
   Windows-only сборка.
-
-## Право на форк
-
-У upstream нет `LICENSE` на собственный код: `NOTICE.md` описывает только сторонние
-списки пакетов CleanYourTV (MIT). Личная копия для своего телевизора — нормально, но
-**публиковать форк или распространять exe/APK стоит только с разрешения автора**
-(dayavacorp@gmail.com). Знаки TVCleanzer остаются в приложении и в списке приложений ТВ:
-по вашей просьбе изменён только стартовый экран.
