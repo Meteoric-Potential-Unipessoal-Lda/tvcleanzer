@@ -276,5 +276,16 @@
 "Служба специальных возможностей. Нужна, если телевизор возвращает свой главный экран.": "An accessibility service. Needed if the TV brings its own home screen back.",
 "Через сколько телевизор уснёт, если не трогать пульт. «Никогда» — не уснёт посреди фильма.": "How soon the TV sleeps when the remote is not touched. Never: it will not sleep mid-film.",
 "Закрывает фоновые приложения, когда вы выходите домой. Для телевизоров с малой памятью.": "Closes background apps when you go home. For TVs with little memory.",
-"Остаются только выбранные приложения, выход по PIN. Это не настоящая блокировка.": "Only the chosen apps stay, exit by PIN. This is not a real lock."
+"Остаются только выбранные приложения, выход по PIN. Это не настоящая блокировка.": "Only the chosen apps stay, exit by PIN. This is not a real lock.",
+"Экран загрузки": "Boot screen",
+"Фон загрузки": "Boot background",
+"Чёрный": "Black",
+"Фон темы": "Theme background",
+"Акцент темы": "Theme accent",
+"Цвет индикатора": "Indicator colour",
+"Белый": "White",
+"Вид индикатора": "Indicator style",
+"Кольцо": "Ring",
+"Пунктирное кольцо": "Dashed ring",
+"Кольцо заполняется по мере загрузки": "The ring fills as the launcher loads"
 }

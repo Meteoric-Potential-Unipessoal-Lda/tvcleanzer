@@ -1,76 +1,146 @@
-# TVCleanzer
+# TVCleanzer — Windows-форк с кольцом реального прогресса при запуске ТВ
 
-Бесплатное приложение для телефона (Android, iPhone) и Windows, которое чистит Android TV от мусора по ADB — без root и без компьютерных знаний. Плюс свой лаунчер для телевизора.
+Форк [Meteoric-Potential-Unipessoal-Lda/tvcleanzer](https://github.com/Meteoric-Potential-Unipessoal-Lda/tvcleanzer)
+(upstream `1.3.217`, лаунчер `1.94`), в котором осталась **только Windows-ветка**:
+Windows-приложение + лаунчер для Android TV. Мобильные платформы (Android, iOS),
+их заставки, стор-ассеты и мобильный CI удалены.
 
-Free Android, iOS and Windows app to clean bloatware from Android TV over ADB — no root, no technical knowledge required. Comes with its own TV launcher.
+**Экран запуска на телевизоре:** нет иконки TVCleanzer, логотипа, надписей, слова
+«Загрузка…» и процентов. Только кольцо, которое заполняется **по мере реальной работы**
+лаунчера:
 
-## Скачать / Download
-
-| Что | Где |
+| Прогресс | Что реально произошло |
 | --- | --- |
-| Приложение для телефона | Google Play и App Store — «TVCleanzer» |
-| Windows | [Releases](https://github.com/Meteoric-Potential-Unipessoal-Lda/tvcleanzer/releases/latest) → `TVCleanzer-…-windows-x64.zip` |
-| **Лаунчер для телевизора отдельно** | **[TVCleanzer-Launcher.apk](https://github.com/Meteoric-Potential-Unipessoal-Lda/tvcleanzer/releases/latest/download/TVCleanzer-Launcher.apk)** — всегда последняя версия |
+| 2 % | создан `SplashView` |
+| 6 % | построена иерархия окон |
+| 12 % | прочитаны настройки, зарегистрированы приёмники |
+| 42 % | `AppEntry.loadAll()` — считан список приложений |
+| 56 % | `Inputs.load()` — считаны HDMI-входы |
+| 66 % | найдены все лаунчеры в системе |
+| 78 % | `build()` — отрисован главный экран |
+| 86 % | данные опубликованы в UI |
+| 92 % | декодированы обои |
+| 100 % | `appsLoaded && !wallPending` — главный экран готов |
 
-### Лаунчер без телефона / The launcher without a phone
+Никакого таймерного «автоподползания»: `SplashView` сглаживает только **в сторону**
+последнего сообщённого значения, поэтому на медленном ТВ кольцо честно ждёт. Маленькая
+точка на конце дуги лишь пульсирует («ещё работаем»), но не добавляет прогресс. После
+100 % экран мягко растворяется.
 
-Если телевизор не подключается к приложению, лаунчер можно поставить прямо на ТВ:
+**Настройки оформления экрана загрузки** — и на ТВ (⚙ → Внешний вид → «Экран загрузки»),
+и в Windows-приложении (вкладка «Лаунчер» → группа «Экран загрузки»), синхронизируются
+через `ConfigReceiver` / `StateProvider`:
 
-1. Откройте на телевизоре любой браузер и введите адрес
-   `github.com/Meteoric-Potential-Unipessoal-Lda/tvcleanzer/releases/latest/download/TVCleanzer-Launcher.apk`
-   — или скачайте этот файл на компьютере и перенесите на телевизор флешкой.
-2. Откройте скачанный файл и установите. Если телевизор спросит — разрешите установку из этого источника («Неизвестные источники»).
-3. Нажмите «Домой» на пульте и выберите **TVCleanzer Launcher** → «Всегда».
-4. Если «Домой» всё равно открывает родной экран: Настройки → Специальные возможности → включите **«TVCleanzer: кнопка Домой»**.
-5. Оформление, избранное, обои и всё остальное — шестерёнкой ⚙ на главном экране лаунчера.
+* **Фон загрузки:** чёрный (по умолчанию) / фон темы (градиент `bgTop → bgBottom`) /
+  приглушённое свечение акцента темы на чёрном;
+* **Цвет индикатора:** акцент текущей темы / белый;
+* **Вид индикатора:** сплошное кольцо / пунктирное кольцо из 24 сегментов (оба показывают
+  реальный прогресс);
+* **Заставка при запуске:** вкл/выкл — при выключении домашний экран сразу без заставки.
 
-Без приложения на телефоне не будет настройки лаунчера с телефона и его автообновления — новые версии ставьте так же, по той же ссылке.
+Все новые строки переведены на 29 языков и в лаунчере, и в Windows-приложении.
+Превью с переключателями: `preview/splash-preview.html`.
 
-Install on the TV without the phone app: open the link above in any TV browser (or copy the APK with a USB stick), install it, press Home and pick **TVCleanzer Launcher** → Always. If Home still opens the stock screen, enable the accessibility service **“TVCleanzer: Home key”**.
+---
 
-## For developers
+## Что в архиве
 
-### How it works
+| Файл | Что это |
+| --- | --- |
+| `TVCleanzer-Windows/` | исходники форка, git-репозиторий с коммитом изменений |
+| `TVCleanzer-Launcher-RingBoot.apk` | **готовый подписанный APK** (v1.95-win / 195) |
+| `TVCleanzer-Windows-Fork.zip` | исходники тем же архивом (без `.git`) |
+| `fork.patch` | изменения относительно upstream (изменённые и новые файлы, без удалений) |
+| `splash-preview.html` | интерактивный предпросмотр кольца и настроек |
+| `SHA256SUMS.txt` | контрольные суммы |
 
-The phone connects directly to Android TV via standard ADB protocol over Wi-Fi (port 5555). No app needs to be installed on the TV.
+> ⚠️ **Готового `.exe` в архиве нет.** Настоящее Windows-приложение Flutter собирается
+> только на Windows (Flutter Windows + MSVC/Visual Studio); среда, в которой собран этот
+> форк — Linux, и собрать `.exe` там физически нельзя. Ниже два способа получить exe
+> за одну команду — на вашем ПК или бесплатно в GitHub Actions. APK уже собран и встроен
+> в `assets/launcher/`, поэтому в exe попадёт именно новый лаунчер.
 
-**Requirements:**
-- Android TV with ADB over network enabled (Developer Options → Network debugging → ON)
-- Phone and TV on the same Wi-Fi network
+---
 
-### Architecture
+## Способ А. Готовый exe через GitHub Actions (не нужен установленный Flutter)
 
-- **Option A (ADB TCP):** Phone implements the full ADB wire protocol with RSA-2048 authentication
-- Discovers TVs by scanning the local subnet for port 5555
-- Runs `pm list packages` / `pm uninstall -k --user 0` via ADB shell
+1. Создайте у себя пустой репозиторий на GitHub.
+2. Распакуйте `TVCleanzer-Windows-Fork.zip`, в папке выполните:
+   ```powershell
+   git init
+   git add .
+   git commit -m "Windows fork: real-progress boot ring"
+   git branch -M main
+   git remote add origin https://github.com/<ваш-логин>/<репо>.git
+   git push -u origin main
+   ```
+3. Откройте **Actions → Windows build (fork) → Run workflow** (push в `main` тоже запускает сборку).
+4. Через ~10–15 минут в артефакте `TVCleanzer-Windows-x64` будут
+   `TVCleanzer-<версия>-windows-x64.zip` с `TVCleanzer.exe` и отдельный APK. Workflow сам
+   пересобирает APK из исходников, поэтому exe содержит именно кольцо с реальным прогрессом.
 
-### Getting started
+## Способ Б. Сборка на своём Windows-ПК
 
-```bash
-flutter pub get
-flutter run
+Нужны: Flutter (stable) с включённым Windows desktop, Visual Studio 2022 с
+«Разработка классических приложений на C++», JDK 17+ (`javac`, `keytool` в PATH).
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build-windows.ps1 -Bootstrap
 ```
 
-### Project structure
+`-Bootstrap` сам скачает минимальный Android SDK (commandline tools + platform 34 +
+build-tools 34). Если SDK уже есть, флаг можно убрать; чтобы не пересобирать APK —
+`-SkipLauncher`.
 
+Отдельно пересобрать только лаунчер:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\build_launcher.ps1 -Bootstrap
 ```
-lib/
-  services/
-    adb_client.dart          # ADB wire protocol + RSA-2048 auth
-    adb_package_manager.dart # Package ops via ADB shell
-    tv_discovery.dart        # Subnet scan for port 5555
-  models/
-    tv_device.dart
-    tv_package.dart
-    scan_result.dart
-    clean_result.dart
-  screens/
-    home_screen.dart
-    scan_screen.dart
-    clean_screen.dart
-    result_screen.dart
-  theme/
-    app_theme.dart
-assets/
-  packages.json              # Bloatware database
-```
+
+---
+
+## Установка APK на телевизор
+
+APK подписан ключом форка (`launcher/signing/launcher.jks`), а не ключом автора оригинала,
+поэтому «поверх» официального лаунчера его поставить нельзя — Android вернёт
+`INSTALL_FAILED_UPDATE_INCOMPATIBLE`.
+
+* **Через Windows-приложение из этого форка** — автоматически: версия лаунчера поднята
+  до 195, приложение предлагает «Обновить лаунчер», видит несовместимость подписей,
+  сохраняет избранное/скрытое/детский список, удаляет старый пакет и ставит новый
+  (штатная логика `installLauncher`).
+* **Вручную** — сначала `adb uninstall com.tvcleanzer.launcher`, затем установите APK.
+  Настройки оформления сбросятся один раз.
+
+Дальше: скопируйте APK на флешку / откройте в браузере ТВ → установите → «Домой» →
+**TVCleanzer Launcher** → «Всегда». Если мешает родной экран: Настройки →
+Специальные возможности → «TVCleanzer: кнопка Домой».
+
+Настройки загрузки: ⚙ → Внешний вид → «Экран загрузки» (или в Windows-приложении).
+Чёрный фон задан и в `windowBackground` — первый кадр холодного старта тоже чёрный;
+при выборе «Фон темы» градиент появляется сразу после первого кадра.
+
+---
+
+## Что изменено
+
+Подробно по файлам — `FORK_CHANGES.md`. Коротко:
+
+* `SplashView.java` — кольцо/пунктирное кольцо, только реальный прогресс, без текста
+  и процентов, три настройки фона/цвета/вида;
+* `HomeActivity.java` — 10 реальных контрольных точек прогресса, без таймерной имитации;
+* `Prefs.java`, `SettingsActivity.java`, `ConfigReceiver.java`, `StateProvider.java` —
+  настройки оформления, доступные и с ТВ, и из Windows-приложения;
+* `LauncherLook`, `launcher_screen.dart` — группа «Экран загрузки» в Windows-приложении;
+* `tools/l10n/*`, `T.java`, `lib/l10n/strings.dart` — 11 новых строк × 29 языков;
+* `styles.xml`, `pubspec.yaml`, workflow, `build_launcher.ps1`, `build-windows.ps1` —
+  Windows-only сборка.
+
+## Право на форк
+
+У upstream нет `LICENSE` на собственный код: `NOTICE.md` описывает только сторонние
+списки пакетов CleanYourTV (MIT). Личная копия для своего телевизора — нормально, но
+**публиковать форк или распространять exe/APK стоит только с разрешения автора**
+(dayavacorp@gmail.com). Знаки TVCleanzer остаются в приложении и в списке приложений ТВ:
+по вашей просьбе изменён только стартовый экран.

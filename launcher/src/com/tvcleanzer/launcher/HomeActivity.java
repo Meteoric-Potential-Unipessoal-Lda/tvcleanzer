@@ -157,12 +157,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         frame.addView(root, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         if (prefs.splash()) {
-            splash = new SplashView(this, prefs.skin());
+            splash = new SplashView(this, prefs.skin(), prefs);
             frame.addView(splash, new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+            splash.setProgress(0.02f);              // fork: ring at 0, only real work moves it
             main.postDelayed(hideSplash, 7000);     // never stay longer than this
         }
         setContentView(frame);
+        boot(0.06f);                                // fork: view hierarchy is up
 
         prefs.sp.registerOnSharedPreferenceChangeListener(this);
         IntentFilter f = new IntentFilter();
@@ -175,6 +177,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         try { registerReceiver(netChanged, new IntentFilter("android.net.conn.CONNECTIVITY_CHANGE")); } catch (Exception ignored) {}
         watchNetwork();
         watchBluetooth();
+        boot(0.12f);                                // fork: prefs and receivers are ready
         reloadApps();
         maybeChooseInput(getIntent());
     }
@@ -241,12 +244,19 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         main.postDelayed(homePhotoTick, Math.max(30, prefs.photoSec()) * 1000L);
     }
 
+    /** Fork: the boot ring reports ONLY real checkpoints of the launcher's start.
+     *  There is no timer-driven "fake" progress — on a slow TV the ring just waits. */
+    private void boot(float v) {
+        if (splash != null) splash.setProgress(v);
+    }
+
     /** The home screen is drawn (apps listed, photo decoded): let the loading screen go,
      *  after it has been up for at least a moment so it doesn't just flash. */
     private void maybeHideSplash() {
         if (splash == null || splash.leaving() || !appsLoaded || wallPending) return;
+        splash.setProgress(1f);                  // fork: home screen is really ready
         main.removeCallbacks(hideSplash);
-        main.postDelayed(hideSplash, Math.max(0, 1600 - splash.age()));
+        main.postDelayed(hideSplash, Math.max(650, 1600 - splash.age()));
     }
 
     private final Runnable hideSplash = new Runnable() {
@@ -254,6 +264,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             final SplashView s = splash;
             if (s == null || s.leaving()) return;
             main.removeCallbacks(this);
+            s.setProgress(1f);                      // fork: the 7-second fallback also ends at 100 %
             s.dismiss(() -> {
                 frame.removeView(s);
                 if (splash == s) splash = null;
@@ -1594,7 +1605,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void reloadApps() {
         io.execute(() -> {
             final List<AppEntry> list = AppEntry.loadAll(this);
+            main.post(() -> boot(0.42f));        // fork: app list read
             final List<Inputs.Item> ins = Inputs.load(this);
+            main.post(() -> boot(0.56f));        // fork: HDMI inputs read
             final Set<String> homes = new java.util.HashSet<>();
             try {
                 for (android.content.pm.ResolveInfo ri : pm.queryIntentActivities(
@@ -1602,13 +1615,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     homes.add(ri.activityInfo.packageName);
                 }
             } catch (Throwable ignored) {}
+            main.post(() -> boot(0.66f));        // fork: home apps resolved
             main.post(() -> {
                 apps = list;
                 inputs = ins;
                 homeApps.clear();
                 homeApps.addAll(homes);
                 build();
+                boot(0.78f);                     // fork: home screen built
                 appsLoaded = true;
+                boot(0.86f);                     // fork: app data published to the UI
                 maybeHideSplash();
                 if (chooseInputPending) {
                     chooseInputPending = false;
@@ -1732,10 +1748,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (!key.equals(wallKey)) {
             wallKey = key;
             wallPending = true;
+            boot(0.82f);                         // fork: decoding the wallpaper
             io.execute(() -> {
                 final android.graphics.Bitmap b = photoList.isEmpty() ? Wallpaper.load(this)
                         : Photos.load(this, photoList.get(homePhotoIdx % photoList.size()));
-                main.post(() -> { wallBitmap = b; wallPending = false; build(); maybeHideSplash(); });
+                main.post(() -> {
+                    wallBitmap = b;
+                    wallPending = false;
+                    build();
+                    boot(0.92f);                 // fork: wallpaper decoded
+                    maybeHideSplash();
+                });
             });
         }
 

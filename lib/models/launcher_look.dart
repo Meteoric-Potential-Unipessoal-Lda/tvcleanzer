@@ -99,6 +99,14 @@ class LauncherLook {
   /// launcher 1.46: ⚙ and ⋯ in the clock home's dock (off: in the top right corner).
   final bool dockButtons;
 
+  /// Windows fork: boot screen appearance (launcher/src/.../SplashView.java).
+  /// 0 black, 1 theme gradient, 2 dim accent glow on black.
+  final int bootBg;
+  /// 0 the skin's accent colour, 1 white.
+  final int bootColor;
+  /// 0 solid progress ring, 1 dashed progress ring.
+  final int bootStyle;
+
   const LauncherLook({
     this.anim = 0,
     this.ringAccent = false,
@@ -145,13 +153,17 @@ class LauncherLook {
     this.nowPlaying = false,
     this.weatherFx = false,
     this.dockButtons = true,
+    this.bootBg = 0,
+    this.bootColor = 0,
+    this.bootStyle = 0,
   });
 
   LauncherLook copyWith({int? anim, bool? ringAccent, int? tiles, int? wallDim,
           bool? ambient, bool? clock24, bool? labels, int? inputs, int? favCols, int? style, int? clockPos,
           int? clockSize, int? clockFont, String? weatherCity, double? lat, double? lon, bool? appsBelow, int? icons, bool? heroTitle, bool? memPill, bool? cleanBar, int? skinAuto, int? ambientSec,
           bool? greeting, int? barClock, bool? oneLine, int? iconShape, bool? btPill,
-          int? barStyle, int? favAlign, bool? clockGlass, int? shelf, bool? noLabels, bool? ringOff, bool? ringGlow, bool? ringDot, bool? memLabel, bool? showClock, bool? dateBold, bool? showCity, bool? powerIcon, bool? btBattery, bool? nowPlaying, bool? weatherFx, bool? dockButtons}) =>
+          int? barStyle, int? favAlign, bool? clockGlass, int? shelf, bool? noLabels, bool? ringOff, bool? ringGlow, bool? ringDot, bool? memLabel, bool? showClock, bool? dateBold, bool? showCity, bool? powerIcon, bool? btBattery, bool? nowPlaying, bool? weatherFx, bool? dockButtons,
+          int? bootBg, int? bootColor, int? bootStyle}) =>
       LauncherLook(
         anim: anim ?? this.anim,
         ringAccent: ringAccent ?? this.ringAccent,
@@ -198,13 +210,16 @@ class LauncherLook {
         nowPlaying: nowPlaying ?? this.nowPlaying,
         weatherFx: weatherFx ?? this.weatherFx,
         dockButtons: dockButtons ?? this.dockButtons,
+        bootBg: bootBg ?? this.bootBg,
+        bootColor: bootColor ?? this.bootColor,
+        bootStyle: bootStyle ?? this.bootStyle,
       );
 
   /// Extras for `am broadcast … com.tvcleanzer.launcher.APPLY`.
   String get extras => '--ei anim $anim --ez ringAccent $ringAccent --ei tiles $tiles '
       '--ei wallDim $wallDim --ez ambient $ambient --ez clock24 $clock24 --ez labels $labels '
       '--ei inputs $inputs --ei favCols $favCols --ei style $style --ei clockPos $clockPos --ei clockSize $clockSize '
-      '--ei clockFont $clockFont --ez appsBelow $appsBelow --ei icons $icons --ez heroTitle $heroTitle --ez memPill $memPill --ez cleanBar $cleanBar --ei skinAuto $skinAuto --ei ambientSec $ambientSec --ez greeting $greeting --ei barClock $barClock --ez oneLine $oneLine --ei iconShape $iconShape --ez btPill $btPill --ei barStyle $barStyle --ei favAlign $favAlign --ez clockGlass $clockGlass --ei shelf $shelf --ez noLabels $noLabels --ez ringOff $ringOff --ez ringGlow $ringGlow --ez ringDot $ringDot --ez memLabel $memLabel --ez showClock $showClock --ez dateBold $dateBold --ez showCity $showCity --ez powerIcon $powerIcon --ez btBattery $btBattery --ez nowPlaying $nowPlaying --ez weatherFx $weatherFx --ez dockButtons $dockButtons --es weatherCity ${_q(weatherCity)}'
+      '--ei clockFont $clockFont --ez appsBelow $appsBelow --ei icons $icons --ez heroTitle $heroTitle --ez memPill $memPill --ez cleanBar $cleanBar --ei skinAuto $skinAuto --ei ambientSec $ambientSec --ez greeting $greeting --ei barClock $barClock --ez oneLine $oneLine --ei iconShape $iconShape --ez btPill $btPill --ei barStyle $barStyle --ei favAlign $favAlign --ez clockGlass $clockGlass --ei shelf $shelf --ez noLabels $noLabels --ez ringOff $ringOff --ez ringGlow $ringGlow --ez ringDot $ringDot --ez memLabel $memLabel --ez showClock $showClock --ez dateBold $dateBold --ez showCity $showCity --ez powerIcon $powerIcon --ez btBattery $btBattery --ez nowPlaying $nowPlaying --ez weatherFx $weatherFx --ez dockButtons $dockButtons --ei bootBg $bootBg --ei bootColor $bootColor --ei bootStyle $bootStyle --es weatherCity ${_q(weatherCity)}'
       '${weatherCity.isEmpty ? '' : ' --ef lat ${lat.toStringAsFixed(4)} --ef lon ${lon.toStringAsFixed(4)}'}';
 
   /// Single-quoted for the TV's shell (city names may have spaces or apostrophes).
@@ -231,6 +246,7 @@ class LauncherLook {
         'nowPlaying': nowPlaying,
         'weatherFx': weatherFx,
         'dockButtons': dockButtons,
+        'bootBg': bootBg, 'bootColor': bootColor, 'bootStyle': bootStyle,
       };
 
   static int _i(Object? v, int def, int lo, int hi) =>
@@ -285,5 +301,8 @@ class LauncherLook {
         nowPlaying: _b(m['nowPlaying'], false),
         weatherFx: _b(m['weatherFx'], false),
         dockButtons: _b(m['dockButtons'], true),
+        bootBg: _i(m['bootBg'], 0, 0, 2),
+        bootColor: _i(m['bootColor'], 0, 0, 1),
+        bootStyle: _i(m['bootStyle'], 0, 0, 1),
       );
 }

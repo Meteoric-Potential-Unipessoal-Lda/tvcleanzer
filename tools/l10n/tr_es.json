@@ -1083,5 +1083,16 @@
 "El fondo animado es pesado para este televisor",
 "Este televisor tiene {0} MB de memoria. Un vídeo en la pantalla de inicio ocupa otros 150–200 MB y el televisor puede ir lento. Le va mejor una foto.",
 "Ponerlo igualmente",
-"Listo. Reinicia la TV para que aparezcan las apps."
+"Listo. Reinicia la TV para que aparezcan las apps.",
+"Pantalla de inicio",
+"Fondo de carga",
+"Negro",
+"Fondo del tema",
+"Acento del tema",
+"Color del indicador",
+"Blanco",
+"Estilo del indicador",
+"Anillo",
+"Anillo discontinuo",
+"El anillo se llena mientras carga"
 ]

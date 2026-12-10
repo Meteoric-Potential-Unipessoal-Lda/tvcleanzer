@@ -38,6 +38,11 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"liveWallOn", p.liveWallOn() ? 1 : 0});
             c.addRow(new Object[]{"liveSound", p.liveSound() ? 1 : 0});
             c.addRow(new Object[]{"version", version()});
+            // Windows fork: the boot screen's appearance, read back by the Windows app.
+            c.addRow(new Object[]{"bootBg", p.bootBg()});
+            c.addRow(new Object[]{"bootColor", p.bootColor()});
+            c.addRow(new Object[]{"bootStyle", p.bootStyle()});
+            c.addRow(new Object[]{"splash", p.splash() ? 1 : 0});
             c.addRow(new Object[]{"passport", Policy.passport(getContext(), p)}); // 1.85
             c.addRow(new Object[]{"anim", p.anim()});
             c.addRow(new Object[]{"ringAccent", p.ringAccent() ? 1 : 0});

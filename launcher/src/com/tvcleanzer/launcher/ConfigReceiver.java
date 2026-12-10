@@ -124,6 +124,10 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("photoSec")) p.setPhotoSec(intent.getIntExtra("photoSec", 30));
         if (intent.hasExtra("homePhotos")) p.setHomePhotos(intent.getBooleanExtra("homePhotos", false));
         if (intent.hasExtra("splash")) p.setSplash(intent.getBooleanExtra("splash", true));
+        // Windows fork: boot-screen appearance, sent by the Windows app in LauncherLook.extras.
+        if (intent.hasExtra("bootBg")) p.setBootBg(intent.getIntExtra("bootBg", Prefs.BOOT_BG_BLACK));
+        if (intent.hasExtra("bootColor")) p.setBootColor(intent.getIntExtra("bootColor", Prefs.BOOT_COLOR_ACCENT));
+        if (intent.hasExtra("bootStyle")) p.setBootStyle(intent.getIntExtra("bootStyle", Prefs.BOOT_STYLE_RING));
         if (intent.hasExtra("memPill")) p.setMemPill(intent.getBooleanExtra("memPill", true));
         if (intent.hasExtra("btPill")) p.setBtPill(intent.getBooleanExtra("btPill", true));
         if (intent.hasExtra("cleanBar")) p.setCleanBar(intent.getBooleanExtra("cleanBar", false));

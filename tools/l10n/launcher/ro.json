@@ -247,5 +247,16 @@
 "Ведёт лаунчер": "Controlat de launcher",
 "Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "Dacă Acasă nu mai deschide launcherul, revino la «Controlat de launcher»",
 "Плавно": "Continuu",
-"Шагами": "În trepte"
+"Шагами": "În trepte",
+"Экран загрузки": "Ecran de încărcare",
+"Фон загрузки": "Fundal de încărcare",
+"Чёрный": "Negru",
+"Фон темы": "Fundalul temei",
+"Акцент темы": "Accentul temei",
+"Цвет индикатора": "Culoarea indicatorului",
+"Белый": "Alb",
+"Вид индикатора": "Stilul indicatorului",
+"Кольцо": "Inel",
+"Пунктирное кольцо": "Inel punctat",
+"Кольцо заполняется по мере загрузки": "Inelul se umple pe măsură ce se încarcă"
 }

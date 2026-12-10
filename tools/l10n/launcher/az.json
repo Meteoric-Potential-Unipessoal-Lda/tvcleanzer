@@ -247,5 +247,16 @@
 "Ведёт лаунчер": "Launcher idarə edir",
 "Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "«Ev» launcher-i açmasa, «Launcher idarə edir»-a qaytarın",
 "Плавно": "Rəvan",
-"Шагами": "Addım-addım"
+"Шагами": "Addım-addım",
+"Экран загрузки": "Yüklənmə ekranı",
+"Фон загрузки": "Yüklənmə fonu",
+"Чёрный": "Qara",
+"Фон темы": "Mövzu fonu",
+"Акцент темы": "Mövzu vurğusu",
+"Цвет индикатора": "Göstərici rəngi",
+"Белый": "Ağ",
+"Вид индикатора": "Göstərici görünüşü",
+"Кольцо": "Halqa",
+"Пунктирное кольцо": "Nöqtəli halqa",
+"Кольцо заполняется по мере загрузки": "Halqa yüklənmə ilə dolur"
 }

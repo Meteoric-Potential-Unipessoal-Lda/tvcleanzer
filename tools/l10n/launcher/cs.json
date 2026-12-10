@@ -247,5 +247,16 @@
 "Ведёт лаунчер": "Řídí launcher",
 "Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "Pokud Domů přestane otevírat launcher, vraťte «Řídí launcher»",
 "Плавно": "Plynule",
-"Шагами": "Po krocích"
+"Шагами": "Po krocích",
+"Экран загрузки": "Úvodní obrazovka",
+"Фон загрузки": "Pozadí načítání",
+"Чёрный": "Černá",
+"Фон темы": "Pozadí motivu",
+"Акцент темы": "Akcent motivu",
+"Цвет индикатора": "Barva ukazatele",
+"Белый": "Bílá",
+"Вид индикатора": "Styl ukazatele",
+"Кольцо": "Kruh",
+"Пунктирное кольцо": "Čárkovaný kruh",
+"Кольцо заполняется по мере загрузки": "Kruh se plní podle průběhu načítání"
 }

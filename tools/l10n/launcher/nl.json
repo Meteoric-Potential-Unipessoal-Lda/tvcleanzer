@@ -247,5 +247,16 @@
 "Ведёт лаунчер": "Launcher regelt het",
 "Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "Opent Home de launcher niet meer, zet het terug op «Launcher regelt het»",
 "Плавно": "Vloeiend",
-"Шагами": "In stappen"
+"Шагами": "In stappen",
+"Экран загрузки": "Startscherm",
+"Фон загрузки": "Laadachtergrond",
+"Чёрный": "Zwart",
+"Фон темы": "Thema-achtergrond",
+"Акцент темы": "Thema-accent",
+"Цвет индикатора": "Kleur van indicator",
+"Белый": "Wit",
+"Вид индикатора": "Stijl van indicator",
+"Кольцо": "Ring",
+"Пунктирное кольцо": "Gestreepte ring",
+"Кольцо заполняется по мере загрузки": "De ring vult zich tijdens het laden"
 }
