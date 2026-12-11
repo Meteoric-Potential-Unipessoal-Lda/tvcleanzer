@@ -106,6 +106,10 @@ class LauncherLook {
   final int bootColor;
   /// 0 solid progress ring, 1 dashed progress ring.
   final int bootStyle;
+  /// 0 compact, 1 standard, 2 large.
+  final int bootSize;
+  /// 0 normal, 1 short transitions, 2 no easing or fades (reduced motion).
+  final int bootMotion;
 
   const LauncherLook({
     this.anim = 0,
@@ -156,6 +160,8 @@ class LauncherLook {
     this.bootBg = 0,
     this.bootColor = 0,
     this.bootStyle = 0,
+    this.bootSize = 0,
+    this.bootMotion = 0,
   });
 
   LauncherLook copyWith({int? anim, bool? ringAccent, int? tiles, int? wallDim,
@@ -163,7 +169,7 @@ class LauncherLook {
           int? clockSize, int? clockFont, String? weatherCity, double? lat, double? lon, bool? appsBelow, int? icons, bool? heroTitle, bool? memPill, bool? cleanBar, int? skinAuto, int? ambientSec,
           bool? greeting, int? barClock, bool? oneLine, int? iconShape, bool? btPill,
           int? barStyle, int? favAlign, bool? clockGlass, int? shelf, bool? noLabels, bool? ringOff, bool? ringGlow, bool? ringDot, bool? memLabel, bool? showClock, bool? dateBold, bool? showCity, bool? powerIcon, bool? btBattery, bool? nowPlaying, bool? weatherFx, bool? dockButtons,
-          int? bootBg, int? bootColor, int? bootStyle}) =>
+          int? bootBg, int? bootColor, int? bootStyle, int? bootSize, int? bootMotion}) =>
       LauncherLook(
         anim: anim ?? this.anim,
         ringAccent: ringAccent ?? this.ringAccent,
@@ -213,13 +219,15 @@ class LauncherLook {
         bootBg: bootBg ?? this.bootBg,
         bootColor: bootColor ?? this.bootColor,
         bootStyle: bootStyle ?? this.bootStyle,
+        bootSize: bootSize ?? this.bootSize,
+        bootMotion: bootMotion ?? this.bootMotion,
       );
 
   /// Extras for `am broadcast … com.tvcleanzer.launcher.APPLY`.
   String get extras => '--ei anim $anim --ez ringAccent $ringAccent --ei tiles $tiles '
       '--ei wallDim $wallDim --ez ambient $ambient --ez clock24 $clock24 --ez labels $labels '
       '--ei inputs $inputs --ei favCols $favCols --ei style $style --ei clockPos $clockPos --ei clockSize $clockSize '
-      '--ei clockFont $clockFont --ez appsBelow $appsBelow --ei icons $icons --ez heroTitle $heroTitle --ez memPill $memPill --ez cleanBar $cleanBar --ei skinAuto $skinAuto --ei ambientSec $ambientSec --ez greeting $greeting --ei barClock $barClock --ez oneLine $oneLine --ei iconShape $iconShape --ez btPill $btPill --ei barStyle $barStyle --ei favAlign $favAlign --ez clockGlass $clockGlass --ei shelf $shelf --ez noLabels $noLabels --ez ringOff $ringOff --ez ringGlow $ringGlow --ez ringDot $ringDot --ez memLabel $memLabel --ez showClock $showClock --ez dateBold $dateBold --ez showCity $showCity --ez powerIcon $powerIcon --ez btBattery $btBattery --ez nowPlaying $nowPlaying --ez weatherFx $weatherFx --ez dockButtons $dockButtons --ei bootBg $bootBg --ei bootColor $bootColor --ei bootStyle $bootStyle --es weatherCity ${_q(weatherCity)}'
+      '--ei clockFont $clockFont --ez appsBelow $appsBelow --ei icons $icons --ez heroTitle $heroTitle --ez memPill $memPill --ez cleanBar $cleanBar --ei skinAuto $skinAuto --ei ambientSec $ambientSec --ez greeting $greeting --ei barClock $barClock --ez oneLine $oneLine --ei iconShape $iconShape --ez btPill $btPill --ei barStyle $barStyle --ei favAlign $favAlign --ez clockGlass $clockGlass --ei shelf $shelf --ez noLabels $noLabels --ez ringOff $ringOff --ez ringGlow $ringGlow --ez ringDot $ringDot --ez memLabel $memLabel --ez showClock $showClock --ez dateBold $dateBold --ez showCity $showCity --ez powerIcon $powerIcon --ez btBattery $btBattery --ez nowPlaying $nowPlaying --ez weatherFx $weatherFx --ez dockButtons $dockButtons --ei bootBg $bootBg --ei bootColor $bootColor --ei bootStyle $bootStyle --ei bootSize $bootSize --ei bootMotion $bootMotion --es weatherCity ${_q(weatherCity)}'
       '${weatherCity.isEmpty ? '' : ' --ef lat ${lat.toStringAsFixed(4)} --ef lon ${lon.toStringAsFixed(4)}'}';
 
   /// Single-quoted for the TV's shell (city names may have spaces or apostrophes).
@@ -247,6 +255,7 @@ class LauncherLook {
         'weatherFx': weatherFx,
         'dockButtons': dockButtons,
         'bootBg': bootBg, 'bootColor': bootColor, 'bootStyle': bootStyle,
+        'bootSize': bootSize, 'bootMotion': bootMotion,
       };
 
   static int _i(Object? v, int def, int lo, int hi) =>
@@ -304,5 +313,7 @@ class LauncherLook {
         bootBg: _i(m['bootBg'], 0, 0, 2),
         bootColor: _i(m['bootColor'], 0, 0, 1),
         bootStyle: _i(m['bootStyle'], 0, 0, 1),
+        bootSize: _i(m['bootSize'], 0, 0, 2),
+        bootMotion: _i(m['bootMotion'], 0, 0, 2),
       );
 }

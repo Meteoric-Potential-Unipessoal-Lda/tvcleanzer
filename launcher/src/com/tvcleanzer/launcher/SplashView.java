@@ -22,14 +22,15 @@ import android.view.View;
  * decorative pulse or synthetic progress is added.
  *
  * Appearance is configurable in ⚙ → Внешний вид → Экран загрузки (and from the
- * Windows app via ConfigReceiver): black / theme gradient / dim accent background,
- * accent or white ring, solid or dashed ring. Everything is drawn frame by frame
- * from the clock, so it works even where the system animation scale is 0.
+ * Windows app via ConfigReceiver): background, ring colour and style, three sizes,
+ * and normal / short / off motion. The off mode draws only reported checkpoints and
+ * skips fades, so it also works when motion should be reduced.
  */
 final class SplashView extends View {
 
     private final Skin skin;
-    private final int bgMode, colorMode, style;
+    private final int bgMode, colorMode, style, motion;
+    private final float sizeScale;
     private final long born = SystemClock.uptimeMillis();
     private long leaving;                  // 0 while shown; start of the fade-out
     private Runnable gone;
@@ -40,7 +41,7 @@ final class SplashView extends View {
     private int bw, bh;
 
     private float target;                  // last real progress reported (never decreases)
-    private float shown;                   // eased value on screen, always <= target
+    private float shown;                   // eased unless motion is off; always <= target
     private long last = born;              // clock of the previous frame
     private boolean complete;              // home screen is ready
 
@@ -50,6 +51,12 @@ final class SplashView extends View {
         bgMode = prefs.bootBg();
         colorMode = prefs.bootColor();
         style = prefs.bootStyle();
+        motion = prefs.bootMotion();
+        switch (prefs.bootSize()) {
+            case Prefs.BOOT_SIZE_STANDARD: sizeScale = 0.080f; break;
+            case Prefs.BOOT_SIZE_LARGE: sizeScale = 0.095f; break;
+            default: sizeScale = 0.065f; break;
+        }
         setFocusable(false);
         setClickable(false);
     }
@@ -64,16 +71,13 @@ final class SplashView extends View {
 
     boolean leaving() { return leaving != 0; }
 
-    /** Fades out over ~0.5 s, then calls [done] (which removes the view). */
+    /** Leaves according to the motion preference, then calls [done] to remove the view. */
     void dismiss(Runnable done) {
         if (leaving != 0) return;
         leaving = SystemClock.uptimeMillis();
         gone = done;
         postInvalidateOnAnimation();
     }
-
-    /** Time since the splash appeared, for the "at least a moment" rule. */
-    long age() { return SystemClock.uptimeMillis() - born; }
 
     private static float clamp(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
     private static float ease(float t) { t = clamp(t); return t * t * (3f - 2f * t); }
@@ -118,21 +122,28 @@ final class SplashView extends View {
         final float dt = Math.min(64f, now - last);   // don't jump after a long frame
         last = now;
         final float t = (now - born) / 1000f;
-        final float out = leaving == 0 ? 0f : ease((now - leaving) / 500f);
+        final float fadeOutMs = motion == Prefs.BOOT_MOTION_SHORT ? 250f : 500f;
+        final float out = leaving == 0 ? 0f : motion == Prefs.BOOT_MOTION_OFF
+                ? 1f : ease((now - leaving) / fadeOutMs);
         final float all = 1f - out;
         final int w = getWidth(), h = getHeight();
         if (w == 0 || h == 0) { postInvalidateOnAnimation(); return; }
 
-        // Only smooth towards the reported value: the ring never shows progress
-        // that did not happen. 140 ms time constant -> a jump still reads as motion.
-        shown += (target - shown) * (1f - (float) Math.exp(-dt / 140f));
+        // Never move ahead of the real checkpoint value. Reduced motion draws each update directly.
+        if (motion == Prefs.BOOT_MOTION_OFF) {
+            shown = target;
+        } else {
+            final float settleMs = motion == Prefs.BOOT_MOTION_SHORT ? 70f : 140f;
+            shown += (target - shown) * (1f - (float) Math.exp(-dt / settleMs));
+        }
         if (complete && shown > 0.995f) shown = 1f;
 
         final int ring = ringColor();
         drawBackground(c, w, h, all, ring);
 
-        final float fade = ease(t / 0.4f) * all;
-        final float R = Math.min(w, h) * 0.065f;      // compact ring radius
+        final float fadeInMs = motion == Prefs.BOOT_MOTION_SHORT ? 180f : 400f;
+        final float fade = motion == Prefs.BOOT_MOTION_OFF ? all : ease(t / (fadeInMs / 1000f)) * all;
+        final float R = Math.min(w, h) * sizeScale;
         final float sw = Math.max(3f, R * 0.09f);     // fine, understated stroke
         final float cx = w / 2f, cy = h / 2f;
         r.set(cx - R, cy - R, cx + R, cy + R);
@@ -173,6 +184,6 @@ final class SplashView extends View {
             if (g != null) post(g);
             return;
         }
-        postInvalidateOnAnimation();
+        if (motion != Prefs.BOOT_MOTION_OFF) postInvalidateOnAnimation();
     }
 }

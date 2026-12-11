@@ -1094,5 +1094,9 @@
 "Estilo del indicador",
 "Anillo",
 "Anillo discontinuo",
-"El anillo se llena mientras carga"
+"El anillo se llena mientras carga",
+"Tamaño del anillo",
+"Compacto",
+"Grande",
+"Breves"
 ]
