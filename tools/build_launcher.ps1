@@ -127,13 +127,23 @@ if ($LASTEXITCODE -ne 0) { throw 'aapt2 link failed' }
 $sources = @(Get-ChildItem (Join-Path $launcher 'src') -Recurse -Filter '*.java' | ForEach-Object { $_.FullName })
 & javac --release 8 -Xlint:-options -encoding UTF-8 -classpath $androidJar -d (Join-Path $build 'classes') $sources
 if ($LASTEXITCODE -ne 0) { throw 'javac failed' }
-$classes = @(Get-ChildItem (Join-Path $build 'classes') -Recurse -Filter '*.class' | ForEach-Object { $_.FullName })
-& $d8 --min-api 21 --release --lib $androidJar --output (Join-Path $build 'dex') $classes
-if ($LASTEXITCODE -ne 0) { throw 'd8 failed' }
 
-# ── 3. classes.dex into the APK (no `zip` utility on Windows) ────────────────
+# Pass one JAR to d8 instead of hundreds of class paths: cmd.exe truncates long
+# batch-file invocations on Windows, even though javac accepts the source list.
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
+$classJar = Join-Path $build 'classes.jar'
+[System.IO.Compression.ZipFile]::CreateFromDirectory((Join-Path $build 'classes'), $classJar)
+$d8Output = & $d8 --min-api 21 --release --lib $androidJar --output (Join-Path $build 'dex') $classJar 2>&1
+$d8Exit = $LASTEXITCODE
+if ($d8Output) { $d8Output | ForEach-Object { Write-Host $_ } }
+if ($d8Exit -ne 0) {
+    $details = ($d8Output -join "`n").Trim()
+    if ($details) { Write-Host "::error title=D8 failure::$($details -replace '[\r\n]+', ' | ')" }
+    throw "d8 failed (exit $d8Exit): $details"
+}
+
+# ── 3. classes.dex into the APK (no `zip` utility on Windows) ────────────────
 $zip = [System.IO.Compression.ZipFile]::Open($unsigned, [System.IO.Compression.ZipArchiveMode]::Update)
 try {
     $old = $zip.GetEntry('classes.dex')
