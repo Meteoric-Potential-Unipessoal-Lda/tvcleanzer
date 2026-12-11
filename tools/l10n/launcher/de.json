@@ -247,5 +247,16 @@
 "Ведёт лаунчер": "Launcher steuert",
 "Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "Öffnet Home den Launcher nicht mehr, stelle wieder «Launcher steuert» ein",
 "Плавно": "Stufenlos",
-"Шагами": "In Schritten"
+"Шагами": "In Schritten",
+"Экран загрузки": "Startbildschirm",
+"Фон загрузки": "Ladehintergrund",
+"Чёрный": "Schwarz",
+"Фон темы": "Themenhintergrund",
+"Акцент темы": "Akzentfarbe",
+"Цвет индикатора": "Farbe des Indikators",
+"Белый": "Weiß",
+"Вид индикатора": "Indikatorstil",
+"Кольцо": "Ring",
+"Пунктирное кольцо": "Gestrichelter Ring",
+"Кольцо заполняется по мере загрузки": "Der Ring füllt sich beim Laden"
 }

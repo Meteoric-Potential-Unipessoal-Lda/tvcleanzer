@@ -44,8 +44,9 @@ class LauncherLook {
   final String weatherCity;
   final double lat;
   final double lon;
-  /// Tiles style: the app grid starts on the second screen (launcher 0.20+).
+  /// The app grid starts on the second screen.
   final bool appsBelow;
+  final bool favBottom;
   /// Top bar (launcher 0.61+): the «Добрый вечер» line, the clock's size (0 large, 1 medium,
   /// 2 small) and the date and weather on one line next to the clock.
   final bool greeting;
@@ -56,7 +57,8 @@ class LauncherLook {
   final int iconShape;
   /// Bluetooth pill in the top bar: on/off, what is connected, OK switches it (launcher 0.63+).
   final bool btPill;
-  /// Top bar (launcher 0.68+): 0 words, 1 round icons, 2 small icons in the corner (default).
+  /// Top bar: 0 is the legacy words value (read as icons on TV), 1 round icons, 2 mini corner
+  /// icons (default), 3 theme-coloured text capsules.
   final int barStyle;
   /// One row of favourites (tiles home, 0.68+): 0 full width, 1 as wide as its tiles on the
   /// left (default), 2 in the middle.
@@ -66,6 +68,9 @@ class LauncherLook {
   /// Every glass on the home screen: 0 light, 1 transparent, 2 dark (launcher 0.72+; before
   /// that only the favourites shelf, TV-side only).
   final int shelf;
+
+  /// Showcase glass transparency, 0 to 4 in 20-point increments.
+  final int glassTransparency;
   /// No names under the home screen's icons (launcher 0.83+): the dock gets lower.
   final bool noLabels;
   /// No frame round the selected app, it only grows (launcher 0.89+).
@@ -99,6 +104,18 @@ class LauncherLook {
   /// launcher 1.46: ⚙ and ⋯ in the clock home's dock (off: in the top right corner).
   final bool dockButtons;
 
+  /// Windows fork: boot screen appearance (launcher/src/.../SplashView.java).
+  /// 0 black, 1 theme gradient, 2 dim accent glow on black.
+  final int bootBg;
+  /// 0 the skin's accent colour, 1 white, 2 system blue.
+  final int bootColor;
+  /// 0 solid circular indicator, 1 dashed circular indicator, 2 horizontal progress bar.
+  final int bootStyle;
+  /// 0 compact, 1 standard, 2 large.
+  final int bootSize;
+  /// 0 normal, 1 short transitions, 2 no easing or fades (reduced motion).
+  final int bootMotion;
+
   const LauncherLook({
     this.anim = 0,
     this.ringAccent = false,
@@ -109,7 +126,7 @@ class LauncherLook {
     this.labels = false,
     this.inputs = 0,
     this.favCols = 0,
-    this.style = 0,
+    this.style = 2,
     this.clockPos = 1,
     this.clockSize = 100,
     this.clockFont = 0,
@@ -117,6 +134,7 @@ class LauncherLook {
     this.lat = 0,
     this.lon = 0,
     this.appsBelow = false,
+    this.favBottom = false,
     this.icons = 0,
     this.heroTitle = true,
     this.memPill = true,
@@ -132,6 +150,7 @@ class LauncherLook {
     this.favAlign = 1,
     this.clockGlass = false,
     this.shelf = 0,
+    this.glassTransparency = 2,
     this.noLabels = false,
     this.ringOff = false,
     this.ringGlow = false,
@@ -145,13 +164,19 @@ class LauncherLook {
     this.nowPlaying = false,
     this.weatherFx = false,
     this.dockButtons = true,
+    this.bootBg = 0,
+    this.bootColor = 0,
+    this.bootStyle = 0,
+    this.bootSize = 0,
+    this.bootMotion = 0,
   });
 
   LauncherLook copyWith({int? anim, bool? ringAccent, int? tiles, int? wallDim,
           bool? ambient, bool? clock24, bool? labels, int? inputs, int? favCols, int? style, int? clockPos,
-          int? clockSize, int? clockFont, String? weatherCity, double? lat, double? lon, bool? appsBelow, int? icons, bool? heroTitle, bool? memPill, bool? cleanBar, int? skinAuto, int? ambientSec,
+          int? clockSize, int? clockFont, String? weatherCity, double? lat, double? lon, bool? appsBelow, bool? favBottom, int? icons, bool? heroTitle, bool? memPill, bool? cleanBar, int? skinAuto, int? ambientSec,
           bool? greeting, int? barClock, bool? oneLine, int? iconShape, bool? btPill,
-          int? barStyle, int? favAlign, bool? clockGlass, int? shelf, bool? noLabels, bool? ringOff, bool? ringGlow, bool? ringDot, bool? memLabel, bool? showClock, bool? dateBold, bool? showCity, bool? powerIcon, bool? btBattery, bool? nowPlaying, bool? weatherFx, bool? dockButtons}) =>
+          int? barStyle, int? favAlign, bool? clockGlass, int? shelf, int? glassTransparency, bool? noLabels, bool? ringOff, bool? ringGlow, bool? ringDot, bool? memLabel, bool? showClock, bool? dateBold, bool? showCity, bool? powerIcon, bool? btBattery, bool? nowPlaying, bool? weatherFx, bool? dockButtons,
+          int? bootBg, int? bootColor, int? bootStyle, int? bootSize, int? bootMotion}) =>
       LauncherLook(
         anim: anim ?? this.anim,
         ringAccent: ringAccent ?? this.ringAccent,
@@ -170,6 +195,7 @@ class LauncherLook {
         lat: lat ?? this.lat,
         lon: lon ?? this.lon,
         appsBelow: appsBelow ?? this.appsBelow,
+        favBottom: favBottom ?? this.favBottom,
         icons: icons ?? this.icons,
         heroTitle: heroTitle ?? this.heroTitle,
         memPill: memPill ?? this.memPill,
@@ -185,6 +211,7 @@ class LauncherLook {
         favAlign: favAlign ?? this.favAlign,
         clockGlass: clockGlass ?? this.clockGlass,
         shelf: shelf ?? this.shelf,
+        glassTransparency: glassTransparency ?? this.glassTransparency,
         noLabels: noLabels ?? this.noLabels,
         ringOff: ringOff ?? this.ringOff,
         ringGlow: ringGlow ?? this.ringGlow,
@@ -198,13 +225,18 @@ class LauncherLook {
         nowPlaying: nowPlaying ?? this.nowPlaying,
         weatherFx: weatherFx ?? this.weatherFx,
         dockButtons: dockButtons ?? this.dockButtons,
+        bootBg: bootBg ?? this.bootBg,
+        bootColor: bootColor ?? this.bootColor,
+        bootStyle: bootStyle ?? this.bootStyle,
+        bootSize: bootSize ?? this.bootSize,
+        bootMotion: bootMotion ?? this.bootMotion,
       );
 
   /// Extras for `am broadcast … com.tvcleanzer.launcher.APPLY`.
   String get extras => '--ei anim $anim --ez ringAccent $ringAccent --ei tiles $tiles '
       '--ei wallDim $wallDim --ez ambient $ambient --ez clock24 $clock24 --ez labels $labels '
       '--ei inputs $inputs --ei favCols $favCols --ei style $style --ei clockPos $clockPos --ei clockSize $clockSize '
-      '--ei clockFont $clockFont --ez appsBelow $appsBelow --ei icons $icons --ez heroTitle $heroTitle --ez memPill $memPill --ez cleanBar $cleanBar --ei skinAuto $skinAuto --ei ambientSec $ambientSec --ez greeting $greeting --ei barClock $barClock --ez oneLine $oneLine --ei iconShape $iconShape --ez btPill $btPill --ei barStyle $barStyle --ei favAlign $favAlign --ez clockGlass $clockGlass --ei shelf $shelf --ez noLabels $noLabels --ez ringOff $ringOff --ez ringGlow $ringGlow --ez ringDot $ringDot --ez memLabel $memLabel --ez showClock $showClock --ez dateBold $dateBold --ez showCity $showCity --ez powerIcon $powerIcon --ez btBattery $btBattery --ez nowPlaying $nowPlaying --ez weatherFx $weatherFx --ez dockButtons $dockButtons --es weatherCity ${_q(weatherCity)}'
+      '--ei clockFont $clockFont --ez appsBelow $appsBelow --ez favBottom $favBottom --ei icons $icons --ez heroTitle $heroTitle --ez memPill $memPill --ez cleanBar $cleanBar --ei skinAuto $skinAuto --ei ambientSec $ambientSec --ez greeting $greeting --ei barClock $barClock --ez oneLine $oneLine --ei iconShape $iconShape --ez btPill $btPill --ei barStyle $barStyle --ei favAlign $favAlign --ez clockGlass $clockGlass --ei shelf $shelf --ei glassTransparency $glassTransparency --ez noLabels $noLabels --ez ringOff $ringOff --ez ringGlow $ringGlow --ez ringDot $ringDot --ez memLabel $memLabel --ez showClock $showClock --ez dateBold $dateBold --ez showCity $showCity --ez powerIcon $powerIcon --ez btBattery $btBattery --ez nowPlaying $nowPlaying --ez weatherFx $weatherFx --ez dockButtons $dockButtons --ei bootBg $bootBg --ei bootColor $bootColor --ei bootStyle $bootStyle --ei bootSize $bootSize --ei bootMotion $bootMotion --es weatherCity ${_q(weatherCity)}'
       '${weatherCity.isEmpty ? '' : ' --ef lat ${lat.toStringAsFixed(4)} --ef lon ${lon.toStringAsFixed(4)}'}';
 
   /// Single-quoted for the TV's shell (city names may have spaces or apostrophes).
@@ -214,10 +246,11 @@ class LauncherLook {
         'anim': anim, 'ringAccent': ringAccent, 'tiles': tiles, 'wallDim': wallDim,
         'ambient': ambient, 'clock24': clock24, 'labels': labels, 'inputs': inputs, 'favCols': favCols,
         'style': style, 'clockPos': clockPos, 'clockSize': clockSize, 'clockFont': clockFont,
-        'weatherCity': weatherCity, 'lat': lat, 'lon': lon, 'appsBelow': appsBelow, 'icons': icons, 'heroTitle': heroTitle, 'memPill': memPill,
+        'weatherCity': weatherCity, 'lat': lat, 'lon': lon, 'appsBelow': appsBelow, 'favBottom': favBottom, 'icons': icons, 'heroTitle': heroTitle, 'memPill': memPill,
         'cleanBar': cleanBar, 'skinAuto': skinAuto, 'ambientSec': ambientSec,
         'greeting': greeting, 'barClock': barClock, 'oneLine': oneLine, 'iconShape': iconShape, 'btPill': btPill,
         'barStyle': barStyle, 'favAlign': favAlign, 'clockGlass': clockGlass, 'shelf': shelf,
+        'glassTransparency': glassTransparency,
         'noLabels': noLabels,
         'ringOff': ringOff,
         'ringGlow': ringGlow,
@@ -231,10 +264,16 @@ class LauncherLook {
         'nowPlaying': nowPlaying,
         'weatherFx': weatherFx,
         'dockButtons': dockButtons,
+        'bootBg': bootBg, 'bootColor': bootColor, 'bootStyle': bootStyle,
+        'bootSize': bootSize, 'bootMotion': bootMotion,
       };
 
   static int _i(Object? v, int def, int lo, int hi) =>
       (v is num ? v.toInt() : int.tryParse('$v') ?? def).clamp(lo, hi);
+  static int _barStyle(Object? v) {
+    final n = v is num ? v.toInt() : int.tryParse('$v');
+    return n != null && n >= 0 && n <= 3 ? n : 2;
+  }
   static bool _b(Object? v, bool def) =>
       v is bool ? v : (v == null ? def : '$v' == '1' || '$v' == 'true');
 
@@ -249,7 +288,7 @@ class LauncherLook {
         labels: _b(m['labels'], false),
         inputs: _i(m['inputs'], 0, 0, 2),
         favCols: const [4, 5, 6].contains(_i(m['favCols'], 0, 0, 6)) ? _i(m['favCols'], 0, 0, 6) : 0,
-        style: _i(m['style'], 0, 0, 2),
+        style: _i(m['style'], 2, 0, 2),
         clockPos: _i(m['clockPos'], 1, 0, 1),
         clockSize: _i(m['clockSize'], 100, 60, 180),
         clockFont: _i(m['clockFont'], 0, 0, 4),
@@ -257,6 +296,7 @@ class LauncherLook {
         lat: double.tryParse('${m['lat'] ?? ''}') ?? 0,
         lon: double.tryParse('${m['lon'] ?? ''}') ?? 0,
         appsBelow: _b(m['appsBelow'], false),
+        favBottom: _b(m['favBottom'], false),
         icons: _i(m['icons'], 0, 0, 3),
         heroTitle: _b(m['heroTitle'], true),
         memPill: _b(m['memPill'], true),
@@ -268,10 +308,11 @@ class LauncherLook {
         oneLine: _b(m['oneLine'], false),
         iconShape: _i(m['iconShape'], 0, 0, 1),
         btPill: _b(m['btPill'], true),
-        barStyle: _i(m['barStyle'], 2, 0, 2),
+        barStyle: _barStyle(m['barStyle']),
         favAlign: _i(m['favAlign'], 1, 0, 2),
         clockGlass: _b(m['clockGlass'], false),
         shelf: _i(m['shelf'], 0, 0, 3),
+        glassTransparency: _i(m['glassTransparency'], _i(m['shelf'], 0, 0, 3) == 1 ? 4 : 2, 0, 4),
         noLabels: _b(m['noLabels'], false),
         ringOff: _b(m['ringOff'], false),
         ringGlow: _b(m['ringGlow'], false),
@@ -285,5 +326,10 @@ class LauncherLook {
         nowPlaying: _b(m['nowPlaying'], false),
         weatherFx: _b(m['weatherFx'], false),
         dockButtons: _b(m['dockButtons'], true),
+        bootBg: _i(m['bootBg'], 0, 0, 2),
+        bootColor: _i(m['bootColor'], 0, 0, 2),
+        bootStyle: _i(m['bootStyle'], 0, 0, 2),
+        bootSize: _i(m['bootSize'], 0, 0, 2),
+        bootMotion: _i(m['bootMotion'], 0, 0, 2),
       );
 }

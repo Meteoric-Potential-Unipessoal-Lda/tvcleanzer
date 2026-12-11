@@ -1,8 +1,10 @@
-name: Windows build
+name: Windows build (fork)
 
+# Windows-only fork: build the Windows app and Android TV launcher APK from source.
+# Rebuilds use the existing signing key and verify the launcher version.
 on:
   push:
-    branches: [main]
+    branches: [main, 'arena/**', 'release/v*']
     tags: ['v*']
   workflow_dispatch:
 
@@ -11,16 +13,121 @@ permissions:
 
 jobs:
   windows:
-    runs-on: windows-latest
+    # windows-latest currently maps to a Windows 2025 image missing unzip;
+    # keep the known-good VS2022 image and retain the shim below as a fallback.
+    runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
+
+      # subosito/flutter-action@v2 extracts its SDK with `unzip`. The 2026
+      # windows-2025-vs2026 image removed unzip from Git Bash (exit 127).
+      - name: Provide unzip for flutter-action
+        shell: bash
+        run: |
+          if command -v unzip >/dev/null 2>&1; then
+            echo "unzip present: $(command -v unzip)"
+            exit 0
+          fi
+          shim_dir="$(cygpath -u "$RUNNER_TEMP")/bin"
+          mkdir -p "$shim_dir"
+          cat > "$shim_dir/unzip" <<'SHIM'
+          #!/usr/bin/env bash
+          set -eu
+          archive=""
+          dest="."
+          while [ "$#" -gt 0 ]; do
+            case "$1" in
+              -q|-o|-qq) shift ;;
+              -d) dest="$2"; shift 2 ;;
+              -*) shift ;;
+              *) [ -n "$archive" ] || archive="$1"; shift ;;
+            esac
+          done
+          [ -n "$archive" ] || { echo "unzip shim: no archive" >&2; exit 2; }
+          if [ -x "/c/Program Files/7-Zip/7z.exe" ]; then
+            "/c/Program Files/7-Zip/7z.exe" x -y "-o$dest" "$archive" >/dev/null
+          else
+            /c/Windows/System32/tar.exe -xf "$archive" -C "$dest"
+          fi
+          SHIM
+          chmod +x "$shim_dir/unzip"
+          printf '%s\n' "$(cygpath -w "$shim_dir")" >> "$(cygpath -u "$GITHUB_PATH")"
+          echo "unzip shim installed"
 
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
 
-      - name: Windows runner (generate + brand)
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # Rebuild from source with the committed keystore, then guard the signer and TV version.
+      - name: Build and verify Android TV launcher APK
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          try {
+            $apk = 'assets\launcher\tvcleanzer-launcher.apk'
+            $previous = Join-Path $env:RUNNER_TEMP 'tvc-launcher-before.apk'
+            Copy-Item $apk $previous -Force
+
+            & ./tools/build_launcher.ps1 -Bootstrap
+
+            if (-not $env:ANDROID_HOME) {
+              $sdkLine = Get-Content $env:GITHUB_ENV | Where-Object { $_.StartsWith('ANDROID_HOME=') } | Select-Object -Last 1
+              if (-not $sdkLine) { throw "Launcher build did not publish ANDROID_HOME in GITHUB_ENV" }
+              $env:ANDROID_HOME = $sdkLine.Substring(13)
+            }
+            Write-Host "Android SDK: $env:ANDROID_HOME"
+            $buildTools = Get-ChildItem (Join-Path $env:ANDROID_HOME 'build-tools') -Directory |
+              Sort-Object Name -Descending | Select-Object -First 1
+            if (-not $buildTools) { throw "No Android build-tools found under $env:ANDROID_HOME" }
+            $apksigner = Join-Path $buildTools.FullName 'apksigner.bat'
+            $aapt = Join-Path $buildTools.FullName 'aapt.exe'
+            if (-not (Test-Path $apksigner)) { throw "apksigner not found at $apksigner" }
+            if (-not (Test-Path $aapt)) { throw "aapt not found at $aapt" }
+
+            function Get-SignerDigest([string] $path) {
+              $verify = & $apksigner verify --print-certs $path 2>&1
+              if ($LASTEXITCODE -ne 0) { throw "Signature verification failed for $path" }
+              $text = $verify -join "`n"
+              $match = [regex]::Match($text, 'certificate SHA-256 digest:\s*([0-9a-fA-F]+)')
+              if (-not $match.Success) { throw "Could not read signer certificate from $path`n$text" }
+              return $match.Groups[1].Value.ToLowerInvariant()
+            }
+
+            $oldCert = Get-SignerDigest $previous
+            $newCert = Get-SignerDigest $apk
+            if ($newCert -ne $oldCert) {
+              throw "Rebuilt APK signing certificate changed: old $oldCert, new $newCert"
+            }
+            $badging = & $aapt dump badging $apk 2>&1
+            if ($LASTEXITCODE -ne 0) { throw "Could not read rebuilt APK manifest" }
+            $manifest = $badging -join "`n"
+            [xml] $sourceManifest = Get-Content 'launcher/AndroidManifest.xml' -Raw
+            $namespace = 'http://schemas.android.com/apk/res/android'
+            $versionCode = $sourceManifest.manifest.GetAttribute('versionCode', $namespace)
+            $versionName = $sourceManifest.manifest.GetAttribute('versionName', $namespace)
+            if (-not $versionCode -or -not $versionName) { throw 'Launcher manifest is missing its version' }
+            $expected = "package: name='com.tvcleanzer.launcher' versionCode='$versionCode' versionName='$versionName'"
+            "LAUNCHER_VERSION=$versionName" >> $env:GITHUB_ENV
+            "LAUNCHER_CODE=$versionCode" >> $env:GITHUB_ENV
+            if ($manifest -notmatch [regex]::Escape($expected)) {
+              throw "Unexpected Android launcher package/version: $manifest"
+            }
+            $hash = (Get-FileHash $apk -Algorithm SHA256).Hash.ToLowerInvariant()
+            Write-Host "Rebuilt APK verified; SHA-256 $hash; signing certificate matches the previous APK and versionCode is $versionCode."
+          } catch {
+            $message = $_.Exception.Message -replace '[\r\n]+', ' | ' -replace '%', '%25' -replace ':', '%3A' -replace ',', '%2C'
+            Write-Output "::error file=.github/workflows/windows.yml,line=68,title=Launcher diagnostic::$message"
+            Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "Launcher build/verification failed: $($_.Exception.Message)"
+            throw "Launcher build/verification failed: $($_.Exception.Message)"
+          }
+
+      - name: Windows runner + branding
         shell: pwsh
         run: ./tools/windows_setup.ps1
 
@@ -30,7 +137,7 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-fatal-infos
 
-      - name: Build
+      - name: Build Windows app
         run: flutter build windows --release
 
       - name: Package
@@ -43,36 +150,47 @@ jobs:
           }
           $ver = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9.]+)').Matches[0].Groups[1].Value
           New-Item -ItemType Directory dist -Force | Out-Null
-          $dir = "dist\TVCleanzer"
+          $dir = 'dist\TVCleanzer'
           Copy-Item $rel $dir -Recurse
+          # Standalone APK: for installing straight on the TV without the Windows app.
+          Copy-Item 'assets\launcher\tvcleanzer-launcher.apk' (Join-Path $dir 'TVCleanzer-Launcher.apk')
+          Copy-Item 'assets\launcher\tvcleanzer-launcher.apk' 'dist\TVCleanzer-Launcher.apk'
           $zip = "dist\TVCleanzer-$ver-windows-x64.zip"
-          Compress-Archive -Path $dir -DestinationPath $zip
+          Compress-Archive -Path $dir -DestinationPath $zip -Force
           $sha = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
           "ZIP=$zip" >> $env:GITHUB_ENV
+          if ($env:GITHUB_REF -like 'refs/heads/release/v*' -or $env:GITHUB_REF -like 'refs/tags/v*') {
+            $tag = "v$ver"
+            if (($env:GITHUB_REF_NAME -replace '^release/', '') -ne $tag) {
+              throw "Release ref must match the app version $tag"
+            }
+            "RELEASE_TAG=$tag" >> $env:GITHUB_ENV
+          }
           "SHA=$sha" >> $env:GITHUB_ENV
-          Write-Host "$zip  sha256 $sha"
-          # The TV launcher on its own (signed, built on the Mac and committed in assets/):
-          # one fixed name, so .../releases/latest/download/TVCleanzer-Launcher.apk always works.
-          Copy-Item assets\launcher\tvcleanzer-launcher.apk dist\TVCleanzer-Launcher.apk
-          $lsha = (Get-FileHash dist\TVCleanzer-Launcher.apk -Algorithm SHA256).Hash.ToLower()
+          $lsha = (Get-FileHash 'dist\TVCleanzer-Launcher.apk' -Algorithm SHA256).Hash.ToLower()
           "LSHA=$lsha" >> $env:GITHUB_ENV
+          Write-Host "$zip  sha256 $sha"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: TVCleanzer-windows-x64
-          path: ${{ env.ZIP }}
+          name: TVCleanzer-Windows-x64
+          path: |
+            ${{ env.ZIP }}
+            dist/TVCleanzer-Launcher.apk
 
-      - name: Release (tags only)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish GitHub release
+        if: env.RELEASE_TAG != ''
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          target_commitish: ${{ github.sha }}
+          fail_on_unmatched_files: true
           files: |
             ${{ env.ZIP }}
             dist/TVCleanzer-Launcher.apk
           body: |
-            **TVCleanzer-Launcher.apk** — лаунчер для телевизора отдельно: скачайте браузером прямо на ТВ (или на флешку) и установите. Ссылка на последнюю версию всегда одна: https://github.com/Meteoric-Potential-Unipessoal-Lda/tvcleanzer/releases/latest/download/TVCleanzer-Launcher.apk
-            SHA-256: ${{ env.LSHA }}
+            Карточки избранного расположены прямо на обоях. Длинные названия помещаются в одну строку. Убраны цветовые темы и их автосмена, доступны светлое и тёмное стекло.
 
-            **TVCleanzer-*-windows-x64.zip** — приложение для Windows. SHA-256: ${{ env.SHA }}
+            **Windows x64** — распакуйте ZIP и запустите TVCleanzer.exe. SHA-256: ${{ env.SHA }}
 
-            Android и iPhone: Google Play и App Store («TVCleanzer»). APK приложения для телефона — в Telegram-канале автора.
+            **Android TV** — установите TVCleanzer-Launcher.apk (${{ env.LAUNCHER_VERSION }}, versionCode ${{ env.LAUNCHER_CODE }}). SHA-256: ${{ env.LSHA }}

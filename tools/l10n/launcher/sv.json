@@ -247,5 +247,16 @@
 "Ведёт лаунчер": "Startprogrammet styr",
 "Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "Om Hem slutar öppna launchern, ställ tillbaka till «Startprogrammet styr»",
 "Плавно": "Steglöst",
-"Шагами": "Stegvis"
+"Шагами": "Stegvis",
+"Экран загрузки": "Startskärm",
+"Фон загрузки": "Laddningsbakgrund",
+"Чёрный": "Svart",
+"Фон темы": "Temabakgrund",
+"Акцент темы": "Temaaccent",
+"Цвет индикатора": "Indikatorns färg",
+"Белый": "Vit",
+"Вид индикатора": "Indikatorns stil",
+"Кольцо": "Ring",
+"Пунктирное кольцо": "Streckad ring",
+"Кольцо заполняется по мере загрузки": "Ringen fylls allt eftersom appen laddar"
 }

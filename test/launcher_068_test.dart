@@ -20,6 +20,10 @@ void main() {
     final j = LauncherLook.fromMap(l.copyWith(barStyle: 1).toJson());
     expect(j.barStyle, 1);
     expect(j.favAlign, 2);
+    final textBar = LauncherLook.fromMap({'barStyle': '3'});
+    expect(textBar.barStyle, 3);
+    expect(textBar.extras, contains('--ei barStyle 3'));
+    expect(LauncherLook.fromMap(textBar.copyWith(barStyle: 1).toJson()).barStyle, 1);
     expect(LauncherLook.fromMap({'barStyle': '9'}).barStyle, 2);
   });
 

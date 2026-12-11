@@ -19,7 +19,6 @@ import '../services/geo.dart';
 import '../services/look_code.dart';
 import '../state/current_tv.dart';
 import '../state/launcher_look_state.dart';
-import '../state/launcher_skin_state.dart';
 import '../theme/app_theme.dart';
 import 'launcher_edit_screen.dart';
 import '../widgets/support_card.dart';
@@ -111,8 +110,6 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         // («слетают многие настройки», an owner).
         if (st.settings.containsKey('style')) {
           await ref.read(launcherLookProvider.notifier).set(LauncherLook.fromMap(st.settings));
-          final sk = st.settings['skin'];
-          if (sk != null && sk.isNotEmpty) await ref.read(selectedSkinProvider.notifier).select(LauncherSkin.byId(sk));
         }
         _lookTv = tv.id; // read from this TV (no «style» yet = nothing there to overwrite)
         final e = st.settings['weatherErr']?.toString() ?? '-';
@@ -145,7 +142,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         throw AdbException(tr('Лаунчер ещё не собран: запустите launcher/build.sh и пересоберите приложение.'));
       }
       final bind = await ref.read(adbServiceProvider).installLauncher(
-            tv, apk, ref.read(selectedSkinProvider).id,
+            tv, apk, 'midnight',
             // an update keeps what the owner set up on the TV; a new install gets the phone's look
             look: ref.read(launcherLookProvider),
             keepSettings: _installed == true,
@@ -292,7 +289,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
 
   /// 1.3.168: the look as a code and a QR, to send to a friend.
   Future<void> _shareLook(LauncherLook look) async {
-    final code = LookCode.encode(look, ref.read(selectedSkinProvider).id);
+    final code = LookCode.encode(look, 'midnight');
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -308,7 +305,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             const Gap(12),
             SelectableText(code, style: const TextStyle(fontSize: 11, color: AppColors.fgMid)),
             const Gap(10),
-            Text(tr('Друг вводит этот код в TVCleanzer: Лаунчер → Дополнительно → «Ввести код вида». Тема, часы, значки и фон станут как у вас; приложения, избранное и город не передаются.'),
+            Text(tr('Друг вводит этот код в TVCleanzer: Лаунчер → Дополнительно → «Ввести код вида». Часы, значки и фон станут как у вас; приложения, избранное и город не передаются.'),
                 style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
           ]),
         ),
@@ -365,29 +362,13 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           SnackBar(content: Text(tr('Код не подошёл: проверьте, что он скопирован целиком.'))));
       return;
     }
-    final sk = m['skin'];
-    if (sk is String && sk.isNotEmpty) _selectSkin(LauncherSkin.byId(sk));
     _setLook(LookCode.apply(look, m));
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Вид применён'))));
   }
 
-  /// Pick a skin; if the launcher is already on the TV, apply it right away.
-  void _selectSkin(LauncherSkin s) {
-    ref.read(selectedSkinProvider.notifier).select(s);
-    final tv = ref.read(currentTvProvider);
-    if (tv != null && _installed == true) {
-      ref.read(adbServiceProvider).applyLauncherSkin(tv, s.id).catchError((_) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(tr('Не удалось применить тему: телевизор не отвечает.'))));
-        }
-      });
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final skin = ref.watch(selectedSkinProvider);
+    final skin = LauncherSkin.byId('midnight');
     final look = ref.watch(launcherLookProvider);
     // another TV chosen (switcher in the title, or on the Cleaning tab): look at that one
     ref.listen<TvDevice?>(currentTvProvider, (prev, next) {
@@ -418,25 +399,6 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           _statusCard(),
           const Gap(16),
           _SkinPreview(skin: skin, look: look),
-          const Gap(20),
-          _label(tr('Тема')),
-          const Gap(10),
-          SizedBox(
-            height: 108,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: LauncherSkin.all.length,
-              separatorBuilder: (_, __) => const Gap(10),
-              itemBuilder: (_, i) {
-                final s = LauncherSkin.all[i];
-                return _SkinChip(
-                  skin: s,
-                  selected: s.id == skin.id,
-                  onTap: () => _selectSkin(s),
-                ).animate(delay: (i * 50).ms).fadeIn().slideX(begin: .2, end: 0);
-              },
-            ),
-          ),
           const Gap(20),
           _label(tr('Тонкая настройка')),
           const Gap(10),
@@ -548,68 +510,43 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
   /// Fine settings in five folding groups, each with a one-line summary of what is set.
   List<Widget> _lookGroups(LauncherLook look) {
     String join(List<String> xs) => xs.where((s) => s.isNotEmpty).join(' · ');
-    final s0 = look.style == 0, s1 = look.style == 1, s2 = look.style == 2;
-
-    final styleL = [tr('Плитки'), tr('Часы и док'), tr('Витрина')];
-    final favL = [tr('Один ряд'), tr('По 4'), tr('По 5'), tr('По 6')];
-    final favI = const [0, 4, 5, 6].contains(look.favCols) ? const [0, 4, 5, 6].indexOf(look.favCols) : 0;
     final inputsL = [tr('Вверху'), tr('Внизу'), tr('Скрыты')];
-    final barL = [tr('Крупные'), tr('Средние'), tr('Мелкие')];
+    final barStyleI = look.barStyle == 3 ? 2 : look.barStyle == 2 ? 1 : 0;
     final sizeL = [tr('Меньше'), tr('Обычные'), tr('Крупнее'), tr('Огромные')];
     final sizeI = const [80, 100, 130, 160].indexOf(look.clockSize).clamp(0, 3);
     final fontL = [tr('Тонкий'), tr('Лёгкий'), tr('Обычный'), tr('Узкий'), tr('Жирный')];
-    final posL = [tr('Слева'), tr('По центру')];
     final iconsL = [tr('Авто'), tr('Иконки'), tr('ТВ-баннеры'), tr('Маленькие')];
     final shapeL = [tr('Скруглённые'), tr('Круглые')];
     final tilesL = [tr('Мелкие'), tr('Обычные'), tr('Крупные')];
     final animL = [tr('Полные'), tr('Мягкие'), tr('Выкл.')];
     final speedL = [tr('Авто'), tr('Быстро'), tr('Медленно'), tr('Очень медленно')];
-    final autoL = [tr('Нет'), tr('Каждый час'), tr('Каждый день')];
-    // «Размер часов» multiplies «Часы вверху» on the tiles screen: there the three presets are
-    // enough, the fine size stays only for whoever already changed it
-    final showSize = !s0 || look.clockSize != 100;
+    // Windows fork: the TV's boot indicator (real progress, no text or percent).
+    final bootBgL = [tr('Чёрный'), tr('Фон темы'), tr('Акцент темы')];
+    final bootColorL = [tr('Цвет темы'), tr('Белый'), tr('Синий')];
+    final bootStyleL = [tr('Кольцо'), tr('Пунктирное кольцо'), tr('Полоса')];
+    final bootSizeL = [tr('Компактный'), tr('Обычный'), tr('Крупный')];
+    final bootMotionL = [tr('Обычные'), tr('Короткие'), tr('Выключены')];
     // small icons are always round; TV banners have no shape
     final showShape = look.icons == 0 || look.icons == 1;
 
     return [
       _group('home', Icons.dashboard_rounded, tr('Главный экран'),
-          join([styleL[look.style], tr('Избранное: {0}', [favL[favI]]), 'HDMI: ${inputsL[look.inputs]}']), [
-        _pills(tr('Вид главного экрана'), styleL, look.style, (v) => _setLook(look.copyWith(style: v)),
-            icons: const [Icons.grid_view_rounded, Icons.schedule_rounded, Icons.view_carousel_rounded]),
-        // 1.3.136: in every view, as on the TV (only «Плитки» had it here)
-        _pills(tr('Избранное на главном экране'), favL, favI,
-            (v) => _setLook(look.copyWith(favCols: const [0, 4, 5, 6][v]))),
-        if (s0) ...[
-          if (favI == 0)
-            _pills(tr('Рамка избранного'), [tr('Во всю ширину'), tr('Слева'), tr('По центру')], look.favAlign,
-                (v) => _setLook(look.copyWith(favAlign: v)), need: 68),
-          _sw(tr('Приложения на втором экране'), tr('На главном только избранное, приложения — ниже по кнопке ▼'),
-              look.appsBelow, (v) => _setLook(look.copyWith(appsBelow: v))),
-        ],
-        if (s2)
-          _sw(tr('Название приложения над плитками'), null, look.heroTitle,
-              (v) => _setLook(look.copyWith(heroTitle: v))),
-        if (look.style == 1)
-          _sw(tr('Значки ⚙ и ⋯ в доке'), look.dockButtons ? null : tr('Скрыты — они в правом верхнем углу'),
-              look.dockButtons, (v) => _setLook(look.copyWith(dockButtons: v)), need: 146),
+          join([tr('Витрина'), 'HDMI: ${inputsL[look.inputs]}']), [
+        _pills(tr('Приложения на главном'), [
+          tr('Сразу под избранным'),
+          tr('На втором экране (кнопка ▼)'),
+          tr('На втором экране, избранное внизу'),
+        ], !look.appsBelow ? 0 : look.favBottom ? 2 : 1,
+            (v) => _setLook(look.copyWith(appsBelow: v > 0, favBottom: v == 2))),
+        _sw(tr('Название приложения над плитками'), null, look.heroTitle,
+            (v) => _setLook(look.copyWith(heroTitle: v))),
         _pills(tr('Источники (HDMI)'), inputsL, look.inputs, (v) => _setLook(look.copyWith(inputs: v))),
       ]),
       _group('bar', Icons.view_day_rounded, tr('Верхняя панель'),
           join([
-            if (s0 && !look.greeting) tr('Без приветствия'),
-            if (s0 && look.oneLine) tr('Дата в одну строку'),
             look.weatherCity.isEmpty ? tr('Без погоды') : tr('Погода: {0}', [look.weatherCity]),
             if (look.cleanBar) '⚙',
           ]), [
-        if (s0) ...[
-          _sw(tr('Приветствие'), tr('«Добрый вечер» над часами'), look.greeting,
-              (v) => _setLook(look.copyWith(greeting: v)), need: 61),
-          _sw(tr('Дата и погода в одну строку'), tr('Рядом с часами, а не столбиком'), look.oneLine,
-              (v) => _setLook(look.copyWith(oneLine: v)), need: 61),
-          if (!look.oneLine)
-            _pills(tr('Шрифт даты'), [tr('Жирный'), tr('Тонкий')], look.dateBold ? 0 : 1,
-                (v) => _setLook(look.copyWith(dateBold: v == 0)), need: 138),
-        ],
         if (look.weatherCity.isNotEmpty)
           _sw(tr('Название города'), tr('Рядом с погодой на главном экране'), look.showCity,
               (v) => _setLook(look.copyWith(showCity: v)), need: 141),
@@ -632,13 +569,11 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         ),
         _sw(tr('Память на главном экране'), tr('Нажатие закрывает приложения в фоне и освобождает память'), look.memPill,
             (v) => _setLook(look.copyWith(memPill: v)), need: 36),
-        if (look.memPill && !look.cleanBar && (look.barStyle != 0 || look.style == 1))
+        if (look.memPill && !look.cleanBar && look.barStyle != 3)
           _sw(tr('Цифры памяти при наведении'), null, look.memLabel, (v) => _setLook(look.copyWith(memLabel: v)), need: 99),
-        // «Часы» has only the corner icons (launcher 0.98)
-        if (!look.cleanBar && look.style != 1)
-          // 1.3.192: «Надписи» gone — the words ran off the screen on smaller TVs (Alexander, Sergey);
-          // a saved «Надписи» counts as «Значки»
-          _pills(tr('Значки вверху'), [tr('Значки'), tr('Мини в углу')], look.barStyle == 0 ? 0 : look.barStyle - 1,
+        // «Часы» has only the corner icons; text capsules are a third, responsive option.
+        if (!look.cleanBar)
+          _pills(tr('Значки вверху'), [tr('Значки'), tr('Мини в углу'), tr('Текст')], barStyleI,
               (v) => _setLook(look.copyWith(barStyle: v + 1)), need: 68),
         if (!look.cleanBar)
           _sw(tr('Bluetooth на главном экране'),
@@ -649,19 +584,14 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       ]),
       _group('clock', Icons.schedule_rounded, tr('Часы'),
           join([
-            if (s0) barL[look.barClock] else if (showSize) sizeL[sizeI],
-            if (s0 && showSize) sizeL[sizeI],
+            sizeL[sizeI],
             fontL[look.clockFont],
-            if (s1) posL[look.clockPos],
             look.clock24 ? '21:45' : '9:45',
           ]), [
         _sw(tr('Часы, дата и погода'), tr('Выключите — на главном экране останутся только значки'), look.showClock,
             (v) => _setLook(look.copyWith(showClock: v)), need: 122),
-        if (s0)
-          _pills(tr('Часы вверху'), barL, look.barClock, (v) => _setLook(look.copyWith(barClock: v)), need: 61),
-        if (showSize)
-          _pills(tr('Размер часов'), sizeL, sizeI,
-              (v) => _setLook(look.copyWith(clockSize: const [80, 100, 130, 160][v]))),
+        _pills(tr('Размер часов'), sizeL, sizeI,
+            (v) => _setLook(look.copyWith(clockSize: const [80, 100, 130, 160][v]))),
         _pills(tr('Шрифт часов'), fontL, look.clockFont, (v) => _setLook(look.copyWith(clockFont: v)),
             styles: const [
               TextStyle(fontWeight: FontWeight.w200),
@@ -670,10 +600,6 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
               TextStyle(fontWeight: FontWeight.w500, letterSpacing: -.6),
               TextStyle(fontWeight: FontWeight.w800),
             ]),
-        if (s1) _pills(tr('Часы на экране'), posL, look.clockPos, (v) => _setLook(look.copyWith(clockPos: v))),
-        if (s1)
-          _sw(tr('Дата и погода в одну строку'), tr('Рядом с часами, а не столбиком'), look.oneLine,
-              (v) => _setLook(look.copyWith(oneLine: v)), need: 76),
         _sw(tr('Часы 24 часа'), null, look.clock24, (v) => _setLook(look.copyWith(clock24: v))),
         _sw(tr('Стекло под часами'), tr('Полупрозрачная подложка под часами, датой и погодой'), look.clockGlass,
             (v) => _setLook(look.copyWith(clockGlass: v)), need: 68),
@@ -709,18 +635,17 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           join([
             look.ambient ? tr('Живой фон') : tr('Без живого фона'),
             tr('Анимации: {0}', [animL[look.anim]]),
-            if (look.skinAuto > 0) autoL[look.skinAuto],
           ]), [
-        _pills(tr('Стекло'), [tr('Светлое'), tr('Прозрачное'), tr('Тёмное'), tr('Матовое')], look.shelf,
-            (v) => _setLook(look.copyWith(shelf: v)),
-            hint: tr('Под избранным, доком, часами и значками вверху'), need: 72),
+        _pills('Liquid Glass', [tr('Светлое'), tr('Тёмное')], look.shelf == 0 ? 0 : 1,
+            (v) => _setLook(look.copyWith(shelf: v == 0 ? 0 : 2))),
+        _pills(tr('Прозрачность'), const ['0%', '20%', '40%', '60%', '80%'], look.glassTransparency,
+            (v) => _setLook(look.copyWith(glassTransparency: v))),
         _sw(tr('Живой фон'), tr('Свечение медленно плывёт по экрану'), look.ambient,
             (v) => _setLook(look.copyWith(ambient: v))),
         if (look.ambient)
           _pills(tr('Скорость живого фона'), speedL, const [0, 8, 30, 90].indexOf(look.ambientSec).clamp(0, 3),
               (v) => _setLook(look.copyWith(ambientSec: const [0, 8, 30, 90][v])), need: 48),
         _pills(tr('Анимации'), animL, look.anim, (v) => _setLook(look.copyWith(anim: v))),
-        _pills(tr('Автосмена темы'), autoL, look.skinAuto, (v) => _setLook(look.copyWith(skinAuto: v)), need: 48),
         const Gap(4),
         Text(tr('Слабый телевизор подтормаживает? Выключите анимации и живой фон.'),
             style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
@@ -757,6 +682,24 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             ),
           ),
         ]),
+      ]),
+      // Windows fork: boot screen appearance, sent to the TV with the rest of the look.
+      _group('boot', Icons.autorenew_rounded, tr('Экран загрузки'),
+          join([bootBgL[look.bootBg], bootColorL[look.bootColor], bootStyleL[look.bootStyle],
+            bootSizeL[look.bootSize], bootMotionL[look.bootMotion]]), [
+        _pills(tr('Фон загрузки'), bootBgL, look.bootBg,
+            (v) => _setLook(look.copyWith(bootBg: v))),
+        _pills(tr('Цвет индикатора'), bootColorL, look.bootColor,
+            (v) => _setLook(look.copyWith(bootColor: v))),
+        _pills(tr('Вид индикатора'), bootStyleL, look.bootStyle,
+            (v) => _setLook(look.copyWith(bootStyle: v))),
+        _pills(tr('Размер индикатора'), bootSizeL, look.bootSize,
+            (v) => _setLook(look.copyWith(bootSize: v))),
+        _pills(tr('Анимации'), bootMotionL, look.bootMotion,
+            (v) => _setLook(look.copyWith(bootMotion: v))),
+        const Gap(4),
+        Text(tr('Кольцо заполняется по мере загрузки'),
+            style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
       ]),
       Center(
         child: TextButton.icon(
@@ -981,7 +924,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         );
     return _group('tv', Icons.build_rounded, tr('Лаунчер на телевизоре'),
         '${tr('установлен')}${v > 0 ? ' · ${_lv(v)}' : ''}', [
-      Text(tr('Тема меняется сразу: просто выберите другую выше. На телевизоре: долгое нажатие OK на приложении — добавить в избранное, переставить или скрыть; шестерёнка — настройки.'),
+      Text(tr('На телевизоре: долгое нажатие OK на приложении — добавить в избранное, переставить или скрыть; шестерёнка — настройки.'),
           style: const TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.5)),
       const Gap(4),
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1129,19 +1072,26 @@ class _SkinPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ring = look.ringOff || look.ringGlow || look.ringDot ? Colors.transparent : (look.ringAccent ? skin.accent : Colors.white);
+    final ring = look.ringOff || look.ringGlow || look.ringDot
+        ? Colors.transparent
+        : (look.ringAccent ? skin.accent : Colors.white);
     final focusScale = switch (look.anim) { 2 => 1.0, 1 => 1.03, _ => 1.06 };
-    final cols = const [7, 6, 5][look.tiles];
     final favs = const [5, 4, 3][look.tiles];
     final live = look.ambient && look.anim != 2;
+    final textBar = look.barStyle == 3;
+    final miniBar = look.barStyle == 2;
+
     Widget tile({bool focused = false, double radius = 8}) {
+      final edge = focused && ring != Colors.transparent
+          ? ring
+          : skin.accent.withValues(alpha: focused ? .86 : .42);
       final box = AnimatedContainer(
         duration: _d,
         curve: Curves.easeOut,
         decoration: BoxDecoration(
-          color: focused ? skin.accent.withValues(alpha: .25) : skin.tile,
+          color: focused ? skin.accent.withValues(alpha: .20) : skin.tile,
           borderRadius: BorderRadius.circular(radius),
-          border: Border.all(color: focused ? ring : Colors.transparent, width: 2),
+          border: Border.all(color: edge, width: focused && ring != Colors.transparent ? 2 : 1),
         ),
       );
       if (!focused || !look.ringDot) return box;
@@ -1163,6 +1113,76 @@ class _SkinPreview extends StatelessWidget {
       ]);
     }
 
+    Widget statusPill(String label) => AnimatedContainer(
+          duration: _d,
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+          decoration: BoxDecoration(
+            color: const Color(0x9A040A12),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: skin.accent.withValues(alpha: .48), width: .8),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Container(
+              width: 4,
+              height: 4,
+              decoration: BoxDecoration(color: skin.accent, shape: BoxShape.circle),
+            ),
+            const Gap(3),
+            Text(label, style: const TextStyle(fontSize: 8, color: Colors.white)),
+          ]),
+        );
+
+    Widget statusIcon(IconData icon) => AnimatedContainer(
+          duration: _d,
+          width: 20,
+          height: 20,
+          decoration: BoxDecoration(
+            color: const Color(0x70040A12),
+            borderRadius: BorderRadius.circular(7),
+            border: Border.all(color: skin.accent.withValues(alpha: .40), width: .8),
+          ),
+          child: Icon(icon, size: 10, color: Colors.white70),
+        );
+
+    Widget sourcePill(String label) => AnimatedContainer(
+          duration: _d,
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+          decoration: BoxDecoration(
+            color: const Color(0x9A040A12),
+            borderRadius: BorderRadius.circular(11),
+            border: Border.all(color: skin.accent.withValues(alpha: .55), width: .8),
+          ),
+          child: Text(label, style: const TextStyle(fontSize: 8, color: Colors.white)),
+        );
+
+    final Widget statusBar = textBar
+        ? Row(mainAxisSize: MainAxisSize.min, children: [
+            statusPill('Wi-Fi'),
+            const Gap(4),
+            statusPill('RAM'),
+          ])
+        : miniBar
+            ? Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0x88040A12),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: skin.accent.withValues(alpha: .32), width: .8),
+                ),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Icons.wifi_rounded, size: 10, color: Colors.white70),
+                  const Gap(5),
+                  Icon(Icons.bluetooth_rounded, size: 10, color: Colors.white70),
+                  const Gap(5),
+                  Icon(Icons.settings_rounded, size: 10, color: Colors.white70),
+                ]),
+              )
+            : Row(mainAxisSize: MainAxisSize.min, children: [
+                statusIcon(Icons.wifi_rounded),
+                const Gap(4),
+                statusIcon(Icons.memory_rounded),
+              ]);
+
     return AspectRatio(
       aspectRatio: 16 / 9,
       child: AnimatedContainer(
@@ -1171,7 +1191,7 @@ class _SkinPreview extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.cardBd),
+          border: Border.all(color: skin.accent.withValues(alpha: .36)),
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -1179,54 +1199,44 @@ class _SkinPreview extends StatelessWidget {
           ),
         ),
         child: Stack(clipBehavior: Clip.none, children: [
-          // accent glow; drifts when "live background" is on
+          // Accent glow drifts gently across the showcase, keeping the palette tied to the wallpaper.
           Positioned(
             right: -40,
             top: -60,
             child: _Glow(color: skin.accent, size: 170, live: live),
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            AnimatedContainer(
-              duration: _d,
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(color: skin.accent, shape: BoxShape.circle),
-            ),
-            const Gap(6),
-            Text(skin.name,
-                style: const TextStyle(fontSize: 11, color: Colors.white70)),
+            Row(children: [
+              const Text('20:45',
+                  style: TextStyle(fontSize: 13, color: Colors.white, fontWeight: FontWeight.w600)),
+              const Spacer(),
+              statusBar,
+            ]),
             const Spacer(),
-            const Text('20:45',
-                style: TextStyle(fontSize: 13, color: Colors.white, fontWeight: FontWeight.w600)),
+            Text(tr('Избранное'), style: const TextStyle(fontSize: 10, color: Colors.white60)),
+            const Gap(5),
+            SizedBox(
+              height: 36,
+              child: Row(children: [
+                Expanded(child: AnimatedScale(
+                    scale: focusScale, duration: _d, child: tile(focused: true))),
+                for (var i = 1; i < favs; i++) ...[
+                  const Gap(7),
+                  Expanded(child: tile()),
+                ],
+              ]),
+            ),
+            const Gap(9),
+            Row(children: [
+              Text(tr('Источники'), style: const TextStyle(fontSize: 9, color: Colors.white60)),
+              const Spacer(),
+              sourcePill('HDMI 1'),
+              const Gap(4),
+              sourcePill('HDMI 2'),
+              const Gap(4),
+              sourcePill('AV'),
+            ]),
           ]),
-          const Spacer(),
-          Text(tr('Избранное'), style: const TextStyle(fontSize: 10, color: Colors.white60)),
-          const Gap(6),
-          SizedBox(
-            height: 40,
-            child: Row(children: [
-              Expanded(child: AnimatedScale(
-                  scale: focusScale, duration: _d, child: tile(focused: true))),
-              for (var i = 1; i < favs; i++) ...[
-                const Gap(8),
-                Expanded(child: tile()),
-              ],
-            ]),
-          ),
-          const Gap(10),
-          Text(tr('Приложения'), style: const TextStyle(fontSize: 10, color: Colors.white60)),
-          const Gap(6),
-          SizedBox(
-            height: 26,
-            child: Row(children: [
-              for (var i = 0; i < cols; i++) ...[
-                if (i > 0) const Gap(6),
-                Expanded(child: tile(radius: 6)),
-              ],
-            ]),
-          ),
-        ]),
         ]),
       ),
     );
@@ -1256,61 +1266,6 @@ class _Glow extends StatelessWidget {
         .move(begin: Offset.zero, end: const Offset(-26, 14), duration: 5.seconds, curve: Curves.easeInOut);
   }
 }
-
-class _SkinChip extends StatelessWidget {
-  final LauncherSkin skin;
-  final bool selected;
-  final VoidCallback onTap;
-  const _SkinChip({required this.skin, required this.selected, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Column(children: [
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
-          width: 112,
-          height: 72,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [skin.bgTop, skin.bgBottom],
-            ),
-            border: Border.all(
-              color: selected ? skin.accent : AppColors.cardBd,
-              width: selected ? 2.5 : 1,
-            ),
-            boxShadow: selected
-                ? [BoxShadow(color: skin.accent.withValues(alpha: .35), blurRadius: 14)]
-                : const [],
-          ),
-          child: Align(
-            alignment: Alignment.bottomRight,
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: AnimatedScale(
-                scale: selected ? 1 : 0,
-                duration: const Duration(milliseconds: 250),
-                curve: Curves.easeOutBack,
-                child: Icon(Icons.check_circle_rounded, color: skin.accent, size: 20),
-              ),
-            ),
-          ),
-        ),
-        const Gap(6),
-        Text(skin.name,
-            style: TextStyle(
-                fontSize: 12,
-                color: selected ? AppColors.fg : AppColors.fgMid,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500)),
-      ]),
-    );
-  }
-}
-
 
 /// City search for the weather (Open-Meteo geocoding). Returns a place, an empty
 /// place for «switch off», or null when closed.

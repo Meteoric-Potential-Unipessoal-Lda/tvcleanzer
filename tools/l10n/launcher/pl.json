@@ -247,5 +247,16 @@
 "Ведёт лаунчер": "Steruje launcher",
 "Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "Jeśli Home przestanie otwierać launcher, wróć do «Steruje launcher»",
 "Плавно": "Płynnie",
-"Шагами": "Skokowo"
+"Шагами": "Skokowo",
+"Экран загрузки": "Ekran ładowania",
+"Фон загрузки": "Tło ładowania",
+"Чёрный": "Czarny",
+"Фон темы": "Tło motywu",
+"Акцент темы": "Akcent motywu",
+"Цвет индикатора": "Kolor wskaźnika",
+"Белый": "Biały",
+"Вид индикатора": "Styl wskaźnika",
+"Кольцо": "Pierścień",
+"Пунктирное кольцо": "Przerywany pierścień",
+"Кольцо заполняется по мере загрузки": "Pierścień wypełnia się w trakcie ładowania"
 }

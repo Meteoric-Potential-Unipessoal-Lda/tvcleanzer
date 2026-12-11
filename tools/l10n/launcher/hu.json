@@ -247,5 +247,16 @@
 "Ведёт лаунчер": "A launcher kezeli",
 "Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "Ha a Kezdőlap nem nyitja meg a launchert, állítsd vissza «A launcher kezeli»-re",
 "Плавно": "Folyamatos",
-"Шагами": "Lépésenként"
+"Шагами": "Lépésenként",
+"Экран загрузки": "Indítóképernyő",
+"Фон загрузки": "Betöltés háttere",
+"Чёрный": "Fekete",
+"Фон темы": "Téma háttere",
+"Акцент темы": "Téma kiemelőszíne",
+"Цвет индикатора": "Jelző színe",
+"Белый": "Fehér",
+"Вид индикатора": "Jelző stílusa",
+"Кольцо": "Gyűrű",
+"Пунктирное кольцо": "Szaggatott gyűrű",
+"Кольцо заполняется по мере загрузки": "A gyűrű a betöltés haladtával telik"
 }
