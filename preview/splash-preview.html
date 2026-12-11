@@ -71,8 +71,9 @@
   <div class="note">
     Сейчас: <span id="stage">ожидание</span>. Настройки выше повторяют раздел
     ⚙ → Внешний вид → <b>Экран загрузки</b> на телевизоре и группу
-    <b>Экран загрузки</b> в Windows-приложении. Кольцо рисуется с нейтральной дорожкой и
-    закруглённой синей дугой; выберите «Кольцо» + «Синий» для вида, как в примере Apple.
+    <b>Экран загрузки</b> в Windows-приложении. Подложка кольца и полосы — полупрозрачная,
+    в цвет акцента выбранной темы; дуга и заполнение используют выбранный цвет индикатора.
+    Выберите «Кольцо» + «Синий» для вида, как в примере Apple.
     Размер меняет радиус кольца либо длину и толщину полосы. «Выключены» убирает сглаживание
     и растворение, не подменяя реальные этапы. Прогресс берётся из <code>HomeActivity</code>;
     демо-цикл повторяется каждые ~7 секунд.
@@ -124,14 +125,14 @@
   }
 
   function draw() {
-    const col = accent(), p = shown;
+    const col = accent(), track = skins[state.skin][1], p = shown;
     let out = '';
     ring.setAttribute('transform', state.style === 2 ? 'translate(480 270)' : 'translate(480 270) rotate(-90)');
     if (state.style === 1) {
       const n = 24, step = 360 / n, gap = step * .4;
       for (let i = 0; i < n; i++) {
         const a0 = i * step + gap / 2, len = step - gap;
-        out += arc(a0, len, col, .12);
+        out += arc(a0, len, track, .24);
         const f = Math.max(0, Math.min(1, p * n - i));
         if (f > 0) out += arc(a0, len * f, col, 1);
       }
@@ -139,10 +140,10 @@
       const widths = [.50, .66, .80], heights = [.012, .016, .020];
       const w = 960 * widths[state.size], h = Math.max(4, 540 * heights[state.size]);
       const x = -w / 2, y = -h / 2, radius = h / 2;
-      out = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${radius}" fill="#636366"/>`;
+      out = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${radius}" fill="${track}" fill-opacity=".24"/>`;
       if (p > 0) out += `<rect x="${x}" y="${y}" width="${w * p}" height="${h}" rx="${radius}" fill="${col}"/>`;
     } else {
-      out = `<circle r="${R}" fill="none" stroke="#636366" stroke-width="${SW}"/>`;
+      out = `<circle r="${R}" fill="none" stroke="${track}" stroke-opacity=".24" stroke-width="${SW}"/>`;
       out += `<circle r="${R}" fill="none" stroke="${col}" stroke-width="${SW}" stroke-linecap="round"
                stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - p)}"/>`;
     }

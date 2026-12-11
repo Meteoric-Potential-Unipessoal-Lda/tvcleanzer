@@ -8,7 +8,7 @@
 
 | Файл | Изменение |
 | --- | --- |
-| `launcher/src/com/tvcleanzer/launcher/SplashView.java` | Реальный монотонный прогресс: круг Apple-style с нейтральной дорожкой и закруглённой дугой, пунктирное кольцо или горизонтальная полоса. Без текста, процентов и декоративной пульсации; размер, фон, цвет и движение настраиваются. |
+| `launcher/src/com/tvcleanzer/launcher/SplashView.java` | Реальный монотонный прогресс: круг Apple-style с полупрозрачной дорожкой в цвет акцента темы и закруглённой дугой, пунктирное кольцо или горизонтальная полоса. Без текста, процентов и декоративной пульсации; размер, фон, цвет и движение настраиваются. |
 | `launcher/src/com/tvcleanzer/launcher/HomeActivity.java` | `boot(float)` публикует 10 контрольных точек и не имитирует прогресс по таймеру. Когда главный экран и обои готовы, заставка скрывается без искусственной паузы; 7-секундный аварийный тайм-аут и ручное скрытие не объявляют загрузку завершённой. |
 | `launcher/src/com/tvcleanzer/launcher/Prefs.java` | `bootBg`, `bootColor` (акцент / белый / синий), `bootStyle` (кольцо / пунктир / полоса), `bootSize` и `bootMotion`; значения клампятся в допустимый диапазон. |
 | `launcher/src/com/tvcleanzer/launcher/SettingsActivity.java` | В «Внешний вид» добавлен раздел «Экран загрузки», переключатель заставки и выбор фона, цвета, вида и размера индикатора, а также режима движения. |
@@ -33,8 +33,8 @@
 
 | Файл | Изменение |
 | --- | --- |
-| `pubspec.yaml` | Убраны `integration_test`, `flutter_native_splash` и блок мобильной заставки; `flutter_launcher_icons` — только Windows. |
-| `.github/workflows/windows.yml` | CI на Windows Server 2022: тесты, анализ, сборка приложения; проверяет SHA-256 и пакует готовый подписанный APK без его пересборки. |
+| `pubspec.yaml` | Убраны `integration_test`, `flutter_native_splash` и блок мобильной заставки; `flutter_launcher_icons` — только Windows; версия приложения — `1.3.218+240`. |
+| `.github/workflows/windows.yml` | CI на Windows Server 2022: тесты, анализ, пересборка Android TV APK из исходников тем же ключом, проверка подписи и versionCode=195, затем сборка приложения. |
 | `tools/build_launcher.ps1`, `build-windows.ps1` | PowerShell-сборка APK и всего форка на Windows (`-Bootstrap` скачивает минимальный Android SDK). |
 | `launcher/AndroidManifest.xml`, `lib/services/adb_package_manager.dart` | `versionCode` 194 → 195, `bundledLauncherVersion` 194 → 195: приложение предлагает «Обновить лаунчер» владельцам официальной версии; `installLauncher()` сам переустанавливает при несовпадении подписей, сохраняя избранное. |
 | `launcher/signing/README.md`, `launcher.jks` | Dev-ключ подписи в репозитории, чтобы локальная сборка и CI давали совместимые APK. |
@@ -44,7 +44,7 @@
 
 * Имя пакета лаунчера `com.tvcleanzer.launcher`, его иконка и баннер в списке приложений ТВ.
 * Вся остальная логика лаунчера и Windows-приложения; изменения в `lib/` и `test/` ограничены настройками экрана загрузки и их проверкой.
-* Версия Windows-приложения в `pubspec.yaml`.
+* `versionCode=195`, `versionName=1.95-win` и ключ подписи Android TV лаунчера сохранены.
 * `autoUpdateLauncher()` — при несовпадении подписей просто ничего не делает; обновление
   запускается кнопкой (с сохранением списков).
 

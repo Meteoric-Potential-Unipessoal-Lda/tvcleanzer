@@ -22,14 +22,13 @@ import android.view.View;
  *
  * Appearance is configurable in ⚙ → Внешний вид → Экран загрузки (and from the
  * Windows app via ConfigReceiver): background, indicator colour and style, three sizes,
- * and normal / short / off motion. The circular style uses a neutral track, bright rounded
- * progress arc, and a top origin; the bar style stays centered. Off motion draws only
- * reported checkpoints and skips fades.
+ * and normal / short / off motion. The ring and bar use a translucent track in the theme
+ * accent; the circular style has a bright rounded progress arc and a top origin. Off motion
+ * draws only reported checkpoints and skips fades.
  */
 final class SplashView extends View {
 
     private static final int SYSTEM_BLUE = 0xFF0A84FF;
-    private static final int TRACK_COLOR = 0xFF636366;
 
     private final Skin skin;
     private final int bgMode, colorMode, style, sizeMode, motion;
@@ -146,6 +145,7 @@ final class SplashView extends View {
         if (complete && shown > 0.995f) shown = 1f;
 
         final int indicator = indicatorColor();
+        final int track = skin.accent;
         drawBackground(c, w, h, all, indicator);
 
         final float fadeInMs = motion == Prefs.BOOT_MOTION_SHORT ? 180f : 400f;
@@ -167,7 +167,7 @@ final class SplashView extends View {
             final float barHeight = Math.max(4f, Math.min(w, h) * heightFraction);
             final float left = (w - barWidth) / 2f, top = cy - barHeight / 2f;
             p.setStyle(Paint.Style.FILL);
-            p.setColor(alpha(TRACK_COLOR, fade));
+            p.setColor(alpha(track, 0.24f * fade));
             bar.set(left, top, left + barWidth, top + barHeight);
             c.drawRoundRect(bar, barHeight / 2f, barHeight / 2f, p);
             if (shown > 0f) {
@@ -186,7 +186,7 @@ final class SplashView extends View {
                 for (int i = 0; i < n; i++) {
                     final float a0 = -90f + i * step + gap / 2f;
                     final float len = step - gap;
-                    p.setColor(alpha(indicator, 0.12f * fade));
+                    p.setColor(alpha(track, 0.24f * fade));
                     c.drawArc(r, a0, len, false, p);
                     final float f = clamp(shown * n - i);
                     if (f > 0f) {
@@ -195,8 +195,8 @@ final class SplashView extends View {
                     }
                 }
             } else {
-                // Apple-like circular progress: neutral track, bold clockwise arc, rounded ends.
-                p.setColor(alpha(TRACK_COLOR, fade));
+                // Apple-like circular progress: translucent theme-accent track and bold rounded arc.
+                p.setColor(alpha(track, 0.24f * fade));
                 c.drawCircle(cx, cy, R, p);
                 if (shown > 0f) {
                     p.setColor(alpha(indicator, fade));

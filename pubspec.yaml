@@ -1,6 +1,6 @@
 name: tvcleanzer
 description: TVCleanzer — Windows-only fork with a black dynamic boot screen on the TV launcher
-version: 1.3.217+239
+version: 1.3.218+240
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
