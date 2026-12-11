@@ -24,7 +24,7 @@ final class AppTile extends LinearLayout {
     private final TextView inner;   // name inside the card when there is no banner
     private final TextView label;   // name under the card
     private final GradientDrawable ring;
-    /** Thin theme-accent hairline, always visible; brightens on focus above banners and icons. */
+    /** Thin theme-accent hairline on idle tiles; hidden while the separate focus ring is active. */
     private final GradientDrawable accentFrameDrawable;
     private final android.view.View accentFrame;
     private final int accentColor;
@@ -141,7 +141,7 @@ final class AppTile extends LinearLayout {
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
         // The theme's own hairline is drawn over full-bleed banners as well as icons. It gives
-        // every card a calm, cohesive edge; focus strengthens it and adds the separate focus ring.
+        // idle cards a calm, cohesive edge; on focus it yields to the separate ring, halo, or dot.
         int edgeStroke = Math.max(1, Ui.dp(c, 1));
         accentFrameDrawable = Ui.ring(Ui.withAlpha(skin.accent, 0x58), edgeStroke, radius);
         accentFrame = new android.view.View(c);
@@ -303,9 +303,14 @@ final class AppTile extends LinearLayout {
     }
 
     private void onFocus(boolean has) {
-        accentFrameDrawable.setStroke(Math.max(1, Ui.dp(getContext(), has ? 1.6f : 1f)),
-                Ui.withAlpha(accentColor, has ? 0xD2 : 0x58));
-        accentFrame.invalidate();
+        // The theme hairline belongs to idle cards only. On focus the existing selection ring,
+        // halo, or dot is the one and only highlight; stacking both outlines looked doubled.
+        accentFrame.setVisibility(has ? INVISIBLE : VISIBLE);
+        if (!has) {
+            accentFrameDrawable.setStroke(Math.max(1, Ui.dp(getContext(), 1f)),
+                    Ui.withAlpha(accentColor, 0x58));
+            accentFrame.invalidate();
+        }
         // a zoomed tile must be drawn over the next row / the shelf edge
         android.view.ViewParent parent = getParent();
         if (parent instanceof android.view.View) ((android.view.View) parent).setTranslationZ(has ? 2f : 0f);
