@@ -19,7 +19,6 @@ import '../services/geo.dart';
 import '../services/look_code.dart';
 import '../state/current_tv.dart';
 import '../state/launcher_look_state.dart';
-import '../state/launcher_skin_state.dart';
 import '../theme/app_theme.dart';
 import 'launcher_edit_screen.dart';
 import '../widgets/support_card.dart';
@@ -111,8 +110,6 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         // («слетают многие настройки», an owner).
         if (st.settings.containsKey('style')) {
           await ref.read(launcherLookProvider.notifier).set(LauncherLook.fromMap(st.settings));
-          final sk = st.settings['skin'];
-          if (sk != null && sk.isNotEmpty) await ref.read(selectedSkinProvider.notifier).select(LauncherSkin.byId(sk));
         }
         _lookTv = tv.id; // read from this TV (no «style» yet = nothing there to overwrite)
         final e = st.settings['weatherErr']?.toString() ?? '-';
@@ -145,7 +142,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         throw AdbException(tr('Лаунчер ещё не собран: запустите launcher/build.sh и пересоберите приложение.'));
       }
       final bind = await ref.read(adbServiceProvider).installLauncher(
-            tv, apk, ref.read(selectedSkinProvider).id,
+            tv, apk, 'midnight',
             // an update keeps what the owner set up on the TV; a new install gets the phone's look
             look: ref.read(launcherLookProvider),
             keepSettings: _installed == true,
@@ -292,7 +289,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
 
   /// 1.3.168: the look as a code and a QR, to send to a friend.
   Future<void> _shareLook(LauncherLook look) async {
-    final code = LookCode.encode(look, ref.read(selectedSkinProvider).id);
+    final code = LookCode.encode(look, 'midnight');
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -308,7 +305,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             const Gap(12),
             SelectableText(code, style: const TextStyle(fontSize: 11, color: AppColors.fgMid)),
             const Gap(10),
-            Text(tr('Друг вводит этот код в TVCleanzer: Лаунчер → Дополнительно → «Ввести код вида». Тема, часы, значки и фон станут как у вас; приложения, избранное и город не передаются.'),
+            Text(tr('Друг вводит этот код в TVCleanzer: Лаунчер → Дополнительно → «Ввести код вида». Часы, значки и фон станут как у вас; приложения, избранное и город не передаются.'),
                 style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
           ]),
         ),
@@ -365,29 +362,13 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           SnackBar(content: Text(tr('Код не подошёл: проверьте, что он скопирован целиком.'))));
       return;
     }
-    final sk = m['skin'];
-    if (sk is String && sk.isNotEmpty) _selectSkin(LauncherSkin.byId(sk));
     _setLook(LookCode.apply(look, m));
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Вид применён'))));
   }
 
-  /// Pick a skin; if the launcher is already on the TV, apply it right away.
-  void _selectSkin(LauncherSkin s) {
-    ref.read(selectedSkinProvider.notifier).select(s);
-    final tv = ref.read(currentTvProvider);
-    if (tv != null && _installed == true) {
-      ref.read(adbServiceProvider).applyLauncherSkin(tv, s.id).catchError((_) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(tr('Не удалось применить тему: телевизор не отвечает.'))));
-        }
-      });
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final skin = ref.watch(selectedSkinProvider);
+    final skin = LauncherSkin.byId('midnight');
     final look = ref.watch(launcherLookProvider);
     // another TV chosen (switcher in the title, or on the Cleaning tab): look at that one
     ref.listen<TvDevice?>(currentTvProvider, (prev, next) {
@@ -418,21 +399,6 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           _statusCard(),
           const Gap(16),
           _SkinPreview(skin: skin, look: look),
-          const Gap(20),
-          _label(tr('Тема')),
-          const Gap(10),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              for (var i = 0; i < LauncherSkin.all.length; i++)
-                _SkinChip(
-                  skin: LauncherSkin.all[i],
-                  selected: LauncherSkin.all[i].id == skin.id,
-                  onTap: () => _selectSkin(LauncherSkin.all[i]),
-                ).animate(delay: (i * 35).ms).fadeIn().slideY(begin: .06, end: 0),
-            ],
-          ),
           const Gap(20),
           _label(tr('Тонкая настройка')),
           const Gap(10),
@@ -554,7 +520,6 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     final tilesL = [tr('Мелкие'), tr('Обычные'), tr('Крупные')];
     final animL = [tr('Полные'), tr('Мягкие'), tr('Выкл.')];
     final speedL = [tr('Авто'), tr('Быстро'), tr('Медленно'), tr('Очень медленно')];
-    final autoL = [tr('Нет'), tr('Каждый час'), tr('Каждый день')];
     // Windows fork: the TV's boot indicator (real progress, no text or percent).
     final bootBgL = [tr('Чёрный'), tr('Фон темы'), tr('Акцент темы')];
     final bootColorL = [tr('Цвет темы'), tr('Белый'), tr('Синий')];
@@ -670,7 +635,6 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           join([
             look.ambient ? tr('Живой фон') : tr('Без живого фона'),
             tr('Анимации: {0}', [animL[look.anim]]),
-            if (look.skinAuto > 0) autoL[look.skinAuto],
           ]), [
         _pills('Liquid Glass', [tr('Светлое'), tr('Тёмное')], look.shelf == 0 ? 0 : 1,
             (v) => _setLook(look.copyWith(shelf: v == 0 ? 0 : 2))),
@@ -682,7 +646,6 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           _pills(tr('Скорость живого фона'), speedL, const [0, 8, 30, 90].indexOf(look.ambientSec).clamp(0, 3),
               (v) => _setLook(look.copyWith(ambientSec: const [0, 8, 30, 90][v])), need: 48),
         _pills(tr('Анимации'), animL, look.anim, (v) => _setLook(look.copyWith(anim: v))),
-        _pills(tr('Автосмена темы'), autoL, look.skinAuto, (v) => _setLook(look.copyWith(skinAuto: v)), need: 48),
         const Gap(4),
         Text(tr('Слабый телевизор подтормаживает? Выключите анимации и живой фон.'),
             style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
@@ -961,7 +924,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         );
     return _group('tv', Icons.build_rounded, tr('Лаунчер на телевизоре'),
         '${tr('установлен')}${v > 0 ? ' · ${_lv(v)}' : ''}', [
-      Text(tr('Тема меняется сразу: просто выберите другую выше. На телевизоре: долгое нажатие OK на приложении — добавить в избранное, переставить или скрыть; шестерёнка — настройки.'),
+      Text(tr('На телевизоре: долгое нажатие OK на приложении — добавить в избранное, переставить или скрыть; шестерёнка — настройки.'),
           style: const TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.5)),
       const Gap(4),
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1303,61 +1266,6 @@ class _Glow extends StatelessWidget {
         .move(begin: Offset.zero, end: const Offset(-26, 14), duration: 5.seconds, curve: Curves.easeInOut);
   }
 }
-
-class _SkinChip extends StatelessWidget {
-  final LauncherSkin skin;
-  final bool selected;
-  final VoidCallback onTap;
-  const _SkinChip({required this.skin, required this.selected, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Column(children: [
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
-          width: 112,
-          height: 72,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [skin.bgTop, skin.bgBottom],
-            ),
-            border: Border.all(
-              color: selected ? skin.accent : AppColors.cardBd,
-              width: selected ? 2.5 : 1,
-            ),
-            boxShadow: selected
-                ? [BoxShadow(color: skin.accent.withValues(alpha: .35), blurRadius: 14)]
-                : const [],
-          ),
-          child: Align(
-            alignment: Alignment.bottomRight,
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: AnimatedScale(
-                scale: selected ? 1 : 0,
-                duration: const Duration(milliseconds: 250),
-                curve: Curves.easeOutBack,
-                child: Icon(Icons.check_circle_rounded, color: skin.accent, size: 20),
-              ),
-            ),
-          ),
-        ),
-        const Gap(6),
-        Text(skin.name,
-            style: TextStyle(
-                fontSize: 12,
-                color: selected ? AppColors.fg : AppColors.fgMid,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500)),
-      ]),
-    );
-  }
-}
-
 
 /// City search for the weather (Open-Meteo geocoding). Returns a place, an empty
 /// place for «switch off», or null when closed.

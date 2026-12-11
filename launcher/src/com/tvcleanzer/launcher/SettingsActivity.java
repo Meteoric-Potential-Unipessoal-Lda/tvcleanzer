@@ -218,7 +218,7 @@ public class SettingsActivity extends Activity {
     private String sectionSummary(String id) {
         switch (id) {
             case "look":
-                return prefs.skin().name + " · " + T.t("Витрина");
+                return T.t("Витрина");
             case "home":
                 return T.t("Размер плиток") + ": " + pick(new String[]{T.t("Мелкие"), T.t("Обычные"), T.t("Крупные")}, prefs.tileSize())
                         + " · " + T.t("Источники (ТВ, HDMI)") + ": " + pick(new String[]{T.t("Вверху"), T.t("Внизу"), T.t("Скрыты")}, prefs.inputsPos());
@@ -261,15 +261,6 @@ public class SettingsActivity extends Activity {
     }
 
     private void rowsLook(Skin skin) {
-        final String[] skinNames = new String[Skin.ALL.length];
-        int skinIdx = 0;
-        for (int i = 0; i < Skin.ALL.length; i++) {
-            skinNames[i] = Skin.ALL[i].name;
-            if (Skin.ALL[i].id.equals(skin.id)) skinIdx = i;
-        }
-        addChoice(skin, T.t("Тема"), skinNames, skinIdx, i -> prefs.setSkin(Skin.ALL[i]));
-        addChoice(skin, T.t("Автосмена темы"), new String[]{T.t("Нет"), T.t("Каждый час"), T.t("Каждый день")},
-                prefs.skinAuto(), prefs::setSkinAuto);
         addChoice(skin, T.t("Анимации"), new String[]{T.t("Полные"), T.t("Мягкие"), T.t("Выключены")},
                 prefs.anim(), prefs::setAnim);
         addToggle(skin, T.t("Живой фон"), prefs.ambient(), T.t("Включён"), T.t("Выключен"), prefs::setAmbient);

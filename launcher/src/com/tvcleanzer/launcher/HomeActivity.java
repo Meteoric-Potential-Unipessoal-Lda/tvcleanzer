@@ -232,7 +232,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         KeeperJob.schedule(this); // 1.50: a force stop (an update) cancels it
         if (blockDay != null) { main.removeCallbacks(blockDateTick); main.post(blockDateTick); }
-        if (prefs.nextSkinIfDue()) dirty = true; // «Автосмена темы»
         if (dirty) { dirty = false; build(); } else startAmbient();
         if (liveWall != null) liveWall.play();
         maybeAutostart();
@@ -1057,7 +1056,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             hs.setPadding(zoomPad, zoomPad, zoomPad, zoomPad);
             LinearLayout row = row();
             for (int i = 0; i < favorites.size(); i++) {
-                AppTile t = tile(favorites.get(i), tw, th, skin, false, 15, 1.15f, anim, ringColor); // 0.92: 15 % lift in «Витрина»
+                AppTile t = tile(favorites.get(i), tw, th, skin, prefs.labelsAlways(), 15, 1.15f, anim, ringColor); // 0.92: 15 % lift in «Витрина»
                 t.showcaseGlass(skin, prefs);
                 t.hook = hook;
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -1067,7 +1066,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 tiles.add(t);
             }
             hs.addView(row);
-            hs.setBackground(glass(hs, Ui.dp(this, 28)));
             favShelf = hs;
             LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);

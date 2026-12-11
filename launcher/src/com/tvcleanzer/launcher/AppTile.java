@@ -196,6 +196,9 @@ final class AppTile extends LinearLayout {
 
         label = Ui.text(c, textSp, 0xFFFFFFFF, "sans-serif-medium");
         label.setGravity(Gravity.CENTER);
+        label.setSingleLine(true);
+        label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        label.setShadowLayer(Ui.dp(c, 3), 0, Ui.dp(c, 1), 0xBF000000);
         label.setText(app.label);
         label.setAlpha(labelsAlways ? .75f : 0f);
         LayoutParams llp = new LayoutParams(w, LayoutParams.WRAP_CONTENT);
