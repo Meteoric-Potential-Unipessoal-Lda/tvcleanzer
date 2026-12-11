@@ -77,8 +77,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private FrameLayout root;
     /** Holds [root] and, on top while the launcher starts, the loading screen. */
     private FrameLayout frame;
-    private SplashView splash;
-    private boolean appsLoaded, wallPending;
+    private boolean appsLoaded;
     private ScrollView scroll;
     private View favTitle, favShelf;   // the favourites block of the tiles home (null without one)
     /** The first row of apps under the favourites (0.96: ▼ from the favourites lands there at once). */
@@ -156,15 +155,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         frame = new FrameLayout(this);
         frame.addView(root, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-        if (prefs.splash()) {
-            splash = new SplashView(this, prefs.skin(), prefs);
-            frame.addView(splash, new FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-            splash.setProgress(0.02f);              // fork: ring at 0, only real work moves it
-            main.postDelayed(hideSplash, 7000);     // never stay longer than this
-        }
+        frame.setAlpha(0f);
         setContentView(frame);
-        boot(0.06f);                                // fork: view hierarchy is up
 
         prefs.sp.registerOnSharedPreferenceChangeListener(this);
         IntentFilter f = new IntentFilter();
@@ -177,7 +169,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         try { registerReceiver(netChanged, new IntentFilter("android.net.conn.CONNECTIVITY_CHANGE")); } catch (Exception ignored) {}
         watchNetwork();
         watchBluetooth();
-        boot(0.12f);                                // fork: prefs and receivers are ready
         reloadApps();
         maybeChooseInput(getIntent());
     }
@@ -242,36 +233,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         main.removeCallbacks(homePhotoTick);
         main.postDelayed(homePhotoTick, Math.max(30, prefs.photoSec()) * 1000L);
     }
-
-    /** Fork: the boot ring reports ONLY real checkpoints of the launcher's start.
-     *  There is no timer-driven "fake" progress — on a slow TV the ring just waits. */
-    private void boot(float v) {
-        if (splash != null) splash.setProgress(v);
-    }
-
-    /** The home screen is drawn (apps listed, photo decoded): end the transient indicator
-     *  as soon as the real work is complete; don't hold a completed splash on screen. */
-    private void maybeHideSplash() {
-        if (splash == null || splash.leaving() || !appsLoaded || wallPending) return;
-        splash.setProgress(1f);                  // fork: home screen is really ready
-        main.removeCallbacks(hideSplash);
-        main.post(hideSplash);
-    }
-
-    private final Runnable hideSplash = new Runnable() {
-        @Override public void run() {
-            final SplashView s = splash;
-            if (s == null || s.leaving()) return;
-            main.removeCallbacks(this);
-            // The 7-second safety timeout and manual dismiss must not claim the work completed.
-            s.dismiss(() -> {
-                frame.removeView(s);
-                if (splash == s) splash = null;
-                View f = getCurrentFocus();
-                if (f == null) root.requestFocus();
-            });
-        }
-    };
 
     /** Home background through the photo-frame photos, one every photoSec (at least 30 s). */
     private final Runnable homePhotoTick = new Runnable() {
@@ -1001,8 +962,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
         favTitle = null;
         favShelf = null;
-        scroll = new ScrollView(this);
-        hookFavScroll();
+        ShowcaseScroll showcaseScroll = new ShowcaseScroll(this, anim != Prefs.ANIM_OFF);
+        scroll = showcaseScroll;
         scroll.setClipChildren(false);
         scroll.setClipToPadding(false);
         scroll.setVerticalScrollBarEnabled(false);
@@ -1067,6 +1028,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
             hs.addView(row);
             favShelf = hs;
+            showcaseScroll.favorites = hs;
             LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             slp.topMargin = Ui.dp(this, 18) - zoomPad;
@@ -1109,11 +1071,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             pushBelow(favShelf, favShelf, null, true);
         }
         if (inputsPos == Prefs.INPUTS_BOTTOM) addInputs(page);
-        if (apps.isEmpty()) {
-            TextView empty = Ui.text(this, 18, 0x99FFFFFF, "sans-serif");
-            empty.setText(T.t("Загружаем приложения…"));
-            page.addView(empty);
-        }
         root.addView(scroll, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
@@ -1125,10 +1082,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (target.app.pkg.equals(movingPkg)) target.setMoving(true);
             showcaseFocused(target);
         }
-        if (!entered) {
-            entered = true;
-            for (int i = 0; i < tiles.size(); i++) tiles.get(i).enter(i);
-        }
+        entered = true;
         loadArt(tiles, true);
         if (resumed) startAmbient();
     }
@@ -1191,7 +1145,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         focusHooked = true;
         getWindow().getDecorView().getViewTreeObserver().addOnGlobalFocusChangeListener((was, now) -> {
             final ScrollView sc = scroll;
-            if (now != null && sc != null && favShelf != null && sc.getScrollY() > 0
+            if (!(sc instanceof ShowcaseScroll) && now != null && sc != null && favShelf != null && sc.getScrollY() > 0
                     && isInside(now, favShelf) && (was == null || !isInside(was, favShelf))) {
                 sc.post(() -> sc.smoothScrollTo(0, 0));
             }
@@ -1363,11 +1317,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 if (prefs.kids() || openAssistant(e.getDeviceId())) return true;
                 return super.dispatchKeyEvent(e);
             }
-            return true;
-        }
-        // a key while loading: skip the loading screen, the press only does that
-        if (splash != null && !splash.leaving()) {
-            if (e.getAction() == KeyEvent.ACTION_DOWN) hideSplash.run();
             return true;
         }
         if (movingPkg != null && handleMoveKey(e)) return true;
@@ -1607,9 +1556,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void reloadApps() {
         io.execute(() -> {
             final List<AppEntry> list = AppEntry.loadAll(this);
-            main.post(() -> boot(0.42f));        // fork: app list read
             final List<Inputs.Item> ins = Inputs.load(this);
-            main.post(() -> boot(0.56f));        // fork: HDMI inputs read
             final Set<String> homes = new java.util.HashSet<>();
             try {
                 for (android.content.pm.ResolveInfo ri : pm.queryIntentActivities(
@@ -1617,17 +1564,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     homes.add(ri.activityInfo.packageName);
                 }
             } catch (Throwable ignored) {}
-            main.post(() -> boot(0.66f));        // fork: home apps resolved
             main.post(() -> {
                 apps = list;
                 inputs = ins;
                 homeApps.clear();
                 homeApps.addAll(homes);
                 build();
-                boot(0.78f);                     // fork: home screen built
-                appsLoaded = true;
-                boot(0.86f);                     // fork: app data published to the UI
-                maybeHideSplash();
+                if (!appsLoaded) {
+                    appsLoaded = true;
+                    if (prefs.anim() == Prefs.ANIM_OFF) frame.setAlpha(1f);
+                    else frame.animate().alpha(1f).setDuration(240).start();
+                }
                 if (chooseInputPending) {
                     chooseInputPending = false;
                     if (!inputs.isEmpty()) chooseInput();
@@ -1749,17 +1696,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         String key = photoList.isEmpty() ? "w" + prefs.wallpaperRev() : "p" + prefs.photoRev();
         if (!key.equals(wallKey)) {
             wallKey = key;
-            wallPending = true;
-            boot(0.82f);                         // fork: decoding the wallpaper
             io.execute(() -> {
                 final android.graphics.Bitmap b = photoList.isEmpty() ? Wallpaper.load(this)
                         : Photos.load(this, photoList.get(homePhotoIdx % photoList.size()));
                 main.post(() -> {
                     wallBitmap = b;
-                    wallPending = false;
                     build();
-                    boot(0.92f);                 // fork: wallpaper decoded
-                    maybeHideSplash();
                 });
             });
         }
@@ -2087,11 +2029,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
         if (!kids && inputsPos == Prefs.INPUTS_BOTTOM) addInputs(page);
 
-        if (apps.isEmpty()) {
-            TextView empty = Ui.text(this, 18, 0x99FFFFFF, "sans-serif");
-            empty.setText(T.t("Загружаем приложения…"));
-            page.addView(empty);
-        }
 
         root.addView(scroll, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));

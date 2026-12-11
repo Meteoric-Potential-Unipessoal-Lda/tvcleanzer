@@ -520,12 +520,6 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     final tilesL = [tr('Мелкие'), tr('Обычные'), tr('Крупные')];
     final animL = [tr('Полные'), tr('Мягкие'), tr('Выкл.')];
     final speedL = [tr('Авто'), tr('Быстро'), tr('Медленно'), tr('Очень медленно')];
-    // Windows fork: the TV's boot indicator (real progress, no text or percent).
-    final bootBgL = [tr('Чёрный'), tr('Фон темы'), tr('Акцент темы')];
-    final bootColorL = [tr('Цвет темы'), tr('Белый'), tr('Синий')];
-    final bootStyleL = [tr('Кольцо'), tr('Пунктирное кольцо'), tr('Полоса')];
-    final bootSizeL = [tr('Компактный'), tr('Обычный'), tr('Крупный')];
-    final bootMotionL = [tr('Обычные'), tr('Короткие'), tr('Выключены')];
     // small icons are always round; TV banners have no shape
     final showShape = look.icons == 0 || look.icons == 1;
 
@@ -682,24 +676,6 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             ),
           ),
         ]),
-      ]),
-      // Windows fork: boot screen appearance, sent to the TV with the rest of the look.
-      _group('boot', Icons.autorenew_rounded, tr('Экран загрузки'),
-          join([bootBgL[look.bootBg], bootColorL[look.bootColor], bootStyleL[look.bootStyle],
-            bootSizeL[look.bootSize], bootMotionL[look.bootMotion]]), [
-        _pills(tr('Фон загрузки'), bootBgL, look.bootBg,
-            (v) => _setLook(look.copyWith(bootBg: v))),
-        _pills(tr('Цвет индикатора'), bootColorL, look.bootColor,
-            (v) => _setLook(look.copyWith(bootColor: v))),
-        _pills(tr('Вид индикатора'), bootStyleL, look.bootStyle,
-            (v) => _setLook(look.copyWith(bootStyle: v))),
-        _pills(tr('Размер индикатора'), bootSizeL, look.bootSize,
-            (v) => _setLook(look.copyWith(bootSize: v))),
-        _pills(tr('Анимации'), bootMotionL, look.bootMotion,
-            (v) => _setLook(look.copyWith(bootMotion: v))),
-        const Gap(4),
-        Text(tr('Кольцо заполняется по мере загрузки'),
-            style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
       ]),
       Center(
         child: TextButton.icon(

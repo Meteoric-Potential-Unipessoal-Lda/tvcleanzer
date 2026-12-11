@@ -742,7 +742,7 @@ class AdbPackageManager {
   // Kept above upstream 194 so the app offers «Обновить лаунчер» to TVs that still have the
   // official launcher (its APK uses another key; installLauncher() clean-reinstalls it while
   // preserving favourites).
-  static const bundledLauncherVersion = 199;
+  static const bundledLauncherVersion = 200;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our

@@ -277,25 +277,6 @@ public class SettingsActivity extends Activity {
                     if (v < 2) prefs.setRingAccent(v == 1);
                 });
         // Fork: boot indicator appearance. It shows real progress, without text or percentages.
-        addHeader(skin, T.t("Экран загрузки"));
-        addToggle(skin, T.t("Заставка при запуске"), prefs.splash(),
-                T.t("Кольцо заполняется по мере загрузки"), T.t("Выключена"), prefs::setSplash);
-        addChoice(skin, T.t("Фон загрузки"),
-                new String[]{T.t("Чёрный"), T.t("Фон темы"), T.t("Акцент темы")},
-                prefs.bootBg(), prefs::setBootBg);
-        addChoice(skin, T.t("Цвет индикатора"),
-                new String[]{T.t("Цвет темы"), T.t("Белый"), T.t("Синий")},
-                prefs.bootColor(), prefs::setBootColor);
-        addChoice(skin, T.t("Вид индикатора"),
-                new String[]{T.t("Кольцо"), T.t("Пунктирное кольцо"), T.t("Полоса")},
-                prefs.bootStyle(), prefs::setBootStyle);
-        addChoice(skin, T.t("Размер индикатора"),
-                new String[]{T.t("Компактный"), T.t("Обычный"), T.t("Крупный")},
-                prefs.bootSize(), prefs::setBootSize);
-        addChoice(skin, T.t("Анимации"),
-                new String[]{T.t("Обычные"), T.t("Короткие"), T.t("Выключены")},
-                prefs.bootMotion(), prefs::setBootMotion);
-
         addChoice(skin, "Liquid Glass", new String[]{T.t("Светлое"), T.t("Тёмное")},
                 prefs.lightGlass() ? 0 : 1, i -> prefs.setShelf(i == 0 ? Prefs.SHELF_GLASS : Prefs.SHELF_DARK));
         addChoice(skin, T.t("Прозрачность"), new String[]{"0%", "20%", "40%", "60%", "80%"},
