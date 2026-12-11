@@ -300,13 +300,19 @@ final class Prefs {
      *  who like it minimal asked for it (0.55+). */
     boolean barIcons()       { return sp.getBoolean("barIcons", false); }
     void setBarIcons(boolean v) { sp.edit().putBoolean("barIcons", v).apply(); }
-    static final int BAR_WORDS = 0, BAR_ICONS = 1, BAR_MINI = 2;
-    /** Top bar: words, round icons (0.55) or small icons in the screen's corner like a tablet's
-     *  status bar (0.68, the default for everyone — owners asked for it «срочно»). */
-    /** 1.71: «Надписи» gone — the words ran off the screen on smaller TVs (Alexander, Sergey):
-     *  a saved «Надписи» shows the round icons. */
-    int barStyle()           { int v = clamp(sp.getInt("barStyle", BAR_MINI), 0, 2); return v == BAR_WORDS ? BAR_ICONS : v; }
-    void setBarStyle(int v)  { sp.edit().putInt("barStyle", clamp(v, 0, 2)).apply(); }
+    // 0 was the old text mode, disabled in 1.71 after long labels overflowed; keep old saves
+    // mapped to icons. The responsive themed text capsules are reintroduced as value 3.
+    static final int BAR_ICONS = 1, BAR_MINI = 2, BAR_WORDS = 3;
+    /** Top bar: round icons, small corner icons, or theme-coloured text capsules. */
+    int barStyle() {
+        int v = sp.getInt("barStyle", BAR_MINI);
+        if (v == 0) return BAR_ICONS; // legacy text-mode value from before 1.71
+        return v >= BAR_ICONS && v <= BAR_WORDS ? v : BAR_MINI;
+    }
+    void setBarStyle(int v) {
+        int next = v == 0 ? BAR_ICONS : v >= BAR_ICONS && v <= BAR_WORDS ? v : BAR_MINI;
+        sp.edit().putInt("barStyle", next).apply();
+    }
     static final int FAV_FULL = 0, FAV_START = 1, FAV_CENTER = 2;
     /** «Рамка избранного» (one row of favourites, tiles home): as wide as its tiles on the left
      *  (default) or in the middle, or the whole width as before 0.68. */

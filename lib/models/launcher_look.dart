@@ -56,7 +56,8 @@ class LauncherLook {
   final int iconShape;
   /// Bluetooth pill in the top bar: on/off, what is connected, OK switches it (launcher 0.63+).
   final bool btPill;
-  /// Top bar (launcher 0.68+): 0 words, 1 round icons, 2 small icons in the corner (default).
+  /// Top bar: 0 is the legacy words value (read as icons on TV), 1 round icons, 2 mini corner
+  /// icons (default), 3 theme-coloured text capsules.
   final int barStyle;
   /// One row of favourites (tiles home, 0.68+): 0 full width, 1 as wide as its tiles on the
   /// left (default), 2 in the middle.
@@ -260,6 +261,10 @@ class LauncherLook {
 
   static int _i(Object? v, int def, int lo, int hi) =>
       (v is num ? v.toInt() : int.tryParse('$v') ?? def).clamp(lo, hi);
+  static int _barStyle(Object? v) {
+    final n = v is num ? v.toInt() : int.tryParse('$v');
+    return n != null && n >= 0 && n <= 3 ? n : 2;
+  }
   static bool _b(Object? v, bool def) =>
       v is bool ? v : (v == null ? def : '$v' == '1' || '$v' == 'true');
 
@@ -293,7 +298,7 @@ class LauncherLook {
         oneLine: _b(m['oneLine'], false),
         iconShape: _i(m['iconShape'], 0, 0, 1),
         btPill: _b(m['btPill'], true),
-        barStyle: _i(m['barStyle'], 2, 0, 2),
+        barStyle: _barStyle(m['barStyle']),
         favAlign: _i(m['favAlign'], 1, 0, 2),
         clockGlass: _b(m['clockGlass'], false),
         shelf: _i(m['shelf'], 0, 0, 3),

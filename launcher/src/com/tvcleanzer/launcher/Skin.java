@@ -21,6 +21,13 @@ final class Skin {
         new Skin("gold",     T.t("Золото"),   0xFF100D07, 0xFF2E2410, 0xFFFACC15, 0xFF33291A),
         new Skin("arctic",   T.t("Арктика"),  0xFF0B1220, 0xFF1E3A5F, 0xFF93C5FD, 0xFF22344F),
         new Skin("neon",     T.t("Неон"),     0xFF0D0716, 0xFF2A0F3D, 0xFFF472B6, 0xFF311A44),
+        // Six calmer, cinematic palettes for the TV's showcase view.
+        new Skin("lagoon",   T.t("Лагуна"),   0xFF07161A, 0xFF0F3A3C, 0xFF64E6D2, 0xFF193539),
+        new Skin("sapphire", T.t("Сапфир"),   0xFF071126, 0xFF172D57, 0xFF79AFFF, 0xFF1C3151),
+        new Skin("sakura",   T.t("Сакура"),   0xFF170D18, 0xFF372033, 0xFFF0A8C7, 0xFF322337),
+        new Skin("amber",    T.t("Янтарь"),   0xFF171107, 0xFF3A2B12, 0xFFF4C66A, 0xFF332A1A),
+        new Skin("jade",     T.t("Нефрит"),   0xFF07140F, 0xFF17372C, 0xFF73D9A6, 0xFF1A342B),
+        new Skin("moon",     T.t("Луна"),     0xFF0A111B, 0xFF27313D, 0xFFB7C9E2, 0xFF202C39),
     };
 
     static Skin byId(String id) {

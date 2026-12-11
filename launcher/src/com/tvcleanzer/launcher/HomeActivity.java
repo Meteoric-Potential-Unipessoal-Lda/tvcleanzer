@@ -2120,6 +2120,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         topBarView = bar;
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setClipChildren(false);
+        bar.setClipToPadding(false);
 
         LinearLayout left = new LinearLayout(this);
         left.setOrientation(LinearLayout.VERTICAL);
@@ -2291,6 +2293,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             corner(skin, true);
             return bar;
         }
+        int pillIndex = 0;
         if (prefs.memPill() && prefs.barStyle() == Prefs.BAR_ICONS) {
             // round icons: memory is a round icon too (0.80, an owner: no «ОЗУ …» word among the
             // circles); its numbers show beside it while selected, OK frees memory
@@ -2312,13 +2315,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             mp.rightMargin = Ui.dp(this, 14);
             bar.addView(mem, mp);
         } else if (prefs.memPill()) {
-            Pill mem = new Pill(this, Memory.label(this));
-            mem.rest(() -> glass(mem, Ui.dp(this, 30)));
+            Pill mem = actionPill(Memory.label(this), skin, true);
             memPill = mem;
             mem.setOnClickListener(v -> freeMemory());
             LinearLayout.LayoutParams mp = pillLp();
             mp.rightMargin = Ui.dp(this, 14);
             bar.addView(mem, mp);
+            mem.enter(pillIndex++);
         }
 
         // Bluetooth (0.63, asked in the chat): on / off / what is connected; OK switches it
@@ -2336,11 +2339,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 bt.setOnClickListener(v -> bluetoothMenu());
                 bar.addView(bt, bp);
             } else {
-                Pill bt = new Pill(this, btLabel(bts));
-                bt.rest(() -> glass(bt, Ui.dp(this, 30)));
+                Pill bt = actionPill(btLabel(bts), skin, true);
                 btPill = bt;
                 bt.setOnClickListener(v -> bluetoothMenu());
                 bar.addView(bt, bp);
+                bt.enter(pillIndex++);
             }
             btShown = bts;
         }
@@ -2365,38 +2368,57 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             tp.leftMargin = Ui.dp(this, 14);
             bar.addView(tv, tp);
         } else if (!prefs.cleanBar()) {
-            Pill net = new Pill(this, networkLabel());
-            net.rest(() -> glass(net, Ui.dp(this, 30)));
+            Pill net = actionPill(networkLabel(), skin, true);
             netPill = net;
             net.setOnClickListener(v -> netClick());
+            net.setOnLongClickListener(v -> { if (netState()[3] != 1) return false; Vpn.choose(this, null); return true; });
             bar.addView(net, pillLp());
+            net.enter(pillIndex++);
 
-            Pill tvSettings = new Pill(this, T.t("Настройки ТВ"));
-            tvSettings.rest(() -> glass(tvSettings, Ui.dp(this, 30)));
+            Pill tvSettings = actionPill(T.t("Настройки ТВ"), skin, true);
             tvSettings.setOnClickListener(v -> openSettings(Settings.ACTION_SETTINGS));
             tvSettings.setOnLongClickListener(v -> { startActivity(new Intent(this, SettingsActivity.class)); return true; });
             LinearLayout.LayoutParams pp = pillLp();
             pp.leftMargin = Ui.dp(this, 14);
             bar.addView(tvSettings, pp);
+            tvSettings.enter(pillIndex++);
         }
 
-        if (prefs.powerIcon() && prefs.barStyle() == Prefs.BAR_ICONS) {
-            // 1.73: in «Значки» too (Serg, TCL 55C745: the power button went away with them)
-            TopIcon pw = new TopIcon(this, TopIcon.POWER, 0);
-            pw.setOnClickListener(v -> powerMenu());
-            int is = Ui.dp(this, 46);
-            LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(is, is);
-            wp.leftMargin = Ui.dp(this, 14);
-            bar.addView(pw, wp);
+        if (prefs.powerIcon()) {
+            if (prefs.barStyle() == Prefs.BAR_ICONS) {
+                // 1.73: also available in the round-icon style.
+                TopIcon pw = new TopIcon(this, TopIcon.POWER, 0);
+                pw.setOnClickListener(v -> powerMenu());
+                int is = Ui.dp(this, 46);
+                LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(is, is);
+                wp.leftMargin = Ui.dp(this, 14);
+                bar.addView(pw, wp);
+            } else {
+                Pill power = actionPill(T.t("Питание"), skin, true);
+                power.setOnClickListener(v -> powerMenu());
+                LinearLayout.LayoutParams wp = pillLp();
+                wp.leftMargin = Ui.dp(this, 14);
+                bar.addView(power, wp);
+                power.enter(pillIndex++);
+            }
         }
 
         if (prefs.cleanBar() || prefs.gearTop()) {
-            GearButton gear = new GearButton(this, skin.accent);
-            int gs = Ui.dp(this, 46);
-            LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(gs, gs);
-            gp.leftMargin = Ui.dp(this, 14);
-            wireGear(gear);
-            bar.addView(gear, gp);
+            if (prefs.barStyle() == Prefs.BAR_WORDS) {
+                Pill gear = actionPill(T.t(prefs.cleanBar() ? "Настройки" : "Лаунчер"), skin, true);
+                wireGear(gear);
+                LinearLayout.LayoutParams gp = pillLp();
+                gp.leftMargin = Ui.dp(this, 14);
+                bar.addView(gear, gp);
+                gear.enter(pillIndex++);
+            } else {
+                GearButton gear = new GearButton(this, skin.accent);
+                int gs = Ui.dp(this, 46);
+                LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(gs, gs);
+                gp.leftMargin = Ui.dp(this, 14);
+                wireGear(gear);
+                bar.addView(gear, gp);
+            }
         }
         return bar;
     }
@@ -2444,6 +2466,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         host.postDelayed(f::invalidateSelf, 700);
         host.postDelayed(f::invalidateSelf, 1600);
         return f;
+    }
+
+    /** A dark, theme-edged capsule that still samples the wallpaper through Frost. */
+    private Pill actionPill(CharSequence text, Skin skin, boolean compact) {
+        Pill pill = new Pill(this, text, skin.accent, prefs.anim(), compact);
+        final float radius = Ui.dp(this, compact ? 22 : 28);
+        final int stroke = Math.max(1, Ui.dp(this, 1));
+        pill.rest(() -> Ui.themedGlass(glass(pill, radius), skin.accent, radius, stroke));
+        pill.focused(() -> Ui.themedFocus(glass(pill, radius), skin.accent, radius, stroke));
+        return pill;
     }
 
     /** 1.52: the corner's top in «Плитки» = the page's top, level with the clock's glass (Sergey:
@@ -3160,15 +3192,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             ins.setClipToPadding(false);
             ins.setPadding(Ui.dp(this, 4), Ui.dp(this, 10), Ui.dp(this, 4), Ui.dp(this, 4));
             LinearLayout irow = row();
+            irow.setClipChildren(false);
+            irow.setClipToPadding(false);
             for (int i = 0; i < inputs.size(); i++) {
                 final Inputs.Item it = inputs.get(i);
-                Pill pill = new Pill(this, it.label);
+                Pill pill = actionPill(it.label, prefs.skin(), true);
                 pill.setOnClickListener(v -> openInput(it));
                 if (it.id.startsWith("tv:")) pill.setOnLongClickListener(v -> { chooseTvApp(); return true; });
                 LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
                 if (i > 0) ip.leftMargin = Ui.dp(this, 12);
                 irow.addView(pill, ip);
+                pill.enter(i);
             }
             ins.addView(irow);
             page.addView(ins);

@@ -555,6 +555,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     final favI = const [0, 4, 5, 6].contains(look.favCols) ? const [0, 4, 5, 6].indexOf(look.favCols) : 0;
     final inputsL = [tr('Вверху'), tr('Внизу'), tr('Скрыты')];
     final barL = [tr('Крупные'), tr('Средние'), tr('Мелкие')];
+    final barStyleI = look.barStyle == 3 ? 2 : look.barStyle == 2 ? 1 : 0;
     final sizeL = [tr('Меньше'), tr('Обычные'), tr('Крупнее'), tr('Огромные')];
     final sizeI = const [80, 100, 130, 160].indexOf(look.clockSize).clamp(0, 3);
     final fontL = [tr('Тонкий'), tr('Лёгкий'), tr('Обычный'), tr('Узкий'), tr('Жирный')];
@@ -638,13 +639,11 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         ),
         _sw(tr('Память на главном экране'), tr('Нажатие закрывает приложения в фоне и освобождает память'), look.memPill,
             (v) => _setLook(look.copyWith(memPill: v)), need: 36),
-        if (look.memPill && !look.cleanBar && (look.barStyle != 0 || look.style == 1))
+        if (look.memPill && !look.cleanBar && (look.barStyle != 3 || look.style == 1))
           _sw(tr('Цифры памяти при наведении'), null, look.memLabel, (v) => _setLook(look.copyWith(memLabel: v)), need: 99),
-        // «Часы» has only the corner icons (launcher 0.98)
+        // «Часы» has only the corner icons; text capsules are a third, responsive option.
         if (!look.cleanBar && look.style != 1)
-          // 1.3.192: «Надписи» gone — the words ran off the screen on smaller TVs (Alexander, Sergey);
-          // a saved «Надписи» counts as «Значки»
-          _pills(tr('Значки вверху'), [tr('Значки'), tr('Мини в углу')], look.barStyle == 0 ? 0 : look.barStyle - 1,
+          _pills(tr('Значки вверху'), [tr('Значки'), tr('Мини в углу'), tr('Текст')], barStyleI,
               (v) => _setLook(look.copyWith(barStyle: v + 1)), need: 68),
         if (!look.cleanBar)
           _sw(tr('Bluetooth на главном экране'),
@@ -1153,19 +1152,26 @@ class _SkinPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ring = look.ringOff || look.ringGlow || look.ringDot ? Colors.transparent : (look.ringAccent ? skin.accent : Colors.white);
+    final ring = look.ringOff || look.ringGlow || look.ringDot
+        ? Colors.transparent
+        : (look.ringAccent ? skin.accent : Colors.white);
     final focusScale = switch (look.anim) { 2 => 1.0, 1 => 1.03, _ => 1.06 };
-    final cols = const [7, 6, 5][look.tiles];
     final favs = const [5, 4, 3][look.tiles];
     final live = look.ambient && look.anim != 2;
+    final textBar = look.barStyle == 3;
+    final miniBar = look.barStyle == 2;
+
     Widget tile({bool focused = false, double radius = 8}) {
+      final edge = focused && ring != Colors.transparent
+          ? ring
+          : skin.accent.withValues(alpha: focused ? .86 : .42);
       final box = AnimatedContainer(
         duration: _d,
         curve: Curves.easeOut,
         decoration: BoxDecoration(
-          color: focused ? skin.accent.withValues(alpha: .25) : skin.tile,
+          color: focused ? skin.accent.withValues(alpha: .20) : skin.tile,
           borderRadius: BorderRadius.circular(radius),
-          border: Border.all(color: focused ? ring : Colors.transparent, width: 2),
+          border: Border.all(color: edge, width: focused && ring != Colors.transparent ? 2 : 1),
         ),
       );
       if (!focused || !look.ringDot) return box;
@@ -1187,6 +1193,76 @@ class _SkinPreview extends StatelessWidget {
       ]);
     }
 
+    Widget statusPill(String label) => AnimatedContainer(
+          duration: _d,
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+          decoration: BoxDecoration(
+            color: const Color(0x9A040A12),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: skin.accent.withValues(alpha: .48), width: .8),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Container(
+              width: 4,
+              height: 4,
+              decoration: BoxDecoration(color: skin.accent, shape: BoxShape.circle),
+            ),
+            const Gap(3),
+            Text(label, style: const TextStyle(fontSize: 8, color: Colors.white)),
+          ]),
+        );
+
+    Widget statusIcon(IconData icon) => AnimatedContainer(
+          duration: _d,
+          width: 20,
+          height: 20,
+          decoration: BoxDecoration(
+            color: const Color(0x70040A12),
+            borderRadius: BorderRadius.circular(7),
+            border: Border.all(color: skin.accent.withValues(alpha: .40), width: .8),
+          ),
+          child: Icon(icon, size: 10, color: Colors.white70),
+        );
+
+    Widget sourcePill(String label) => AnimatedContainer(
+          duration: _d,
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+          decoration: BoxDecoration(
+            color: const Color(0x9A040A12),
+            borderRadius: BorderRadius.circular(11),
+            border: Border.all(color: skin.accent.withValues(alpha: .55), width: .8),
+          ),
+          child: Text(label, style: const TextStyle(fontSize: 8, color: Colors.white)),
+        );
+
+    final Widget statusBar = textBar
+        ? Row(mainAxisSize: MainAxisSize.min, children: [
+            statusPill('Wi-Fi'),
+            const Gap(4),
+            statusPill('RAM'),
+          ])
+        : miniBar
+            ? Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0x88040A12),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: skin.accent.withValues(alpha: .32), width: .8),
+                ),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Icons.wifi_rounded, size: 10, color: Colors.white70),
+                  const Gap(5),
+                  Icon(Icons.bluetooth_rounded, size: 10, color: Colors.white70),
+                  const Gap(5),
+                  Icon(Icons.settings_rounded, size: 10, color: Colors.white70),
+                ]),
+              )
+            : Row(mainAxisSize: MainAxisSize.min, children: [
+                statusIcon(Icons.wifi_rounded),
+                const Gap(4),
+                statusIcon(Icons.memory_rounded),
+              ]);
+
     return AspectRatio(
       aspectRatio: 16 / 9,
       child: AnimatedContainer(
@@ -1195,7 +1271,7 @@ class _SkinPreview extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.cardBd),
+          border: Border.all(color: skin.accent.withValues(alpha: .36)),
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -1203,54 +1279,44 @@ class _SkinPreview extends StatelessWidget {
           ),
         ),
         child: Stack(clipBehavior: Clip.none, children: [
-          // accent glow; drifts when "live background" is on
+          // Accent glow drifts gently across the showcase, keeping the palette tied to the wallpaper.
           Positioned(
             right: -40,
             top: -60,
             child: _Glow(color: skin.accent, size: 170, live: live),
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            AnimatedContainer(
-              duration: _d,
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(color: skin.accent, shape: BoxShape.circle),
-            ),
-            const Gap(6),
-            Text(skin.name,
-                style: const TextStyle(fontSize: 11, color: Colors.white70)),
+            Row(children: [
+              const Text('20:45',
+                  style: TextStyle(fontSize: 13, color: Colors.white, fontWeight: FontWeight.w600)),
+              const Spacer(),
+              statusBar,
+            ]),
             const Spacer(),
-            const Text('20:45',
-                style: TextStyle(fontSize: 13, color: Colors.white, fontWeight: FontWeight.w600)),
+            Text(tr('Избранное'), style: const TextStyle(fontSize: 10, color: Colors.white60)),
+            const Gap(5),
+            SizedBox(
+              height: 36,
+              child: Row(children: [
+                Expanded(child: AnimatedScale(
+                    scale: focusScale, duration: _d, child: tile(focused: true))),
+                for (var i = 1; i < favs; i++) ...[
+                  const Gap(7),
+                  Expanded(child: tile()),
+                ],
+              ]),
+            ),
+            const Gap(9),
+            Row(children: [
+              Text(tr('Источники'), style: const TextStyle(fontSize: 9, color: Colors.white60)),
+              const Spacer(),
+              sourcePill('HDMI 1'),
+              const Gap(4),
+              sourcePill('HDMI 2'),
+              const Gap(4),
+              sourcePill('AV'),
+            ]),
           ]),
-          const Spacer(),
-          Text(tr('Избранное'), style: const TextStyle(fontSize: 10, color: Colors.white60)),
-          const Gap(6),
-          SizedBox(
-            height: 40,
-            child: Row(children: [
-              Expanded(child: AnimatedScale(
-                  scale: focusScale, duration: _d, child: tile(focused: true))),
-              for (var i = 1; i < favs; i++) ...[
-                const Gap(8),
-                Expanded(child: tile()),
-              ],
-            ]),
-          ),
-          const Gap(10),
-          Text(tr('Приложения'), style: const TextStyle(fontSize: 10, color: Colors.white60)),
-          const Gap(6),
-          SizedBox(
-            height: 26,
-            child: Row(children: [
-              for (var i = 0; i < cols; i++) ...[
-                if (i > 0) const Gap(6),
-                Expanded(child: tile(radius: 6)),
-              ],
-            ]),
-          ),
-        ]),
         ]),
       ),
     );

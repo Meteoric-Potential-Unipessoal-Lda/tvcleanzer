@@ -24,6 +24,10 @@ final class AppTile extends LinearLayout {
     private final TextView inner;   // name inside the card when there is no banner
     private final TextView label;   // name under the card
     private final GradientDrawable ring;
+    /** Thin theme-accent hairline, always visible; brightens on focus above banners and icons. */
+    private final GradientDrawable accentFrameDrawable;
+    private final android.view.View accentFrame;
+    private final int accentColor;
     private int ringStroke, ringC;
     private final boolean labelsAlways;
     private boolean noLabel;
@@ -60,6 +64,7 @@ final class AppTile extends LinearLayout {
         super(c);
         this.app = app;
         this.labelsAlways = labelsAlways;
+        this.accentColor = skin.accent;
         this.anim = anim;
         // no frame (0, «Без рамки») or the halo (1, «Свечение»): a 15 % lift shows the focus
         if (ringColor == 0 || ringColor == 1) focusScale = Math.max(focusScale, 1.15f);
@@ -127,14 +132,26 @@ final class AppTile extends LinearLayout {
         shine.setGradientType(GradientDrawable.RADIAL_GRADIENT);
         shine.setGradientCenter(0.25f, 0f);
         shine.setGradientRadius(w * 0.75f);
-        shine.setColors(new int[]{0x47FFFFFF, 0x00FFFFFF});
+        // A quiet wash of the chosen theme, not a white gloss that fights the wallpaper.
+        shine.setColors(new int[]{Ui.withAlpha(skin.accent, 0x24), Ui.withAlpha(skin.accent, 0x00)});
         gloss = new android.view.View(c);
         gloss.setBackground(shine);
         gloss.setAlpha(0f);
         card.addView(gloss, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
-        // The ring is its own view just outside the card, above it: drawn on the card
+        // The theme's own hairline is drawn over full-bleed banners as well as icons. It gives
+        // every card a calm, cohesive edge; focus strengthens it and adds the separate focus ring.
+        int edgeStroke = Math.max(1, Ui.dp(c, 1));
+        accentFrameDrawable = Ui.ring(Ui.withAlpha(skin.accent, 0x58), edgeStroke, radius);
+        accentFrame = new android.view.View(c);
+        accentFrame.setBackground(accentFrameDrawable);
+        accentFrame.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        accentFrame.setClickable(false);
+        card.addView(accentFrame, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+
+        // The selection ring is its own view just outside the card, above it: drawn on the card
         // itself it was cut by the card's rounded clip (owners: "выделение отрезано").
         int stroke = Ui.dp(c, 3);
         ringStroke = stroke;
@@ -196,6 +213,7 @@ final class AppTile extends LinearLayout {
         card.setBackground(oval);
         card.setElevation(0);
         ring.setShape(GradientDrawable.OVAL);
+        accentFrameDrawable.setShape(GradientDrawable.OVAL);
         // 1.16: the ring reaches 2 dp over the round icon's edge: the soft edge of the circle-cut
         // art showed the dark bar through it, a thin black line inside the white ring (UMID, YouTube)
         // 1.17: thinner (UMID: «через чур жирный»): 2 dp outside the icon, 1.5 dp over its edge
@@ -285,6 +303,9 @@ final class AppTile extends LinearLayout {
     }
 
     private void onFocus(boolean has) {
+        accentFrameDrawable.setStroke(Math.max(1, Ui.dp(getContext(), has ? 1.6f : 1f)),
+                Ui.withAlpha(accentColor, has ? 0xD2 : 0x58));
+        accentFrame.invalidate();
         // a zoomed tile must be drawn over the next row / the shelf edge
         android.view.ViewParent parent = getParent();
         if (parent instanceof android.view.View) ((android.view.View) parent).setTranslationZ(has ? 2f : 0f);
