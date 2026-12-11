@@ -2,7 +2,9 @@ package com.tvcleanzer.launcher;
 
 import android.content.Context;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.widget.TextView;
@@ -57,6 +59,28 @@ final class Ui {
         g.setStroke(1, 0x26FFFFFF);
         g.setCornerRadius(radiusPx);
         return g;
+    }
+
+    /** Smoked, theme-tinted glass for top-bar actions and TV inputs. The base may be [Frost],
+     *  so a photo or live wallpaper stays visible beneath the dark veil and accent hairline. */
+    static Drawable themedGlass(Drawable base, int accent, float radiusPx, int strokePx) {
+        GradientDrawable smoke = round(0x38040A12, radiusPx);
+        GradientDrawable tint = round(withAlpha(accent, 0x12), radiusPx);
+        GradientDrawable edge = ring(withAlpha(accent, 0x70), Math.max(1, strokePx), radiusPx);
+        return new LayerDrawable(new Drawable[]{base, smoke, tint, edge});
+    }
+
+    /** Focused glass remains dark for contrast, with a clear theme-colour edge instead of a white
+     *  flash. The small scale/elevation transition is handled by Pill. */
+    static Drawable themedFocus(int accent, float radiusPx, int strokePx) {
+        return themedFocus(round(0xC90A101A, radiusPx), accent, radiusPx, strokePx);
+    }
+
+    static Drawable themedFocus(Drawable base, int accent, float radiusPx, int strokePx) {
+        GradientDrawable smoke = round(0x38040A12, radiusPx);
+        GradientDrawable tint = round(withAlpha(accent, 0x20), radiusPx);
+        GradientDrawable edge = ring(withAlpha(accent, 0xE0), Math.max(1, strokePx), radiusPx);
+        return new LayerDrawable(new Drawable[]{base, smoke, tint, edge});
     }
 
     /** The favourites shelf in the owner's chosen look ([Prefs.shelf]). */

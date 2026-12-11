@@ -1,6 +1,6 @@
 name: tvcleanzer
-description: TVCleanzer — Windows-only fork with a black dynamic boot screen on the TV launcher
-version: 1.3.218+240
+description: TVCleanzer — Windows-only fork with cinematic Android TV launcher themes and a real-progress boot screen
+version: 1.3.219+241
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
