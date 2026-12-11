@@ -247,5 +247,16 @@
 "Ведёт лаунчер": "Géré par le launcher",
 "Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "Si Accueil n'ouvre plus le launcher, remettez «Géré par le launcher»",
 "Плавно": "Continu",
-"Шагами": "Par paliers"
+"Шагами": "Par paliers",
+"Экран загрузки": "Écran de démarrage",
+"Фон загрузки": "Fond du chargement",
+"Чёрный": "Noir",
+"Фон темы": "Fond du thème",
+"Акцент темы": "Accent du thème",
+"Цвет индикатора": "Couleur de l'indicateur",
+"Белый": "Blanc",
+"Вид индикатора": "Style de l'indicateur",
+"Кольцо": "Anneau",
+"Пунктирное кольцо": "Anneau pointillé",
+"Кольцо заполняется по мере загрузки": "L'anneau se remplit pendant le chargement"
 }

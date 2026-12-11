@@ -287,8 +287,19 @@ public class SettingsActivity extends Activity {
                     prefs.setRingOff(v == 2);
                     if (v < 2) prefs.setRingAccent(v == 1);
                 });
-        addToggle(skin, T.t("Заставка при запуске"), prefs.splash(), T.t("Логотип, пока лаунчер загружается"), T.t("Выключена"),
-                prefs::setSplash);
+        // Fork: appearance of the boot screen. The ring shows real progress, no text/percent.
+        addHeader(skin, T.t("Экран загрузки"));
+        addToggle(skin, T.t("Заставка при запуске"), prefs.splash(),
+                T.t("Кольцо заполняется по мере загрузки"), T.t("Выключена"), prefs::setSplash);
+        addChoice(skin, T.t("Фон загрузки"),
+                new String[]{T.t("Чёрный"), T.t("Фон темы"), T.t("Акцент темы")},
+                prefs.bootBg(), prefs::setBootBg);
+        addChoice(skin, T.t("Цвет индикатора"),
+                new String[]{T.t("Цвет темы"), T.t("Белый")},
+                prefs.bootColor(), prefs::setBootColor);
+        addChoice(skin, T.t("Вид индикатора"),
+                new String[]{T.t("Кольцо"), T.t("Пунктирное кольцо")},
+                prefs.bootStyle(), prefs::setBootStyle);
 
         addChoice(skin, T.t("Стекло"), new String[]{T.t("Светлое"), T.t("Прозрачное"), T.t("Тёмное"), T.t("Матовое")},
                 prefs.shelf(), prefs::setShelf);

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The home screen's window is dark from the very first frame: no white or black
-         flash before the loading screen draws (cold start after a TV reboot). -->
+    <!-- Fork: pure black from the very first frame, so a cold start after a TV reboot
+         never shows the old blue-black tint or a branded logo. -->
     <style name="HomeTheme" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
         <item name="android:windowBackground">@color/home_bg</item>
     </style>
@@ -12,5 +12,5 @@
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:backgroundDimEnabled">false</item>
     </style>
-    <color name="home_bg">#FF070B14</color>
+    <color name="home_bg">#FF000000</color>
 </resources>

@@ -1,8 +1,10 @@
-name: Windows build
+name: Windows build (fork)
 
+# Windows-only fork: one job builds BOTH the TV launcher APK (black dynamic boot
+# screen) and the Windows desktop app, then bundles the APK into the exe's assets.
 on:
   push:
-    branches: [main]
+    branches: [main, 'arena/**']
     tags: ['v*']
   workflow_dispatch:
 
@@ -11,16 +13,62 @@ permissions:
 
 jobs:
   windows:
-    runs-on: windows-latest
+    # windows-latest currently maps to a Windows 2025 image missing unzip;
+    # keep the known-good VS2022 image and retain the shim below as a fallback.
+    runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
+
+      # subosito/flutter-action@v2 extracts its SDK with `unzip`. The 2026
+      # windows-2025-vs2026 image removed unzip from Git Bash (exit 127).
+      - name: Provide unzip for flutter-action
+        shell: bash
+        run: |
+          if command -v unzip >/dev/null 2>&1; then
+            echo "unzip present: $(command -v unzip)"
+            exit 0
+          fi
+          shim_dir="$(cygpath -u "$RUNNER_TEMP")/bin"
+          mkdir -p "$shim_dir"
+          cat > "$shim_dir/unzip" <<'SHIM'
+          #!/usr/bin/env bash
+          set -eu
+          archive=""
+          dest="."
+          while [ "$#" -gt 0 ]; do
+            case "$1" in
+              -q|-o|-qq) shift ;;
+              -d) dest="$2"; shift 2 ;;
+              -*) shift ;;
+              *) [ -n "$archive" ] || archive="$1"; shift ;;
+            esac
+          done
+          [ -n "$archive" ] || { echo "unzip shim: no archive" >&2; exit 2; }
+          if [ -x "/c/Program Files/7-Zip/7z.exe" ]; then
+            "/c/Program Files/7-Zip/7z.exe" x -y "-o$dest" "$archive" >/dev/null
+          else
+            /c/Windows/System32/tar.exe -xf "$archive" -C "$dest"
+          fi
+          SHIM
+          chmod +x "$shim_dir/unzip"
+          printf '%s\n' "$(cygpath -w "$shim_dir")" >> "$(cygpath -u "$GITHUB_PATH")"
+          echo "unzip shim installed"
 
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
 
-      - name: Windows runner (generate + brand)
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build TV launcher APK (black dynamic boot screen)
+        shell: pwsh
+        run: ./tools/build_launcher.ps1 -Bootstrap
+
+      - name: Windows runner + branding
         shell: pwsh
         run: ./tools/windows_setup.ps1
 
@@ -30,7 +78,7 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-fatal-infos
 
-      - name: Build
+      - name: Build Windows app
         run: flutter build windows --release
 
       - name: Package
@@ -43,24 +91,26 @@ jobs:
           }
           $ver = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9.]+)').Matches[0].Groups[1].Value
           New-Item -ItemType Directory dist -Force | Out-Null
-          $dir = "dist\TVCleanzer"
+          $dir = 'dist\TVCleanzer'
           Copy-Item $rel $dir -Recurse
+          # Standalone APK: for installing straight on the TV without the Windows app.
+          Copy-Item 'assets\launcher\tvcleanzer-launcher.apk' (Join-Path $dir 'TVCleanzer-Launcher.apk')
+          Copy-Item 'assets\launcher\tvcleanzer-launcher.apk' 'dist\TVCleanzer-Launcher.apk'
           $zip = "dist\TVCleanzer-$ver-windows-x64.zip"
-          Compress-Archive -Path $dir -DestinationPath $zip
+          Compress-Archive -Path $dir -DestinationPath $zip -Force
           $sha = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
           "ZIP=$zip" >> $env:GITHUB_ENV
           "SHA=$sha" >> $env:GITHUB_ENV
-          Write-Host "$zip  sha256 $sha"
-          # The TV launcher on its own (signed, built on the Mac and committed in assets/):
-          # one fixed name, so .../releases/latest/download/TVCleanzer-Launcher.apk always works.
-          Copy-Item assets\launcher\tvcleanzer-launcher.apk dist\TVCleanzer-Launcher.apk
-          $lsha = (Get-FileHash dist\TVCleanzer-Launcher.apk -Algorithm SHA256).Hash.ToLower()
+          $lsha = (Get-FileHash 'dist\TVCleanzer-Launcher.apk' -Algorithm SHA256).Hash.ToLower()
           "LSHA=$lsha" >> $env:GITHUB_ENV
+          Write-Host "$zip  sha256 $sha"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: TVCleanzer-windows-x64
-          path: ${{ env.ZIP }}
+          name: TVCleanzer-Windows-x64
+          path: |
+            ${{ env.ZIP }}
+            dist/TVCleanzer-Launcher.apk
 
       - name: Release (tags only)
         if: startsWith(github.ref, 'refs/tags/v')
@@ -70,9 +120,11 @@ jobs:
             ${{ env.ZIP }}
             dist/TVCleanzer-Launcher.apk
           body: |
-            **TVCleanzer-Launcher.apk** — лаунчер для телевизора отдельно: скачайте браузером прямо на ТВ (или на флешку) и установите. Ссылка на последнюю версию всегда одна: https://github.com/Meteoric-Potential-Unipessoal-Lda/tvcleanzer/releases/latest/download/TVCleanzer-Launcher.apk
-            SHA-256: ${{ env.LSHA }}
-
             **TVCleanzer-*-windows-x64.zip** — приложение для Windows. SHA-256: ${{ env.SHA }}
 
-            Android и iPhone: Google Play и App Store («TVCleanzer»). APK приложения для телефона — в Telegram-канале автора.
+            **TVCleanzer-Launcher.apk** — лаунчер для ТВ: кольцо с РЕАЛЬНЫМ прогрессом загрузки,
+            без логотипа, текста и процентов. Настройки фона, цвета и вида индикатора —
+            на ТВ и в этом приложении. SHA-256: ${{ env.LSHA }}
+
+            Форк только под Windows. APK подписан ключом из `launcher/signing/` — перед установкой
+            поверх оригинального лаунчера удалите его (подписи разные).

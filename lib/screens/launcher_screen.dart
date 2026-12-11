@@ -565,6 +565,10 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     final animL = [tr('Полные'), tr('Мягкие'), tr('Выкл.')];
     final speedL = [tr('Авто'), tr('Быстро'), tr('Медленно'), tr('Очень медленно')];
     final autoL = [tr('Нет'), tr('Каждый час'), tr('Каждый день')];
+    // Windows fork: the TV's boot screen (ring with real progress, no text or percent).
+    final bootBgL = [tr('Чёрный'), tr('Фон темы'), tr('Акцент темы')];
+    final bootColorL = [tr('Цвет темы'), tr('Белый')];
+    final bootStyleL = [tr('Кольцо'), tr('Пунктирное кольцо')];
     // «Размер часов» multiplies «Часы вверху» on the tiles screen: there the three presets are
     // enough, the fine size stays only for whoever already changed it
     final showSize = !s0 || look.clockSize != 100;
@@ -757,6 +761,19 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             ),
           ),
         ]),
+      ]),
+      // Windows fork: boot screen appearance, sent to the TV with the rest of the look.
+      _group('boot', Icons.autorenew_rounded, tr('Экран загрузки'),
+          join([bootBgL[look.bootBg], bootColorL[look.bootColor], bootStyleL[look.bootStyle]]), [
+        _pills(tr('Фон загрузки'), bootBgL, look.bootBg,
+            (v) => _setLook(look.copyWith(bootBg: v))),
+        _pills(tr('Цвет индикатора'), bootColorL, look.bootColor,
+            (v) => _setLook(look.copyWith(bootColor: v))),
+        _pills(tr('Вид индикатора'), bootStyleL, look.bootStyle,
+            (v) => _setLook(look.copyWith(bootStyle: v))),
+        const Gap(4),
+        Text(tr('Кольцо заполняется по мере загрузки'),
+            style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
       ]),
       Center(
         child: TextButton.icon(

@@ -247,5 +247,16 @@
 "Ведёт лаунчер": "Diatur launcher",
 "Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "Jika Home tidak lagi membuka launcher, kembalikan ke «Diatur launcher»",
 "Плавно": "Halus",
-"Шагами": "Bertahap"
+"Шагами": "Bertahap",
+"Экран загрузки": "Layar awal",
+"Фон загрузки": "Latar muat",
+"Чёрный": "Hitam",
+"Фон темы": "Latar tema",
+"Акцент темы": "Aksen tema",
+"Цвет индикатора": "Warna indikator",
+"Белый": "Putih",
+"Вид индикатора": "Gaya indikator",
+"Кольцо": "Cincin",
+"Пунктирное кольцо": "Cincin putus-putus",
+"Кольцо заполняется по мере загрузки": "Cincin terisi sesuai progres muat"
 }
