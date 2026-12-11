@@ -57,8 +57,8 @@ Windows-приложение + лаунчер для Android TV. Мобильн�
 > ⚠️ **Готового `.exe` в архиве нет.** Настоящее Windows-приложение Flutter собирается
 > только на Windows (Flutter Windows + MSVC/Visual Studio); среда, в которой собран этот
 > форк — Linux, и собрать `.exe` там физически нельзя. Ниже два способа получить exe
-> за одну команду — на вашем ПК или бесплатно в GitHub Actions. APK уже собран и встроен
-> в `assets/launcher/`, поэтому в exe попадёт именно новый лаунчер.
+> за одну команду — на вашем ПК или бесплатно в GitHub Actions. Уже собранный и подписанный
+> APK из `assets/launcher/` встраивается в exe без пересборки и смены ключа.
 
 ---
 
@@ -76,8 +76,9 @@ Windows-приложение + лаунчер для Android TV. Мобильн�
    ```
 3. Откройте **Actions → Windows build (fork) → Run workflow** (push в `main` тоже запускает сборку).
 4. Через ~10–15 минут в артефакте `TVCleanzer-Windows-x64` будут
-   `TVCleanzer-<версия>-windows-x64.zip` с `TVCleanzer.exe` и отдельный APK. Workflow сам
-   пересобирает APK из исходников, поэтому exe содержит именно кольцо с реальным прогрессом.
+   `TVCleanzer-<версия>-windows-x64.zip` с `TVCleanzer.exe` и отдельный APK. Workflow
+   проверяет контрольную сумму и пакует уже подписанный APK из `assets/launcher/` без
+   пересборки и переподписывания.
 
 ## Способ Б. Сборка на своём Windows-ПК
 
@@ -136,3 +137,11 @@ APK подписан ключом форка (`launcher/signing/launcher.jks`), 
 * `tools/l10n/*`, `T.java`, `lib/l10n/strings.dart` — 11 новых строк × 29 языков;
 * `styles.xml`, `pubspec.yaml`, workflow, `build_launcher.ps1`, `build-windows.ps1` —
   Windows-only сборка.
+
+## Право на форк
+
+У upstream нет `LICENSE` на собственный код: `NOTICE.md` описывает только сторонние
+списки пакетов CleanYourTV (MIT). Личная копия для своего телевизора — нормально, но
+**публиковать форк или распространять exe/APK стоит только с разрешения автора**
+(dayavacorp@gmail.com). Знаки TVCleanzer остаются в приложении и в списке приложений ТВ:
+по вашей просьбе изменён только стартовый экран.
