@@ -300,6 +300,12 @@ public class SettingsActivity extends Activity {
         addChoice(skin, T.t("Вид индикатора"),
                 new String[]{T.t("Кольцо"), T.t("Пунктирное кольцо")},
                 prefs.bootStyle(), prefs::setBootStyle);
+        addChoice(skin, T.t("Размер кольца"),
+                new String[]{T.t("Компактный"), T.t("Обычный"), T.t("Крупный")},
+                prefs.bootSize(), prefs::setBootSize);
+        addChoice(skin, T.t("Анимации"),
+                new String[]{T.t("Обычные"), T.t("Короткие"), T.t("Выключены")},
+                prefs.bootMotion(), prefs::setBootMotion);
 
         addChoice(skin, T.t("Стекло"), new String[]{T.t("Светлое"), T.t("Прозрачное"), T.t("Тёмное"), T.t("Матовое")},
                 prefs.shelf(), prefs::setShelf);

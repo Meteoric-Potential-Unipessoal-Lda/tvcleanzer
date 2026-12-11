@@ -1094,5 +1094,9 @@
 "Indicator style",
 "Ring",
 "Dashed ring",
-"The ring fills as the launcher loads"
+"The ring fills as the launcher loads",
+"Ring size",
+"Compact",
+"Large",
+"Short"
 ]

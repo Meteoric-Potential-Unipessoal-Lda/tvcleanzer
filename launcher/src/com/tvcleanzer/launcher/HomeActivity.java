@@ -250,13 +250,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (splash != null) splash.setProgress(v);
     }
 
-    /** The home screen is drawn (apps listed, photo decoded): let the loading screen go,
-     *  after it has been up for at least a moment so it doesn't just flash. */
+    /** The home screen is drawn (apps listed, photo decoded): end the transient indicator
+     *  as soon as the real work is complete; don't hold a completed splash on screen. */
     private void maybeHideSplash() {
         if (splash == null || splash.leaving() || !appsLoaded || wallPending) return;
         splash.setProgress(1f);                  // fork: home screen is really ready
         main.removeCallbacks(hideSplash);
-        main.postDelayed(hideSplash, Math.max(650, 1600 - splash.age()));
+        main.post(hideSplash);
     }
 
     private final Runnable hideSplash = new Runnable() {
@@ -264,7 +264,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             final SplashView s = splash;
             if (s == null || s.leaving()) return;
             main.removeCallbacks(this);
-            s.setProgress(1f);                      // fork: the 7-second fallback also ends at 100 %
+            // The 7-second safety timeout and manual dismiss must not claim the work completed.
             s.dismiss(() -> {
                 frame.removeView(s);
                 if (splash == s) splash = null;

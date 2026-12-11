@@ -67,12 +67,15 @@
   <div class="group"><span>Фон загрузки</span><div id="bgOpts" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
   <div class="group"><span>Цвет индикатора</span><div id="colorOpts" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
   <div class="group"><span>Вид индикатора</span><div id="styleOpts" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
+  <div class="group"><span>Размер кольца</span><div id="sizeOpts" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
+  <div class="group"><span>Анимации</span><div id="motionOpts" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
   <div class="note">
     Сейчас: <span id="stage">ожидание</span>. Настройки выше повторяют раздел
     ⚙ → Внешний вид → <b>Экран загрузки</b> на телевизоре и группу
-    <b>Экран загрузки</b> в Windows-приложении. Прогресс берётся из
-    <code>SplashView.setProgress()</code>, которую дёргает <code>HomeActivity</code>
-    на настоящих этапах загрузки. Цикл повторяется каждые ~7 секунд.
+    <b>Экран загрузки</b> в Windows-приложении. Размер меняет радиус, а режим
+    «Выключены» убирает сглаживание и растворение, не подменяя реальные этапы.
+    Прогресс берётся из <code>SplashView.setProgress()</code>, которую дёргает
+    <code>HomeActivity</code>. Цикл повторяется каждые ~7 секунд.
   </div>
 
 <script>
@@ -90,12 +93,20 @@
     [3300, .78, 'главный экран'], [3800, .86, 'данные на экране'],
     [4400, .92, 'обои'],          [5100, 1,   'готово']
   ];
-  let state = { skin: 0, bg: 0, color: 0, style: 0 };
+  let state = { skin: 0, bg: 0, color: 0, style: 0, size: 0, motion: 0 };
   let born = performance.now(), last = born, target = 0, shown = 0;
 
   const root = document.documentElement, boot = document.getElementById('boot');
   const ring = document.getElementById('ring'), stageEl = document.getElementById('stage');
-  const R = 35, C = 2 * Math.PI * R, SW = 3.2;
+  let R = 35, C = 2 * Math.PI * R, SW = 3.15;
+
+  function geometry() {
+    R = [35, 43, 51][state.size];
+    C = 2 * Math.PI * R;
+    SW = Math.max(3, R * .09);
+  }
+
+  function ease(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
 
   function accent() { return state.color === 1 ? '#FFFFFF' : skins[state.skin][1]; }
 
@@ -105,6 +116,7 @@
     root.style.setProperty('--bg1', s[2]);
     root.style.setProperty('--bg2', s[3]);
     boot.className = 'boot' + (state.bg === 1 ? ' theme' : state.bg === 2 ? ' accent' : '');
+    geometry();
     draw();
   }
 
@@ -173,6 +185,8 @@
   chipRow('bgOpts',    ['Чёрный', 'Фон темы', 'Акцент темы'], 'bg',    [0, 1, 2]);
   chipRow('colorOpts', ['Цвет темы', 'Белый'],               'color', [0, 1]);
   chipRow('styleOpts', ['Кольцо', 'Пунктирное кольцо'],      'style', [0, 1]);
+  chipRow('sizeOpts',  ['Компактный', 'Обычный', 'Крупный'], 'size',  [0, 1, 2]);
+  chipRow('motionOpts',['Обычные', 'Короткие', 'Выключены'], 'motion',[0, 1, 2]);
   applySkin();
 
   function frame(now) {
@@ -180,11 +194,20 @@
     const elapsed = now - born;
     let label = stages[0][2];
     for (const [ms, p, name] of stages) if (elapsed >= ms) { target = p; label = name; }
-    shown += (target - shown) * (1 - Math.exp(-dt / 140));  // never ahead of real progress
+    if (state.motion === 2) {
+      shown = target;  // reduced motion: show only the real checkpoint, without easing
+    } else {
+      const settleMs = state.motion === 1 ? 70 : 140;
+      shown += (target - shown) * (1 - Math.exp(-dt / settleMs));
+    }
     if (target >= 1 && shown > .995) shown = 1;
     stageEl.textContent = label;
     draw();
-    boot.style.opacity = elapsed > 5900 ? Math.max(0, 1 - (elapsed - 5900) / 500) : 1;
+    const fadeInMs = state.motion === 1 ? 180 : 400;
+    const fadeOutMs = state.motion === 1 ? 250 : 500;
+    let opacity = state.motion === 2 ? 1 : ease(elapsed / fadeInMs);
+    if (target >= 1) opacity *= state.motion === 2 ? 0 : Math.max(0, 1 - (elapsed - 5100) / fadeOutMs);
+    boot.style.opacity = opacity;
     if (elapsed > 7200) { born = now; last = now; target = 0; shown = 0; }
     requestAnimationFrame(frame);
   }

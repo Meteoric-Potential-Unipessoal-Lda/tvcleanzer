@@ -8,22 +8,22 @@
 
 | Файл | Изменение |
 | --- | --- |
-| `launcher/src/com/tvcleanzer/launcher/SplashView.java` | Переписан. Нет плитки с иконкой, логотипа, надписей `TVCleanzer` / `LAUNCHER`, строки об авторе, **нет слова «Загрузка…» и процентов**. Вместо полосы — кольцо: тонкая окружность-трек + дуга `360° × progress`, либо 24 сегмента, загорающихся по мере прогресса. `setProgress()` монотонна, `shown` сглаживается только к последнему реальному значению (`τ = 140 мс`), **таймерного автоподползания нет**. Точка на конце дуги пульсирует, но не добавляет прогресс. Фон: чёрный / градиент темы / приглушённое свечение акцента. Цвет: акцент темы / белый. |
-| `launcher/src/com/tvcleanzer/launcher/HomeActivity.java` | Добавлен `boot(float)` и 10 реальных контрольных точек: 0.02 (создан экран), 0.06 (иерархия окон), 0.12 (настройки/приёмники), 0.42 (`AppEntry.loadAll`), 0.56 (`Inputs.load`), 0.66 (список HOME-приложений), 0.78 (`build()`), 0.86 (данные в UI), 0.92 (обои), 1.00 (готово). Промежуточные значения публикуются из фонового потока через `main.post`. `maybeHideSplash()` даёт ≥650 мс на 100 % перед затуханием. |
-| `launcher/src/com/tvcleanzer/launcher/Prefs.java` | `bootBg` (0 чёрный / 1 фон темы / 2 акцент), `bootColor` (0 акцент / 1 белый), `bootStyle` (0 кольцо / 1 пунктирное). Значения клампятся существующим `clamp()`. |
-| `launcher/src/com/tvcleanzer/launcher/SettingsActivity.java` | В «Внешний вид» добавлен заголовок **«Экран загрузки»**, переключатель заставки и 3 выбора оформления. |
-| `launcher/src/com/tvcleanzer/launcher/ConfigReceiver.java` | Принимает `--ei bootBg / bootColor / bootStyle` от Windows-приложения. |
-| `launcher/src/com/tvcleanzer/launcher/StateProvider.java` | Отдаёт `bootBg`, `bootColor`, `bootStyle`, `splash` в `settings`, чтобы Windows-приложение читало текущие значения с ТВ. |
+| `launcher/src/com/tvcleanzer/launcher/SplashView.java` | Реальный монотонный прогресс: компактное кольцо или 24 сегмента, без текста, процентов и декоративной пульсации. Размер и режим движения настраиваются; «Выключены» показывает только реальные контрольные точки без сглаживания/затухания. Фон, цвет и стиль остаются настраиваемыми. |
+| `launcher/src/com/tvcleanzer/launcher/HomeActivity.java` | `boot(float)` публикует 10 контрольных точек и не имитирует прогресс по таймеру. Когда главный экран и обои готовы, заставка скрывается без искусственной паузы; 7-секундный аварийный тайм-аут и ручное скрытие не объявляют загрузку завершённой. |
+| `launcher/src/com/tvcleanzer/launcher/Prefs.java` | `bootBg`, `bootColor`, `bootStyle`, `bootSize` (компактный / обычный / крупный) и `bootMotion` (обычные / короткие / выключены). Значения ограничиваются существующим `clamp()`. |
+| `launcher/src/com/tvcleanzer/launcher/SettingsActivity.java` | В «Внешний вид» добавлен раздел «Экран загрузки», переключатель заставки и выбор фона, цвета, вида, размера и режима движения кольца. |
+| `launcher/src/com/tvcleanzer/launcher/ConfigReceiver.java` | Принимает все настройки экрана загрузки от Windows-приложения. |
+| `launcher/src/com/tvcleanzer/launcher/StateProvider.java` | Отдаёт фон, цвет, стиль, размер, движение и `splash` в `settings`, чтобы Windows-приложение читало текущие значения с ТВ. |
 | `launcher/res/values/styles.xml` | `home_bg` → `#FF000000`: чёрный первый кадр холодного старта. |
-| `tools/l10n/launcher/*.json`, `tools/l10n/keys.json`, `tools/l10n/tr_*.json` | Удалены строки «Загрузка…» и «Чёрный экран с индикатором загрузки»; добавлены 11 новых строк × 29 языков. |
-| `launcher/src/.../T.java`, `lib/l10n/strings.dart` | Сгенерированы заново штатными `gen_launcher.py` / `gen.py` (376 и 1096 строк). |
+| `tools/l10n/keys.json`, `tools/l10n/tr_*.json` | Добавлены «Размер кольца», «Компактный», «Крупный» и «Короткие»; переведены на 29 языков. |
+| `launcher/src/.../T.java`, `lib/l10n/strings.dart` | Сгенерированы заново штатными `gen_launcher.py` / `gen.py` (380 строк лаунчера и 1100 строк приложения). |
 
 ## 2. Настройки оформления в Windows-приложении
 
 | Файл | Изменение |
 | --- | --- |
-| `lib/models/launcher_look.dart` | Поля `bootBg`, `bootColor`, `bootStyle` (по умолчанию 0), добавлены в конструктор, `copyWith`, `extras`, `toJson`, `fromMap`. В `extras` уходят `--ei bootBg … --ei bootColor … --ei bootStyle …`. |
-| `lib/screens/launcher_screen.dart` | Новая группа **«Экран загрузки»** с тремя `_pills`: фон, цвет, вид индикатора. Отправляется на ТВ вместе с остальным «видом» через `_setLook`. |
+| `lib/models/launcher_look.dart` | Поля `bootBg`, `bootColor`, `bootStyle`, `bootSize`, `bootMotion` проходят через конструктор, `copyWith`, `extras`, `toJson` и `fromMap`. |
+| `lib/screens/launcher_screen.dart` | Группа **«Экран загрузки»** теперь настраивает фон, цвет, вид, размер и движение индикатора; выбор синхронизируется с ТВ через `_setLook`. |
 
 ## 3. Только Windows
 
@@ -34,16 +34,16 @@
 | Файл | Изменение |
 | --- | --- |
 | `pubspec.yaml` | Убраны `integration_test`, `flutter_native_splash` и блок мобильной заставки; `flutter_launcher_icons` — только Windows. |
-| `.github/workflows/windows.yml` | Один job `windows-latest`: APK из исходников → Windows runner → тесты → `flutter build windows` → zip с exe и APK. |
+| `.github/workflows/windows.yml` | CI на Windows Server 2022: тесты, анализ, сборка приложения; проверяет SHA-256 и пакует готовый подписанный APK без его пересборки. |
 | `tools/build_launcher.ps1`, `build-windows.ps1` | PowerShell-сборка APK и всего форка на Windows (`-Bootstrap` скачивает минимальный Android SDK). |
 | `launcher/AndroidManifest.xml`, `lib/services/adb_package_manager.dart` | `versionCode` 194 → 195, `bundledLauncherVersion` 194 → 195: приложение предлагает «Обновить лаунчер» владельцам официальной версии; `installLauncher()` сам переустанавливает при несовпадении подписей, сохраняя избранное. |
 | `launcher/signing/README.md`, `launcher.jks` | Dev-ключ подписи в репозитории, чтобы локальная сборка и CI давали совместимые APK. |
-| `preview/splash-preview.html` | Превью кольца: 10 тем, 3 настройки оформления, реальные этапы прогресса, без текста и процентов. |
+| `preview/splash-preview.html` | Превью кольца: 10 тем, 5 настроек оформления, выбор размера и движения, реальные этапы прогресса, без текста и процентов. |
 
 ## 4. Что НЕ менялось намеренно
 
 * Имя пакета лаунчера `com.tvcleanzer.launcher`, его иконка и баннер в списке приложений ТВ.
-* Вся остальная логика лаунчера, код `lib/`, база `assets/packages.json`, тесты `test/`.
+* Вся остальная логика лаунчера и Windows-приложения; изменения в `lib/` и `test/` ограничены настройками экрана загрузки и их проверкой.
 * Версия Windows-приложения в `pubspec.yaml`.
 * `autoUpdateLauncher()` — при несовпадении подписей просто ничего не делает; обновление
   запускается кнопкой (с сохранением списков).

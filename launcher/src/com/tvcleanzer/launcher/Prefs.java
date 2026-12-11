@@ -21,6 +21,7 @@ final class Prefs {
             PREV_DREAM = "prevDream", AUTOSTART = "autostart", SPLASH = "splash", APPS_BELOW = "appsBelow", HERO_TITLE = "heroTitle", MEM_PILL = "memPill", STOCK_OFF = "stockOff", KEY_FILTER = "keyFilter", VOL_SMOOTH = "volSmooth", FAV_BOTTOM = "favBottom", SHELF = "shelf",
             // Windows fork: appearance of the boot screen (set on the TV or from the Windows app).
             BOOT_BG = "bootBg", BOOT_COLOR = "bootColor", BOOT_STYLE = "bootStyle",
+            BOOT_SIZE = "bootSize", BOOT_MOTION = "bootMotion",
             ORDER = "order", AUTOSTART_BOOT = "autostartBoot", ICONS = "icons",
             STYLE = "style", CLOCK_POS = "clockPos", CLOCK_SIZE = "clockSize", CLOCK_FONT = "clockFont",
             W_CITY = "weatherCity", W_LAT = "weatherLat", W_LON = "weatherLon",
@@ -246,6 +247,10 @@ final class Prefs {
     static final int BOOT_COLOR_ACCENT = 0, BOOT_COLOR_WHITE = 1;
     /** Ring style: 0 solid arc, 1 dashed ring (both show the real progress). */
     static final int BOOT_STYLE_RING = 0, BOOT_STYLE_DASHED = 1;
+    /** Ring size: compact is the restrained default; standard and large remain centered. */
+    static final int BOOT_SIZE_COMPACT = 0, BOOT_SIZE_STANDARD = 1, BOOT_SIZE_LARGE = 2;
+    /** Motion: normal, short easing/fades, or no interpolation/fade for reduced motion. */
+    static final int BOOT_MOTION_FULL = 0, BOOT_MOTION_SHORT = 1, BOOT_MOTION_OFF = 2;
 
     int bootBg()          { return clamp(sp.getInt(BOOT_BG, BOOT_BG_BLACK), 0, 2); }
     void setBootBg(int v) { sp.edit().putInt(BOOT_BG, clamp(v, 0, 2)).apply(); }
@@ -253,6 +258,10 @@ final class Prefs {
     void setBootColor(int v) { sp.edit().putInt(BOOT_COLOR, clamp(v, 0, 1)).apply(); }
     int bootStyle()       { return clamp(sp.getInt(BOOT_STYLE, BOOT_STYLE_RING), 0, 1); }
     void setBootStyle(int v) { sp.edit().putInt(BOOT_STYLE, clamp(v, 0, 1)).apply(); }
+    int bootSize()        { return clamp(sp.getInt(BOOT_SIZE, BOOT_SIZE_COMPACT), 0, 2); }
+    void setBootSize(int v) { sp.edit().putInt(BOOT_SIZE, clamp(v, 0, 2)).apply(); }
+    int bootMotion()      { return clamp(sp.getInt(BOOT_MOTION, BOOT_MOTION_FULL), 0, 2); }
+    void setBootMotion(int v) { sp.edit().putInt(BOOT_MOTION, clamp(v, 0, 2)).apply(); }
     /** Tiles style: the app grid starts on the second screen (only favourites on the first). */
     boolean appsBelow()      { return sp.getBoolean(APPS_BELOW, false); }
     /** «Витрина»: the focused app's name in large letters above the tiles (0.33+). */

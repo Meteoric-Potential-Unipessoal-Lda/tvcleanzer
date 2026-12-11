@@ -22,6 +22,22 @@ void main() {
     expect(l.extras, contains('--ez ambient false'));
   });
 
+  test('boot screen size and motion settings round-trip and clamp', () {
+    final look = LauncherLook.fromMap({'bootSize': '2', 'bootMotion': '1'});
+    expect(look.bootSize, 2);
+    expect(look.bootMotion, 1);
+    expect(look.toJson()['bootSize'], 2);
+    expect(look.toJson()['bootMotion'], 1);
+    expect(look.copyWith(bootSize: 1, bootMotion: 2).bootSize, 1);
+    expect(look.copyWith(bootSize: 1, bootMotion: 2).bootMotion, 2);
+    expect(look.extras, contains('--ei bootSize 2'));
+    expect(look.extras, contains('--ei bootMotion 1'));
+
+    final clamped = LauncherLook.fromMap({'bootSize': '9', 'bootMotion': '-1'});
+    expect(clamped.bootSize, 2);
+    expect(clamped.bootMotion, 0);
+  });
+
   test('LauncherLook 0.7: clock home, font, size and weather city', () {
     final l = LauncherLook.fromMap({
       'style': '1', 'clockPos': '0', 'clockSize': '500', 'clockFont': '3',
@@ -66,10 +82,16 @@ void main() {
     expect(look.wallDim, 60);
 
     await api.applyLauncherLook(tv,
-        const LauncherLook(style: 1, clockSize: 130, weatherCity: 'Оренбург', lat: 51.77, lon: 55.1));
+        const LauncherLook(style: 1, clockSize: 130, weatherCity: 'Оренбург', lat: 51.77, lon: 55.1,
+            bootBg: 2, bootColor: 1, bootStyle: 1, bootSize: 2, bootMotion: 1));
     final back = LauncherLook.fromMap((await api.launcherState(tv)).settings);
     expect(back.style, 1);
     expect(back.clockSize, 130);
+    expect(back.bootBg, 2);
+    expect(back.bootColor, 1);
+    expect(back.bootStyle, 1);
+    expect(back.bootSize, 2);
+    expect(back.bootMotion, 1);
     expect(back.weatherCity, 'Оренбург');
 
     await api.removeWallpaper(tv);

@@ -128,6 +128,8 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("bootBg")) p.setBootBg(intent.getIntExtra("bootBg", Prefs.BOOT_BG_BLACK));
         if (intent.hasExtra("bootColor")) p.setBootColor(intent.getIntExtra("bootColor", Prefs.BOOT_COLOR_ACCENT));
         if (intent.hasExtra("bootStyle")) p.setBootStyle(intent.getIntExtra("bootStyle", Prefs.BOOT_STYLE_RING));
+        if (intent.hasExtra("bootSize")) p.setBootSize(intent.getIntExtra("bootSize", Prefs.BOOT_SIZE_COMPACT));
+        if (intent.hasExtra("bootMotion")) p.setBootMotion(intent.getIntExtra("bootMotion", Prefs.BOOT_MOTION_FULL));
         if (intent.hasExtra("memPill")) p.setMemPill(intent.getBooleanExtra("memPill", true));
         if (intent.hasExtra("btPill")) p.setBtPill(intent.getBooleanExtra("btPill", true));
         if (intent.hasExtra("cleanBar")) p.setCleanBar(intent.getBooleanExtra("cleanBar", false));

@@ -1094,5 +1094,9 @@
 "Style de l'indicateur",
 "Anneau",
 "Anneau pointillé",
-"L'anneau se remplit pendant le chargement"
+"L'anneau se remplit pendant le chargement",
+"Taille de l’anneau",
+"Compact",
+"Grand",
+"Courtes"
 ]
