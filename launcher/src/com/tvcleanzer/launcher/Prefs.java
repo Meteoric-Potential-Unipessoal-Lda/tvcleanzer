@@ -23,7 +23,7 @@ final class Prefs {
             BOOT_BG = "bootBg", BOOT_COLOR = "bootColor", BOOT_STYLE = "bootStyle",
             BOOT_SIZE = "bootSize", BOOT_MOTION = "bootMotion",
             ORDER = "order", AUTOSTART_BOOT = "autostartBoot", ICONS = "icons",
-            STYLE = "style", CLOCK_POS = "clockPos", CLOCK_SIZE = "clockSize", CLOCK_FONT = "clockFont",
+            CLOCK_POS = "clockPos", CLOCK_SIZE = "clockSize", CLOCK_FONT = "clockFont",
             W_CITY = "weatherCity", W_LAT = "weatherLat", W_LON = "weatherLon",
             W_TEMP = "weatherTemp", W_CODE = "weatherCode", W_TS = "weatherTs", W_ERR = "weatherErr";
 
@@ -136,8 +136,7 @@ final class Prefs {
     }
     void setOrder(List<String> keys) { sp.edit().putString(ORDER, TextUtils.join(",", keys)).apply(); }
 
-    int style()              { return clamp(sp.getInt(STYLE, STYLE_TILES), 0, 2); }
-    void setStyle(int v)     { sp.edit().putInt(STYLE, clamp(v, 0, 2)).apply(); }
+    int style()              { return STYLE_SHOWCASE; }
     int icons()              { return clamp(sp.getInt(ICONS, ICONS_AUTO), 0, 3); }
     void setIcons(int v)     { sp.edit().putInt(ICONS, clamp(v, 0, 3)).apply(); }
     int skinAuto()           { return clamp(sp.getInt("skinAuto", SKIN_AUTO_OFF), 0, 2); }
@@ -363,6 +362,16 @@ final class Prefs {
     static final int SHELF_GLASS = 0, SHELF_CLEAR = 1, SHELF_DARK = 2, SHELF_FROST = 3; // 3: 1.54 «Матовое»
     int shelf()              { return clamp(sp.getInt(SHELF, SHELF_GLASS), 0, 3); }
     void setShelf(int v)     { sp.edit().putInt(SHELF, clamp(v, 0, 3)).apply(); }
+
+    boolean lightGlass() { return shelf() == SHELF_GLASS; }
+
+    int glassTransparency() {
+        return clamp(sp.getInt("glassTransparency", shelf() == SHELF_CLEAR ? 4 : 2), 0, 4);
+    }
+
+    void setGlassTransparency(int v) {
+        sp.edit().putInt("glassTransparency", clamp(v, 0, 4)).apply();
+    }
     /** The TV's own home (Google TV) was switched off by TVCleanzer to keep this launcher. */
     boolean stockOff()       { return sp.getBoolean(STOCK_OFF, false); }
     void setStockOff(boolean v) { sp.edit().putBoolean(STOCK_OFF, v).apply(); }

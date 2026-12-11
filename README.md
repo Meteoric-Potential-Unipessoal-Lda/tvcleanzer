@@ -4,12 +4,12 @@
 
 | Компонент | Версия | Файл |
 | --- | --- | --- |
-| Приложение для Windows x64 | `1.3.220` (сборка `242`) | `TVCleanzer-1.3.220-windows-x64.zip` |
-| Лаунчер для Android TV | `1.97-win` (`versionCode 197`) | `TVCleanzer-Launcher.apk` |
+| Приложение для Windows x64 | `1.3.221` (сборка `243`) | `TVCleanzer-1.3.221-windows-x64.zip` |
+| Лаунчер для Android TV | `1.98-win` (`versionCode 198`) | `TVCleanzer-Launcher.apk` |
 
 ## Скачать и установить
 
-Файлы для скачивания находятся в [Releases](https://github.com/tsukifumineko/tvcleanzer/releases). Сборки из ветки `main` доступны в [GitHub Actions](https://github.com/tsukifumineko/tvcleanzer/actions/workflows/windows.yml). Откройте успешный запуск и скачайте артефакт **TVCleanzer-Windows-x64**. Для скачивания артефакта войдите в GitHub.
+Файлы для скачивания находятся в [релизе v1.3.221](https://github.com/tsukifumineko/tvcleanzer/releases/tag/v1.3.221). Сборки из ветки `main` доступны в [GitHub Actions](https://github.com/tsukifumineko/tvcleanzer/actions/workflows/windows.yml). Откройте успешный запуск и скачайте артефакт **TVCleanzer-Windows-x64**. Для скачивания артефакта войдите в GitHub.
 
 - **Windows x64.** Распакуйте весь архив и запустите `TVCleanzer.exe` из папки `TVCleanzer`. Оставьте DLL и папку `data` рядом с EXE.
 - **Android TV.** Установите `TVCleanzer-Launcher.apk` на ТВ с Android 5.0 (API 21) или новее. Нажмите «Домой» и, если система предложит выбор, назначьте **TVCleanzer Launcher** домашним экраном.
@@ -19,7 +19,9 @@ Android проверяет подпись при обновлении пакет
 
 ## Оформление лаунчера
 
-Доступны 16 цветовых тем, три варианта верхней панели и акцентное оформление плиток и источников HDMI. Экран запуска показывает прогресс по мере готовности лаунчера. Можно выбрать круг, сегментированное кольцо или полосу, настроить фон, цвет и размер, сократить анимацию либо отключить заставку.
+«Витрина» объединяет избранное, приложения и HDMI на одном домашнем экране. Фон меняется при выборе приложения. Светлое и тёмное стекло оформляет плитки, панель избранного и элементы управления. Прозрачность регулируется от 0% до 80% с шагом 20%. На ТВ настройка находится в разделе **Внешний вид**, в Windows — **Лаунчер → Фон и анимация**.
+
+Доступны 16 цветовых тем и три варианта верхней панели. Экран запуска показывает прогресс по мере готовности лаунчера. Можно выбрать круг, сегментированное кольцо или полосу, настроить фон, цвет и размер, сократить анимацию либо отключить заставку.
 
 На ТВ эти параметры находятся в **Настройки → Внешний вид → Экран загрузки**, на ПК — на вкладке **Лаунчер**. См. [предпросмотр заставки](preview/splash-preview.html) и [описание изменений форка](FORK_CHANGES.md).
 
@@ -37,4 +39,4 @@ powershell -ExecutionPolicy Bypass -File .\build-windows.ps1 -Bootstrap
 powershell -ExecutionPolicy Bypass -File .\tools\build_launcher.ps1 -Bootstrap
 ```
 
-[Windows build (fork)](https://github.com/tsukifumineko/tvcleanzer/actions/workflows/windows.yml) собирает оба файла при пуше в `main` или при ручном запуске. Пуш тега `v*` также публикует ZIP и APK в GitHub Releases.
+[Windows build (fork)](https://github.com/tsukifumineko/tvcleanzer/actions/workflows/windows.yml) собирает оба файла при пуше в `main` или при ручном запуске. Пуш ветки `release/v<версия>` или одноимённого тега `v<версия>` также публикует ZIP и APK в GitHub Releases.

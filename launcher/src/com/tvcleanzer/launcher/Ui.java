@@ -83,6 +83,30 @@ final class Ui {
         return new LayerDrawable(new Drawable[]{base, smoke, tint, edge});
     }
 
+    /** A translucent surface with a directional highlight and a single bright rim. */
+    static GradientDrawable showcaseGlass(float radius, int accent, boolean light,
+                                          int transparency, int stroke, boolean focused) {
+        int opacity = 100 - transparency * 20;
+        int tint = blend(light ? 0xFFE5EDFF : 0xFF080C18, accent, light ? 12 : 16);
+        int highlight = light ? 0xFFF9FCFF : blend(tint, 0xFFDAE8FF, 20);
+        GradientDrawable surface = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{withAlpha(highlight, (light ? 150 : 220) * opacity / 100),
+                        withAlpha(tint, (light ? 102 : 191) * opacity / 100),
+                        withAlpha(tint, (light ? 50 : 152) * opacity / 100)});
+        surface.setCornerRadius(radius);
+        surface.setStroke(stroke, focused ? withAlpha(blend(accent, 0xFFFFFFFF, 58), 238)
+                : withAlpha(0xFFE4EFFF, 30 + opacity / 3));
+        return surface;
+    }
+
+    private static int blend(int base, int tint, int percent) {
+        int rest = 100 - percent;
+        return android.graphics.Color.rgb(
+                (android.graphics.Color.red(base) * rest + android.graphics.Color.red(tint) * percent) / 100,
+                (android.graphics.Color.green(base) * rest + android.graphics.Color.green(tint) * percent) / 100,
+                (android.graphics.Color.blue(base) * rest + android.graphics.Color.blue(tint) * percent) / 100);
+    }
+
     /** The favourites shelf in the owner's chosen look ([Prefs.shelf]). */
     static GradientDrawable shelf(float radiusPx, int look) {
         GradientDrawable g = new GradientDrawable();

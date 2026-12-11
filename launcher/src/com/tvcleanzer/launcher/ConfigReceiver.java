@@ -95,7 +95,6 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("ambient")) p.setAmbient(intent.getBooleanExtra("ambient", true));
         if (intent.hasExtra("inputs")) p.setInputsPos(intent.getIntExtra("inputs", Prefs.INPUTS_TOP));
         if (intent.hasExtra("favCols")) p.setFavCols(intent.getIntExtra("favCols", 0));
-        if (intent.hasExtra("style")) p.setStyle(intent.getIntExtra("style", Prefs.STYLE_TILES));
         if (intent.hasExtra("icons")) p.setIcons(intent.getIntExtra("icons", Prefs.ICONS_AUTO));
         if (intent.hasExtra("skinAuto")) p.setSkinAuto(intent.getIntExtra("skinAuto", Prefs.SKIN_AUTO_OFF));
         if (intent.hasExtra("ambientSec")) p.setAmbientSec(intent.getIntExtra("ambientSec", 0));
@@ -145,6 +144,9 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("appsBelow")) p.setAppsBelow(intent.getBooleanExtra("appsBelow", false));
         if (intent.hasExtra("favBottom")) p.setFavBottom(intent.getBooleanExtra("favBottom", false));
         if (intent.hasExtra("shelf")) p.setShelf(intent.getIntExtra("shelf", Prefs.SHELF_GLASS));
+        if (intent.hasExtra("glassTransparency")) {
+            p.setGlassTransparency(intent.getIntExtra("glassTransparency", p.glassTransparency()));
+        }
         if (intent.hasExtra("stockOff")) {
             p.setStockOff(intent.getBooleanExtra("stockOff", false));
             // 1.77: pinned hard after the service started — ⚙ / Source / TV need the filter now

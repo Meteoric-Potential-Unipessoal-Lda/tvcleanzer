@@ -101,6 +101,7 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"cleanBar", p.cleanBar() ? 1 : 0});
             c.addRow(new Object[]{"favBottom", p.favBottom() ? 1 : 0});
             c.addRow(new Object[]{"shelf", p.shelf()});
+            c.addRow(new Object[]{"glassTransparency", p.glassTransparency()});
             c.addRow(new Object[]{"prevDream", p.prevDream().isEmpty() ? "-" : p.prevDream()});
             return c;
         }

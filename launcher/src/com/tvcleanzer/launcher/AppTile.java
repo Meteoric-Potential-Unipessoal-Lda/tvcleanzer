@@ -59,6 +59,8 @@ final class AppTile extends LinearLayout {
     private final int anim;       // Prefs.ANIM_*
     private final int duration;
 
+    private final float cardRadius;
+
     AppTile(Context c, AppEntry app, int w, int h, Skin skin, boolean labelsAlways, float textSp,
             float focusScale, int anim, int ringColor) {
         super(c);
@@ -103,6 +105,7 @@ final class AppTile extends LinearLayout {
                 cutNotch(cv);
             }
         };
+        cardRadius = radius;
         card.setBackground(Ui.round(skin.tile, radius));
         card.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
         card.setClipToOutline(true);
@@ -200,6 +203,13 @@ final class AppTile extends LinearLayout {
         addView(label, llp);
 
         setOnFocusChangeListener((v, has) -> onFocus(has));
+    }
+
+    void showcaseGlass(Skin skin, Prefs prefs) {
+        card.setBackground(Ui.showcaseGlass(cardRadius, skin.accent, prefs.lightGlass(),
+                prefs.glassTransparency(), 0, false));
+        accentFrameDrawable.setStroke(Math.max(1, Ui.dp(getContext(), 1)),
+                Ui.withAlpha(0xFFE4EFFF, 38 + (4 - prefs.glassTransparency()) * 8));
     }
 
     /** Round icons (0.73): the card itself becomes a circle — clear, so no square plate shows

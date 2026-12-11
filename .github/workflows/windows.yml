@@ -1,10 +1,10 @@
 name: Windows build (fork)
 
 # Windows-only fork: build the Windows app and Android TV launcher APK from source.
-# Rebuilds use the existing signing key and verify launcher versionCode 197.
+# Rebuilds use the existing signing key and verify the launcher version.
 on:
   push:
-    branches: [main, 'arena/**']
+    branches: [main, 'arena/**', 'release/v*']
     tags: ['v*']
   workflow_dispatch:
 
@@ -107,12 +107,19 @@ jobs:
             $badging = & $aapt dump badging $apk 2>&1
             if ($LASTEXITCODE -ne 0) { throw "Could not read rebuilt APK manifest" }
             $manifest = $badging -join "`n"
-            $expected = "package: name='com.tvcleanzer.launcher' versionCode='197' versionName='1.97-win'"
+            [xml] $sourceManifest = Get-Content 'launcher/AndroidManifest.xml' -Raw
+            $namespace = 'http://schemas.android.com/apk/res/android'
+            $versionCode = $sourceManifest.manifest.GetAttribute('versionCode', $namespace)
+            $versionName = $sourceManifest.manifest.GetAttribute('versionName', $namespace)
+            if (-not $versionCode -or -not $versionName) { throw 'Launcher manifest is missing its version' }
+            $expected = "package: name='com.tvcleanzer.launcher' versionCode='$versionCode' versionName='$versionName'"
+            "LAUNCHER_VERSION=$versionName" >> $env:GITHUB_ENV
+            "LAUNCHER_CODE=$versionCode" >> $env:GITHUB_ENV
             if ($manifest -notmatch [regex]::Escape($expected)) {
               throw "Unexpected Android launcher package/version: $manifest"
             }
             $hash = (Get-FileHash $apk -Algorithm SHA256).Hash.ToLowerInvariant()
-            Write-Host "Rebuilt APK verified; SHA-256 $hash; signing certificate matches the previous APK and versionCode is 197."
+            Write-Host "Rebuilt APK verified; SHA-256 $hash; signing certificate matches the previous APK and versionCode is $versionCode."
           } catch {
             $message = $_.Exception.Message -replace '[\r\n]+', ' | ' -replace '%', '%25' -replace ':', '%3A' -replace ',', '%2C'
             Write-Output "::error file=.github/workflows/windows.yml,line=68,title=Launcher diagnostic::$message"
@@ -152,6 +159,13 @@ jobs:
           Compress-Archive -Path $dir -DestinationPath $zip -Force
           $sha = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
           "ZIP=$zip" >> $env:GITHUB_ENV
+          if ($env:GITHUB_REF -like 'refs/heads/release/v*' -or $env:GITHUB_REF -like 'refs/tags/v*') {
+            $tag = "v$ver"
+            if (($env:GITHUB_REF_NAME -replace '^release/', '') -ne $tag) {
+              throw "Release ref must match the app version $tag"
+            }
+            "RELEASE_TAG=$tag" >> $env:GITHUB_ENV
+          }
           "SHA=$sha" >> $env:GITHUB_ENV
           $lsha = (Get-FileHash 'dist\TVCleanzer-Launcher.apk' -Algorithm SHA256).Hash.ToLower()
           "LSHA=$lsha" >> $env:GITHUB_ENV
@@ -164,19 +178,19 @@ jobs:
             ${{ env.ZIP }}
             dist/TVCleanzer-Launcher.apk
 
-      - name: Release (tags only)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish GitHub release
+        if: env.RELEASE_TAG != ''
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          target_commitish: ${{ github.sha }}
+          fail_on_unmatched_files: true
           files: |
             ${{ env.ZIP }}
             dist/TVCleanzer-Launcher.apk
           body: |
-            **TVCleanzer-*-windows-x64.zip** — приложение для Windows. SHA-256: ${{ env.SHA }}
+            Витрина — единственный домашний экран. Светлое и тёмное стекло с пятью уровнями прозрачности.
 
-            **TVCleanzer-Launcher.apk** — Android TV-лаунчер 1.97-win (versionCode 197):
-            без двойной рамки фокуса; тематические стеклянные плашки и текстовый режим сохранены.
-            Windows-приложение показывает все 16 тем в сетке. SHA-256: ${{ env.LSHA }}
+            **Windows x64** — распакуйте ZIP и запустите TVCleanzer.exe. SHA-256: ${{ env.SHA }}
 
-            APK подписан прежним ключом из `launcher/signing/`; CI сверяет сертификат с предыдущей
-            версией. SHA-256 APK: ${{ env.LSHA }}.
+            **Android TV** — установите TVCleanzer-Launcher.apk (${{ env.LAUNCHER_VERSION }}, versionCode ${{ env.LAUNCHER_CODE }}). SHA-256: ${{ env.LSHA }}

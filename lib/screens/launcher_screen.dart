@@ -544,18 +544,11 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
   /// Fine settings in five folding groups, each with a one-line summary of what is set.
   List<Widget> _lookGroups(LauncherLook look) {
     String join(List<String> xs) => xs.where((s) => s.isNotEmpty).join(' · ');
-    final s0 = look.style == 0, s1 = look.style == 1, s2 = look.style == 2;
-
-    final styleL = [tr('Плитки'), tr('Часы и док'), tr('Витрина')];
-    final favL = [tr('Один ряд'), tr('По 4'), tr('По 5'), tr('По 6')];
-    final favI = const [0, 4, 5, 6].contains(look.favCols) ? const [0, 4, 5, 6].indexOf(look.favCols) : 0;
     final inputsL = [tr('Вверху'), tr('Внизу'), tr('Скрыты')];
-    final barL = [tr('Крупные'), tr('Средние'), tr('Мелкие')];
     final barStyleI = look.barStyle == 3 ? 2 : look.barStyle == 2 ? 1 : 0;
     final sizeL = [tr('Меньше'), tr('Обычные'), tr('Крупнее'), tr('Огромные')];
     final sizeI = const [80, 100, 130, 160].indexOf(look.clockSize).clamp(0, 3);
     final fontL = [tr('Тонкий'), tr('Лёгкий'), tr('Обычный'), tr('Узкий'), tr('Жирный')];
-    final posL = [tr('Слева'), tr('По центру')];
     final iconsL = [tr('Авто'), tr('Иконки'), tr('ТВ-баннеры'), tr('Маленькие')];
     final shapeL = [tr('Скруглённые'), tr('Круглые')];
     final tilesL = [tr('Мелкие'), tr('Обычные'), tr('Крупные')];
@@ -568,51 +561,27 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     final bootStyleL = [tr('Кольцо'), tr('Пунктирное кольцо'), tr('Полоса')];
     final bootSizeL = [tr('Компактный'), tr('Обычный'), tr('Крупный')];
     final bootMotionL = [tr('Обычные'), tr('Короткие'), tr('Выключены')];
-    // «Размер часов» multiplies «Часы вверху» on the tiles screen: there the three presets are
-    // enough, the fine size stays only for whoever already changed it
-    final showSize = !s0 || look.clockSize != 100;
     // small icons are always round; TV banners have no shape
     final showShape = look.icons == 0 || look.icons == 1;
 
     return [
       _group('home', Icons.dashboard_rounded, tr('Главный экран'),
-          join([styleL[look.style], tr('Избранное: {0}', [favL[favI]]), 'HDMI: ${inputsL[look.inputs]}']), [
-        _pills(tr('Вид главного экрана'), styleL, look.style, (v) => _setLook(look.copyWith(style: v)),
-            icons: const [Icons.grid_view_rounded, Icons.schedule_rounded, Icons.view_carousel_rounded]),
-        // 1.3.136: in every view, as on the TV (only «Плитки» had it here)
-        _pills(tr('Избранное на главном экране'), favL, favI,
-            (v) => _setLook(look.copyWith(favCols: const [0, 4, 5, 6][v]))),
-        if (s0) ...[
-          if (favI == 0)
-            _pills(tr('Рамка избранного'), [tr('Во всю ширину'), tr('Слева'), tr('По центру')], look.favAlign,
-                (v) => _setLook(look.copyWith(favAlign: v)), need: 68),
-          _sw(tr('Приложения на втором экране'), tr('На главном только избранное, приложения — ниже по кнопке ▼'),
-              look.appsBelow, (v) => _setLook(look.copyWith(appsBelow: v))),
-        ],
-        if (s2)
-          _sw(tr('Название приложения над плитками'), null, look.heroTitle,
-              (v) => _setLook(look.copyWith(heroTitle: v))),
-        if (look.style == 1)
-          _sw(tr('Значки ⚙ и ⋯ в доке'), look.dockButtons ? null : tr('Скрыты — они в правом верхнем углу'),
-              look.dockButtons, (v) => _setLook(look.copyWith(dockButtons: v)), need: 146),
+          join([tr('Витрина'), 'HDMI: ${inputsL[look.inputs]}']), [
+        _pills(tr('Приложения на главном'), [
+          tr('Сразу под избранным'),
+          tr('На втором экране (кнопка ▼)'),
+          tr('На втором экране, избранное внизу'),
+        ], !look.appsBelow ? 0 : look.favBottom ? 2 : 1,
+            (v) => _setLook(look.copyWith(appsBelow: v > 0, favBottom: v == 2))),
+        _sw(tr('Название приложения над плитками'), null, look.heroTitle,
+            (v) => _setLook(look.copyWith(heroTitle: v))),
         _pills(tr('Источники (HDMI)'), inputsL, look.inputs, (v) => _setLook(look.copyWith(inputs: v))),
       ]),
       _group('bar', Icons.view_day_rounded, tr('Верхняя панель'),
           join([
-            if (s0 && !look.greeting) tr('Без приветствия'),
-            if (s0 && look.oneLine) tr('Дата в одну строку'),
             look.weatherCity.isEmpty ? tr('Без погоды') : tr('Погода: {0}', [look.weatherCity]),
             if (look.cleanBar) '⚙',
           ]), [
-        if (s0) ...[
-          _sw(tr('Приветствие'), tr('«Добрый вечер» над часами'), look.greeting,
-              (v) => _setLook(look.copyWith(greeting: v)), need: 61),
-          _sw(tr('Дата и погода в одну строку'), tr('Рядом с часами, а не столбиком'), look.oneLine,
-              (v) => _setLook(look.copyWith(oneLine: v)), need: 61),
-          if (!look.oneLine)
-            _pills(tr('Шрифт даты'), [tr('Жирный'), tr('Тонкий')], look.dateBold ? 0 : 1,
-                (v) => _setLook(look.copyWith(dateBold: v == 0)), need: 138),
-        ],
         if (look.weatherCity.isNotEmpty)
           _sw(tr('Название города'), tr('Рядом с погодой на главном экране'), look.showCity,
               (v) => _setLook(look.copyWith(showCity: v)), need: 141),
@@ -635,10 +604,10 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         ),
         _sw(tr('Память на главном экране'), tr('Нажатие закрывает приложения в фоне и освобождает память'), look.memPill,
             (v) => _setLook(look.copyWith(memPill: v)), need: 36),
-        if (look.memPill && !look.cleanBar && (look.barStyle != 3 || look.style == 1))
+        if (look.memPill && !look.cleanBar && look.barStyle != 3)
           _sw(tr('Цифры памяти при наведении'), null, look.memLabel, (v) => _setLook(look.copyWith(memLabel: v)), need: 99),
         // «Часы» has only the corner icons; text capsules are a third, responsive option.
-        if (!look.cleanBar && look.style != 1)
+        if (!look.cleanBar)
           _pills(tr('Значки вверху'), [tr('Значки'), tr('Мини в углу'), tr('Текст')], barStyleI,
               (v) => _setLook(look.copyWith(barStyle: v + 1)), need: 68),
         if (!look.cleanBar)
@@ -650,19 +619,14 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       ]),
       _group('clock', Icons.schedule_rounded, tr('Часы'),
           join([
-            if (s0) barL[look.barClock] else if (showSize) sizeL[sizeI],
-            if (s0 && showSize) sizeL[sizeI],
+            sizeL[sizeI],
             fontL[look.clockFont],
-            if (s1) posL[look.clockPos],
             look.clock24 ? '21:45' : '9:45',
           ]), [
         _sw(tr('Часы, дата и погода'), tr('Выключите — на главном экране останутся только значки'), look.showClock,
             (v) => _setLook(look.copyWith(showClock: v)), need: 122),
-        if (s0)
-          _pills(tr('Часы вверху'), barL, look.barClock, (v) => _setLook(look.copyWith(barClock: v)), need: 61),
-        if (showSize)
-          _pills(tr('Размер часов'), sizeL, sizeI,
-              (v) => _setLook(look.copyWith(clockSize: const [80, 100, 130, 160][v]))),
+        _pills(tr('Размер часов'), sizeL, sizeI,
+            (v) => _setLook(look.copyWith(clockSize: const [80, 100, 130, 160][v]))),
         _pills(tr('Шрифт часов'), fontL, look.clockFont, (v) => _setLook(look.copyWith(clockFont: v)),
             styles: const [
               TextStyle(fontWeight: FontWeight.w200),
@@ -671,10 +635,6 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
               TextStyle(fontWeight: FontWeight.w500, letterSpacing: -.6),
               TextStyle(fontWeight: FontWeight.w800),
             ]),
-        if (s1) _pills(tr('Часы на экране'), posL, look.clockPos, (v) => _setLook(look.copyWith(clockPos: v))),
-        if (s1)
-          _sw(tr('Дата и погода в одну строку'), tr('Рядом с часами, а не столбиком'), look.oneLine,
-              (v) => _setLook(look.copyWith(oneLine: v)), need: 76),
         _sw(tr('Часы 24 часа'), null, look.clock24, (v) => _setLook(look.copyWith(clock24: v))),
         _sw(tr('Стекло под часами'), tr('Полупрозрачная подложка под часами, датой и погодой'), look.clockGlass,
             (v) => _setLook(look.copyWith(clockGlass: v)), need: 68),
@@ -712,9 +672,10 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             tr('Анимации: {0}', [animL[look.anim]]),
             if (look.skinAuto > 0) autoL[look.skinAuto],
           ]), [
-        _pills(tr('Стекло'), [tr('Светлое'), tr('Прозрачное'), tr('Тёмное'), tr('Матовое')], look.shelf,
-            (v) => _setLook(look.copyWith(shelf: v)),
-            hint: tr('Под избранным, доком, часами и значками вверху'), need: 72),
+        _pills('Liquid Glass', [tr('Светлое'), tr('Тёмное')], look.shelf == 0 ? 0 : 1,
+            (v) => _setLook(look.copyWith(shelf: v == 0 ? 0 : 2))),
+        _pills(tr('Прозрачность'), const ['0%', '20%', '40%', '60%', '80%'], look.glassTransparency,
+            (v) => _setLook(look.copyWith(glassTransparency: v))),
         _sw(tr('Живой фон'), tr('Свечение медленно плывёт по экрану'), look.ambient,
             (v) => _setLook(look.copyWith(ambient: v))),
         if (look.ambient)
