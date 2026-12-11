@@ -95,7 +95,7 @@
 
   const root = document.documentElement, boot = document.getElementById('boot');
   const ring = document.getElementById('ring'), stageEl = document.getElementById('stage');
-  const R = 46, C = 2 * Math.PI * R, SW = 5;
+  const R = 35, C = 2 * Math.PI * R, SW = 3.2;
 
   function accent() { return state.color === 1 ? '#FFFFFF' : skins[state.skin][1]; }
 
@@ -115,19 +115,14 @@
       const n = 24, step = 360 / n, gap = step * .4;
       for (let i = 0; i < n; i++) {
         const a0 = i * step + gap / 2, len = step - gap;
-        out += arc(a0, len, col, .16);
+        out += arc(a0, len, col, .12);
         const f = Math.max(0, Math.min(1, p * n - i));
         if (f > 0) out += arc(a0, len * f, col, 1);
       }
     } else {
-      out = `<circle r="${R}" fill="none" stroke="${col}" stroke-opacity=".16" stroke-width="${SW}"/>`;
+      out = `<circle r="${R}" fill="none" stroke="${col}" stroke-opacity=".12" stroke-width="${SW}"/>`;
       out += `<circle r="${R}" fill="none" stroke="${col}" stroke-width="${SW}" stroke-linecap="round"
                stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - p)}"/>`;
-    }
-    if (p > 0 && p < 1) {
-      const a = (360 * p) * Math.PI / 180;   // <g> already rotated -90° (start at 12 o'clock)
-      const x = R * Math.cos(a), y = R * Math.sin(a);
-      out += `<circle cx="${x}" cy="${y}" r="${SW * .8}" fill="${col}" fill-opacity=".7"/>`;
     }
     ring.innerHTML = out;
   }
