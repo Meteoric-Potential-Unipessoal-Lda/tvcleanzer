@@ -12,24 +12,27 @@ import android.os.SystemClock;
 import android.view.View;
 
 /**
- * Windows-fork boot screen: a ring that fills with the REAL loading progress.
+ * Windows-fork boot screen: a progress indicator that fills with the REAL loading progress.
  *
  * No logo, no wordmark, no "Загрузка…" text, no percentage, no synthetic
  * "creeping" progress: [shown] only ever moves towards the value reported by
  * HomeActivity (app list read, inputs read, home screen built, wallpaper decoded,
- * home ready). The arc length is therefore honest — if the TV is slow, the ring
- * simply waits. Its round-capped edge stays clean and carries only real progress; no
- * decorative pulse or synthetic progress is added.
+ * home ready). The filled length is therefore honest — if the TV is slow, the indicator
+ * simply waits. No decorative pulse or synthetic progress is added.
  *
  * Appearance is configurable in ⚙ → Внешний вид → Экран загрузки (and from the
- * Windows app via ConfigReceiver): background, ring colour and style, three sizes,
- * and normal / short / off motion. The off mode draws only reported checkpoints and
- * skips fades, so it also works when motion should be reduced.
+ * Windows app via ConfigReceiver): background, indicator colour and style, three sizes,
+ * and normal / short / off motion. The circular style uses a neutral track, bright rounded
+ * progress arc, and a top origin; the bar style stays centered. Off motion draws only
+ * reported checkpoints and skips fades.
  */
 final class SplashView extends View {
 
+    private static final int SYSTEM_BLUE = 0xFF0A84FF;
+    private static final int TRACK_COLOR = 0xFF636366;
+
     private final Skin skin;
-    private final int bgMode, colorMode, style, motion;
+    private final int bgMode, colorMode, style, sizeMode, motion;
     private final float sizeScale;
     private final long born = SystemClock.uptimeMillis();
     private long leaving;                  // 0 while shown; start of the fade-out
@@ -37,6 +40,7 @@ final class SplashView extends View {
 
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF r = new RectF();
+    private final RectF bar = new RectF();
     private Shader bg;
     private int bw, bh;
 
@@ -51,8 +55,9 @@ final class SplashView extends View {
         bgMode = prefs.bootBg();
         colorMode = prefs.bootColor();
         style = prefs.bootStyle();
+        sizeMode = prefs.bootSize();
         motion = prefs.bootMotion();
-        switch (prefs.bootSize()) {
+        switch (sizeMode) {
             case Prefs.BOOT_SIZE_STANDARD: sizeScale = 0.080f; break;
             case Prefs.BOOT_SIZE_LARGE: sizeScale = 0.095f; break;
             default: sizeScale = 0.065f; break;
@@ -85,13 +90,15 @@ final class SplashView extends View {
         return (color & 0x00FFFFFF) | (Math.round(((color >>> 24) & 0xFF) * clamp(a)) << 24);
     }
 
-    private int ringColor() {
-        return colorMode == Prefs.BOOT_COLOR_WHITE ? 0xFFFFFFFF : (skin.accent | 0xFF000000);
+    private int indicatorColor() {
+        if (colorMode == Prefs.BOOT_COLOR_WHITE) return 0xFFFFFFFF;
+        if (colorMode == Prefs.BOOT_COLOR_BLUE) return SYSTEM_BLUE;
+        return skin.accent | 0xFF000000;
     }
 
     /** The chosen boot background. [all] is the fade-out alpha. */
-    private void drawBackground(Canvas c, int w, int h, float all, int ring) {
-        // The previous frame ends with the ring paint in STROKE mode; backgrounds must fill.
+    private void drawBackground(Canvas c, int w, int h, float all, int indicator) {
+        // The previous frame may leave the progress paint in STROKE mode; backgrounds must fill.
         p.setStyle(Paint.Style.FILL);
         if (bgMode == Prefs.BOOT_BG_THEME) {
             if (bg == null || bw != w || bh != h) {
@@ -109,7 +116,7 @@ final class SplashView extends View {
         c.drawColor(Color.argb(Math.round(255 * all), 0, 0, 0));
         if (bgMode == Prefs.BOOT_BG_ACCENT) {
             p.setShader(new RadialGradient(w / 2f, h / 2f, Math.max(w, h) * 0.62f,
-                    new int[]{alpha(ring, 0.20f * all), alpha(ring, 0)},
+                    new int[]{alpha(indicator, 0.20f * all), alpha(indicator, 0)},
                     null, Shader.TileMode.CLAMP));
             c.drawRect(0, 0, w, h, p);
             p.setShader(null);
@@ -138,43 +145,63 @@ final class SplashView extends View {
         }
         if (complete && shown > 0.995f) shown = 1f;
 
-        final int ring = ringColor();
-        drawBackground(c, w, h, all, ring);
+        final int indicator = indicatorColor();
+        drawBackground(c, w, h, all, indicator);
 
         final float fadeInMs = motion == Prefs.BOOT_MOTION_SHORT ? 180f : 400f;
         final float fade = motion == Prefs.BOOT_MOTION_OFF ? all : ease(t / (fadeInMs / 1000f)) * all;
         final float R = Math.min(w, h) * sizeScale;
-        final float sw = Math.max(3f, R * 0.09f);     // fine, understated stroke
+        final float sw = Math.max(3f, R * (style == Prefs.BOOT_STYLE_RING ? 0.20f : 0.09f));
         final float cx = w / 2f, cy = h / 2f;
         r.set(cx - R, cy - R, cx + R, cy + R);
 
         p.setShader(null);
-        p.setStyle(Paint.Style.STROKE);
         p.setStrokeCap(Paint.Cap.ROUND);
-        p.setStrokeWidth(sw);
 
-        if (style == Prefs.BOOT_STYLE_DASHED) {
-            // 24 dashes: each one lights up only as the real progress reaches it.
-            final int n = 24;
-            final float step = 360f / n;
-            final float gap = step * 0.40f;
-            for (int i = 0; i < n; i++) {
-                final float a0 = -90f + i * step + gap / 2f;
-                final float len = step - gap;
-                p.setColor(alpha(ring, 0.12f * fade));
-                c.drawArc(r, a0, len, false, p);
-                final float f = clamp(shown * n - i);
-                if (f > 0f) {
-                    p.setColor(alpha(ring, fade));
-                    c.drawArc(r, a0, len * f, false, p);
-                }
+        if (style == Prefs.BOOT_STYLE_BAR) {
+            final float widthFraction = sizeMode == Prefs.BOOT_SIZE_COMPACT ? 0.50f
+                    : sizeMode == Prefs.BOOT_SIZE_STANDARD ? 0.66f : 0.80f;
+            final float heightFraction = sizeMode == Prefs.BOOT_SIZE_COMPACT ? 0.012f
+                    : sizeMode == Prefs.BOOT_SIZE_STANDARD ? 0.016f : 0.020f;
+            final float barWidth = w * widthFraction;
+            final float barHeight = Math.max(4f, Math.min(w, h) * heightFraction);
+            final float left = (w - barWidth) / 2f, top = cy - barHeight / 2f;
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(alpha(TRACK_COLOR, fade));
+            bar.set(left, top, left + barWidth, top + barHeight);
+            c.drawRoundRect(bar, barHeight / 2f, barHeight / 2f, p);
+            if (shown > 0f) {
+                p.setColor(alpha(indicator, fade));
+                bar.set(left, top, left + barWidth * shown, top + barHeight);
+                c.drawRoundRect(bar, barHeight / 2f, barHeight / 2f, p);
             }
         } else {
-            p.setColor(alpha(ring, 0.12f * fade));
-            c.drawCircle(cx, cy, R, p);
-            if (shown > 0f) {
-                p.setColor(alpha(ring, fade));
-                c.drawArc(r, -90f, 360f * shown, false, p);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(sw);
+            if (style == Prefs.BOOT_STYLE_DASHED) {
+                // 24 dashes: each one lights up only as the real progress reaches it.
+                final int n = 24;
+                final float step = 360f / n;
+                final float gap = step * 0.40f;
+                for (int i = 0; i < n; i++) {
+                    final float a0 = -90f + i * step + gap / 2f;
+                    final float len = step - gap;
+                    p.setColor(alpha(indicator, 0.12f * fade));
+                    c.drawArc(r, a0, len, false, p);
+                    final float f = clamp(shown * n - i);
+                    if (f > 0f) {
+                        p.setColor(alpha(indicator, fade));
+                        c.drawArc(r, a0, len * f, false, p);
+                    }
+                }
+            } else {
+                // Apple-like circular progress: neutral track, bold clockwise arc, rounded ends.
+                p.setColor(alpha(TRACK_COLOR, fade));
+                c.drawCircle(cx, cy, R, p);
+                if (shown > 0f) {
+                    p.setColor(alpha(indicator, fade));
+                    c.drawArc(r, -90f, 360f * shown, false, p);
+                }
             }
         }
 

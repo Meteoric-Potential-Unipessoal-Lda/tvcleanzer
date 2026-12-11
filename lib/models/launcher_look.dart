@@ -102,9 +102,9 @@ class LauncherLook {
   /// Windows fork: boot screen appearance (launcher/src/.../SplashView.java).
   /// 0 black, 1 theme gradient, 2 dim accent glow on black.
   final int bootBg;
-  /// 0 the skin's accent colour, 1 white.
+  /// 0 the skin's accent colour, 1 white, 2 system blue.
   final int bootColor;
-  /// 0 solid progress ring, 1 dashed progress ring.
+  /// 0 solid circular indicator, 1 dashed circular indicator, 2 horizontal progress bar.
   final int bootStyle;
   /// 0 compact, 1 standard, 2 large.
   final int bootSize;
@@ -311,8 +311,8 @@ class LauncherLook {
         weatherFx: _b(m['weatherFx'], false),
         dockButtons: _b(m['dockButtons'], true),
         bootBg: _i(m['bootBg'], 0, 0, 2),
-        bootColor: _i(m['bootColor'], 0, 0, 1),
-        bootStyle: _i(m['bootStyle'], 0, 0, 1),
+        bootColor: _i(m['bootColor'], 0, 0, 2),
+        bootStyle: _i(m['bootStyle'], 0, 0, 2),
         bootSize: _i(m['bootSize'], 0, 0, 2),
         bootMotion: _i(m['bootMotion'], 0, 0, 2),
       );

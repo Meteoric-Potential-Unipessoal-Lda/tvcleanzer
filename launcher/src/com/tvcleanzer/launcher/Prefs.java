@@ -237,27 +237,27 @@ final class Prefs {
     boolean liveSound()      { return sp.getBoolean("liveSound", false); }
     void setLiveSound(boolean v) { sp.edit().putBoolean("liveSound", v).apply(); }
     void setFrameMusic(boolean v) { sp.edit().putBoolean(FRAME_MUSIC, v).apply(); }
-    /** Fork: boot screen with a progress ring while the launcher starts. */
+    /** Fork: boot progress indicator while the launcher starts. */
     boolean splash()         { return sp.getBoolean(SPLASH, true); }
     void setSplash(boolean v) { sp.edit().putBoolean(SPLASH, v).apply(); }
 
     /** Boot background: 0 black, 1 the skin's gradient, 2 a dim accent glow on black. */
     static final int BOOT_BG_BLACK = 0, BOOT_BG_THEME = 1, BOOT_BG_ACCENT = 2;
-    /** Ring colour: 0 the skin's accent, 1 white. */
-    static final int BOOT_COLOR_ACCENT = 0, BOOT_COLOR_WHITE = 1;
-    /** Ring style: 0 solid arc, 1 dashed ring (both show the real progress). */
-    static final int BOOT_STYLE_RING = 0, BOOT_STYLE_DASHED = 1;
-    /** Ring size: compact is the restrained default; standard and large remain centered. */
+    /** Indicator colour: skin accent, white, or system blue. */
+    static final int BOOT_COLOR_ACCENT = 0, BOOT_COLOR_WHITE = 1, BOOT_COLOR_BLUE = 2;
+    /** Indicator style: solid circular, dashed circular, or horizontal progress bar. */
+    static final int BOOT_STYLE_RING = 0, BOOT_STYLE_DASHED = 1, BOOT_STYLE_BAR = 2;
+    /** Indicator size: compact by default; scales circular radius or bar length and thickness. */
     static final int BOOT_SIZE_COMPACT = 0, BOOT_SIZE_STANDARD = 1, BOOT_SIZE_LARGE = 2;
     /** Motion: normal, short easing/fades, or no interpolation/fade for reduced motion. */
     static final int BOOT_MOTION_FULL = 0, BOOT_MOTION_SHORT = 1, BOOT_MOTION_OFF = 2;
 
     int bootBg()          { return clamp(sp.getInt(BOOT_BG, BOOT_BG_BLACK), 0, 2); }
     void setBootBg(int v) { sp.edit().putInt(BOOT_BG, clamp(v, 0, 2)).apply(); }
-    int bootColor()       { return clamp(sp.getInt(BOOT_COLOR, BOOT_COLOR_ACCENT), 0, 1); }
-    void setBootColor(int v) { sp.edit().putInt(BOOT_COLOR, clamp(v, 0, 1)).apply(); }
-    int bootStyle()       { return clamp(sp.getInt(BOOT_STYLE, BOOT_STYLE_RING), 0, 1); }
-    void setBootStyle(int v) { sp.edit().putInt(BOOT_STYLE, clamp(v, 0, 1)).apply(); }
+    int bootColor()       { return clamp(sp.getInt(BOOT_COLOR, BOOT_COLOR_ACCENT), 0, 2); }
+    void setBootColor(int v) { sp.edit().putInt(BOOT_COLOR, clamp(v, 0, 2)).apply(); }
+    int bootStyle()       { return clamp(sp.getInt(BOOT_STYLE, BOOT_STYLE_RING), 0, 2); }
+    void setBootStyle(int v) { sp.edit().putInt(BOOT_STYLE, clamp(v, 0, 2)).apply(); }
     int bootSize()        { return clamp(sp.getInt(BOOT_SIZE, BOOT_SIZE_COMPACT), 0, 2); }
     void setBootSize(int v) { sp.edit().putInt(BOOT_SIZE, clamp(v, 0, 2)).apply(); }
     int bootMotion()      { return clamp(sp.getInt(BOOT_MOTION, BOOT_MOTION_FULL), 0, 2); }
