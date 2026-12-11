@@ -18,8 +18,8 @@ import android.view.View;
  * "creeping" progress: [shown] only ever moves towards the value reported by
  * HomeActivity (app list read, inputs read, home screen built, wallpaper decoded,
  * home ready). The arc length is therefore honest — if the TV is slow, the ring
- * simply waits. A small pulse at the arc's tip only says "still working", it does
- * not add a single percent.
+ * simply waits. Its round-capped edge stays clean and carries only real progress; no
+ * decorative pulse or synthetic progress is added.
  *
  * Appearance is configurable in ⚙ → Внешний вид → Экран загрузки (and from the
  * Windows app via ConfigReceiver): black / theme gradient / dim accent background,
@@ -87,6 +87,8 @@ final class SplashView extends View {
 
     /** The chosen boot background. [all] is the fade-out alpha. */
     private void drawBackground(Canvas c, int w, int h, float all, int ring) {
+        // The previous frame ends with the ring paint in STROKE mode; backgrounds must fill.
+        p.setStyle(Paint.Style.FILL);
         if (bgMode == Prefs.BOOT_BG_THEME) {
             if (bg == null || bw != w || bh != h) {
                 bg = new LinearGradient(0, 0, w * 0.4f, h, skin.bgTop, skin.bgBottom,
@@ -130,8 +132,8 @@ final class SplashView extends View {
         drawBackground(c, w, h, all, ring);
 
         final float fade = ease(t / 0.4f) * all;
-        final float R = Math.min(w, h) * 0.085f;         // ring radius
-        final float sw = Math.max(4f, R * 0.11f);         // ring thickness
+        final float R = Math.min(w, h) * 0.065f;      // compact ring radius
+        final float sw = Math.max(3f, R * 0.09f);     // fine, understated stroke
         final float cx = w / 2f, cy = h / 2f;
         r.set(cx - R, cy - R, cx + R, cy + R);
 
@@ -148,7 +150,7 @@ final class SplashView extends View {
             for (int i = 0; i < n; i++) {
                 final float a0 = -90f + i * step + gap / 2f;
                 final float len = step - gap;
-                p.setColor(alpha(ring, 0.16f * fade));
+                p.setColor(alpha(ring, 0.12f * fade));
                 c.drawArc(r, a0, len, false, p);
                 final float f = clamp(shown * n - i);
                 if (f > 0f) {
@@ -157,24 +159,12 @@ final class SplashView extends View {
                 }
             }
         } else {
-            p.setColor(alpha(ring, 0.16f * fade));
+            p.setColor(alpha(ring, 0.12f * fade));
             c.drawCircle(cx, cy, R, p);
             if (shown > 0f) {
                 p.setColor(alpha(ring, fade));
                 c.drawArc(r, -90f, 360f * shown, false, p);
             }
-        }
-
-        // A soft dot at the leading edge: activity, not invented progress. It sits
-        // exactly where the real value is and disappears at 100 %.
-        if (shown > 0f && shown < 1f && !complete) {
-            final double a = Math.toRadians(-90f + 360f * shown);
-            final float px = cx + R * (float) Math.cos(a);
-            final float py = cy + R * (float) Math.sin(a);
-            final float pulse = 0.55f + 0.25f * (float) Math.sin(t * 3.2);
-            p.setStyle(Paint.Style.FILL);
-            p.setColor(alpha(ring, pulse * fade));
-            c.drawCircle(px, py, sw * 0.8f, p);
         }
 
         if (leaving != 0 && out >= 1f) {
