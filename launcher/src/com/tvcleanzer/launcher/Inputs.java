@@ -277,8 +277,14 @@ final class Inputs {
         try {
             TvInputManager tim = (TvInputManager) c.getSystemService(Context.TV_INPUT_SERVICE);
             if (tim != null) {
+                // 2.57: a device on HDMI-CEC (an Xbox) is its own input, a child of its HDMI port:
+                // the source showed twice («Xbox» and «HDMI 2», Xiaomi MOOQ0, Николай). The port
+                // stays, the child is left out when its parent is listed too.
+                java.util.Set<String> ids = new java.util.HashSet<>();
+                for (TvInputInfo info : tim.getTvInputList()) ids.add(info.getId());
                 for (TvInputInfo info : tim.getTvInputList()) {
                     if (ours(c, info)) continue; // 1.43: TclInput
+                    if (info.getParentId() != null && ids.contains(info.getParentId())) continue;
                     if (!info.isPassthroughInput()) {
                         if (realTuner(c, info)) {
                             tuner = true;
