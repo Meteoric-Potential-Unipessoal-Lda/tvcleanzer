@@ -1,7 +1,7 @@
 name: Windows build (fork)
 
-# Windows-only fork: one job builds BOTH the TV launcher APK (black dynamic boot
-# screen) and the Windows desktop app, then bundles the APK into the exe's assets.
+# Windows-only fork: build the Windows app and package the prebuilt, signed TV
+# launcher APK from assets without rebuilding or changing its signing key.
 on:
   push:
     branches: [main, 'arena/**']
@@ -59,14 +59,17 @@ jobs:
           channel: stable
           cache: true
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Build TV launcher APK (black dynamic boot screen)
+      # Keep the shipped signed APK unchanged; fail fast if the asset was replaced.
+      - name: Verify bundled launcher APK
         shell: pwsh
-        run: ./tools/build_launcher.ps1 -Bootstrap
+        run: |
+          $apk = 'assets\launcher\tvcleanzer-launcher.apk'
+          $expected = 'bc1a595aee231a39b2b4d04164e978176f420e784c7bd3311c686683ca8b54eb'
+          $actual = (Get-FileHash $apk -Algorithm SHA256).Hash.ToLower()
+          if ($actual -ne $expected) {
+            throw "Bundled launcher APK SHA-256 mismatch: expected $expected, got $actual"
+          }
+          Write-Host "Using prebuilt launcher APK with SHA-256 $actual"
 
       - name: Windows runner + branding
         shell: pwsh
