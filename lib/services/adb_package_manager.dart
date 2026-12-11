@@ -738,7 +738,11 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 194;
+  // Windows fork: 198 introduces the Showcase glass settings.
+  // Kept above upstream 194 so the app offers «Обновить лаунчер» to TVs that still have the
+  // official launcher (its APK uses another key; installLauncher() clean-reinstalls it while
+  // preserving favourites).
+  static const bundledLauncherVersion = 198;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our

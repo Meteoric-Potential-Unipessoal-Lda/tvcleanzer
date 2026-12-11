@@ -1,2 +1,7 @@
 build/
-signing/
+# The fork commits its dev signing key: CI and local builds must produce APKs
+# with the SAME signature, otherwise an update cannot be installed over the
+# previous build. Everything else in signing/ stays local.
+signing/*
+!signing/README.md
+!signing/launcher.jks

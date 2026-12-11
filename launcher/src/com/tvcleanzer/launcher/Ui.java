@@ -2,7 +2,9 @@ package com.tvcleanzer.launcher;
 
 import android.content.Context;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.widget.TextView;
@@ -57,6 +59,52 @@ final class Ui {
         g.setStroke(1, 0x26FFFFFF);
         g.setCornerRadius(radiusPx);
         return g;
+    }
+
+    /** Smoked, theme-tinted glass for top-bar actions and TV inputs. The base may be [Frost],
+     *  so a photo or live wallpaper stays visible beneath the dark veil and accent hairline. */
+    static Drawable themedGlass(Drawable base, int accent, float radiusPx, int strokePx) {
+        GradientDrawable smoke = round(0x38040A12, radiusPx);
+        GradientDrawable tint = round(withAlpha(accent, 0x12), radiusPx);
+        GradientDrawable edge = ring(withAlpha(accent, 0x70), Math.max(1, strokePx), radiusPx);
+        return new LayerDrawable(new Drawable[]{base, smoke, tint, edge});
+    }
+
+    /** Focused glass remains dark for contrast, with a clear theme-colour edge instead of a white
+     *  flash. The small scale/elevation transition is handled by Pill. */
+    static Drawable themedFocus(int accent, float radiusPx, int strokePx) {
+        return themedFocus(round(0xC90A101A, radiusPx), accent, radiusPx, strokePx);
+    }
+
+    static Drawable themedFocus(Drawable base, int accent, float radiusPx, int strokePx) {
+        GradientDrawable smoke = round(0x38040A12, radiusPx);
+        GradientDrawable tint = round(withAlpha(accent, 0x20), radiusPx);
+        GradientDrawable edge = ring(withAlpha(accent, 0xE0), Math.max(1, strokePx), radiusPx);
+        return new LayerDrawable(new Drawable[]{base, smoke, tint, edge});
+    }
+
+    /** A translucent surface with a directional highlight and a single bright rim. */
+    static GradientDrawable showcaseGlass(float radius, int accent, boolean light,
+                                          int transparency, int stroke, boolean focused) {
+        int opacity = 100 - transparency * 20;
+        int tint = blend(light ? 0xFFE5EDFF : 0xFF080C18, accent, light ? 12 : 16);
+        int highlight = light ? 0xFFF9FCFF : blend(tint, 0xFFDAE8FF, 20);
+        GradientDrawable surface = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{withAlpha(highlight, (light ? 150 : 220) * opacity / 100),
+                        withAlpha(tint, (light ? 102 : 191) * opacity / 100),
+                        withAlpha(tint, (light ? 50 : 152) * opacity / 100)});
+        surface.setCornerRadius(radius);
+        surface.setStroke(stroke, focused ? withAlpha(blend(accent, 0xFFFFFFFF, 58), 238)
+                : withAlpha(0xFFE4EFFF, 30 + opacity / 3));
+        return surface;
+    }
+
+    private static int blend(int base, int tint, int percent) {
+        int rest = 100 - percent;
+        return android.graphics.Color.rgb(
+                (android.graphics.Color.red(base) * rest + android.graphics.Color.red(tint) * percent) / 100,
+                (android.graphics.Color.green(base) * rest + android.graphics.Color.green(tint) * percent) / 100,
+                (android.graphics.Color.blue(base) * rest + android.graphics.Color.blue(tint) * percent) / 100);
     }
 
     /** The favourites shelf in the owner's chosen look ([Prefs.shelf]). */

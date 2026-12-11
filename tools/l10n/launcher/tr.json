@@ -247,5 +247,16 @@
 "Ведёт лаунчер": "Başlatıcı yönetir",
 "Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "Ana Sayfa başlatıcıyı açmazsa «Başlatıcı yönetir» ayarına geri dönün",
 "Плавно": "Kesintisiz",
-"Шагами": "Adım adım"
+"Шагами": "Adım adım",
+"Экран загрузки": "Açılış ekranı",
+"Фон загрузки": "Yükleme arka planı",
+"Чёрный": "Siyah",
+"Фон темы": "Tema arka planı",
+"Акцент темы": "Tema vurgusu",
+"Цвет индикатора": "Gösterge rengi",
+"Белый": "Beyaz",
+"Вид индикатора": "Gösterge stili",
+"Кольцо": "Halka",
+"Пунктирное кольцо": "Kesikli halka",
+"Кольцо заполняется по мере загрузки": "Halka yükleme ilerledikçe dolar"
 }

@@ -247,5 +247,16 @@
 "Ведёт лаунчер": "Controlado pelo launcher",
 "Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "Se Início deixar de abrir o launcher, volte a «Controlado pelo launcher»",
 "Плавно": "Contínuo",
-"Шагами": "Por passos"
+"Шагами": "Por passos",
+"Экран загрузки": "Tela de carregamento",
+"Фон загрузки": "Fundo de carregamento",
+"Чёрный": "Preto",
+"Фон темы": "Fundo do tema",
+"Акцент темы": "Acento do tema",
+"Цвет индикатора": "Cor do indicador",
+"Белый": "Branco",
+"Вид индикатора": "Estilo do indicador",
+"Кольцо": "Anel",
+"Пунктирное кольцо": "Anel tracejado",
+"Кольцо заполняется по мере загрузки": "O anel enche enquanto carrega"
 }

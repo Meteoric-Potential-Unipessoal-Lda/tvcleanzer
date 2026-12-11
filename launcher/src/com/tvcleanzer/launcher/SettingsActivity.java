@@ -218,7 +218,7 @@ public class SettingsActivity extends Activity {
     private String sectionSummary(String id) {
         switch (id) {
             case "look":
-                return prefs.skin().name + " · " + pick(new String[]{T.t("Плитки"), T.t("Часы и док"), T.t("Витрина")}, prefs.style());
+                return prefs.skin().name + " · " + T.t("Витрина");
             case "home":
                 return T.t("Размер плиток") + ": " + pick(new String[]{T.t("Мелкие"), T.t("Обычные"), T.t("Крупные")}, prefs.tileSize())
                         + " · " + T.t("Источники (ТВ, HDMI)") + ": " + pick(new String[]{T.t("Вверху"), T.t("Внизу"), T.t("Скрыты")}, prefs.inputsPos());
@@ -268,8 +268,6 @@ public class SettingsActivity extends Activity {
             if (Skin.ALL[i].id.equals(skin.id)) skinIdx = i;
         }
         addChoice(skin, T.t("Тема"), skinNames, skinIdx, i -> prefs.setSkin(Skin.ALL[i]));
-        addChoice(skin, T.t("Вид главного экрана"), new String[]{T.t("Плитки"), T.t("Часы и док"), T.t("Витрина")},
-                prefs.style(), prefs::setStyle);
         addChoice(skin, T.t("Автосмена темы"), new String[]{T.t("Нет"), T.t("Каждый час"), T.t("Каждый день")},
                 prefs.skinAuto(), prefs::setSkinAuto);
         addChoice(skin, T.t("Анимации"), new String[]{T.t("Полные"), T.t("Мягкие"), T.t("Выключены")},
@@ -287,14 +285,30 @@ public class SettingsActivity extends Activity {
                     prefs.setRingOff(v == 2);
                     if (v < 2) prefs.setRingAccent(v == 1);
                 });
-        addToggle(skin, T.t("Заставка при запуске"), prefs.splash(), T.t("Логотип, пока лаунчер загружается"), T.t("Выключена"),
-                prefs::setSplash);
+        // Fork: boot indicator appearance. It shows real progress, without text or percentages.
+        addHeader(skin, T.t("Экран загрузки"));
+        addToggle(skin, T.t("Заставка при запуске"), prefs.splash(),
+                T.t("Кольцо заполняется по мере загрузки"), T.t("Выключена"), prefs::setSplash);
+        addChoice(skin, T.t("Фон загрузки"),
+                new String[]{T.t("Чёрный"), T.t("Фон темы"), T.t("Акцент темы")},
+                prefs.bootBg(), prefs::setBootBg);
+        addChoice(skin, T.t("Цвет индикатора"),
+                new String[]{T.t("Цвет темы"), T.t("Белый"), T.t("Синий")},
+                prefs.bootColor(), prefs::setBootColor);
+        addChoice(skin, T.t("Вид индикатора"),
+                new String[]{T.t("Кольцо"), T.t("Пунктирное кольцо"), T.t("Полоса")},
+                prefs.bootStyle(), prefs::setBootStyle);
+        addChoice(skin, T.t("Размер индикатора"),
+                new String[]{T.t("Компактный"), T.t("Обычный"), T.t("Крупный")},
+                prefs.bootSize(), prefs::setBootSize);
+        addChoice(skin, T.t("Анимации"),
+                new String[]{T.t("Обычные"), T.t("Короткие"), T.t("Выключены")},
+                prefs.bootMotion(), prefs::setBootMotion);
 
-        addChoice(skin, T.t("Стекло"), new String[]{T.t("Светлое"), T.t("Прозрачное"), T.t("Тёмное"), T.t("Матовое")},
-                prefs.shelf(), prefs::setShelf);
-        if (prefs.shelf() == Prefs.SHELF_FROST && prefs.style() == Prefs.STYLE_TILES) {
-            addToggle(skin, T.t("Стекло под приложениями"), prefs.appsGlass(), T.t("Включено"), T.t("Выключено"), prefs::setAppsGlass);
-        }
+        addChoice(skin, "Liquid Glass", new String[]{T.t("Светлое"), T.t("Тёмное")},
+                prefs.lightGlass() ? 0 : 1, i -> prefs.setShelf(i == 0 ? Prefs.SHELF_GLASS : Prefs.SHELF_DARK));
+        addChoice(skin, T.t("Прозрачность"), new String[]{"0%", "20%", "40%", "60%", "80%"},
+                prefs.glassTransparency(), prefs::setGlassTransparency);
     }
 
     private void rowsHome(Skin skin) {
@@ -314,37 +328,14 @@ public class SettingsActivity extends Activity {
                     prefs.setNoLabels(v == 2);
                     if (v != 2) prefs.setLabelsAlways(v == 0);
                 });
-        if (prefs.style() == Prefs.STYLE_SHOWCASE) {
-            addToggle(skin, T.t("Название приложения над плитками"), prefs.heroTitle(), T.t("Показывать"), T.t("Скрыто"),
-                    prefs::setHeroTitle);
-        }
-        final int[] favSteps = {0, 4, 5, 6};
-        addChoice(skin, T.t("Избранное"),
-                new String[]{T.t("Один ряд"), T.f("Сетка по {0}", 4), T.f("Сетка по {0}", 5), T.f("Сетка по {0}", 6)},
-                indexOf(favSteps, prefs.favCols()), i -> prefs.setFavCols(favSteps[i]));
-        if (prefs.style() == Prefs.STYLE_TILES) {
-            int place = !prefs.appsBelow() ? 0 : prefs.favBottom() ? 2 : 1;
-            addChoice(skin, T.t("Приложения на главном"), new String[]{T.t("Сразу под избранным"),
-                    T.t("На втором экране (кнопка ▼)"), T.t("На втором экране, избранное внизу")}, place, i -> {
-                prefs.setAppsBelow(i > 0);
-                prefs.setFavBottom(i == 2);
-            });
-            if (prefs.favCols() == 0) {
-                // 1.86: two choices. «Слева» has been drawn in the middle since 1.62 and the row
-                // offered a choice that changed nothing (owners: «два других ничего не меняют»)
-                addChoice(skin, T.t("Рамка избранного"), new String[]{T.t("Во всю ширину"), T.t("По центру")},
-                        prefs.favAlign() == Prefs.FAV_FULL ? 0 : 1,
-                        v -> prefs.setFavAlign(v == 0 ? Prefs.FAV_FULL : Prefs.FAV_CENTER));
-            }
-        } else if (prefs.style() == Prefs.STYLE_SHOWCASE) {
-            // 1.81: «избранное внизу» in the showcase too (Алексей Бойко, Haier: it stayed up there)
-            int place = !prefs.appsBelow() ? 0 : prefs.favBottom() ? 2 : 1;
-            addChoice(skin, T.t("Приложения на главном"), new String[]{T.t("Сразу под избранным"),
-                    T.t("На втором экране (кнопка ▼)"), T.t("На втором экране, избранное внизу")}, place, i -> {
-                prefs.setAppsBelow(i > 0);
-                prefs.setFavBottom(i == 2);
-            });
-        }
+        addToggle(skin, T.t("Название приложения над плитками"), prefs.heroTitle(), T.t("Показывать"), T.t("Скрыто"),
+                prefs::setHeroTitle);
+        int place = !prefs.appsBelow() ? 0 : prefs.favBottom() ? 2 : 1;
+        addChoice(skin, T.t("Приложения на главном"), new String[]{T.t("Сразу под избранным"),
+                T.t("На втором экране (кнопка ▼)"), T.t("На втором экране, избранное внизу")}, place, i -> {
+            prefs.setAppsBelow(i > 0);
+            prefs.setFavBottom(i == 2);
+        });
         addChoice(skin, T.t("Источники (ТВ, HDMI)"), new String[]{T.t("Вверху"), T.t("Внизу"), T.t("Скрыты")},
                 prefs.inputsPos(), prefs::setInputsPos);
         addRow(skin, T.t("Скрытые приложения"), hidden == 0 ? T.t("Нет") : T.f("Скрыто: {0}", hidden), this::pickHidden);
@@ -401,8 +392,7 @@ public class SettingsActivity extends Activity {
         });
         // «Часы» has no top bar, only the corner (0.98, an owner: «нажимаю — ничего не меняется»)
         if (!prefs.cleanBar() && prefs.style() != Prefs.STYLE_CLOCK) {
-            // 1.71: «Надписи» gone (they ran off the screen on smaller TVs)
-            addChoice(skin, T.t("Верхняя панель"), new String[]{T.t("Значки"), T.t("Мини в углу")},
+            addChoice(skin, T.t("Верхняя панель"), new String[]{T.t("Значки"), T.t("Мини в углу"), T.t("Текст")},
                     prefs.barStyle() - 1, i -> prefs.setBarStyle(i + 1));
         }
         addToggle(skin, T.t("Память на главном экране"), prefs.memPill(), T.t("Показывать"), T.t("Скрыто"), prefs::setMemPill);

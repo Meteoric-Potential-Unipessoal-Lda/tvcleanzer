@@ -2,49 +2,80 @@ package com.tvcleanzer.launcher;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
-import android.graphics.Path;
 import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
-import android.graphics.SweepGradient;
-import android.graphics.Typeface;
 import android.os.SystemClock;
 import android.view.View;
 
 /**
- * Loading screen shown while the launcher starts (after a TV reboot, after an update,
- * whenever Android had to start it again): logo with a spinning ring, name, author line.
- * Everything is drawn frame by frame from the clock, so it moves even on TVs where the
- * system animation scale is 0 (View animations would just jump there).
+ * Windows-fork boot screen: a progress indicator that fills with the REAL loading progress.
+ *
+ * No logo, no wordmark, no "Загрузка…" text, no percentage, no synthetic
+ * "creeping" progress: [shown] only ever moves towards the value reported by
+ * HomeActivity (app list read, inputs read, home screen built, wallpaper decoded,
+ * home ready). The filled length is therefore honest — if the TV is slow, the indicator
+ * simply waits. No decorative pulse or synthetic progress is added.
+ *
+ * Appearance is configurable in ⚙ → Внешний вид → Экран загрузки (and from the
+ * Windows app via ConfigReceiver): background, indicator colour and style, three sizes,
+ * and normal / short / off motion. The ring and bar use a translucent track in the theme
+ * accent; the circular style has a bright rounded progress arc and a top origin. Off motion
+ * draws only reported checkpoints and skips fades.
  */
 final class SplashView extends View {
 
-    static final String CREDIT = T.f("Автор — {0}", T.t("Андрей Жердев")) + " · t.me/zherdyevofficial";
+    private static final int SYSTEM_BLUE = 0xFF0A84FF;
 
     private final Skin skin;
+    private final int bgMode, colorMode, style, sizeMode, motion;
+    private final float sizeScale;
     private final long born = SystemClock.uptimeMillis();
     private long leaving;                  // 0 while shown; start of the fade-out
     private Runnable gone;
 
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint txt = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF r = new RectF();
-    private final Path star = new Path();
+    private final RectF bar = new RectF();
     private Shader bg;
     private int bw, bh;
 
-    SplashView(Context c, Skin skin) {
+    private float target;                  // last real progress reported (never decreases)
+    private float shown;                   // eased unless motion is off; always <= target
+    private long last = born;              // clock of the previous frame
+    private boolean complete;              // home screen is ready
+
+    SplashView(Context c, Skin skin, Prefs prefs) {
         super(c);
         this.skin = skin;
+        bgMode = prefs.bootBg();
+        colorMode = prefs.bootColor();
+        style = prefs.bootStyle();
+        sizeMode = prefs.bootSize();
+        motion = prefs.bootMotion();
+        switch (sizeMode) {
+            case Prefs.BOOT_SIZE_STANDARD: sizeScale = 0.080f; break;
+            case Prefs.BOOT_SIZE_LARGE: sizeScale = 0.095f; break;
+            default: sizeScale = 0.065f; break;
+        }
         setFocusable(false);
         setClickable(false);
     }
 
+    /** Call on the UI thread at real checkpoints of the launcher's start (0…1). */
+    void setProgress(float v) {
+        float n = clamp(v);
+        if (n > target) target = n;
+        if (target >= 1f) complete = true;
+        postInvalidateOnAnimation();
+    }
+
     boolean leaving() { return leaving != 0; }
 
-    /** Fades out over ~0.5 s, then calls [done] (which removes the view). */
+    /** Leaves according to the motion preference, then calls [done] to remove the view. */
     void dismiss(Runnable done) {
         if (leaving != 0) return;
         leaving = SystemClock.uptimeMillis();
@@ -52,127 +83,127 @@ final class SplashView extends View {
         postInvalidateOnAnimation();
     }
 
-    /** Time since the splash appeared, for the "at least a moment" rule. */
-    long age() { return SystemClock.uptimeMillis() - born; }
-
     private static float clamp(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
     private static float ease(float t) { t = clamp(t); return t * t * (3f - 2f * t); }
     private static int alpha(int color, float a) {
         return (color & 0x00FFFFFF) | (Math.round(((color >>> 24) & 0xFF) * clamp(a)) << 24);
     }
 
+    private int indicatorColor() {
+        if (colorMode == Prefs.BOOT_COLOR_WHITE) return 0xFFFFFFFF;
+        if (colorMode == Prefs.BOOT_COLOR_BLUE) return SYSTEM_BLUE;
+        return skin.accent | 0xFF000000;
+    }
+
+    /** The chosen boot background. [all] is the fade-out alpha. */
+    private void drawBackground(Canvas c, int w, int h, float all, int indicator) {
+        // The previous frame may leave the progress paint in STROKE mode; backgrounds must fill.
+        p.setStyle(Paint.Style.FILL);
+        if (bgMode == Prefs.BOOT_BG_THEME) {
+            if (bg == null || bw != w || bh != h) {
+                bg = new LinearGradient(0, 0, w * 0.4f, h, skin.bgTop, skin.bgBottom,
+                        Shader.TileMode.CLAMP);
+                bw = w; bh = h;
+            }
+            p.setShader(bg);
+            p.setAlpha(Math.round(255 * all));
+            c.drawRect(0, 0, w, h, p);
+            p.setShader(null);
+            p.setAlpha(255);
+            return;
+        }
+        c.drawColor(Color.argb(Math.round(255 * all), 0, 0, 0));
+        if (bgMode == Prefs.BOOT_BG_ACCENT) {
+            p.setShader(new RadialGradient(w / 2f, h / 2f, Math.max(w, h) * 0.62f,
+                    new int[]{alpha(indicator, 0.20f * all), alpha(indicator, 0)},
+                    null, Shader.TileMode.CLAMP));
+            c.drawRect(0, 0, w, h, p);
+            p.setShader(null);
+        }
+    }
+
     @Override
     protected void onDraw(Canvas c) {
         final long now = SystemClock.uptimeMillis();
+        final float dt = Math.min(64f, now - last);   // don't jump after a long frame
+        last = now;
         final float t = (now - born) / 1000f;
-        final float out = leaving == 0 ? 0f : ease((now - leaving) / 500f);
+        final float fadeOutMs = motion == Prefs.BOOT_MOTION_SHORT ? 250f : 500f;
+        final float out = leaving == 0 ? 0f : motion == Prefs.BOOT_MOTION_OFF
+                ? 1f : ease((now - leaving) / fadeOutMs);
         final float all = 1f - out;
         final int w = getWidth(), h = getHeight();
         if (w == 0 || h == 0) { postInvalidateOnAnimation(); return; }
-        final int acc = skin.accent;
 
-        // background: the skin's gradient, so the home screen follows without a colour jump
-        if (bg == null || bw != w || bh != h) {
-            bg = new LinearGradient(0, 0, w * 0.4f, h, skin.bgTop, skin.bgBottom, Shader.TileMode.CLAMP);
-            bw = w; bh = h;
+        // Never move ahead of the real checkpoint value. Reduced motion draws each update directly.
+        if (motion == Prefs.BOOT_MOTION_OFF) {
+            shown = target;
+        } else {
+            final float settleMs = motion == Prefs.BOOT_MOTION_SHORT ? 70f : 140f;
+            shown += (target - shown) * (1f - (float) Math.exp(-dt / settleMs));
         }
-        p.setShader(bg);
-        p.setAlpha(Math.round(255 * all));
-        c.drawRect(0, 0, w, h, p);
-        p.setShader(null);
-        p.setAlpha(255);
+        if (complete && shown > 0.995f) shown = 1f;
 
-        final float L = h * 0.19f;                 // logo tile size
-        final float cx = w / 2f, cy = h * 0.43f;
-        final float in = ease(t / 0.6f);           // entrance
-        final float scale = (0.88f + 0.12f * in) * (1f + 0.06f * out);
-        final float breath = 0.75f + 0.25f * (float) Math.sin(t * 2.2);
+        final int indicator = indicatorColor();
+        final int track = skin.accent;
+        drawBackground(c, w, h, all, indicator);
 
-        // accent glow behind the logo
-        float gr = L * 1.9f;
-        p.setShader(new RadialGradient(cx, cy, gr,
-                new int[]{alpha(acc | 0xFF000000, 0.30f * breath * in * all), alpha(acc | 0xFF000000, 0)},
-                null, Shader.TileMode.CLAMP));
-        c.drawCircle(cx, cy, gr, p);
-        p.setShader(null);
-
-        c.save();
-        c.scale(scale, scale, cx, cy);
-
-        // spinning ring: faint track + a bright arc that sweeps round
-        float R = L * 0.86f;
-        p.setStyle(Paint.Style.STROKE);
-        p.setStrokeCap(Paint.Cap.ROUND);
-        p.setStrokeWidth(L * 0.03f);
-        p.setColor(alpha(acc | 0xFF000000, 0.14f * in * all));
-        c.drawCircle(cx, cy, R, p);
-        float rot = (t * 300f) % 360f;
-        float sweep = 70f + 50f * (float) Math.sin(t * 1.7);
-        c.save();
-        c.rotate(rot, cx, cy);
-        p.setShader(new SweepGradient(cx, cy,
-                new int[]{alpha(acc | 0xFF000000, 0), alpha(acc | 0xFF000000, in * all)},
-                new float[]{0f, sweep / 360f}));
+        final float fadeInMs = motion == Prefs.BOOT_MOTION_SHORT ? 180f : 400f;
+        final float fade = motion == Prefs.BOOT_MOTION_OFF ? all : ease(t / (fadeInMs / 1000f)) * all;
+        final float R = Math.min(w, h) * sizeScale;
+        final float sw = Math.max(3f, R * (style == Prefs.BOOT_STYLE_RING ? 0.20f : 0.09f));
+        final float cx = w / 2f, cy = h / 2f;
         r.set(cx - R, cy - R, cx + R, cy + R);
-        c.drawArc(r, 0, sweep, false, p);
+
         p.setShader(null);
-        c.restore();
+        p.setStrokeCap(Paint.Cap.ROUND);
 
-        // logo tile
-        p.setStyle(Paint.Style.FILL);
-        p.setColor(alpha(0xFF0C1322, in * all));
-        float half = L / 2f, rad = L * 0.24f;
-        r.set(cx - half, cy - half, cx + half, cy + half);
-        c.drawRoundRect(r, rad, rad, p);
-        p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(L * 0.012f);
-        p.setColor(alpha(acc | 0xFF000000, 0.45f * in * all));
-        c.drawRoundRect(r, rad, rad, p);
-
-        // TV inside the tile
-        p.setStrokeWidth(L * 0.055f);
-        p.setColor(alpha(acc | 0xFF000000, in * all));
-        float sw = L * 0.29f, sh = L * 0.19f, sy = cy - L * 0.05f;
-        r.set(cx - sw, sy - sh, cx + sw, sy + sh);
-        c.drawRoundRect(r, L * 0.06f, L * 0.06f, p);
-        c.drawLine(cx, sy + sh, cx, sy + sh + L * 0.08f, p);
-        c.drawLine(cx - L * 0.13f, sy + sh + L * 0.10f, cx + L * 0.13f, sy + sh + L * 0.10f, p);
-
-        // sparkle on the screen: grows and turns; a small one outside twinkles
-        p.setStyle(Paint.Style.FILL);
-        float tw = 0.75f + 0.25f * (float) Math.sin(t * 3.1);
-        drawStar(c, cx, sy, L * 0.14f * tw, t * 40f, alpha(0xFFFFFFFF, in * all));
-        float tw2 = 0.5f + 0.5f * (float) Math.sin(t * 2.3 + 1.3);
-        drawStar(c, cx + L * 0.36f, cy - L * 0.36f, L * 0.05f * (0.4f + 0.6f * tw2), -t * 30f,
-                alpha(acc | 0xFF000000, tw2 * in * all));
-        c.restore();
-
-        // name
-        float ty = cy + R + h * 0.10f;
-        float ta = ease((t - 0.2f) / 0.6f) * all;
-        txt.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
-        txt.setTextSize(h * 0.062f);
-        String a = "TVClean", b = "zer";
-        float wa = txt.measureText(a), wb = txt.measureText(b);
-        float x0 = cx - (wa + wb) / 2f;
-        txt.setColor(alpha(0xFFFFFFFF, ta));
-        c.drawText(a, x0, ty, txt);
-        txt.setColor(alpha(acc | 0xFF000000, ta));
-        c.drawText(b, x0 + wa, ty, txt);
-
-        txt.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
-        txt.setTextSize(h * 0.026f);
-        txt.setLetterSpacing(0.32f);
-        String sub = "LAUNCHER";
-        txt.setColor(alpha(0xB3FFFFFF, ta));
-        c.drawText(sub, cx - txt.measureText(sub) / 2f, ty + h * 0.055f, txt);
-        txt.setLetterSpacing(0f);
-
-        // who made it: small and quiet at the bottom
-        float ca = ease((t - 0.5f) / 0.6f) * all;
-        txt.setTextSize(h * 0.021f);
-        txt.setColor(alpha(0x80FFFFFF, ca));
-        c.drawText(CREDIT, cx - txt.measureText(CREDIT) / 2f, h * 0.93f, txt);
+        if (style == Prefs.BOOT_STYLE_BAR) {
+            final float widthFraction = sizeMode == Prefs.BOOT_SIZE_COMPACT ? 0.50f
+                    : sizeMode == Prefs.BOOT_SIZE_STANDARD ? 0.66f : 0.80f;
+            final float heightFraction = sizeMode == Prefs.BOOT_SIZE_COMPACT ? 0.012f
+                    : sizeMode == Prefs.BOOT_SIZE_STANDARD ? 0.016f : 0.020f;
+            final float barWidth = w * widthFraction;
+            final float barHeight = Math.max(4f, Math.min(w, h) * heightFraction);
+            final float left = (w - barWidth) / 2f, top = cy - barHeight / 2f;
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(alpha(track, 0.24f * fade));
+            bar.set(left, top, left + barWidth, top + barHeight);
+            c.drawRoundRect(bar, barHeight / 2f, barHeight / 2f, p);
+            if (shown > 0f) {
+                p.setColor(alpha(indicator, fade));
+                bar.set(left, top, left + barWidth * shown, top + barHeight);
+                c.drawRoundRect(bar, barHeight / 2f, barHeight / 2f, p);
+            }
+        } else {
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(sw);
+            if (style == Prefs.BOOT_STYLE_DASHED) {
+                // 24 dashes: each one lights up only as the real progress reaches it.
+                final int n = 24;
+                final float step = 360f / n;
+                final float gap = step * 0.40f;
+                for (int i = 0; i < n; i++) {
+                    final float a0 = -90f + i * step + gap / 2f;
+                    final float len = step - gap;
+                    p.setColor(alpha(track, 0.24f * fade));
+                    c.drawArc(r, a0, len, false, p);
+                    final float f = clamp(shown * n - i);
+                    if (f > 0f) {
+                        p.setColor(alpha(indicator, fade));
+                        c.drawArc(r, a0, len * f, false, p);
+                    }
+                }
+            } else {
+                // Apple-like circular progress: translucent theme-accent track and bold rounded arc.
+                p.setColor(alpha(track, 0.24f * fade));
+                c.drawCircle(cx, cy, R, p);
+                if (shown > 0f) {
+                    p.setColor(alpha(indicator, fade));
+                    c.drawArc(r, -90f, 360f * shown, false, p);
+                }
+            }
+        }
 
         if (leaving != 0 && out >= 1f) {
             Runnable g = gone;
@@ -180,23 +211,6 @@ final class SplashView extends View {
             if (g != null) post(g);
             return;
         }
-        postInvalidateOnAnimation();
-    }
-
-    /** Four-pointed star, like the sparkle in the app icon. */
-    private void drawStar(Canvas c, float x, float y, float s, float deg, int color) {
-        star.reset();
-        float k = s * 0.22f;
-        star.moveTo(x, y - s);
-        star.quadTo(x + k, y - k, x + s, y);
-        star.quadTo(x + k, y + k, x, y + s);
-        star.quadTo(x - k, y + k, x - s, y);
-        star.quadTo(x - k, y - k, x, y - s);
-        star.close();
-        c.save();
-        c.rotate(deg, x, y);
-        p.setColor(color);
-        c.drawPath(star, p);
-        c.restore();
+        if (motion != Prefs.BOOT_MOTION_OFF) postInvalidateOnAnimation();
     }
 }
