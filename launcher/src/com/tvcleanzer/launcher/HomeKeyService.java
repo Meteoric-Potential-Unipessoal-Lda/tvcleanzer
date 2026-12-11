@@ -916,6 +916,7 @@ public class HomeKeyService extends AccessibilityService {
         // Home held down = running apps too (a chat wish, together with the double press)
         if (code == KeyEvent.KEYCODE_HOME && e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 1) {
             homeHeld = true;
+            handler.removeCallbacks(freeOnHomeRun);
             lastHomeUp = 0;
             armedUntil = 0;
             recentsAt = SystemClock.uptimeMillis();
@@ -929,8 +930,15 @@ public class HomeKeyService extends AccessibilityService {
             // 1.89: only on the way out of an app. On our own home the first press of «Домой дважды»
             // closed everything and «Запущенные» came up empty (an owner: «на рабочем столе двойное
             // нажатие не выводит недавние, только в приложении»)
+            // 2.57: a moment later, so a second press («Домой» twice) or a hold can call it off.
+            // Freeing at once emptied «Запущенные» before they came up (Xiaomi MZTU1, Mc.ArTaK:
+            // «по двойному нажатию нет списка недавних»)
             try {
-                if (!getPackageName().equals(lastPkg) && new Prefs(this).freeOnHome()) Memory.freeSoon(this, lastPkg);
+                handler.removeCallbacks(freeOnHomeRun);
+                if (!getPackageName().equals(lastPkg) && new Prefs(this).freeOnHome()) {
+                    freeKeep = lastPkg;
+                    handler.postDelayed(freeOnHomeRun, DOUBLE_HOME_MS + 250);
+                }
             } catch (Throwable ignored) {}
         }
         if (e.getAction() == KeyEvent.ACTION_UP && homeHeld && code == KeyEvent.KEYCODE_HOME) {
@@ -943,6 +951,7 @@ public class HomeKeyService extends AccessibilityService {
                 // Home twice = running apps, as the stock firmware does. We take Home for
                 // ourselves, so the system never saw the second press (Homatics Box 4K owner:
                 // worked from the phone's remote, not from the real one).
+                handler.removeCallbacks(freeOnHomeRun);
                 lastHomeUp = 0;
                 armedUntil = 0;
                 recentsAt = now;
@@ -961,6 +970,10 @@ public class HomeKeyService extends AccessibilityService {
     private int learnedKey = -1;
     private long learnedAt;
     private static final long DOUBLE_HOME_MS = 450;
+    private String freeKeep;
+    private final Runnable freeOnHomeRun = () -> {
+        try { Memory.freeSoon(this, freeKeep); } catch (Throwable ignored) {}
+    };
     private boolean homeHeld;
     private long lastHomeUp;
     /** On Google TV the running-apps panel belongs to the stock home: don't replace it. */
