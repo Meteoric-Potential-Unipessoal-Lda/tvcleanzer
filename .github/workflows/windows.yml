@@ -94,7 +94,7 @@ jobs:
               $verify = & $apksigner verify --print-certs $path 2>&1
               if ($LASTEXITCODE -ne 0) { throw "Signature verification failed for $path" }
               $text = $verify -join "`n"
-              $match = [regex]::Match($text, 'Signer #1 certificate SHA-256 digest:\s*([0-9a-fA-F]+)')
+              $match = [regex]::Match($text, 'certificate SHA-256 digest:\s*([0-9a-fA-F]+)')
               if (-not $match.Success) { throw "Could not read signer certificate from $path`n$text" }
               return $match.Groups[1].Value.ToLowerInvariant()
             }
