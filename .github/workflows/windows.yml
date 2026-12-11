@@ -84,8 +84,15 @@ jobs:
             throw
           }
 
+          if (-not $env:ANDROID_HOME) {
+            $sdkLine = Get-Content $env:GITHUB_ENV | Where-Object { $_.StartsWith('ANDROID_HOME=') } | Select-Object -Last 1
+            if (-not $sdkLine) { throw "Launcher build did not publish ANDROID_HOME in GITHUB_ENV" }
+            $env:ANDROID_HOME = $sdkLine.Substring(13)
+          }
+          Write-Host "Android SDK: $env:ANDROID_HOME"
           $buildTools = Get-ChildItem (Join-Path $env:ANDROID_HOME 'build-tools') -Directory |
             Sort-Object Name -Descending | Select-Object -First 1
+          if (-not $buildTools) { throw "No Android build-tools found under $env:ANDROID_HOME" }
           $apksigner = Join-Path $buildTools.FullName 'apksigner.bat'
           $aapt = Join-Path $buildTools.FullName 'aapt.exe'
           if (-not (Test-Path $apksigner)) { throw "apksigner not found at $apksigner" }
