@@ -65,8 +65,6 @@ public class ConfigReceiver extends BroadcastReceiver {
             return;
         }
         Prefs p = new Prefs(context);
-        String skin = intent.getStringExtra("skin");
-        if (skin != null) p.setSkin(Skin.byId(skin));
         if (intent.hasExtra("clock24")) p.setClock24(intent.getBooleanExtra("clock24", true));
         if (intent.hasExtra("labels")) p.setLabelsAlways(intent.getBooleanExtra("labels", false));
         if (intent.getBooleanExtra("resetFavorites", false)) p.resetFavorites();
@@ -95,9 +93,7 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("ambient")) p.setAmbient(intent.getBooleanExtra("ambient", true));
         if (intent.hasExtra("inputs")) p.setInputsPos(intent.getIntExtra("inputs", Prefs.INPUTS_TOP));
         if (intent.hasExtra("favCols")) p.setFavCols(intent.getIntExtra("favCols", 0));
-        if (intent.hasExtra("style")) p.setStyle(intent.getIntExtra("style", Prefs.STYLE_TILES));
         if (intent.hasExtra("icons")) p.setIcons(intent.getIntExtra("icons", Prefs.ICONS_AUTO));
-        if (intent.hasExtra("skinAuto")) p.setSkinAuto(intent.getIntExtra("skinAuto", Prefs.SKIN_AUTO_OFF));
         if (intent.hasExtra("ambientSec")) p.setAmbientSec(intent.getIntExtra("ambientSec", 0));
         if (intent.hasExtra("clockPos")) p.setClockPos(intent.getIntExtra("clockPos", Prefs.CLOCK_CENTER));
         if (intent.hasExtra("clockSize")) p.setClockSize(intent.getIntExtra("clockSize", 100));
@@ -124,6 +120,12 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("photoSec")) p.setPhotoSec(intent.getIntExtra("photoSec", 30));
         if (intent.hasExtra("homePhotos")) p.setHomePhotos(intent.getBooleanExtra("homePhotos", false));
         if (intent.hasExtra("splash")) p.setSplash(intent.getBooleanExtra("splash", true));
+        // Windows fork: boot-screen appearance, sent by the Windows app in LauncherLook.extras.
+        if (intent.hasExtra("bootBg")) p.setBootBg(intent.getIntExtra("bootBg", Prefs.BOOT_BG_BLACK));
+        if (intent.hasExtra("bootColor")) p.setBootColor(intent.getIntExtra("bootColor", Prefs.BOOT_COLOR_ACCENT));
+        if (intent.hasExtra("bootStyle")) p.setBootStyle(intent.getIntExtra("bootStyle", Prefs.BOOT_STYLE_RING));
+        if (intent.hasExtra("bootSize")) p.setBootSize(intent.getIntExtra("bootSize", Prefs.BOOT_SIZE_COMPACT));
+        if (intent.hasExtra("bootMotion")) p.setBootMotion(intent.getIntExtra("bootMotion", Prefs.BOOT_MOTION_FULL));
         if (intent.hasExtra("memPill")) p.setMemPill(intent.getBooleanExtra("memPill", true));
         if (intent.hasExtra("btPill")) p.setBtPill(intent.getBooleanExtra("btPill", true));
         if (intent.hasExtra("cleanBar")) p.setCleanBar(intent.getBooleanExtra("cleanBar", false));
@@ -139,6 +141,9 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("appsBelow")) p.setAppsBelow(intent.getBooleanExtra("appsBelow", false));
         if (intent.hasExtra("favBottom")) p.setFavBottom(intent.getBooleanExtra("favBottom", false));
         if (intent.hasExtra("shelf")) p.setShelf(intent.getIntExtra("shelf", Prefs.SHELF_GLASS));
+        if (intent.hasExtra("glassTransparency")) {
+            p.setGlassTransparency(intent.getIntExtra("glassTransparency", p.glassTransparency()));
+        }
         if (intent.hasExtra("stockOff")) {
             p.setStockOff(intent.getBooleanExtra("stockOff", false));
             // 1.77: pinned hard after the service started — ⚙ / Source / TV need the filter now

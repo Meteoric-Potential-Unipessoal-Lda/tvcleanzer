@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TVCleanzer — выбор индикатора загрузки</title>
+<style>
+  :root { --acc: #00CFA8; --bg1: #070B14; --bg2: #101A2E; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 20px 48px;
+    background: #101216; color: #e9edf2;
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  h1 { font-size: 21px; margin: 0 0 6px; font-weight: 650; }
+  .sub { color: #98a2b0; max-width: 820px; text-align: center; margin: 0 0 22px; }
+  .tv {
+    width: min(960px, 100%); aspect-ratio: 16/9; position: relative;
+    border: 9px solid #20242b; border-radius: 12px;
+    box-shadow: 0 24px 70px rgba(0,0,0,.55), 0 0 0 1px #303640;
+    overflow: hidden; background: #000;
+  }
+  .home {
+    position: absolute; inset: 0;
+    background: radial-gradient(120% 100% at 15% 0%, #142033 0%, #0a0f19 55%, #070b14 100%);
+    display: flex; align-items: center; justify-content: center;
+    color: #50607a; font-size: clamp(12px, 1.6vw, 18px); letter-spacing: .06em;
+  }
+  .boot { position: absolute; inset: 0; background: #000; opacity: 1; }
+  .boot.theme { background: linear-gradient(115deg, var(--bg1), var(--bg2)); }
+  .boot.accent { background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--boot-accent) 20%, #000), #000 70%); }
+  svg { width: 100%; height: 100%; display: block; }
+  .controls { width: min(960px, 100%); margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .chip {
+    border: 1px solid #333a45; background: #191d24; color: #c9d2de;
+    padding: 7px 12px; border-radius: 99px; cursor: pointer; font-size: 13px;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .chip:hover { border-color: #5b6675; }
+  .chip.on { border-color: var(--acc); color: #fff; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .replay { margin-left: auto; background: #232a34; border-color: #3b4553; }
+  .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; width: min(960px, 100%); }
+  .group > span { color: #7f8b9b; font-size: 13px; min-width: 132px; }
+  .note { width: min(960px, 100%); margin-top: 18px; color: #7f8b9b; font-size: 13px; }
+  code { color: #a9c7ff; }
+  #stage { color: var(--acc); }
+</style>
+</head>
+<body>
+  <h1>Экран загрузки — выберите индикатор</h1>
+  <p class="sub">Круговое кольцо, пунктир или полоса — без текста, процентов и логотипа.
+     Индикатор заполняется только по реальным этапам запуска; на медленном ТВ он не имитирует прогресс.</p>
+
+  <div class="tv">
+    <div class="home">главный экран лаунчера</div>
+    <div class="boot" id="boot">
+      <svg viewBox="0 0 960 540" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <g id="ring" transform="translate(480 270) rotate(-90)"></g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="controls" id="skins"></div>
+  <div class="group"><span>Фон загрузки</span><div id="bgOpts" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
+  <div class="group"><span>Цвет индикатора</span><div id="colorOpts" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
+  <div class="group"><span>Вид индикатора</span><div id="styleOpts" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
+  <div class="group"><span>Размер индикатора</span><div id="sizeOpts" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
+  <div class="group"><span>Анимации</span><div id="motionOpts" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
+  <div class="note">
+    Сейчас: <span id="stage">ожидание</span>. Настройки выше повторяют раздел
+    ⚙ → Внешний вид → <b>Экран загрузки</b> на телевизоре и группу
+    <b>Экран загрузки</b> в Windows-приложении. Подложка кольца и полосы — полупрозрачная,
+    в цвет акцента выбранной темы; дуга и заполнение используют выбранный цвет индикатора.
+    Выберите «Кольцо» + «Синий» для вида, как в примере Apple.
+    Размер меняет радиус кольца либо длину и толщину полосы. «Выключены» убирает сглаживание
+    и растворение, не подменяя реальные этапы. Прогресс берётся из <code>HomeActivity</code>;
+    демо-цикл повторяется каждые ~7 секунд.
+  </div>
+
+<script>
+  const skins = [
+    ['Полночь', '#00CFA8', '#070B14', '#101A2E'], ['Аврора', '#A78BFA', '#0A0C1A', '#221A47'],
+    ['Закат', '#FB923C', '#120A10', '#3D1A10'],   ['Океан', '#22D3EE', '#061019', '#0A3346'],
+    ['Графит', '#E5E5E5', '#0A0A0A', '#1E1E1E'], ['Лес', '#4ADE80', '#07120C', '#0E2E1B'],
+    ['Рубин', '#F43F5E', '#12070A', '#3A0E1C'],   ['Золото', '#FACC15', '#100D07', '#2E2410'],
+    ['Арктика', '#93C5FD', '#0B1220', '#1E3A5F'],  ['Неон', '#F472B6', '#0D0716', '#2A0F3D']
+  ];
+  const stages = [
+    [0,    .02, 'запуск'],        [250,  .06, 'окно создано'],
+    [550,  .12, 'настройки'],     [1400, .42, 'список приложений'],
+    [2000, .56, 'HDMI-входы'],    [2600, .66, 'список лаунчеров'],
+    [3300, .78, 'главный экран'], [3800, .86, 'данные на экране'],
+    [4400, .92, 'обои'],          [5100, 1,   'готово']
+  ];
+  let state = { skin: 0, bg: 0, color: 0, style: 0, size: 0, motion: 0 };
+  let born = performance.now(), last = born, target = 0, shown = 0;
+
+  const root = document.documentElement, boot = document.getElementById('boot');
+  const ring = document.getElementById('ring'), stageEl = document.getElementById('stage');
+  let R = 35, C = 2 * Math.PI * R, SW = 3.15;
+
+  function geometry() {
+    R = [35, 43, 51][state.size];
+    C = 2 * Math.PI * R;
+    SW = Math.max(3, R * (state.style === 0 ? .20 : .09));
+  }
+
+  function ease(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+
+  function accent() {
+    return state.color === 1 ? '#FFFFFF' : state.color === 2 ? '#0A84FF' : skins[state.skin][1];
+  }
+
+  function applySkin() {
+    const s = skins[state.skin];
+    root.style.setProperty('--acc', s[1]);
+    root.style.setProperty('--boot-accent', accent());
+    root.style.setProperty('--bg1', s[2]);
+    root.style.setProperty('--bg2', s[3]);
+    boot.className = 'boot' + (state.bg === 1 ? ' theme' : state.bg === 2 ? ' accent' : '');
+    geometry();
+    draw();
+  }
+
+  function draw() {
+    const col = accent(), track = skins[state.skin][1], p = shown;
+    let out = '';
+    ring.setAttribute('transform', state.style === 2 ? 'translate(480 270)' : 'translate(480 270) rotate(-90)');
+    if (state.style === 1) {
+      const n = 24, step = 360 / n, gap = step * .4;
+      for (let i = 0; i < n; i++) {
+        const a0 = i * step + gap / 2, len = step - gap;
+        out += arc(a0, len, track, .24);
+        const f = Math.max(0, Math.min(1, p * n - i));
+        if (f > 0) out += arc(a0, len * f, col, 1);
+      }
+    } else if (state.style === 2) {
+      const widths = [.50, .66, .80], heights = [.012, .016, .020];
+      const w = 960 * widths[state.size], h = Math.max(4, 540 * heights[state.size]);
+      const x = -w / 2, y = -h / 2, radius = h / 2;
+      out = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${radius}" fill="${track}" fill-opacity=".24"/>`;
+      if (p > 0) out += `<rect x="${x}" y="${y}" width="${w * p}" height="${h}" rx="${radius}" fill="${col}"/>`;
+    } else {
+      out = `<circle r="${R}" fill="none" stroke="${track}" stroke-opacity=".24" stroke-width="${SW}"/>`;
+      out += `<circle r="${R}" fill="none" stroke="${col}" stroke-width="${SW}" stroke-linecap="round"
+               stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - p)}"/>`;
+    }
+    ring.innerHTML = out;
+  }
+
+  function arc(a0, sweep, color, opacity) {
+    const rad = d => d * Math.PI / 180;
+    const x1 = R * Math.cos(rad(a0)), y1 = R * Math.sin(rad(a0));
+    const x2 = R * Math.cos(rad(a0 + sweep)), y2 = R * Math.sin(rad(a0 + sweep));
+    return `<path d="M ${x1} ${y1} A ${R} ${R} 0 ${sweep > 180 ? 1 : 0} 1 ${x2} ${y2}"
+             fill="none" stroke="${color}" stroke-opacity="${opacity}" stroke-width="${SW}"
+             stroke-linecap="round"/>`;
+  }
+
+  function chipRow(host, labels, key, values) {
+    const box = document.getElementById(host);
+    values.forEach((v, i) => {
+      const b = document.createElement('button');
+      b.className = 'chip' + (state[key] === v ? ' on' : '');
+      b.textContent = labels[i];
+      b.onclick = () => {
+        state[key] = v;
+        box.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+        b.classList.add('on');
+        applySkin();
+      };
+      box.appendChild(b);
+    });
+  }
+
+  const skinBox = document.getElementById('skins');
+  skins.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (i === 0 ? ' on' : '');
+    b.innerHTML = '<span class="dot" style="background:' + s[1] + '"></span>' + s[0];
+    b.onclick = () => {
+      state.skin = i;
+      skinBox.querySelectorAll('.chip:not(.replay)').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      applySkin();
+    };
+    skinBox.appendChild(b);
+  });
+  const again = document.createElement('button');
+  again.className = 'chip replay'; again.textContent = '↻ Показать снова';
+  again.onclick = () => { born = performance.now(); last = born; target = 0; shown = 0; };
+  skinBox.appendChild(again);
+
+  chipRow('bgOpts',    ['Чёрный', 'Фон темы', 'Акцент темы'], 'bg',    [0, 1, 2]);
+  chipRow('colorOpts', ['Цвет темы', 'Белый', 'Синий'], 'color', [0, 1, 2]);
+  chipRow('styleOpts', ['Кольцо', 'Пунктирное кольцо', 'Полоса'], 'style', [0, 1, 2]);
+  chipRow('sizeOpts',  ['Компактный', 'Обычный', 'Крупный'], 'size',  [0, 1, 2]);
+  chipRow('motionOpts',['Обычные', 'Короткие', 'Выключены'], 'motion',[0, 1, 2]);
+  applySkin();
+
+  function frame(now) {
+    const dt = Math.min(64, now - last); last = now;
+    const elapsed = now - born;
+    let label = stages[0][2];
+    for (const [ms, p, name] of stages) if (elapsed >= ms) { target = p; label = name; }
+    if (state.motion === 2) {
+      shown = target;  // reduced motion: show only the real checkpoint, without easing
+    } else {
+      const settleMs = state.motion === 1 ? 70 : 140;
+      shown += (target - shown) * (1 - Math.exp(-dt / settleMs));
+    }
+    if (target >= 1 && shown > .995) shown = 1;
+    stageEl.textContent = label;
+    draw();
+    const fadeInMs = state.motion === 1 ? 180 : 400;
+    const fadeOutMs = state.motion === 1 ? 250 : 500;
+    let opacity = state.motion === 2 ? 1 : ease(elapsed / fadeInMs);
+    if (target >= 1) opacity *= state.motion === 2 ? 0 : Math.max(0, 1 - (elapsed - 5100) / fadeOutMs);
+    boot.style.opacity = opacity;
+    if (elapsed > 7200) { born = now; last = now; target = 0; shown = 0; }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+</script>
+</body>
+</html>

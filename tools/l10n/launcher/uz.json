@@ -247,5 +247,16 @@
 "Ведёт лаунчер": "Launcher boshqaradi",
 "Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "Agar «Uy» launcherni ochmay qo'ysa, «Launcher boshqaradi»ga qaytaring",
 "Плавно": "Ravon",
-"Шагами": "Qadamlab"
+"Шагами": "Qadamlab",
+"Экран загрузки": "Yuklanish ekrani",
+"Фон загрузки": "Yuklanish foni",
+"Чёрный": "Qora",
+"Фон темы": "Mavzu foni",
+"Акцент темы": "Mavzu aksenti",
+"Цвет индикатора": "Indikator rangi",
+"Белый": "Oq",
+"Вид индикатора": "Indikator ko'rinishi",
+"Кольцо": "Halqa",
+"Пунктирное кольцо": "Chiziqli halqa",
+"Кольцо заполняется по мере загрузки": "Halqa yuklanish davomida to'ladi"
 }

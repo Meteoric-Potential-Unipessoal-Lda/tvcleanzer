@@ -24,6 +24,7 @@ final class AppTile extends LinearLayout {
     private final TextView inner;   // name inside the card when there is no banner
     private final TextView label;   // name under the card
     private final GradientDrawable ring;
+    /** Thin theme-accent hairline on idle tiles; hidden while the separate focus ring is active. */
     private int ringStroke, ringC;
     private final boolean labelsAlways;
     private boolean noLabel;
@@ -54,6 +55,8 @@ final class AppTile extends LinearLayout {
     private final float focusScale;
     private final int anim;       // Prefs.ANIM_*
     private final int duration;
+
+    private final float cardRadius;
 
     AppTile(Context c, AppEntry app, int w, int h, Skin skin, boolean labelsAlways, float textSp,
             float focusScale, int anim, int ringColor) {
@@ -98,6 +101,7 @@ final class AppTile extends LinearLayout {
                 cutNotch(cv);
             }
         };
+        cardRadius = radius;
         card.setBackground(Ui.round(skin.tile, radius));
         card.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
         card.setClipToOutline(true);
@@ -127,14 +131,15 @@ final class AppTile extends LinearLayout {
         shine.setGradientType(GradientDrawable.RADIAL_GRADIENT);
         shine.setGradientCenter(0.25f, 0f);
         shine.setGradientRadius(w * 0.75f);
-        shine.setColors(new int[]{0x47FFFFFF, 0x00FFFFFF});
+        // A quiet wash of the chosen theme, not a white gloss that fights the wallpaper.
+        shine.setColors(new int[]{Ui.withAlpha(skin.accent, 0x24), Ui.withAlpha(skin.accent, 0x00)});
         gloss = new android.view.View(c);
         gloss.setBackground(shine);
         gloss.setAlpha(0f);
         card.addView(gloss, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
-        // The ring is its own view just outside the card, above it: drawn on the card
+        // The selection ring is its own view just outside the card, above it: drawn on the card
         // itself it was cut by the card's rounded clip (owners: "выделение отрезано").
         int stroke = Ui.dp(c, 3);
         ringStroke = stroke;
@@ -176,6 +181,9 @@ final class AppTile extends LinearLayout {
 
         label = Ui.text(c, textSp, 0xFFFFFFFF, "sans-serif-medium");
         label.setGravity(Gravity.CENTER);
+        label.setSingleLine(true);
+        label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        label.setShadowLayer(Ui.dp(c, 3), 0, Ui.dp(c, 1), 0xBF000000);
         label.setText(app.label);
         label.setAlpha(labelsAlways ? .75f : 0f);
         LayoutParams llp = new LayoutParams(w, LayoutParams.WRAP_CONTENT);
@@ -183,6 +191,11 @@ final class AppTile extends LinearLayout {
         addView(label, llp);
 
         setOnFocusChangeListener((v, has) -> onFocus(has));
+    }
+
+    void showcaseGlass(Skin skin, Prefs prefs) {
+        card.setBackground(Ui.showcaseGlass(cardRadius, skin.accent, prefs.lightGlass(),
+                prefs.glassTransparency(), 0, false));
     }
 
     /** Round icons (0.73): the card itself becomes a circle — clear, so no square plate shows
