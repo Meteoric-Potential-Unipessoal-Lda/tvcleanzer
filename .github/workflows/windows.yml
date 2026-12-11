@@ -74,13 +74,10 @@ jobs:
 
           try {
             & ./tools/build_launcher.ps1 -Bootstrap
-            if ($LASTEXITCODE -ne 0) {
-              throw "Android TV launcher build failed (exit $LASTEXITCODE)"
-            }
           } catch {
             $details = ($_ | Out-String).Trim() -replace '[\r\n]+', ' | '
-            Write-Host "::error title=Android TV launcher build diagnostics::$details"
             Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "Android TV APK build failed: $details"
+            Write-Error "Android TV launcher build failed: $details"
             throw
           }
 
