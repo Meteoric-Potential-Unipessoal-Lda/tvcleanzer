@@ -421,21 +421,17 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           const Gap(20),
           _label(tr('Тема')),
           const Gap(10),
-          SizedBox(
-            height: 108,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: LauncherSkin.all.length,
-              separatorBuilder: (_, __) => const Gap(10),
-              itemBuilder: (_, i) {
-                final s = LauncherSkin.all[i];
-                return _SkinChip(
-                  skin: s,
-                  selected: s.id == skin.id,
-                  onTap: () => _selectSkin(s),
-                ).animate(delay: (i * 50).ms).fadeIn().slideX(begin: .2, end: 0);
-              },
-            ),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (var i = 0; i < LauncherSkin.all.length; i++)
+                _SkinChip(
+                  skin: LauncherSkin.all[i],
+                  selected: LauncherSkin.all[i].id == skin.id,
+                  onTap: () => _selectSkin(LauncherSkin.all[i]),
+                ).animate(delay: (i * 35).ms).fadeIn().slideY(begin: .06, end: 0),
+            ],
           ),
           const Gap(20),
           _label(tr('Тонкая настройка')),
