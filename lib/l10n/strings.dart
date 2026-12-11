@@ -1102,6 +1102,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': 'Compact',
     'Крупный': 'Large',
     'Короткие': 'Short',
+    'Полоса': 'Bar',
+    'Размер индикатора': 'Indicator size',
+    'Синий': 'Blue',
   },
   'uk': {
     'Полночь': 'Північ',
@@ -2204,6 +2207,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': 'Компактний',
     'Крупный': 'Великий',
     'Короткие': 'Короткі',
+    'Полоса': 'Смуга',
+    'Размер индикатора': 'Розмір індикатора',
+    'Синий': 'Синій',
   },
   'es': {
     'Полночь': 'Medianoche',
@@ -3306,6 +3312,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': 'Compacto',
     'Крупный': 'Grande',
     'Короткие': 'Breves',
+    'Полоса': 'Barra',
+    'Размер индикатора': 'Tamaño del indicador',
+    'Синий': 'Azul',
   },
   'pt': {
     'Полночь': 'Meia-noite',
@@ -4408,6 +4417,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': 'Compacto',
     'Крупный': 'Grande',
     'Короткие': 'Curtas',
+    'Полоса': 'Barra',
+    'Размер индикатора': 'Tamanho do indicador',
+    'Синий': 'Azul',
   },
   'de': {
     'Полночь': 'Mitternacht',
@@ -5510,6 +5522,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': 'Kompakt',
     'Крупный': 'Groß',
     'Короткие': 'Kurz',
+    'Полоса': 'Balken',
+    'Размер индикатора': 'Größe des Indikators',
+    'Синий': 'Blau',
   },
   'fr': {
     'Полночь': 'Minuit',
@@ -6612,6 +6627,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': 'Compact',
     'Крупный': 'Grand',
     'Короткие': 'Courtes',
+    'Полоса': 'Barre',
+    'Размер индикатора': 'Taille de l’indicateur',
+    'Синий': 'Bleu',
   },
   'it': {
     'Полночь': 'Mezzanotte',
@@ -7714,6 +7732,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': 'Compatto',
     'Крупный': 'Grande',
     'Короткие': 'Brevi',
+    'Полоса': 'Barra',
+    'Размер индикатора': 'Dimensione indicatore',
+    'Синий': 'Blu',
   },
   'be': {
     'Полночь': 'Поўнач',
@@ -8816,6 +8837,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': 'Кампактны',
     'Крупный': 'Вялікі',
     'Короткие': 'Кароткія',
+    'Полоса': 'Паласа',
+    'Размер индикатора': 'Памер індыкатара',
+    'Синий': 'Сіні',
   },
   'kk': {
     'Полночь': 'Түн ортасы',
@@ -9918,6 +9942,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': 'Ықшам',
     'Крупный': 'Үлкен',
     'Короткие': 'Қысқа',
+    'Полоса': 'Жолақ',
+    'Размер индикатора': 'Индикатор өлшемі',
+    'Синий': 'Көк',
   },
   'uz': {
     'Полночь': 'Yarim tun',
@@ -11020,6 +11047,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': 'Ixcham',
     'Крупный': 'Katta',
     'Короткие': 'Qisqa',
+    'Полоса': 'Chiziq',
+    'Размер индикатора': 'Indikator o‘lchami',
+    'Синий': 'Ko‘k',
   },
   'hy': {
     'Полночь': 'Կեսգիշեր',
@@ -12122,6 +12152,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': 'Կոմպակտ',
     'Крупный': 'Մեծ',
     'Короткие': 'Կարճ',
+    'Полоса': 'Շերտ',
+    'Размер индикатора': 'Ցուցիչի չափը',
+    'Синий': 'Կապույտ',
   },
   'az': {
     'Полночь': 'Gecəyarısı',
@@ -13224,6 +13257,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': 'Yığcam',
     'Крупный': 'Böyük',
     'Короткие': 'Qısa',
+    'Полоса': 'Zolaq',
+    'Размер индикатора': 'Göstərici ölçüsü',
+    'Синий': 'Mavi',
   },
   'ka': {
     'Полночь': 'შუაღამე',
@@ -14326,6 +14362,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': 'კომპაქტური',
     'Крупный': 'დიდი',
     'Короткие': 'მოკლე',
+    'Полоса': 'ზოლი',
+    'Размер индикатора': 'ინდიკატორის ზომა',
+    'Синий': 'ლურჯი',
   },
   'ky': {
     'Полночь': 'Түн ортосу',
@@ -15428,6 +15467,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': 'Ыкчам',
     'Крупный': 'Чоң',
     'Короткие': 'Кыска',
+    'Полоса': 'Тилке',
+    'Размер индикатора': 'Индикатор өлчөмү',
+    'Синий': 'Көк',
   },
   'tr': {
     'Полночь': 'Gece yarısı',
@@ -16530,6 +16572,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': 'Kompakt',
     'Крупный': 'Büyük',
     'Короткие': 'Kısa',
+    'Полоса': 'Çubuk',
+    'Размер индикатора': 'Gösterge boyutu',
+    'Синий': 'Mavi',
   },
   'pl': {
     'Полночь': 'Północ',
@@ -17632,6 +17677,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': 'Kompaktowy',
     'Крупный': 'Duży',
     'Короткие': 'Krótkie',
+    'Полоса': 'Pasek',
+    'Размер индикатора': 'Rozmiar wskaźnika',
+    'Синий': 'Niebieski',
   },
   'ro': {
     'Полночь': 'Miezul nopții',
@@ -18734,6 +18782,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': 'Compact',
     'Крупный': 'Mare',
     'Короткие': 'Scurte',
+    'Полоса': 'Bară',
+    'Размер индикатора': 'Dimensiunea indicatorului',
+    'Синий': 'Albastru',
   },
   'zh': {
     'Полночь': '午夜',
@@ -19836,6 +19887,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': '紧凑',
     'Крупный': '大',
     'Короткие': '短',
+    'Полоса': '条形',
+    'Размер индикатора': '指示器大小',
+    'Синий': '蓝色',
   },
   'ja': {
     'Полночь': 'ミッドナイト',
@@ -20938,6 +20992,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': 'コンパクト',
     'Крупный': '大きい',
     'Короткие': '短い',
+    'Полоса': 'バー',
+    'Размер индикатора': 'インジケータのサイズ',
+    'Синий': '青',
   },
   'ko': {
     'Полночь': '미드나잇',
@@ -22040,6 +22097,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': '컴팩트',
     'Крупный': '큰',
     'Короткие': '짧은',
+    'Полоса': '막대',
+    'Размер индикатора': '표시기 크기',
+    'Синий': '파란색',
   },
   'hi': {
     'Полночь': 'मिडनाइट',
@@ -23142,6 +23202,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': 'कॉम्पैक्ट',
     'Крупный': 'बड़ा',
     'Короткие': 'कम',
+    'Полоса': 'पट्टी',
+    'Размер индикатора': 'संकेतक का आकार',
+    'Синий': 'नीला',
   },
   'id': {
     'Полночь': 'Tengah Malam',
@@ -24244,6 +24307,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': 'Ringkas',
     'Крупный': 'Besar',
     'Короткие': 'Singkat',
+    'Полоса': 'Bilah',
+    'Размер индикатора': 'Ukuran indikator',
+    'Синий': 'Biru',
   },
   'vi': {
     'Полночь': 'Nửa đêm',
@@ -25346,6 +25412,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': 'Gọn',
     'Крупный': 'Lớn',
     'Короткие': 'Ngắn',
+    'Полоса': 'Thanh',
+    'Размер индикатора': 'Kích thước chỉ báo',
+    'Синий': 'Xanh dương',
   },
   'th': {
     'Полночь': 'เที่ยงคืน',
@@ -26448,6 +26517,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': 'กะทัดรัด',
     'Крупный': 'ใหญ่',
     'Короткие': 'สั้น',
+    'Полоса': 'แถบ',
+    'Размер индикатора': 'ขนาดตัวบ่งชี้',
+    'Синий': 'น้ำเงิน',
   },
   'nl': {
     'Полночь': 'Middernacht',
@@ -27550,6 +27622,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': 'Compact',
     'Крупный': 'Groot',
     'Короткие': 'Kort',
+    'Полоса': 'Balk',
+    'Размер индикатора': 'Indicatorgrootte',
+    'Синий': 'Blauw',
   },
   'cs': {
     'Полночь': 'Půlnoc',
@@ -28652,6 +28727,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': 'Kompaktní',
     'Крупный': 'Velký',
     'Короткие': 'Krátké',
+    'Полоса': 'Pruh',
+    'Размер индикатора': 'Velikost indikátoru',
+    'Синий': 'Modrá',
   },
   'el': {
     'Полночь': 'Μεσάνυχτα',
@@ -29754,6 +29832,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': 'Συμπαγής',
     'Крупный': 'Μεγάλος',
     'Короткие': 'Σύντομες',
+    'Полоса': 'Γραμμή',
+    'Размер индикатора': 'Μέγεθος ένδειξης',
+    'Синий': 'Μπλε',
   },
   'hu': {
     'Полночь': 'Éjfél',
@@ -30856,6 +30937,9 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': 'Kompakt',
     'Крупный': 'Nagy',
     'Короткие': 'Rövid',
+    'Полоса': 'Sáv',
+    'Размер индикатора': 'Jelző mérete',
+    'Синий': 'Kék',
   },
   'sv': {
     'Полночь': 'Midnatt',
@@ -31958,5 +32042,8 @@ const Map<String, Map<String, String>> translations = {
     'Компактный': 'Kompakt',
     'Крупный': 'Stor',
     'Короткие': 'Korta',
+    'Полоса': 'Stapel',
+    'Размер индикатора': 'Indikatorstorlek',
+    'Синий': 'Blå',
   },
 };

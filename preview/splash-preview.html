@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TVCleanzer — экран загрузки (кольцо, реальный прогресс)</title>
+<title>TVCleanzer — выбор индикатора загрузки</title>
 <style>
   :root { --acc: #00CFA8; --bg1: #070B14; --bg2: #101A2E; }
   * { box-sizing: border-box; }
@@ -29,7 +29,7 @@
   }
   .boot { position: absolute; inset: 0; background: #000; opacity: 1; }
   .boot.theme { background: linear-gradient(115deg, var(--bg1), var(--bg2)); }
-  .boot.accent { background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--acc) 20%, #000), #000 70%); }
+  .boot.accent { background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--boot-accent) 20%, #000), #000 70%); }
   svg { width: 100%; height: 100%; display: block; }
   .controls { width: min(960px, 100%); margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .chip {
@@ -49,10 +49,9 @@
 </style>
 </head>
 <body>
-  <h1>Экран загрузки — кольцо с реальным прогрессом</h1>
-  <p class="sub">Без слова «Загрузка…», без процентов и без логотипа. Кольцо заполняется только
-     по мере реальной работы лаунчера: список приложений → HDMI-входы → главный экран → обои → готово.
-     Никакого «автоподползания»: на медленном ТВ кольцо просто ждёт.</p>
+  <h1>Экран загрузки — выберите индикатор</h1>
+  <p class="sub">Круговое кольцо, пунктир или полоса — без текста, процентов и логотипа.
+     Индикатор заполняется только по реальным этапам запуска; на медленном ТВ он не имитирует прогресс.</p>
 
   <div class="tv">
     <div class="home">главный экран лаунчера</div>
@@ -67,15 +66,16 @@
   <div class="group"><span>Фон загрузки</span><div id="bgOpts" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
   <div class="group"><span>Цвет индикатора</span><div id="colorOpts" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
   <div class="group"><span>Вид индикатора</span><div id="styleOpts" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
-  <div class="group"><span>Размер кольца</span><div id="sizeOpts" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
+  <div class="group"><span>Размер индикатора</span><div id="sizeOpts" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
   <div class="group"><span>Анимации</span><div id="motionOpts" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
   <div class="note">
     Сейчас: <span id="stage">ожидание</span>. Настройки выше повторяют раздел
     ⚙ → Внешний вид → <b>Экран загрузки</b> на телевизоре и группу
-    <b>Экран загрузки</b> в Windows-приложении. Размер меняет радиус, а режим
-    «Выключены» убирает сглаживание и растворение, не подменяя реальные этапы.
-    Прогресс берётся из <code>SplashView.setProgress()</code>, которую дёргает
-    <code>HomeActivity</code>. Цикл повторяется каждые ~7 секунд.
+    <b>Экран загрузки</b> в Windows-приложении. Кольцо рисуется с нейтральной дорожкой и
+    закруглённой синей дугой; выберите «Кольцо» + «Синий» для вида, как в примере Apple.
+    Размер меняет радиус кольца либо длину и толщину полосы. «Выключены» убирает сглаживание
+    и растворение, не подменяя реальные этапы. Прогресс берётся из <code>HomeActivity</code>;
+    демо-цикл повторяется каждые ~7 секунд.
   </div>
 
 <script>
@@ -103,16 +103,19 @@
   function geometry() {
     R = [35, 43, 51][state.size];
     C = 2 * Math.PI * R;
-    SW = Math.max(3, R * .09);
+    SW = Math.max(3, R * (state.style === 0 ? .20 : .09));
   }
 
   function ease(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
 
-  function accent() { return state.color === 1 ? '#FFFFFF' : skins[state.skin][1]; }
+  function accent() {
+    return state.color === 1 ? '#FFFFFF' : state.color === 2 ? '#0A84FF' : skins[state.skin][1];
+  }
 
   function applySkin() {
     const s = skins[state.skin];
     root.style.setProperty('--acc', s[1]);
+    root.style.setProperty('--boot-accent', accent());
     root.style.setProperty('--bg1', s[2]);
     root.style.setProperty('--bg2', s[3]);
     boot.className = 'boot' + (state.bg === 1 ? ' theme' : state.bg === 2 ? ' accent' : '');
@@ -123,6 +126,7 @@
   function draw() {
     const col = accent(), p = shown;
     let out = '';
+    ring.setAttribute('transform', state.style === 2 ? 'translate(480 270)' : 'translate(480 270) rotate(-90)');
     if (state.style === 1) {
       const n = 24, step = 360 / n, gap = step * .4;
       for (let i = 0; i < n; i++) {
@@ -131,8 +135,14 @@
         const f = Math.max(0, Math.min(1, p * n - i));
         if (f > 0) out += arc(a0, len * f, col, 1);
       }
+    } else if (state.style === 2) {
+      const widths = [.50, .66, .80], heights = [.012, .016, .020];
+      const w = 960 * widths[state.size], h = Math.max(4, 540 * heights[state.size]);
+      const x = -w / 2, y = -h / 2, radius = h / 2;
+      out = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${radius}" fill="#636366"/>`;
+      if (p > 0) out += `<rect x="${x}" y="${y}" width="${w * p}" height="${h}" rx="${radius}" fill="${col}"/>`;
     } else {
-      out = `<circle r="${R}" fill="none" stroke="${col}" stroke-opacity=".12" stroke-width="${SW}"/>`;
+      out = `<circle r="${R}" fill="none" stroke="#636366" stroke-width="${SW}"/>`;
       out += `<circle r="${R}" fill="none" stroke="${col}" stroke-width="${SW}" stroke-linecap="round"
                stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - p)}"/>`;
     }
@@ -183,8 +193,8 @@
   skinBox.appendChild(again);
 
   chipRow('bgOpts',    ['Чёрный', 'Фон темы', 'Акцент темы'], 'bg',    [0, 1, 2]);
-  chipRow('colorOpts', ['Цвет темы', 'Белый'],               'color', [0, 1]);
-  chipRow('styleOpts', ['Кольцо', 'Пунктирное кольцо'],      'style', [0, 1]);
+  chipRow('colorOpts', ['Цвет темы', 'Белый', 'Синий'], 'color', [0, 1, 2]);
+  chipRow('styleOpts', ['Кольцо', 'Пунктирное кольцо', 'Полоса'], 'style', [0, 1, 2]);
   chipRow('sizeOpts',  ['Компактный', 'Обычный', 'Крупный'], 'size',  [0, 1, 2]);
   chipRow('motionOpts',['Обычные', 'Короткие', 'Выключены'], 'motion',[0, 1, 2]);
   applySkin();
