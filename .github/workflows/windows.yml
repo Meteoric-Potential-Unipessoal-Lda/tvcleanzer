@@ -72,14 +72,7 @@ jobs:
           $previous = Join-Path $env:RUNNER_TEMP 'tvc-launcher-before.apk'
           Copy-Item $apk $previous -Force
 
-          try {
-            & ./tools/build_launcher.ps1 -Bootstrap
-          } catch {
-            $details = ($_ | Out-String).Trim() -replace '[\r\n]+', ' | '
-            Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "Android TV APK build failed: $details"
-            Write-Error "Android TV launcher build failed: $details"
-            throw
-          }
+          & ./tools/build_launcher.ps1 -Bootstrap
 
           if (-not $env:ANDROID_HOME) {
             $sdkLine = Get-Content $env:GITHUB_ENV | Where-Object { $_.StartsWith('ANDROID_HOME=') } | Select-Object -Last 1
