@@ -68,49 +68,57 @@ jobs:
       - name: Build and verify Android TV launcher APK
         shell: pwsh
         run: |
-          $apk = 'assets\launcher\tvcleanzer-launcher.apk'
-          $previous = Join-Path $env:RUNNER_TEMP 'tvc-launcher-before.apk'
-          Copy-Item $apk $previous -Force
+          $ErrorActionPreference = 'Stop'
+          try {
+            $apk = 'assets\launcher\tvcleanzer-launcher.apk'
+            $previous = Join-Path $env:RUNNER_TEMP 'tvc-launcher-before.apk'
+            Copy-Item $apk $previous -Force
 
-          & ./tools/build_launcher.ps1 -Bootstrap
+            & ./tools/build_launcher.ps1 -Bootstrap
 
-          if (-not $env:ANDROID_HOME) {
-            $sdkLine = Get-Content $env:GITHUB_ENV | Where-Object { $_.StartsWith('ANDROID_HOME=') } | Select-Object -Last 1
-            if (-not $sdkLine) { throw "Launcher build did not publish ANDROID_HOME in GITHUB_ENV" }
-            $env:ANDROID_HOME = $sdkLine.Substring(13)
-          }
-          Write-Host "Android SDK: $env:ANDROID_HOME"
-          $buildTools = Get-ChildItem (Join-Path $env:ANDROID_HOME 'build-tools') -Directory |
-            Sort-Object Name -Descending | Select-Object -First 1
-          if (-not $buildTools) { throw "No Android build-tools found under $env:ANDROID_HOME" }
-          $apksigner = Join-Path $buildTools.FullName 'apksigner.bat'
-          $aapt = Join-Path $buildTools.FullName 'aapt.exe'
-          if (-not (Test-Path $apksigner)) { throw "apksigner not found at $apksigner" }
-          if (-not (Test-Path $aapt)) { throw "aapt not found at $aapt" }
+            if (-not $env:ANDROID_HOME) {
+              $sdkLine = Get-Content $env:GITHUB_ENV | Where-Object { $_.StartsWith('ANDROID_HOME=') } | Select-Object -Last 1
+              if (-not $sdkLine) { throw "Launcher build did not publish ANDROID_HOME in GITHUB_ENV" }
+              $env:ANDROID_HOME = $sdkLine.Substring(13)
+            }
+            Write-Host "Android SDK: $env:ANDROID_HOME"
+            $buildTools = Get-ChildItem (Join-Path $env:ANDROID_HOME 'build-tools') -Directory |
+              Sort-Object Name -Descending | Select-Object -First 1
+            if (-not $buildTools) { throw "No Android build-tools found under $env:ANDROID_HOME" }
+            $apksigner = Join-Path $buildTools.FullName 'apksigner.bat'
+            $aapt = Join-Path $buildTools.FullName 'aapt.exe'
+            if (-not (Test-Path $apksigner)) { throw "apksigner not found at $apksigner" }
+            if (-not (Test-Path $aapt)) { throw "aapt not found at $aapt" }
 
-          function Get-SignerDigest([string] $path) {
-            $verify = & $apksigner verify --print-certs $path 2>&1
-            if ($LASTEXITCODE -ne 0) { throw "Signature verification failed for $path" }
-            $text = $verify -join "`n"
-            $match = [regex]::Match($text, 'Signer #1 certificate SHA-256 digest:\s*([0-9a-fA-F]+)')
-            if (-not $match.Success) { throw "Could not read signer certificate from $path`n$text" }
-            return $match.Groups[1].Value.ToLowerInvariant()
-          }
+            function Get-SignerDigest([string] $path) {
+              $verify = & $apksigner verify --print-certs $path 2>&1
+              if ($LASTEXITCODE -ne 0) { throw "Signature verification failed for $path" }
+              $text = $verify -join "`n"
+              $match = [regex]::Match($text, 'Signer #1 certificate SHA-256 digest:\s*([0-9a-fA-F]+)')
+              if (-not $match.Success) { throw "Could not read signer certificate from $path`n$text" }
+              return $match.Groups[1].Value.ToLowerInvariant()
+            }
 
-          $oldCert = Get-SignerDigest $previous
-          $newCert = Get-SignerDigest $apk
-          if ($newCert -ne $oldCert) {
-            throw "Rebuilt APK signing certificate changed: old $oldCert, new $newCert"
+            $oldCert = Get-SignerDigest $previous
+            $newCert = Get-SignerDigest $apk
+            if ($newCert -ne $oldCert) {
+              throw "Rebuilt APK signing certificate changed: old $oldCert, new $newCert"
+            }
+            $badging = & $aapt dump badging $apk 2>&1
+            if ($LASTEXITCODE -ne 0) { throw "Could not read rebuilt APK manifest" }
+            $manifest = $badging -join "`n"
+            $expected = "package: name='com.tvcleanzer.launcher' versionCode='195' versionName='1.95-win'"
+            if ($manifest -notmatch [regex]::Escape($expected)) {
+              throw "Unexpected Android launcher package/version: $manifest"
+            }
+            $hash = (Get-FileHash $apk -Algorithm SHA256).Hash.ToLowerInvariant()
+            Write-Host "Rebuilt APK verified; SHA-256 $hash; signing certificate and versionCode 195 are unchanged."
+          } catch {
+            $message = $_.Exception.Message -replace '[\r\n]+', ' | ' -replace '%', '%25' -replace ':', '%3A' -replace ',', '%2C'
+            Write-Output "::error file=.github/workflows/windows.yml,line=68,title=Launcher diagnostic::$message"
+            Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "Launcher build/verification failed: $($_.Exception.Message)"
+            throw "Launcher build/verification failed: $($_.Exception.Message)"
           }
-          $badging = & $aapt dump badging $apk 2>&1
-          if ($LASTEXITCODE -ne 0) { throw "Could not read rebuilt APK manifest" }
-          $manifest = $badging -join "`n"
-          $expected = "package: name='com.tvcleanzer.launcher' versionCode='195' versionName='1.95-win'"
-          if ($manifest -notmatch [regex]::Escape($expected)) {
-            throw "Unexpected Android launcher package/version: $manifest"
-          }
-          $hash = (Get-FileHash $apk -Algorithm SHA256).Hash.ToLowerInvariant()
-          Write-Host "Rebuilt APK verified; SHA-256 $hash; signing certificate and versionCode 195 are unchanged."
 
       - name: Windows runner + branding
         shell: pwsh
