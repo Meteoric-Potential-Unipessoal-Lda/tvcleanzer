@@ -36,5 +36,6 @@ void main() {
 
     await api.clearPhotos(tv);
     expect((await api.launcherState(tv)).settings['photos'], '0');
-  });
+    // the demo TV's own waits add up to about 29 s: the usual 30 s limit failed on a busy PC
+  }, timeout: const Timeout(Duration(minutes: 2)));
 }

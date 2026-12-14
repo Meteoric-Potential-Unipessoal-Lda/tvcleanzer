@@ -79,10 +79,20 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(scanProvider(widget.device).notifier).startScan().then((_) async {
+      // 1.3.293: all that the work after the scan needs is taken now. Read later, on a screen
+      // already left, «ref» threw «Cannot use ref after the widget was disposed» and the
+      // launcher on the TV stayed old for this run (a Xiaomi MZTU1 owner's report)
+      final tv = widget.device;
+      final api = ref.read(adbServiceProvider);
+      final history = ref.read(historyProvider.notifier);
+      ref.read(scanProvider(tv).notifier).startScan().then((_) async {
         // History from the TV's own copy (the phone may have been reinstalled) and back
-        await ref.read(historyProvider.notifier).syncWithTv(widget.device);
-        await _maybeUpdateLauncher();
+        try {
+          await history.syncWithTv(tv);
+        } catch (e) {
+          AppLog.error('history sync', e);
+        }
+        await _maybeUpdateLauncher(tv, api);
       });
     });
   }
@@ -92,13 +102,12 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
 
   /// After the scan: an old TVCleanzer Launcher on the TV is brought up to date
   /// (see [AdbPackageManager.autoUpdateLauncher] for when it does nothing).
-  Future<void> _maybeUpdateLauncher() async {
-    final tv = widget.device;
+  Future<void> _maybeUpdateLauncher(TvDevice tv, AdbPackageManager api) async {
     if (tv.isDemo || !_launcherChecked.add(tv.ipAddress)) return;
     try {
       final apk = await AdbPackageManager.bundledLauncherApk();
       if (apk == null) return;
-      final v = await ref.read(adbServiceProvider).autoUpdateLauncher(tv, apk);
+      final v = await api.autoUpdateLauncher(tv, apk);
       if (v == null || !mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(tr('Лаунчер на телевизоре обновлён до новой версии.'))));

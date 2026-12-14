@@ -361,9 +361,15 @@ final class WatchHistory {
 
     static synchronized void placeDone() { seekPkg = null; }
 
+    /** 2.60: Yandex TV's own YouTube (Cobalt, a TUVIO owner's report) takes youtube.com links too. */
+    static final String YANDEX_YT = "com.yandex.tv.ytplayer";
+    static boolean isYouTube(String pkg) {
+        return pkg != null && (pkg.contains("youtube") || pkg.equals(YANDEX_YT));
+    }
+
     /** The player names what it plays: YouTube always, any other once it has given a title. */
     static boolean namesItems(Context c, String pkg) {
-        if (pkg.contains("youtube")) return true;
+        if (isYouTube(pkg)) return true;
         for (Item o : list(c)) if (o.pkg.equals(pkg) && !o.nt) return true;
         return false;
     }

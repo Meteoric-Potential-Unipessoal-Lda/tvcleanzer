@@ -7,6 +7,10 @@ import '../models/tv_device.dart';
 enum VoiceKind {
   openApp, volUp, volDown, volSet, mute, power, sleep, sleepCancel, hdmi, source,
   home, back, playPause, next, prev, forward, rewind, chUp, chDown, settings, search, unknown,
+  // 1.3.292: the remote's own keys by voice, and live TV
+  ok, up, down, left, right, tv,
+  // 1.3.292: a question for the TV's assistant («какая завтра погода»), not a film to look for
+  ask,
 }
 
 class VoiceCommand {
@@ -137,6 +141,34 @@ class VoiceCommands {
     if (s.contains('канал') && _has(s, ['ниже', 'вниз', 'минус'])) return c(VoiceKind.chDown);
     if (_has(s, ['настройки телевизора', 'открой настройки', 'настройки'])) return c(VoiceKind.settings);
 
+    // 1.3.292: the arrows, OK and live TV. «Нажми смотреть» and «переключи на ТВ» went to
+    // YouTube's search as words to look for (TUVIO TD32FFBCV1, 14.12.2026).
+    final arrow = _arrowRe.firstMatch(s);
+    if (arrow != null) {
+      final n = (int.tryParse(arrow.group(2) ?? '') ?? 1).clamp(1, 20).toInt();
+      return c(switch (arrow.group(1)!) {
+        'вверх' || 'наверх' => VoiceKind.up,
+        'вниз' => VoiceKind.down,
+        'влево' || 'налево' => VoiceKind.left,
+        _ => VoiceKind.right,
+      }, n: n);
+    }
+    if (_tvRe.hasMatch(s)) return c(VoiceKind.tv);
+    final press = _pressRe.firstMatch(s);
+    if (press != null) {
+      // «нажми назад», «нажми паузу» are those keys; any other name is the button in focus:
+      // a button cannot be found on the screen by its name, OK presses the one that is selected
+      final what = press.group(1) ?? '';
+      if (what.startsWith('назад')) return c(VoiceKind.back);
+      if (what.startsWith('пауз') || what.startsWith('плей') || what.startsWith('стоп')) return c(VoiceKind.playPause);
+      return c(VoiceKind.ok);
+    }
+    if (_okWords.contains(s)) return c(VoiceKind.ok);
+
+    // 1.3.292: a question goes to the TV's assistant (MECOOL KM6: «какая завтра погода» was
+    // searched for in YouTube)
+    if (_askRe.hasMatch(s)) return c(VoiceKind.ask, q: heard.trim());
+
     // search: «найди…», «поищи…», «включи … на ютубе»
     // 1.3.259: what to look for keeps its words — «один дома», not «1 дома»
     final raw = norm(heard);
@@ -155,11 +187,27 @@ class VoiceCommands {
     if (app != null) return c(VoiceKind.openApp, app: app);
     // 1.3.252: anything else is something to watch — «Один дома 2» is searched for (a tester:
     // the TV's own voice search finds films inside the apps); «… на ютубе» searches there
+    // 1.3.292: an order that was not understood is not a film to look for
+    if (_orderRe.hasMatch(s)) return c(VoiceKind.unknown);
     final openRaw = openRe.firstMatch(raw);
     final (q, where) = _inApp(openRaw != null ? openRaw.group(1)! : raw, apps);
     if (q.isNotEmpty) return c(VoiceKind.search, q: q, app: where);
     return c(VoiceKind.unknown);
   }
+
+  static final _arrowRe = RegExp(
+      r'^(?:нажми |жми |листай |иди |перейди |сдвинь )?(?:на )?(вверх|наверх|вниз|влево|налево|вправо|направо)(?: (?:на )?(\d+))?(?: раз\S*)?$');
+  static final _tvRe = RegExp(
+      r'^(?:(?:переключи(?:сь)?|перейди|вернись) на |включи |открой |покажи |запусти )?'
+      r'(?:тв|телевизор|телевидение|эфир|каналы|телеканалы|тв каналы|телек|телик|кабельное|антенну)$');
+  static final _pressRe = RegExp(r'^(?:нажми|нажать|жми|выбери|выбрать|кликни|тыкни)(?: на)?(?: кнопку)?(?: (.+))?$');
+  static const _okWords = {'ок', 'окей', 'ok', 'энтер', 'enter', 'подтверди', 'смотреть', 'открыть', 'выбор'};
+  static final _orderRe = RegExp(
+      r'^(?:переключи|переключись|сделай|поставь|закрой|убери|смени|листай|прокрути|перейди|нажми|жми|выбери) ');
+
+  static final _askRe = RegExp(
+      r'(^| )(?:погод\S*|прогноз погоды|температура|градус\S*|курс (?:доллара|евро|валют\S*|биткоина|рубля|юаня))( |$)'
+      r'|^(?:который час|сколько (?:времени|время|сейчас времени|будет|стоит|лет|градусов|дней)|какое (?:сегодня|завтра) число|какой (?:сегодня|завтра) день|что такое|кто такой|кто такая|кто такие|расскажи|скажи|переведи|когда (?:будет|начнется|наступит))( |$)');
 
   /// «один дома 2 в кинопоиске» → («один дома 2», Кинопоиск); no app named → (all, null).
   static (String, TvApp?) _inApp(String s, List<TvApp> apps) {

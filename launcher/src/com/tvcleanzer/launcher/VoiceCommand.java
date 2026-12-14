@@ -17,7 +17,11 @@ import java.util.regex.Pattern;
 final class VoiceCommand {
     enum Kind {
         OPEN_APP, VOL_UP, VOL_DOWN, VOL_SET, MUTE, POWER, SLEEP, SLEEP_CANCEL, HDMI, SOURCE,
-        HOME, BACK, PLAY_PAUSE, NEXT, PREV, FORWARD, REWIND, CH_UP, CH_DOWN, SETTINGS, SEARCH, UNKNOWN
+        HOME, BACK, PLAY_PAUSE, NEXT, PREV, FORWARD, REWIND, CH_UP, CH_DOWN, SETTINGS, SEARCH, UNKNOWN,
+        // 2.60: the remote's own keys by voice, and live TV (as on the phone, 1.3.292)
+        OK, UP, DOWN, LEFT, RIGHT, TV,
+        // 2.60: a question for the TV's assistant («какая завтра погода»), not a film to look for
+        ASK
     }
 
     final Kind kind;
@@ -118,6 +122,21 @@ final class VoiceCommand {
     private static final Pattern OPEN = Pattern.compile(
             "^(?:открой|запусти|включи|зайди в|перейди в|давай|хочу)(?: приложение)? (.+)$");
 
+    private static final Pattern ARROW = Pattern.compile(
+            "^(?:нажми |жми |листай |иди |перейди |сдвинь )?(?:на )?(вверх|наверх|вниз|влево|налево|вправо|направо)(?: (?:на )?(\\d+))?(?: раз\\S*)?$");
+    private static final Pattern TV = Pattern.compile(
+            "^(?:(?:переключи(?:сь)?|перейди|вернись) на |включи |открой |покажи |запусти )?"
+            + "(?:тв|телевизор|телевидение|эфир|каналы|телеканалы|тв каналы|телек|телик|кабельное|антенну)$");
+    private static final Pattern PRESS = Pattern.compile(
+            "^(?:нажми|нажать|жми|выбери|выбрать|кликни|тыкни)(?: на)?(?: кнопку)?(?: (.+))?$");
+    private static final java.util.Set<String> OK_WORDS = new java.util.HashSet<>(java.util.Arrays.asList(
+            "ок", "окей", "ok", "энтер", "enter", "подтверди", "смотреть", "открыть", "выбор"));
+    private static final Pattern ASK = Pattern.compile(
+            "(^| )(?:погод\\S*|прогноз погоды|температура|градус\\S*|курс (?:доллара|евро|валют\\S*|биткоина|рубля|юаня))( |$)"
+            + "|^(?:который час|сколько (?:времени|время|сейчас времени|будет|стоит|лет|градусов|дней)|какое (?:сегодня|завтра) число|какой (?:сегодня|завтра) день|что такое|кто такой|кто такая|кто такие|расскажи|скажи|переведи|когда (?:будет|начнется|наступит))( |$)");
+    private static final Pattern ORDER = Pattern.compile(
+            "^(?:переключи|переключись|сделай|поставь|закрой|убери|смени|листай|прокрути|перейди|нажми|жми|выбери) ");
+
     static VoiceCommand parse(String heard, List<AppEntry> apps) {
         String s = numbers(norm(heard));
         if (s.isEmpty()) return new VoiceCommand(Kind.UNKNOWN, heard, 0, null, "");
@@ -183,6 +202,32 @@ final class VoiceCommand {
         if (s.contains("канал") && has(s, "ниже", "вниз", "минус")) return c(Kind.CH_DOWN, heard);
         if (has(s, "настройки телевизора", "открой настройки", "настройки")) return c(Kind.SETTINGS, heard);
 
+        // 2.60: the arrows, OK and live TV. «Нажми смотреть» and «переключи на ТВ» went to
+        // YouTube's search as words to look for (TUVIO TD32FFBCV1, 14.12.2026).
+        Matcher arrow = ARROW.matcher(s);
+        if (arrow.find()) {
+            int n = 1;
+            try { if (arrow.group(2) != null) n = Integer.parseInt(arrow.group(2)); } catch (Throwable ignored) {}
+            String d = arrow.group(1);
+            Kind k = d.equals("вверх") || d.equals("наверх") ? Kind.UP : d.equals("вниз") ? Kind.DOWN
+                    : d.equals("влево") || d.equals("налево") ? Kind.LEFT : Kind.RIGHT;
+            return new VoiceCommand(k, heard, clamp(n, 1, 20), null, "");
+        }
+        if (TV.matcher(s).find()) return c(Kind.TV, heard);
+        Matcher press = PRESS.matcher(s);
+        if (press.find()) {
+            // «нажми назад», «нажми паузу» are those keys; any other name is the button in focus
+            String what = press.group(1) == null ? "" : press.group(1);
+            if (what.startsWith("назад")) return c(Kind.BACK, heard);
+            if (what.startsWith("пауз") || what.startsWith("плей") || what.startsWith("стоп")) return c(Kind.PLAY_PAUSE, heard);
+            return c(Kind.OK, heard);
+        }
+        if (OK_WORDS.contains(s)) return c(Kind.OK, heard);
+
+        // 2.60: a question goes to the TV's assistant (MECOOL KM6: «какая завтра погода» was
+        // searched for in YouTube)
+        if (ASK.matcher(s).find()) return new VoiceCommand(Kind.ASK, heard, 0, null, heard.trim());
+
         // search: «найди…», «поищи…», «включи … на ютубе»
         // what to look for keeps its words: «один дома», not «1 дома»
         String raw = norm(heard);
@@ -198,6 +243,8 @@ final class VoiceCommand {
         String name = open.find() ? open.group(1) : s;
         AppEntry app = matchApp(name, apps);
         if (app != null) return new VoiceCommand(Kind.OPEN_APP, heard, 0, app, "");
+        // 2.60: an order that was not understood is not a film to look for
+        if (ORDER.matcher(s).find()) return c(Kind.UNKNOWN, heard);
         // anything else is something to watch: «Один дома 2» is searched for
         Matcher or = OPEN.matcher(raw);
         Object[] in = inApp(or.find() ? or.group(1) : raw, apps);

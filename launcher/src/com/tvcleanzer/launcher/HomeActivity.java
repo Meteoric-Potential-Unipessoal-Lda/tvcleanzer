@@ -2073,7 +2073,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 if (!tiles.isEmpty()) {
                     int room = tiles.get(0).getPaddingLeft();
                     int side = Math.max(0, Ui.dp(this, 12) - room), up = Math.max(0, Ui.dp(this, 8) - room);
-                    grid.setPadding(side, up, side, Ui.dp(this, 8));
+                    // 2.60: names hidden: as much glass below the cards as above them (Sergey's
+                    // photo: 6 dp more below). Above a card: up + the row's 2 dp + its zoom room;
+                    // below it only the zoom room is left once the name is gone
+                    boolean bare = prefs.noLabels() && !showGrid;
+                    grid.setPadding(side, up, side, bare ? up + Ui.dp(this, 2) : Ui.dp(this, 8));
                 }
                 shelf.setClipChildren(false);
                 shelf.addView(grid);
@@ -3953,7 +3957,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 HomeKeyService.log("watch: the player's intent failed " + t);
             }
         }
-        if (it.pkg.contains("youtube") && it.mid != null && it.mid.matches("[A-Za-z0-9_-]{11}")) {
+        if (WatchHistory.isYouTube(it.pkg) && it.mid != null && it.mid.matches("[A-Za-z0-9_-]{11}")) {
             try {
                 Uri u = Uri.parse("https://www.youtube.com/watch?v=" + it.mid + "&t=" + it.pos / 1000 + "s");
                 startActivity(new Intent(Intent.ACTION_VIEW, u).setPackage(it.pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -4005,6 +4009,35 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         // 2.49: YouTube without the video's id, watched lately: YouTube itself brought back — it
         // drops its session on the way home (TCL), but its screen with the video stays
+        // 2.60: Yandex TV's YouTube (a TUVIO with 904 MB) gives no id and drops its session at home.
+        // Still in memory, it goes on with the video when brought back; thrown out, it starts on
+        // its first page (the owner: «кидает на главную»). So: bring it back, and if it is not
+        // playing this title a few seconds later, its search for the title.
+        if (it.pkg.equals(WatchHistory.YANDEX_YT)) {
+            AppEntry ya = appOf(it.pkg);
+            Intent yi = ya != null ? ya.launchIntent() : getPackageManager().getLeanbackLaunchIntentForPackage(it.pkg);
+            if (yi != null) {
+                try {
+                    final long asked = System.currentTimeMillis();
+                    startActivity(yi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    HomeKeyService.log("watch: open " + it.pkg + " back where it was, the search if it is not playing this");
+                    main.postDelayed(() -> {
+                        try {
+                            for (WatchHistory.Item o : WatchHistory.list(this))
+                                if (o.pkg.equals(it.pkg) && o.at >= asked && android.text.TextUtils.equals(o.title, it.title)) return;
+                            Uri u = Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(it.title));
+                            startActivity(new Intent(Intent.ACTION_VIEW, u).setPackage(it.pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                            HomeKeyService.log("watch: " + it.pkg + " is not playing it, searching the title");
+                        } catch (Throwable t) {
+                            HomeKeyService.log("watch: yandex youtube search failed " + t);
+                        }
+                    }, 7000);
+                    return;
+                } catch (Throwable t) {
+                    HomeKeyService.log("watch: yandex youtube back failed " + t);
+                }
+            }
+        }
         if (it.pkg.contains("youtube") && System.currentTimeMillis() - it.at < 2 * 3600_000L) {
             AppEntry ya = appOf(it.pkg);
             Intent yi = ya != null ? ya.launchIntent() : getPackageManager().getLeanbackLaunchIntentForPackage(it.pkg);
@@ -4020,7 +4053,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         // 2.40: YouTube without the video's id (a TCL BeyondTV gives none): its search for the
         // title — the video is the first result — rather than whatever YouTube had last
-        if (it.pkg.contains("youtube")) {
+        if (WatchHistory.isYouTube(it.pkg)) {
             try {
                 Uri u = Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(it.title));
                 startActivity(new Intent(Intent.ACTION_VIEW, u).setPackage(it.pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));

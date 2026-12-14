@@ -759,7 +759,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 259;
+  static const bundledLauncherVersion = 261;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -2898,6 +2898,19 @@ class AdbPackageManager {
   /// Did `am start` reach an activity? («Warning: … delivered to currently running» is fine.)
   static bool started(String out) =>
       !RegExp(r'Error|Exception|unable to resolve|No Activity found', caseSensitive: false).hasMatch(out);
+
+  /// 1.3.292: a spoken question to the TV's own assistant: Google's search window takes the
+  /// words. False where the TV has no such window.
+  Future<bool> tvAsk(TvDevice device, String query) async {
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    try {
+      await adb.connect();
+      final out = await adb.shell('am start -a android.search.action.GLOBAL_SEARCH --es query ${_sq(query)} 2>&1');
+      return started(out);
+    } finally {
+      adb.close();
+    }
+  }
 
   /// Searches for [query] where the owner is: in the app on screen (YouTube, VK Видео,
   /// Кинопоиск… take a SEARCH intent with the words), else in the TV's own search. Typing

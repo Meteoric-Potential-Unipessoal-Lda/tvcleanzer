@@ -195,11 +195,43 @@ public class VoiceActivity extends Activity {
                 return T.t("Настройки");
             case SEARCH:
                 return search(c, cmd);
+            case ASK: {
+                // 2.60: the TV's own assistant takes the words; a TV without one searches as before
+                Intent ask = new Intent("android.search.action.GLOBAL_SEARCH")
+                        .putExtra(SearchManager.QUERY, cmd.query).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {
+                    if (c.getPackageManager().resolveActivity(ask, 0) != null) {
+                        HomeKeyService.voiceAsked(c); // its window over the stock home is left alone
+                        c.startActivity(ask);
+                        HomeKeyService.log("voice: the question went to the TV's assistant");
+                        return "«" + cmd.query + "»";
+                    }
+                } catch (Throwable t) {
+                    HomeKeyService.log("voice: the assistant did not take the question " + t);
+                }
+                return search(c, cmd);
+            }
             case SOURCE:
                 // 2.34: the home's own list of inputs (as the remote's Source key where we answer it)
                 c.startActivity(new Intent(c, HomeActivity.class).putExtra(HomeActivity.EXTRA_INPUTS, true)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP));
                 return T.t("Источник");
+            case TV: {
+                // 2.60: the same «ТВ» as the tile — the tuner, not the TV app's last input
+                Inputs.Item tv = Inputs.tv(c, true);
+                return tv != null && Inputs.open(c, tv) ? T.t("ТВ") : null;
+            }
+            case OK: case UP: case DOWN: case LEFT: case RIGHT: {
+                // 2.60: the arrows and OK through the Home-key service; Android gives an app
+                // these presses only from version 13
+                HomeKeyService s = HomeKeyService.running;
+                if (s == null || android.os.Build.VERSION.SDK_INT < 33) return null;
+                int act = cmd.kind == VoiceCommand.Kind.OK ? 20 : cmd.kind == VoiceCommand.Kind.UP ? 16
+                        : cmd.kind == VoiceCommand.Kind.DOWN ? 17 : cmd.kind == VoiceCommand.Kind.LEFT ? 18 : 19;
+                boolean ok = true;
+                for (int i = 0; i < Math.max(1, cmd.n); i++) ok &= s.performGlobalAction(act);
+                return ok ? "OK" : null;
+            }
             default:
                 // SLEEP, SLEEP_CANCEL, CH_UP, CH_DOWN, UNKNOWN: not from the launcher
                 return null;

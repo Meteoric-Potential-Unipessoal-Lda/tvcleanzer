@@ -33,6 +33,19 @@ public class ConfigReceiver extends BroadcastReceiver {
                 boolean ok = s != null ? s.voiceInput(n) : HomeKeyService.openInputNumber(context, n);
                 setResultCode(ok ? 1 : 2);
             }
+            // 2.60: «переключи на ТВ» from the phone — the launcher's own «ТВ» (the tuner)
+            if (intent.getBooleanExtra("tv", false)) {
+                boolean ok = false;
+                try {
+                    Inputs.Item tv = Inputs.tv(context, true);
+                    ok = tv != null && Inputs.open(context, tv);
+                } catch (Throwable t) {
+                    HomeKeyService.log("voice: TV failed " + t);
+                }
+                HomeKeyService.log("voice: TV → " + (ok ? "opened" : "not opened"));
+                setResultCode(ok ? 1 : 2);
+                return;
+            }
             if (intent.hasExtra("state")) {
                 if (s != null) { s.voice(intent.getStringExtra("state"), intent.getStringExtra("text")); if (!intent.hasExtra("hdmi")) setResultCode(1); }
             }

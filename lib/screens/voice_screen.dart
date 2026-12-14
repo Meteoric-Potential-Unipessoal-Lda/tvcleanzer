@@ -440,6 +440,43 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
                 : tr('Ищу «{0}»', [c.query]);
           }
           icon = Icons.search_rounded;
+        case VoiceKind.ask:
+          // the TV's own assistant takes the words; a TV without one searches as before
+          if (await api.tvAsk(tv, c.query)) {
+            done = tr('Спрашиваю у ассистента: «{0}»', [c.query]);
+            icon = Icons.assistant_rounded;
+          } else {
+            await api.tvSearch(tv, c.query);
+            done = tr('Ищу «{0}»', [c.query]);
+            icon = Icons.search_rounded;
+          }
+        case VoiceKind.ok:
+          key(Keys.ok);
+          done = tr('OK');
+          icon = Icons.radio_button_checked_rounded;
+        case VoiceKind.up:
+          key(Keys.up, c.n);
+          done = tr('Вверх');
+          icon = Icons.keyboard_arrow_up_rounded;
+        case VoiceKind.down:
+          key(Keys.down, c.n);
+          done = tr('Вниз');
+          icon = Icons.keyboard_arrow_down_rounded;
+        case VoiceKind.left:
+          key(Keys.left, c.n);
+          done = tr('Влево');
+          icon = Icons.keyboard_arrow_left_rounded;
+        case VoiceKind.right:
+          key(Keys.right, c.n);
+          done = tr('Вправо');
+          icon = Icons.keyboard_arrow_right_rounded;
+        case VoiceKind.tv:
+          // the launcher's own «ТВ» (the tuner, not the TV app's last input); without it the TV key
+          final out = await remote.shell(tv.id, 'am broadcast -n com.tvcleanzer.launcher/.ConfigReceiver '
+              '-a com.tvcleanzer.launcher.VOICE --ez tv true 2>&1');
+          if (!out.contains('result=1')) key(170);
+          done = tr('Переключаю на ТВ');
+          icon = Icons.live_tv_rounded;
         case VoiceKind.unknown:
           return;
       }

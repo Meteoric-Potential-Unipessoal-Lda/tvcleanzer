@@ -284,7 +284,11 @@ public class VoiceTestActivity extends Activity {
                 @Override public void onBufferReceived(byte[] b) {}
                 @Override public void onEndOfSpeech() {}
                 @Override public void onError(int err) {
-                    if (token == recToken) recDone(who, T.f("ошибка {0}", err), "error " + err);
+                    // 2.60: 6 and 7 are «heard nothing»: usual where the remote's microphone belongs
+                    // to the system, and step 4 decides (MECOOL KM6: «ошибка 7» read as a failure
+                    // with the voice working)
+                    if (token == recToken) recDone(who, err == 6 || err == 7
+                            ? T.t("не услышала пульт — так бывает, решает шаг 4") : T.f("ошибка {0}", err), "error " + err);
                 }
                 @Override public void onResults(Bundle r) {
                     if (token != recToken) return;

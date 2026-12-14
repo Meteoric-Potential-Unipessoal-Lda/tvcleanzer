@@ -63,7 +63,11 @@ public class RecentsActivity extends Activity {
             UsageStatsManager usm = (UsageStatsManager) c.getSystemService(Context.USAGE_STATS_SERVICE);
             long now = System.currentTimeMillis();
             List<UsageStats> stats = usm.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, now - 3L * 24 * 3600_000, now);
-            if (stats == null || stats.isEmpty()) return out;
+            if (stats == null || stats.isEmpty()) {
+                why = "the system gave no usage records";
+                return out;
+            }
+            int unknown = 0, hidden = 0;
             Map<String, Long> last = new HashMap<>();
             Map<String, ?> closed = closedPrefs(c).getAll();
             for (UsageStats s : stats) {
@@ -77,15 +81,26 @@ public class RecentsActivity extends Activity {
             Collections.sort(pkgs, (a, b) -> Long.compare(last.get(b), last.get(a)));
             for (String p : pkgs) {
                 AppEntry a = apps.get(p);
-                if (a == null || p.equals(c.getPackageName())) continue;
+                if (p.equals(c.getPackageName())) continue;
+                if (a == null) { unknown++; continue; }
                 Object at = closed.get(p);
-                if (at instanceof Long && (Long) at >= last.get(p)) continue; // closed, not used since
+                // 2.61: a mark from a clock that ran ahead is not a mark (it hid the app until that time)
+                if (at instanceof Long && (Long) at > now + 60_000) at = null;
+                if (at instanceof Long && (Long) at >= last.get(p)) { hidden++; continue; } // closed, not used since
                 out.add(a);
                 if (out.size() >= MAX) break;
             }
-        } catch (Throwable ignored) {}
+            // 2.61: what the list was made of, for the report (a Xiaomi MZTU1: the system had
+            // the records, the list was empty, and nothing said why)
+            why = stats.size() + " records, " + last.size() + " apps used, " + unknown + " not on the home screen, "
+                    + hidden + " closed and not opened since, " + out.size() + " shown";
+        } catch (Throwable t) {
+            why = "failed: " + t;
+        }
         return out;
     }
+    /** How the last list came to be (for the log). */
+    static volatile String why = "";
 
     @Override
     protected void onCreate(Bundle b) {
@@ -164,6 +179,7 @@ public class RecentsActivity extends Activity {
 
         new Thread(() -> {
             List<AppEntry> list = recent(this);
+            HomeKeyService.log("recents: " + why);
             ui.post(() -> fill(list));
         }).start();
     }
@@ -172,7 +188,14 @@ public class RecentsActivity extends Activity {
         if (isFinishing()) return;
         shown = new ArrayList<>(list);
         if (list.isEmpty()) {
-            note.setText(T.t("Список недоступен: подключите телефон с TVCleanzer к телевизору один раз, и он откроет доступ."));
+            // 2.60: no access and nothing running are two things (a Xiaomi MZTU1 owner: «Список
+            // недоступен» with the access given: «Освобождать память по Домой» had closed every app)
+            if (!HomeKeyService.usageAccess(this))
+                note.setText(T.t("Список недоступен: подключите телефон с TVCleanzer к телевизору один раз, и он откроет доступ."));
+            else if (new Prefs(this).freeOnHome())
+                note.setText(T.t("Запущенных приложений нет: «Освобождать память по «Домой»» закрывает их при выходе на главный экран."));
+            else
+                note.setText(T.t("Запущенных приложений нет."));
             return;
         }
         PackageManager pm = getPackageManager();

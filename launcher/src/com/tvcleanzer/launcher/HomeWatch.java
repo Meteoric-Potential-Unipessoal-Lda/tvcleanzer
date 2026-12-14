@@ -38,6 +38,7 @@ public class HomeWatch extends Service {
     private final Set<String> homePkgs = new HashSet<>();
     private final Set<String> skipped = new HashSet<>();
     private long since;
+    private static final long BOOT_LOOKBACK_MS = 180_000;
     private long pausedUntil;
     private final long[] recent = new long[4];
     private int ri;
@@ -159,8 +160,14 @@ public class HomeWatch extends Service {
         }
         stockHomes(this, homePkgs, homeClasses);
         self = this;
-        since = System.currentTimeMillis() - 2000;
-        HomeKeyService.log("watch: on, homes " + homeClasses);
+        // 2.60: just after the TV came on, look back to the boot. A TUVIO with 904 MB (Yandex TV):
+        // the system killed us for memory a second after the start, its own home came up meanwhile,
+        // and the restarted watch, looking 2 s back, never saw it: the stock home stayed until Home
+        // was pressed. Only in the first minutes: later the stock home may be the owner's own choice.
+        long up = android.os.SystemClock.elapsedRealtime();
+        boolean fresh = up < BOOT_LOOKBACK_MS;
+        since = System.currentTimeMillis() - (fresh ? up : 2000);
+        HomeKeyService.log("watch: on, homes " + homeClasses + (fresh ? ", looking back to the boot (" + up / 1000 + " s)" : ""));
         h.post(tick);
         // 1.85: «При включении ТВ» where the Home-key service is not there to do it. Yandex TV
         // throws that service out, and a Dexp (Yandex, Android 9) set to start with HDMI woke up
