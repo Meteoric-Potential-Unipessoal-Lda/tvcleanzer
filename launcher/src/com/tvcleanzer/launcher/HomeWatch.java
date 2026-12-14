@@ -199,6 +199,11 @@ public class HomeWatch extends Service {
         }
     };
 
+    /** 2.59: the screen before the last one, and when the TV's voice assistant was last in front. */
+    private String beforePkg, beforeCls;
+    private long beforeTs, voiceTs;
+    private static final long VOICE_GAP_MS = 12_000;
+
     private void check() {
         if (CrashGuard.standingAside(this)) return; // 1.43: the TV's own home for a few minutes
         UsageStatsManager usm = (UsageStatsManager) getSystemService(Context.USAGE_STATS_SERVICE);
@@ -210,9 +215,12 @@ public class HomeWatch extends Service {
         while (ev.hasNextEvent()) {
             ev.getNextEvent(e);
             if (e.getEventType() == UsageEvents.Event.MOVE_TO_FOREGROUND) {
+                // 2.59: what was on screen before (for the report), and the TV's own assistant
+                if (lastPkg != null) { beforePkg = lastPkg; beforeCls = lastCls; beforeTs = lastTs; }
                 lastPkg = e.getPackageName();
                 lastCls = e.getClassName();
                 lastTs = e.getTimeStamp();
+                if (HomeKeyService.VOICE_UIS.contains(lastPkg)) voiceTs = lastTs;
             }
         }
         if (lastPkg == null) return;
@@ -238,6 +246,18 @@ public class HomeWatch extends Service {
             if (skipped.add(lastCls)) HomeKeyService.log("watch: " + lastPkg + "/" + lastCls + " is not its home screen, left");
             return;
         }
+        // 2.59: the stock home right after the TV's voice assistant is the assistant's answer
+        // (Alice's list of videos on Yandex TV was covered by ours: Дмитрий Хижов, YNDX-00101).
+        // Whether the assistant shows up among these events on every firmware is not known yet,
+        // so by default this only says so in the report; «on» for a TV is a row in Quirks.
+        long sinceVoice = voiceTs == 0 ? -1 : lastTs - voiceTs;
+        if (sinceVoice >= 0 && sinceVoice < VOICE_GAP_MS) {
+            if (Quirks.is(this, Quirks.VOICE_WATCH, "on")) {
+                HomeKeyService.log("watch: " + lastPkg + " came up " + sinceVoice + " ms after the voice assistant, left");
+                return;
+            }
+            HomeKeyService.log("watch: " + lastPkg + " came up " + sinceVoice + " ms after the voice assistant (not left: no rule for this TV)");
+        }
         long t = SystemClock.elapsedRealtime();
         if (t < pausedUntil) return;
         recent[ri++ % recent.length] = t;
@@ -248,7 +268,8 @@ public class HomeWatch extends Service {
             HomeKeyService.log("watch: " + lastPkg + " keeps coming back, pausing a minute");
             return;
         }
-        HomeKeyService.log("watch: " + lastPkg + " came up, opening ours");
+        HomeKeyService.log("watch: " + lastPkg + " came up, opening ours"
+                + (beforePkg == null ? "" : " (before it: " + beforePkg + "/" + beforeCls + ", " + (lastTs - beforeTs) + " ms earlier)"));
         showCover();
         openOurs();
         // 1.78: after the remote's Home key Android holds back starts from the background for a

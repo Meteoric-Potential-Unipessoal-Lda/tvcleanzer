@@ -59,11 +59,14 @@ public class VoiceActivity extends Activity {
                 .putExtra(RecognizerIntent.EXTRA_PROMPT, T.t("Скажите, что сделать"));
         try {
             startActivityForResult(i, ASK);
+            HomeKeyService.voiceAsked(this); // 2.59: a search it opens on the stock home is left alone
             HomeKeyService.log("voice: remote, recognizer window opened");
             h.postDelayed(giveUp, GIVE_UP_MS);
         } catch (ActivityNotFoundException e) {
-            HomeKeyService.log("voice: remote, no recognizer on this TV");
-            tell(T.t("На этом телевизоре нет распознавания речи. Говорите в телефон: TVCleanzer → Голос"));
+            String hidden = VoiceTestActivity.hiddenVoice(this);
+            HomeKeyService.log("voice: remote, no recognizer on this TV; hidden: " + hidden);
+            tell(hidden != null ? T.t("Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: История → вернуть.")
+                    : T.t("На этом телевизоре нет распознавания речи. Говорите в телефон: TVCleanzer → Голос"));
             finish();
         } catch (Throwable t) {
             HomeKeyService.log("voice: remote, recognizer failed " + t);

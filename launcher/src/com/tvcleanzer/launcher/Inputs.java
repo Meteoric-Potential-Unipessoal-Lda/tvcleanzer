@@ -427,6 +427,9 @@ final class Inputs {
             // opened but never showed the broadcast (#22)
             String own = new Prefs(c).tvApp();
             if (!own.isEmpty()) cand.add(own);
+            // 2.59: then the one written for this very TV (Quirks), before the ones found by themselves
+            String ruled = Quirks.get(c, Quirks.TV_APP);
+            if (ruled != null && !ruled.isEmpty()) cand.add(ruled);
             Intent view = new Intent(Intent.ACTION_VIEW)
                     .setDataAndType(TvContract.buildChannelUri(1), TvContract.Channels.CONTENT_ITEM_TYPE);
             for (ResolveInfo ri : pm.queryIntentActivities(view, 0)) {

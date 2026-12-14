@@ -166,6 +166,37 @@ public class HomeKeyService extends AccessibilityService {
         armedRedirects = 0;
     }
 
+    // ── 2.59: the voice session ──
+    // The TV's own voice search answers on its stock home (Google TV's results, Alice's list of
+    // videos, PatchWall's search): that screen was taken for «the firmware put its home over
+    // ours» and replaced, a few seconds after the owner had asked for it (the 2.5 s of keyAsked
+    // are over long before the answer comes). While a voice session lasts, a stock home that
+    // comes up by itself is left. Home pressed ends the session.
+
+    /** Windows of the TVs' own voice assistants. */
+    static final Set<String> VOICE_UIS = new HashSet<>(Arrays.asList(
+            "com.google.android.katniss", "com.google.android.googlequicksearchbox", "com.yandex.tv.alice",
+            "ru.sberdevices.assistant", "com.tcl.assistant", "com.xiaomi.voicecontrol",
+            "com.haier.tv.intelligentvoice", "com.skyworth.angel.voice", "com.whaletv.aivoice"));
+    static final long VOICE_SESSION_MS = 30_000;
+    /** Until when (uptime ms) what comes up belongs to the voice assistant. */
+    static volatile long voiceUntil;
+    private static volatile boolean voiceOff, voiceAskedQuirk;
+
+    /** The owner asked the TV's assistant (its key, its window on screen, our own voice window). */
+    static void voiceAsked(Context c) {
+        try {
+            if (!voiceAskedQuirk) {
+                voiceOff = Quirks.is(c, Quirks.VOICE_SESSION, "off");
+                voiceAskedQuirk = true;
+            }
+            if (voiceOff) return;
+            voiceUntil = SystemClock.uptimeMillis() + VOICE_SESSION_MS;
+        } catch (Throwable ignored) {}
+    }
+
+    static boolean inVoice() { return SystemClock.uptimeMillis() < voiceUntil; }
+
     private boolean armed() { return SystemClock.uptimeMillis() < armedUntil; }
 
     /** The first minutes after boot: the stock home is often on screen before Android binds us. */
@@ -911,8 +942,14 @@ public class HomeKeyService extends AccessibilityService {
                     || code == KeyEvent.KEYCODE_VOICE_ASSIST || code == KeyEvent.KEYCODE_ASSIST)) {
                 armedUntil = 0;
             }
+            // 2.59: a voice key — what the assistant opens next is the owner's
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0 && (code == KeyEvent.KEYCODE_SEARCH
+                    || code == KeyEvent.KEYCODE_VOICE_ASSIST || code == KeyEvent.KEYCODE_ASSIST)) {
+                voiceAsked(this);
+            }
             return false;
         }
+        voiceUntil = 0; // 2.59: Home ends a voice session — home is what is asked for now
         // Home held down = running apps too (a chat wish, together with the double press)
         if (code == KeyEvent.KEYCODE_HOME && e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 1) {
             homeHeld = true;
@@ -1124,6 +1161,7 @@ public class HomeKeyService extends AccessibilityService {
     /** 2.29: [remote] — said into the TV's own voice window (VoiceActivity), not the phone. */
     void voice(String state, String text, boolean remote) {
         if (voicePlate == null) voicePlate = new VoicePlate(this);
+        voiceAsked(this); // 2.59: a search opened by voice on the stock home is left alone
         voicePlate.remote = remote;
         voicePlate.show(state, text);
     }
@@ -1248,6 +1286,11 @@ public class HomeKeyService extends AccessibilityService {
         // it means the same screen, not the same package (TCL Smart TV Pro, 0.65: a launcherx
         // screen came first and its home screen was then never replaced — «same true»)
         kidsWindow(pkg, cls);
+        // 2.59: the TV's own assistant on screen — a voice session (see voiceAsked)
+        if (VOICE_UIS.contains(pkg)) {
+            if (!inVoice()) log(pkg + "/" + cls + ": the TV's voice assistant, a voice session");
+            voiceAsked(this);
+        }
         boolean wasSame = pkg.equals(lastPkg) && (!CLASS_STRICT.contains(pkg) || cls.equals(lastCls));
         lastPkg = pkg;
         lastCls = cls;
@@ -1309,6 +1352,8 @@ public class HomeKeyService extends AccessibilityService {
             return;
         }
         if (FEATURE_HOMES.contains(pkg) || wasSame) { log(pkg + ": the owner is in it, left"); return; }
+        // 2.59: asked for by voice a moment ago (the assistant's results live on the stock home)
+        if (inVoice()) { log(pkg + "/" + lastCls + ": came up in a voice session, left"); return; }
         if (SystemClock.uptimeMillis() - lastRedirect < 1500) {
             // 1.66: Home pressed on our own home (TCL Smart TV Pro, key filter off for the volume):
             // launcherx came up twice within a second — the second one was dropped by this guard

@@ -69,7 +69,7 @@ PROTECTED += [
 ]
 PROT = [re.compile(p, re.I) for p in PROTECTED]
 # tvmanager is protected by the TV-service rule, but Xiaomi's "TV Manager" cleaner is safe; keep it protected anyway (safe side).
-ASK = re.compile(r'media|player|usb|talkback|marvin|accessib|katniss|assistant|voice|speech|pumpkin|hotword|dream|backdrop|screensaver|mediashell|cast|miplay|smartshare|mi_connect|airplay|wfd|miracast|dlna|music|video|youtube|netflix|amazon|prime|disney|spotify|kodi|gallery|photo|browser|livingroom|alarm|clock|alexa|fitness|kinopoisk|ivi|okko|wink|premier|start|more\.tv|hbo|max|plex|vlc|iptv|tv\.player|sber|yandex|vk')
+ASK = re.compile(r'media|player|usb|talkback|marvin|accessib|katniss|assistant|voice|speech|pumpkin|hotword|micmanager|wholenetsearch|\.mico\.|recogniz|dream|backdrop|screensaver|mediashell|cast|miplay|smartshare|mi_connect|airplay|wfd|miracast|dlna|music|video|youtube|netflix|amazon|prime|disney|spotify|kodi|gallery|photo|browser|livingroom|alarm|clock|alexa|fitness|kinopoisk|ivi|okko|wink|premier|start|more\.tv|hbo|max|plex|vlc|iptv|tv\.player|sber|yandex|vk')
 
 CATS = [
  (r'\bacr\b|automatic content|alphonso|samba|anoki|viewing data|content recognition', 'Следит, что вы смотрите (ACR)'),
@@ -285,6 +285,11 @@ DESCR = {
  'com.yandex.tv.videoplayer': PLAYER, 'com.cultraview.newfilemanager': 'Файлы и плеер для флешки: уберите, если не смотрите видео с USB',
  'com.mitv.gallery': GALLERY,
  'com.tcl.assistant': VOICE,
+ # 14.12.2026: every vendor's voice service says what it is for (the microphone button)
+ 'com.tcl.micmanager': VOICE, 'com.tcl.wholenetsearch': VOICE, 'com.tcl.recognize.service': VOICE,
+ 'com.xiaomi.mico.mqtt.service.application.tv': VOICE, 'com.xiaomi.voicecontrol': VOICE,
+ 'com.haier.voicehelper': VOICE, 'com.haier.tv.intelligentvoice': VOICE, 'com.skyworth.angel.voice': VOICE,
+ 'com.whaletv.aivoice': VOICE, 'com.keylab.speech.view.vidaa': VOICE,
  'com.android.companiondevicemanager': 'Подключение часов и других гаджетов к ТВ; почти никому не нужно',
  'com.android.pacprocessor': 'Автонастройка прокси по PAC-файлу: нужна только в офисных сетях',
  'com.cvte.tv.ucservice': 'Аккаунт производителя (CVTE): нужен только для его фирменных сервисов',
@@ -383,6 +388,11 @@ for e in out:
     p = e['packageName']
     new = DESCR.get(p) or next((r for rx, r in DESCR_RX if rx.search(p) or rx.search(e['label'])), None)
     if new: e['reason'] = new + (' · ' + rest if rest else '')
+# verdicts written for one model / brand / platform (docs/MODELS.md) are hand-made: kept as they are
+for e in out:
+    old = curated.get(e['packageName']) or {}
+    for k in ('on', 'reasonOn'):
+        if old.get(k): e[k] = old[k]
 out.sort(key=lambda e: (-e['lists'], e['packageName']))
 import datetime
 # Phones download this file from GitHub and use it if "version" is higher:

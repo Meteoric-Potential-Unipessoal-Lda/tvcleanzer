@@ -200,6 +200,24 @@ public class VoiceTestActivity extends Activity {
     private final StringBuilder recSum = new StringBuilder();
     private int recIdx, recToken;
 
+    /** 2.59: Google's voice search is on the TV but switched off or hidden. */
+    private String hidden;
+    static final String HIDDEN_HINT = "голосовой поиск Google на этом ТВ скрыт или выключен. Верните его: TVCleanzer на телефоне → История → вернуть «Голосовой поиск Google».";
+
+    /** A known speech recognizer that is part of this firmware but disabled or hidden for the
+     *  owner (pm disable-user / pm uninstall -k --user 0); null when none is. */
+    static String hiddenVoice(android.content.Context c) {
+        for (String p : new String[]{"com.google.android.katniss", "com.google.android.googlequicksearchbox"}) {
+            try {
+                android.content.pm.ApplicationInfo ai = c.getPackageManager().getApplicationInfo(p,
+                        android.content.pm.PackageManager.MATCH_UNINSTALLED_PACKAGES | android.content.pm.PackageManager.MATCH_DISABLED_COMPONENTS);
+                boolean installed = (ai.flags & android.content.pm.ApplicationInfo.FLAG_INSTALLED) != 0;
+                if (!installed || !ai.enabled) return p;
+            } catch (Throwable ignored) {}
+        }
+        return null;
+    }
+
     private void stepRec() {
         recs.clear();
         try {
@@ -212,7 +230,12 @@ public class VoiceTestActivity extends Activity {
         try { available = android.speech.SpeechRecognizer.isRecognitionAvailable(this); } catch (Throwable ignored) {}
         HomeKeyService.log("voice test: recognizer available " + available + ", services " + recs);
         if (!available && recs.isEmpty()) {
-            recLine.setText("3. " + T.t("Распознавание речи") + ": " + T.t("на этом ТВ нет службы распознавания."));
+            // 2.59: «no service» was also said where Google's voice search had been hidden by a
+            // cleaning (three reports with «services []» on TVs that have an assistant)
+            hidden = hiddenVoice(this);
+            HomeKeyService.log("voice test: no recognizer; hidden on this TV: " + hidden);
+            recLine.setText("3. " + T.t("Распознавание речи") + ": " + (hidden != null ? T.t(HIDDEN_HINT)
+                    : T.t("на этом ТВ нет службы распознавания.")));
             done();
             return;
         }
@@ -307,6 +330,7 @@ public class VoiceTestActivity extends Activity {
         // did not say that voice from this remote cannot work)
         String verdict = googleWorks
                 ? T.t("Голос с пульта работает: Кнопки пульта → кнопка → Голос, или «Голос с пульта» в настройках.")
+                : hidden != null ? T.t("Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: История → вернуть.")
                 : T.t("Голос с пульта на этом ТВ не заработает. Говорите в телефон: TVCleanzer → Пульт → микрофон.");
         hint.setText(verdict + "\n" + T.t("Готово. Отправьте отчёт с телефона: «Помощь» → «Сообщить о проблеме»."));
         HomeKeyService.log("voice test: done, works " + googleWorks);

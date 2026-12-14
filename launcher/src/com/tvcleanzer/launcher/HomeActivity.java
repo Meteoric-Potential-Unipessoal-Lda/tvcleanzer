@@ -1453,8 +1453,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // 1.43: the remote's Search key (TCL, Android 11: it reached the home and nothing happened)
         // opens the TV's assistant, as the stock home does (the idea from couch-tv, VoiceKeys)
         // 1.69: the voice keys too (igor i, Mi Box S 2nd gen: the mic opened a tile's menu)
-        if (e.getKeyCode() == KeyEvent.KEYCODE_SEARCH || e.getKeyCode() == KeyEvent.KEYCODE_VOICE_ASSIST
-                || e.getKeyCode() == KeyEvent.KEYCODE_ASSIST) {
+        if ((e.getKeyCode() == KeyEvent.KEYCODE_SEARCH || e.getKeyCode() == KeyEvent.KEYCODE_VOICE_ASSIST
+                || e.getKeyCode() == KeyEvent.KEYCODE_ASSIST)
+                // 2.59: on a TV written so (Quirks) the key is Android's own, we do not touch it
+                && !Quirks.is(this, Quirks.SEARCH_KEY, "system")) {
+            // 2.59: what the assistant shows next (its results on the stock home) is left alone
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) HomeKeyService.voiceAsked(this);
             if (e.getAction() == KeyEvent.ACTION_UP && e.getRepeatCount() == 0 && !e.isCanceled()) {
                 if (prefs.kids() || openAssistant(e.getDeviceId())) return true;
                 return super.dispatchKeyEvent(e);

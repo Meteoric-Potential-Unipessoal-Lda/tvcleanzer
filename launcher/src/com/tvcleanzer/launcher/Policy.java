@@ -57,6 +57,9 @@ final class Policy {
             return new Rule(p.keyFilter() || stockOff, "owner: the launcher leads");
         }
         String pf = platform(c);
+        // 2.59: a rule written for this very TV (Quirks) before the platform's own
+        String q = Quirks.get(c, Quirks.KEYS_CAUGHT);
+        if (q != null) return new Rule("on".equals(q), pf + ", this TV's own rule: keys " + q);
         switch (pf) {
             case YANDEX: case SBER:
                 // only a seen Home press lets us replace Alice's / Salute's home
@@ -92,7 +95,10 @@ final class Policy {
         StringBuilder b = new StringBuilder();
         try {
             b.append(platform(c)).append("; ").append(android.os.Build.FINGERPRINT)
-                    .append("; device ").append(android.os.Build.DEVICE).append("; sdk ").append(android.os.Build.VERSION.SDK_INT);
+                    .append("; device ").append(android.os.Build.DEVICE).append("; sdk ").append(android.os.Build.VERSION.SDK_INT)
+                    // 2.59: what a rule for this TV is written by (Quirks), and the rules taken
+                    .append("; brand ").append(android.os.Build.BRAND).append("; model ").append(android.os.Build.MODEL)
+                    .append("; own rules ").append(Quirks.applied(c));
             String home = "?";
             try {
                 ResolveInfo ri = c.getPackageManager().resolveActivity(

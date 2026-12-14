@@ -105,6 +105,17 @@ class Protection {
 
   static bool isServiceTool(String pkg) => _serviceTool.hasMatch(pkg);
 
+  /// Voice search, assistants and the remote's microphone (Google's katniss, Alice, Salute, the
+  /// vendors' own voice services). Hidden by a cleaning, the microphone button on the remote and
+  /// voice search inside apps stop working, and putting the package back does not always bring
+  /// them back (reports of 1 and 12.12.2026). Never ticked in advance: the owner decides.
+  static final _voice = RegExp(
+      r'katniss|voicesearch|speech\.pumpkin|googlequicksearchbox|wholenetsearch|\.mico\.'
+      r'|(^|[._])(voice\w*|\w*voice|speech\w*|assistant|alice|micmanager|recognize)([._]|$)',
+      caseSensitive: false);
+
+  static bool isVoice(String pkg) => _voice.hasMatch(pkg);
+
   static bool isProtected(String pkg) {
     if (_launcher.hasMatch(pkg) && !_launcherOk.hasMatch(pkg)) return true;
     for (final r in _rules) {

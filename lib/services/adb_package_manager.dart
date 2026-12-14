@@ -5,6 +5,7 @@ import 'package:archive/archive.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/tv_profile.dart';
 import '../models/launcher_look.dart';
 import '../models/tv_device.dart';
 import 'adb_client.dart';
@@ -26,7 +27,14 @@ class _Entry {
   final PackageVerdict verdict;
   final String reason;
   final int sizeMb;
-  _Entry({required this.label, required this.verdict, required this.reason, required this.sizeMb});
+
+  /// Verdicts for particular TVs, by scope ([TvScope]): {"brand:tcl": "caution", "googletv": "keep"}.
+  /// The plain [verdict] is what every other TV gets — and what app versions before 1.3.291,
+  /// which do not read this, give to all of them: keep it the careful one.
+  final Map<String, PackageVerdict> on;
+  final Map<String, String> reasonOn;
+  _Entry({required this.label, required this.verdict, required this.reason, required this.sizeMb,
+      this.on = const {}, this.reasonOn = const {}});
 }
 
 // ─── AdbPackageManager ────────────────────────────────────────────────────────
@@ -146,6 +154,15 @@ class AdbPackageManager {
       } else {
         _chinaTvs.remove(device.id);
       }
+      // What this TV is: verdicts written for a model, a brand or a platform apply only there
+      // (docs/MODELS.md). Hidden packages count too — a home switched off is still this firmware's.
+      final everInstalled = {
+        ..._parsePackageList(raw),
+        ..._parsePackageList(await adb.shell('pm list packages -u 2>/dev/null')),
+      };
+      final profile = TvProfile.of(
+          packages: everInstalled, brand: device.brand, model: device.model, sdk: device.sdkVersion);
+      AppLog.error('scan', 'profile: $profile');
       // Installed by the owner (or a store), not part of the firmware.
       final userApps = _parsePackageList(await adb.shell('pm list packages -3')).toSet();
       // Real app names from our launcher, when it is on the TV ("Цифровое ТВ", not the
@@ -185,7 +202,7 @@ class AdbPackageManager {
 
       final packages = pkgs.map((name) {
         final entry = db[name];
-        var verdict = entry?.verdict ?? PackageVerdict.keep;
+        var verdict = entry == null ? PackageVerdict.keep : verdictFor(entry.verdict, entry.on, profile);
         if (Protection.isProtected(name) || homes.contains(name)) {
           verdict = PackageVerdict.system;
         } else if (verdict == PackageVerdict.remove && launchable.contains(name)) {
@@ -193,8 +210,13 @@ class AdbPackageManager {
         }
         // An app the owner installed: a list that saw it preinstalled on another model does
         // not make it junk here («Цифровое ТВ» from an APK was offered as "preinstalled").
-        String? reason = entry == null ? null : trReason(entry.reason);
+        String? reason = entry == null ? null : trReason(TvScope.pick(entry.reasonOn, profile) ?? entry.reason);
         String? label = entry == null ? null : tr(entry.label);
+        // Voice search and the remote's microphone: never ticked in advance, on any TV.
+        if (verdict == PackageVerdict.remove && Protection.isVoice(name)) {
+          verdict = PackageVerdict.caution;
+          reason = tr('Голосовой помощник: без него не работает кнопка микрофона на пульте');
+        }
         if (userApps.contains(name) && verdict != PackageVerdict.system) {
           label = realNames[name] ?? label;
           if (verdict == PackageVerdict.remove) {
@@ -737,7 +759,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 258;
+  static const bundledLauncherVersion = 259;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -3324,10 +3346,25 @@ class AdbPackageManager {
         verdict: _parseVerdict(m['verdict'] as String? ?? 'keep'),
         reason:  m['reason']  as String? ?? '',
         sizeMb:  (m['sizeMb'] as num?)?.toInt() ?? 0,
+        on: {
+          if (m['on'] is Map)
+            for (final e in (m['on'] as Map).entries) '${e.key}': _parseVerdict('${e.value}'),
+        },
+        reasonOn: {
+          if (m['reasonOn'] is Map)
+            for (final e in (m['reasonOn'] as Map).entries) '${e.key}': '${e.value}',
+        },
       );
     }
     return _db!;
   }
+
+  /// The verdict of a database entry on this TV: the one written for its model, brand or
+  /// platform ([on], the most exact scope wins), else the entry's plain verdict.
+  static PackageVerdict verdictFor(PackageVerdict plain, Map<String, PackageVerdict> on, TvProfile tv) =>
+      TvScope.pick(on, tv) ?? plain;
+
+  static PackageVerdict parseVerdict(String v) => _parseVerdict(v);
 
   static PackageVerdict _parseVerdict(String v) => switch (v) {
     'remove'  => PackageVerdict.remove,

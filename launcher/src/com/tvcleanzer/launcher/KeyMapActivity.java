@@ -116,7 +116,13 @@ public class KeyMapActivity extends Activity {
         status.setText(T.f("Кнопка {0}: какое приложение открывать?", keyName(code)));
         list.removeAllViews();
         // 2.29: voice — Google's voice window, what is said becomes a TV action
-        row("🎤 " + T.t("Голос"), T.t("Команды голосом"), () -> {
+        // 2.59: the remote's own voice key given to our «Голос» no longer opens the TV's assistant
+        // (owners took it for «the launcher broke the voice search»): said before it is chosen
+        final int kc = code < HomeKeyService.SCAN_BASE ? code : 0;
+        final boolean ownVoice = kc == android.view.KeyEvent.KEYCODE_SEARCH
+                || kc == android.view.KeyEvent.KEYCODE_VOICE_ASSIST || kc == android.view.KeyEvent.KEYCODE_ASSIST;
+        row("🎤 " + T.t("Голос"), ownVoice ? T.t("Родной голосовой поиск на этой кнопке перестанет работать")
+                : T.t("Команды голосом"), () -> {
             prefs.putKey(code, "voice:");
             HomeKeyService s = HomeKeyService.running;
             if (s != null) s.updateKeyFilter();
