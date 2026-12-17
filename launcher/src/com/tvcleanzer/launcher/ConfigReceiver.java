@@ -125,14 +125,21 @@ public class ConfigReceiver extends BroadcastReceiver {
             if (s != null) s.updateNight();
         }
         if (intent.hasExtra("freeOnHome")) p.setFreeOnHome(intent.getBooleanExtra("freeOnHome", false));
+        if (intent.hasExtra("lang")) p.setLang(intent.getStringExtra("lang"));
         if (intent.hasExtra("light")) p.setLight(intent.getBooleanExtra("light", false));
         if (intent.hasExtra("gearTop")) p.setGearTop(intent.getBooleanExtra("gearTop", true));
         if (intent.hasExtra("sectionTitles")) p.setSectionTitles(intent.getBooleanExtra("sectionTitles", true));
         if (intent.hasExtra("appsGlass")) p.setAppsGlass(intent.getBooleanExtra("appsGlass", true));
         // 2.39: the kids' time, from the phone
+        // 2.66: a new limit or bedtime is the parent's latest word: what was allowed before it («до
+        // конца дня», more minutes, this bedtime opened by PIN) ends with the old rule. An owner set
+        // his own times and «телек ни в какую не хочет уходить в блок»: the evening's bedtime had been
+        // opened by PIN until the morning, and that outlived every new time he sent.
+        final int oldLimit = KidsTime.limit(p), oldFrom = KidsTime.bedFrom(p), oldTo = KidsTime.bedTo(p);
         if (intent.hasExtra("kidsLimit")) KidsTime.setLimit(p, intent.getIntExtra("kidsLimit", 0));
         if (intent.hasExtra("kidsBedFrom")) KidsTime.setBedFrom(p, intent.getIntExtra("kidsBedFrom", -1));
         if (intent.hasExtra("kidsBedTo")) KidsTime.setBedTo(p, intent.getIntExtra("kidsBedTo", 7 * 60));
+        KidsTime.rulesChanged(context, oldLimit != KidsTime.limit(p), oldFrom != KidsTime.bedFrom(p) || oldTo != KidsTime.bedTo(p));
         if (intent.hasExtra("kidsWarn")) KidsTime.setWarn(p, intent.getIntExtra("kidsWarn", 5));
         if (intent.hasExtra("kidsExtend")) KidsTime.extend(context, p, intent.getIntExtra("kidsExtend", 30));
         if (intent.hasExtra("watchRow")) p.setWatchRow(intent.getBooleanExtra("watchRow", false));

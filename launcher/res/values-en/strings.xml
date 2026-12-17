@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_service_label">TVCleanzer: Home button</string>
+    <string name="home_service_desc">The Home button on the remote opens TVCleanzer Launcher even if the TV\'s firmware brings its own launcher back. Turn it off here or by removing the launcher.</string>
+    <string name="dream_label">TVCleanzer: clock</string>
+    <string name="photo_dream_label">TVCleanzer: photo frame</string>
+</resources>

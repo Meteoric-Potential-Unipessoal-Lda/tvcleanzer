@@ -156,7 +156,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
           ).animate().scale(begin: const Offset(.6,.6), duration: 500.ms, curve: Curves.elasticOut),
           const Gap(20),
           Text(
-            hasFailures ? tr('Частичная очистка') : tr('Телевизор очищен!'),
+            hasFailures ? (result.removedCount == 0 ? tr('Телевизор не разрешил очистку') : tr('Частичная очистка')) : tr('Телевизор очищен!'),
             style: GoogleFonts.syne(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.fg),
           ).animate().fadeIn(delay: 200.ms, duration: 400.ms),
           const Gap(8),
@@ -198,7 +198,10 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
               fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.fgMuted, letterSpacing: .08)),
           ]),
           const Gap(6),
-          Text(tr('Прошивка не даёт убрать их с телефона. Нажмите «Открыть на ТВ» и на телевизоре выберите «Отключить».'),
+          Text(result.removedCount == 0
+                  // 1.3.295: every command refused (KONKA U65D9000K, Android 6: «0 из 10», taken for a broken app)
+                  ? tr('Прошивка этого телевизора запрещает убирать приложения с телефона: телевизор отклонил все команды. Это ограничение телевизора, приложение работает исправно. Лаунчер и остальные функции доступны. Отдельные приложения можно отключить на самом телевизоре: нажмите «Открыть на ТВ» и выберите «Отключить».')
+                  : tr('Прошивка не даёт убрать их с телефона. Нажмите «Открыть на ТВ» и на телевизоре выберите «Отключить».'),
               style: const TextStyle(fontSize: 13, height: 1.4, color: AppColors.fgMid)),
           const Gap(10),
           ...result.failedPackages.map((pkg) => Container(

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_service_label">TVCleanzer: tasto Home</string>
+    <string name="home_service_desc">Il tasto Home del telecomando apre TVCleanzer Launcher anche se il firmware del televisore ripristina il proprio launcher. Si disattiva qui o rimuovendo il launcher.</string>
+    <string name="dream_label">TVCleanzer: orologio</string>
+    <string name="photo_dream_label">TVCleanzer: cornice foto</string>
+</resources>

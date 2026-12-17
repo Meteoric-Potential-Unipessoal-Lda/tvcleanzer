@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_service_label">TVCleanzer: кнопка Додому</string>
+    <string name="home_service_desc">Кнопка Додому на пульті відкриває TVCleanzer Launcher, навіть якщо прошивка телевізора повертає свій лаунчер. Вимикається тут або видаленням лаунчера.</string>
+    <string name="dream_label">TVCleanzer: годинник</string>
+    <string name="photo_dream_label">TVCleanzer: фоторамка</string>
+</resources>

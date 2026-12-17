@@ -2780,8 +2780,26 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         final View align = cornerTop >= 0 && prefs.oneLine() ? clockGlassView : null;
         if (align != null) {
-            align.addOnLayoutChangeListener((v, l, t, r2, b, ol, ot, or, ob) ->
-                    row.setTranslationY(Math.max(0, Math.min(Ui.dp(this, 10), (v.getHeight() - row.getHeight()) / 2))));
+            // 2.64: the one-line clock's glass exactly as tall as the corner's. With the same rounding
+            // a taller glass is another shape: about 41 dp against 36 on Sergey's photo («стекло под
+            // погодой другой формы», asked three times since 2.60; roomier since 2.15). Not thinner
+            // than 4 dp around the line, so the picked weather's plate keeps inside.
+            final int minPad = Ui.dp(this, 4);
+            align.addOnLayoutChangeListener((v, l, t, r2, b, ol, ot, or, ob) -> {
+                int rh = row.getHeight();
+                if (rh > 0) {
+                    int content = v.getHeight() - v.getPaddingTop() - v.getPaddingBottom();
+                    final int top = Math.max(minPad, (rh - content) / 2), bottom = Math.max(minPad, rh - content - top);
+                    if (top != v.getPaddingTop() || bottom != v.getPaddingBottom()) {
+                        v.post(() -> v.setPadding(v.getPaddingLeft(), top, v.getPaddingRight(), bottom));
+                        return;
+                    }
+                }
+                row.setTranslationY(Math.max(0, Math.min(Ui.dp(this, 10), (v.getHeight() - row.getHeight()) / 2)));
+            });
+            row.addOnLayoutChangeListener((v, l, t, r2, b, ol, ot, or, ob) -> {
+                if (b - t != ob - ot) align.requestLayout();
+            });
         }
         root.addView(row, clp);
     }

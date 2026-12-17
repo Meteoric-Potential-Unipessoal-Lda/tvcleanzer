@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_service_label">TVCleanzer: Ana sayfa tuşu</string>
+    <string name="home_service_desc">Kumandadaki Ana sayfa tuşu, televizyonun yazılımı kendi başlatıcısını geri getirse bile TVCleanzer Launcher\'ı açar. Buradan veya başlatıcıyı kaldırarak kapatılır.</string>
+    <string name="dream_label">TVCleanzer: saat</string>
+    <string name="photo_dream_label">TVCleanzer: fotoğraf çerçevesi</string>
+</resources>

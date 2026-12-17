@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_service_label">TVCleanzer: Home-Taste</string>
+    <string name="home_service_desc">Die Home-Taste der Fernbedienung öffnet TVCleanzer Launcher, auch wenn die Firmware des Fernsehers ihren eigenen Launcher zurückholt. Abschalten hier oder durch Entfernen des Launchers.</string>
+    <string name="dream_label">TVCleanzer: Uhr</string>
+    <string name="photo_dream_label">TVCleanzer: Bilderrahmen</string>
+</resources>

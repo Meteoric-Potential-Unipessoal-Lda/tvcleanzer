@@ -45,6 +45,13 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
   bool _codeBusy = false;
   String? _codeMsg;
   bool _codeOk = false;
+  // 1.3.300: whether Happ on the TV took the profile — the partner's poll says so («imported»).
+  // null: still asked; false: 15 s after the link went and nothing — the code from the TV is offered.
+  bool? _imported;
+  Timer? _importTimer;
+  DateTime? _sentAt;
+  String _sentLink = '';
+  bool _freshHapp = false, _resent = false;
 
   AdbPackageManager get _api => ref.read(adbServiceProvider);
 
@@ -59,6 +66,7 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
+    _importTimer?.cancel();
     _tvCode.dispose();
     super.dispose();
   }
@@ -102,7 +110,8 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
 
   Future<void> _start() async {
     HapticFeedback.mediumImpact();
-    setState(() { _stage = _Stage.loading; _error = null; _confirmed = false; });
+    _importTimer?.cancel();
+    setState(() { _stage = _Stage.loading; _error = null; _confirmed = false; _imported = null; });
     try {
       final s = await PartnerVpn.start();
       if (!mounted) return;
@@ -170,6 +179,7 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
     setState(() { _stage = _Stage.delivering; _step = tr('Проверяем Happ на телевизоре…'); });
     try {
       var pkg = await _api.installedOf(tv, [cfg.packageId, ...cfg.legacyPackageIds]);
+      _freshHapp = pkg == null;
       if (pkg == null) {
         if (cfg.apkUrl.isEmpty) throw PartnerVpnException(PartnerVpnError.download, 'no apk url');
         final apk = await PartnerVpn.downloadApk(cfg.apkUrl, onProgress: (got, total) {
@@ -186,12 +196,64 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
       if (mounted) setState(() => _step = tr('Настраиваем Happ на телевизоре…'));
       await _api.viewLinkIn(tv, pkg, deepLink);
       if (mounted) setState(() => _stage = _Stage.done);
+      _sentLink = deepLink;
+      _watchImport();
     } catch (e) {
       AppLog.error('vpn deliver', e is AdbException ? e.message : (e is PartnerVpnException ? e.toString() : e.runtimeType));
       if (!mounted) return;
       // the subscription is paid for or on trial already: the code from the TV still gets it there
       setState(() { _stage = _Stage.done; _error = _plain(e); });
     }
+  }
+
+  /// 1.3.300: after the link went to the TV — has Happ taken it? The partner (17.12.2026): a
+  /// quarter of the TVs never imported it, the link «отрабатывает молча», while the code from
+  /// the TV's screen worked every time; our screen said «отправлен» with a green tick and the
+  /// code stood two cards below. Asked every few seconds for the 3 minutes the server keeps
+  /// answering; 15 s without it — the code is offered. A Happ installed just now gets the link
+  /// once more at 8 s (a guess: its first start may drop it).
+  void _watchImport() {
+    _importTimer?.cancel();
+    _sentAt = DateTime.now();
+    _resent = false;
+    if (mounted) setState(() => _imported = null);
+    _importTimer = Timer(const Duration(seconds: 3), _askImported);
+  }
+
+  Future<void> _askImported() async {
+    final s = _session, at = _sentAt;
+    if (s == null || at == null || !mounted || _stage != _Stage.done) return;
+    final waited = DateTime.now().difference(at);
+    var next = 3000;
+    try {
+      final p = await PartnerVpn.poll(s.pollToken);
+      if (!mounted || _stage != _Stage.done) return;
+      if (p.status == 'ready' && p.imported) {
+        setState(() => _imported = true);
+        return;
+      }
+      if (p.status == 'expired') {
+        if (_imported == null) setState(() => _imported = false);
+        return;
+      }
+      next = p.pollAfterMs;
+    } catch (e) {
+      AppLog.error('vpn imported', e is PartnerVpnException ? e.kind.name : e.runtimeType);
+      next = 6000;
+    }
+    if (!mounted || _stage != _Stage.done) return;
+    if (_freshHapp && !_resent && waited.inSeconds >= 8 && _sentLink.isNotEmpty && _pkg.isNotEmpty) {
+      _resent = true;
+      final tv = ref.read(currentTvProvider);
+      if (tv != null) {
+        try {
+          await _api.viewLinkIn(tv, _pkg, _sentLink);
+          AppLog.error('vpn deliver', 'link sent again to a Happ installed just now');
+        } catch (_) {}
+      }
+    }
+    if (_imported == null && waited.inSeconds >= 15) setState(() => _imported = false);
+    if (waited.inSeconds < 180) _importTimer = Timer(Duration(milliseconds: next), _askImported);
   }
 
   Future<void> _routing() async {
@@ -239,6 +301,13 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
       msg = _plain(e);
     }
     if (mounted) setState(() { _codeBusy = false; _codeMsg = msg; _codeOk = ok; });
+    // the code went: asked again whether the profile has come, so the tick turns green by itself
+    if (ok && _imported != true) {
+      _importTimer?.cancel();
+      _sentAt = DateTime.now();
+      _resent = true;
+      _importTimer = Timer(const Duration(seconds: 3), _askImported);
+    }
   }
 
   // ── UI ────────────────────────────────────────────────────────────────────
@@ -403,47 +472,10 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
     final cfg = _cfg!;
     final failed = _error != null;
     final until = _periodEnd;
-    return [
-      _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Icon(failed ? Icons.info_outline_rounded : Icons.check_circle_rounded,
-              color: failed ? AppColors.warn : AppColors.ok),
-          const Gap(10),
-          Expanded(
-            child: Text(failed ? tr('Профиль готов, но на телевизор не дошёл') : tr('Профиль отправлен на телевизор'),
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-          ),
-        ]),
-        const Gap(8),
-        Text(
-            failed
-                ? '${_error!}\n${tr('Введите ниже код с экрана Happ на телевизоре — профиль придёт по нему.')}'
-                : tr('Откройте Happ на телевизоре: в нём должен появиться новый профиль. Если Happ спросит разрешение на подключение — согласитесь.'),
-            style: const TextStyle(fontSize: 14.5, height: 1.35)),
-        if (until != null) ...[
-          const Gap(8),
-          Text(tr('Действует до {0}', ['${until.day.toString().padLeft(2, '0')}.${until.month.toString().padLeft(2, '0')}.${until.year}']),
-              style: const TextStyle(color: AppColors.fgMid, fontSize: 13)),
-        ],
-      ])),
-      if (!failed && cfg.routingB64.isNotEmpty && _pkg.isNotEmpty) ...[
-        const Gap(12),
-        _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(tr('Умная маршрутизация'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-          const Gap(4),
-          Text(tr('Российские сервисы идут напрямую, зарубежные через защищённое соединение.'),
-              style: const TextStyle(fontSize: 13.5, color: AppColors.fgMid)),
-          const Gap(10),
-          OutlinedButton(
-            onPressed: _routingBusy ? null : _routing,
-            child: Text(_routingBusy ? tr('Отправляем…') : tr('Добавить на телевизор')),
-          ),
-          if (_routingMsg != null) ...[const Gap(8), Text(_routingMsg!, style: const TextStyle(fontSize: 13.5))],
-        ])),
-      ],
-      const Gap(12),
-      _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(tr('Не добавилось? Введите код с экрана ТВ'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+    // 1.3.300: what is really known — sent, taken by Happ, or not taken — and the code right under it
+    final taken = !failed && _imported == true, missing = !failed && _imported == false;
+    final codeCard = _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(tr('Профиль не появился в Happ? Введите код из 5 символов'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
         const Gap(4),
         Text(tr('В Happ на телевизоре: «+» → «Поделиться с ТВ» → «Поделиться через Веб». Если профилей ещё нет, этот экран откроется сам. Сайт открывать не нужно — введите 5 символов сюда.'),
             style: const TextStyle(fontSize: 13.5, height: 1.35, color: AppColors.fgMid)),
@@ -469,7 +501,57 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
           const Gap(8),
           Text(_codeMsg!, style: TextStyle(fontSize: 13.5, height: 1.35, color: _codeOk ? AppColors.ok : AppColors.warn)),
         ],
+      ]));
+    return [
+      _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          if (!failed && _imported == null)
+            const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4))
+          else
+            Icon(taken ? Icons.check_circle_rounded : Icons.info_outline_rounded,
+                color: taken ? AppColors.ok : AppColors.warn),
+          const Gap(10),
+          Expanded(
+            child: Text(
+                failed
+                    ? tr('Профиль готов, но на телевизор не дошёл')
+                    : taken
+                        ? tr('Профиль добавлен в Happ')
+                        : missing
+                            ? tr('Профиль не появился в Happ')
+                            : tr('Отправили на телевизор. Проверяем, появился ли профиль…'),
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          ),
+        ]),
+        const Gap(8),
+        if (failed || missing)
+          Text('${failed ? '${_error!}\n' : ''}${tr('Введите ниже код с экрана Happ на телевизоре — профиль придёт по нему.')}',
+              style: const TextStyle(fontSize: 14.5, height: 1.35))
+        else
+          Text(tr('1. Откройте Happ на телевизоре.\n2. Нажмите большую кнопку включения.\n3. В запросе на подключение нажмите OK.'), style: const TextStyle(fontSize: 16.5, height: 1.5, fontWeight: FontWeight.w600)),
+        if (until != null) ...[
+          const Gap(8),
+          Text(tr('Действует до {0}', ['${until.day.toString().padLeft(2, '0')}.${until.month.toString().padLeft(2, '0')}.${until.year}']),
+              style: const TextStyle(color: AppColors.fgMid, fontSize: 13)),
+        ],
       ])),
+      if (!taken) ...[const Gap(12), codeCard],
+      if (!failed && cfg.routingB64.isNotEmpty && _pkg.isNotEmpty) ...[
+        const Gap(12),
+        _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(tr('Умная маршрутизация'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+          const Gap(4),
+          Text(tr('Российские сервисы идут напрямую, зарубежные через защищённое соединение.'),
+              style: const TextStyle(fontSize: 13.5, color: AppColors.fgMid)),
+          const Gap(10),
+          OutlinedButton(
+            onPressed: _routingBusy ? null : _routing,
+            child: Text(_routingBusy ? tr('Отправляем…') : tr('Добавить на телевизор')),
+          ),
+          if (_routingMsg != null) ...[const Gap(8), Text(_routingMsg!, style: const TextStyle(fontSize: 13.5))],
+        ])),
+      ],
+      if (taken) ...[const Gap(12), codeCard],
       const Gap(16),
       Center(child: TextButton(onPressed: () => Navigator.of(context).maybePop(), child: Text(tr('Готово')))),
     ];

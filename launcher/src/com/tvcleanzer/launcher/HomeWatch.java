@@ -174,6 +174,7 @@ public class HomeWatch extends Service {
         // on the home screen every time.
         screenOn = new android.content.BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) {
+                screenOnTs = System.currentTimeMillis();
                 if (HomeKeyService.running != null) return; // it opens the autostart itself
                 Prefs p = new Prefs(HomeWatch.this);
                 final String auto = p.autostart();
@@ -186,8 +187,42 @@ public class HomeWatch extends Service {
             }
         };
         try { registerReceiver(screenOn, new android.content.IntentFilter(Intent.ACTION_SCREEN_ON)); } catch (Throwable ignored) {}
+        // 2.62: Android tells every app that the remote's Home key was pressed («homekey»). With
+        // it the watch can tell Home from the other ways the stock home comes up: on a Yandex TV
+        // (magritte, Дмитрий Хижов) Alice shows the videos she found inside Yandex's home screen,
+        // with no screen of her own among the usage events, and ours covered them in a second.
+        homeKey = new android.content.BroadcastReceiver() {
+            @Override public void onReceive(Context c, Intent i) {
+                if (!"homekey".equals(i.getStringExtra("reason"))) return;
+                homeKeyTs = System.currentTimeMillis();
+                if (!homeKeySeen) HomeKeyService.log("watch: the Home key is seen here");
+                homeKeySeen = true;
+                // Home on a stock home we had left alone: no new screen comes up, so nothing
+                // would bring ours — opened from here
+                if (leftNoKey != null && HomeKeyService.running == null) {
+                    HomeKeyService.log("watch: Home on " + leftNoKey + " (left before), opening ours");
+                    leftNoKey = null;
+                    showCover();
+                    openOurs();
+                    openedAt = SystemClock.elapsedRealtime();
+                    h.removeCallbacks(again);
+                    h.postDelayed(again, 5100);
+                    h.postDelayed(again, 6600);
+                }
+            }
+        };
+        try { registerReceiver(homeKey, new android.content.IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS)); } catch (Throwable t) {
+            HomeKeyService.log("watch: no Home key receiver: " + t);
+        }
     }
     private android.content.BroadcastReceiver screenOn;
+    private android.content.BroadcastReceiver homeKey;
+    /** 2.62: when the remote's Home key was last pressed (wall clock, as the usage events), whether
+     *  this TV reports it at all, and the stock home left alone because it came up without it. */
+    private long homeKeyTs, screenOnTs;
+    private boolean homeKeySeen;
+    private String leftNoKey;
+    private static final long HOME_KEY_GAP_MS = 3000;
 
     private final Runnable tick = new Runnable() {
         @Override public void run() {
@@ -233,7 +268,7 @@ public class HomeWatch extends Service {
         if (lastPkg == null) return;
         since = lastTs + 1;
         frontPkg = lastPkg;
-        if (!homePkgs.contains(lastPkg)) return;
+        if (!homePkgs.contains(lastPkg)) { leftNoKey = null; return; }
         // 1.84: the owner opened the TV's own home from our launcher, or an input (Руслан, Yandex
         // TV: «вернуться на главную Яндекса» froze under our picture, and the PlayStation on HDMI —
         // shown by Yandex's home — was covered by ours). The Home-key service has both rules; the
@@ -265,6 +300,25 @@ public class HomeWatch extends Service {
             }
             HomeKeyService.log("watch: " + lastPkg + " came up " + sinceVoice + " ms after the voice assistant (not left: no rule for this TV)");
         }
+        // 2.62: the stock home that came up with no Home key before it. Only where the key is known
+        // to be reported (seen at least once since the watch started), not in the first minutes
+        // after the boot and not right after the TV woke up: there the stock home comes by itself
+        // and ours must replace it. What is left: the assistant's answer, the way back from an app
+        // the stock home had opened. Home then brings ours (the receiver above). By default only
+        // said in the report; «on» for a TV is a row in Quirks.
+        long sinceKey = Math.abs(lastTs - homeKeyTs);
+        if (homeKeySeen && sinceKey > HOME_KEY_GAP_MS
+                && SystemClock.elapsedRealtime() > BOOT_LOOKBACK_MS
+                && lastTs - screenOnTs > 15_000) {
+            if (Quirks.is(this, Quirks.VOICE_WATCH, "on")) {
+                if (!lastPkg.equals(leftNoKey)) HomeKeyService.log("watch: " + lastPkg + " came up without the Home key, left"
+                        + (beforePkg == null ? "" : " (before it: " + beforePkg + "/" + beforeCls + ")"));
+                leftNoKey = lastPkg;
+                return;
+            }
+            HomeKeyService.log("watch: " + lastPkg + " came up without the Home key (not left: no rule for this TV)");
+        }
+        leftNoKey = null;
         long t = SystemClock.elapsedRealtime();
         if (t < pausedUntil) return;
         recent[ri++ % recent.length] = t;
@@ -373,6 +427,7 @@ public class HomeWatch extends Service {
                 if (SystemClock.elapsedRealtime() - openedAt > 10_000) return;
                 check(); // fresh events first (and the usual reaction if the home came up anew)
                 if (frontPkg == null || !homePkgs.contains(frontPkg)) return; // ours or another app is in front
+                if (leftNoKey != null) return; // 2.62: left on purpose (came up without the Home key)
                 if (SystemClock.elapsedRealtime() < pausedUntil) return;
                 HomeKeyService.log("watch: " + frontPkg + " still in front, opening ours again");
                 openOurs();
@@ -401,6 +456,7 @@ public class HomeWatch extends Service {
         on = false;
         self = null;
         if (screenOn != null) try { unregisterReceiver(screenOn); } catch (Throwable ignored) {}
+        if (homeKey != null) try { unregisterReceiver(homeKey); } catch (Throwable ignored) {}
         hideCover.run();
         h.removeCallbacksAndMessages(null);
         super.onDestroy();

@@ -59,7 +59,14 @@ final class Prefs {
 
     final SharedPreferences sp;
 
-    Prefs(Context c) { sp = c.getSharedPreferences(FILE, Context.MODE_PRIVATE); }
+    Prefs(Context c) {
+        sp = c.getSharedPreferences(FILE, Context.MODE_PRIVATE);
+        Lang.apply(sp); // 2.62: the owner's language before any text is asked for
+    }
+
+    /** 2.62: the launcher's language, "" = as the TV. */
+    String lang()            { return sp.getString("lang", ""); }
+    void setLang(String v)   { sp.edit().putString("lang", v == null ? "" : v).apply(); Lang.apply(sp); }
 
     Skin skin()              { return Skin.custom(Skin.byId(sp.getString(SKIN, "midnight")), themeBg(), themeAccent()); }
     /** A ready theme: its own colours again (the owner's background and accent let go). */

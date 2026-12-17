@@ -629,6 +629,49 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
 
   /// Choices as pills that wrap to a second line: the segmented buttons cut long words
   /// («Очень медленно», «Маленькие», five clock fonts) on a phone.
+  /// 1.3.297: pills for a time in minutes: the usual [values] and «Своё…», which asks for any
+  /// hours and minutes; a time that is not among the usual ones shows on that last pill.
+  Widget _pillsOwn(String title, List<int> values, List<String> labels, int value, String Function(int) fmt,
+      int ownStart, ValueChanged<int> onChanged, {int need = 0}) {
+    final note = _need(need);
+    final own = !values.contains(value);
+    Future<void> pick() async {
+      final start = own ? value : ownStart;
+      final t = await showTimePicker(
+        context: context,
+        helpText: title,
+        initialEntryMode: TimePickerEntryMode.input,
+        initialTime: TimeOfDay(hour: (start ~/ 60) % 24, minute: start % 60),
+        builder: (c, child) =>
+            MediaQuery(data: MediaQuery.of(c).copyWith(alwaysUse24HourFormat: true), child: child!),
+      );
+      if (t != null && mounted) onChanged(t.hour * 60 + t.minute);
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: const TextStyle(fontSize: 13, color: AppColors.fgMid)),
+        const Gap(8),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (var i = 0; i < values.length; i++)
+            _Pill(
+              label: labels[i],
+              selected: values[i] == value,
+              onTap: () {
+                if (values[i] != value) onChanged(values[i]);
+              },
+            ),
+          _Pill(label: own ? fmt(value) : tr('Своё…'), selected: own, onTap: pick),
+        ]),
+        if (note != null) ...[
+          const Gap(6),
+          Text(note, style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.warn)),
+        ],
+      ]),
+    );
+  }
+
   Widget _pills(String title, List<String> labels, int value, ValueChanged<int> onChanged,
       {List<IconData>? icons, List<TextStyle>? styles, String? hint, int need = 0}) {
     final note = _need(need);
@@ -745,7 +788,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
   /// 2.08: «Время намаза» — the same settings as on the TV, plus the owner's azan and a test.
   Widget _prayerGroup(LauncherLook look) {
     const fixes = [-10, -5, -3, -2, -1, 0, 1, 2, 3, 5, 10];
-    final methodL = [tr('Мусульманская всемирная лига'), tr('Египет'), tr('Умм аль-Кура (Мекка)'), tr('Северная Америка (ISNA)'), tr('Карачи')];
+    final methodL = [tr('Мусульманская всемирная лига'), tr('Египет'), tr('Умм аль-Кура (Мекка)'), tr('Северная Америка (ISNA)'), tr('Карачи'), tr('Россия (ДУМ РФ)')];
     final soundL = [tr('Без звука'), tr('Короткий сигнал'), tr('Своя запись азана')];
     const bellIdx = [0, 2, 3, 4, 5];
     final bellL = [tr('Фаджр'), tr('Зухр'), tr('Аср'), tr('Магриб'), tr('Иша')];
@@ -1148,16 +1191,17 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           ),
         Text(tr('Работает, когда на телевизоре включён детский режим. Когда время выйдет, продлить можно по PIN на телевизоре или кнопкой ниже.'),
             style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
-        _pills(tr('Время в день'), [tr('Без лимита'), _kidsDur(30), _kidsDur(60), _kidsDur(90), _kidsDur(120), _kidsDur(180)],
-            const [0, 30, 60, 90, 120, 180].indexOf(look.kidsLimit).clamp(0, 5),
-            (v) => _setLook(look.copyWith(kidsLimit: const [0, 30, 60, 90, 120, 180][v])), need: 239),
-        _pills(tr('Отбой'), [tr('Нет'), '19:00', '20:00', '21:00', '22:00', '23:00'],
-            const [-1, 1140, 1200, 1260, 1320, 1380].indexOf(look.kidsBedFrom).clamp(0, 5),
-            (v) => _setLook(look.copyWith(kidsBedFrom: const [-1, 1140, 1200, 1260, 1320, 1380][v])), need: 239),
+        // 1.3.297: any time of one's own beside the usual ones (an owner: «хочется время выставлять
+        // самому… сделать отбой до 10:00 возможности нет»)
+        _pillsOwn(tr('Время в день'), const [0, 30, 60, 90, 120, 180],
+            [tr('Без лимита'), _kidsDur(30), _kidsDur(60), _kidsDur(90), _kidsDur(120), _kidsDur(180)],
+            look.kidsLimit, _kidsDur, 150, (m) => _setLook(look.copyWith(kidsLimit: m)), need: 239),
+        _pillsOwn(tr('Отбой'), const [-1, 1140, 1200, 1260, 1320, 1380],
+            [tr('Нет'), '19:00', '20:00', '21:00', '22:00', '23:00'],
+            look.kidsBedFrom, _hhmm, 1290, (m) => _setLook(look.copyWith(kidsBedFrom: m)), need: 239),
         if (look.kidsBedFrom >= 0)
-          _pills(tr('Отбой до'), const ['06:00', '07:00', '08:00', '09:00'],
-              const [360, 420, 480, 540].indexOf(look.kidsBedTo).clamp(0, 3),
-              (v) => _setLook(look.copyWith(kidsBedTo: const [360, 420, 480, 540][v])), need: 239),
+          _pillsOwn(tr('Отбой до'), const [360, 420, 480, 540], const ['06:00', '07:00', '08:00', '09:00'],
+              look.kidsBedTo, _hhmm, 600, (m) => _setLook(look.copyWith(kidsBedTo: m)), need: 239),
         _pills(tr('Предупреждать'), [tr('Нет'), tr('за {0} мин', [5]), tr('за {0} мин', [10])],
             const [0, 5, 10].indexOf(look.kidsWarn).clamp(0, 2),
             (v) => _setLook(look.copyWith(kidsWarn: const [0, 5, 10][v])), need: 239),

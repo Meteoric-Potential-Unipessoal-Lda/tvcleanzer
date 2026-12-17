@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_service_label">TVCleanzer: przycisk Ekran główny</string>
+    <string name="home_service_desc">Przycisk Ekran główny na pilocie otwiera TVCleanzer Launcher, nawet jeśli oprogramowanie telewizora przywraca własny launcher. Wyłącza się tutaj albo przez usunięcie launchera.</string>
+    <string name="dream_label">TVCleanzer: zegar</string>
+    <string name="photo_dream_label">TVCleanzer: ramka na zdjęcia</string>
+</resources>

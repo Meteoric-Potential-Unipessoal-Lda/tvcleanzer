@@ -1,7 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
+
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_log.dart';
 import 'support.dart';
@@ -93,8 +96,28 @@ class PartnerVpn {
     return cfg;
   }
 
+  /// 1.3.300: a random id of this install, made once (the partner, 17.12.2026: «client» is the
+  /// same for everyone, so repeated «Получить новый код» could not be told from new people).
+  /// Nothing of the phone or its owner is in it. Null if it could not be kept: the field is optional.
+  static Future<String?> _installId() async {
+    try {
+      final sp = await SharedPreferences.getInstance();
+      var id = sp.getString('partnerInstallId');
+      if (id == null || !RegExp(r'^[A-Za-z0-9_-]{8,64}$').hasMatch(id)) {
+        final r = Random.secure();
+        id = List.generate(16, (_) => r.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
+        await sp.setString('partnerInstallId', id);
+      }
+      return id;
+    } catch (_) {
+      return null;
+    }
+  }
+
   static Future<VpnSession> start() async {
-    final (status, json, retry) = await _call('POST', '/sessions', body: {'ref': ref, 'client': client});
+    final id = await _installId();
+    final (status, json, retry) = await _call('POST', '/sessions',
+        body: {'ref': ref, 'client': client, if (id != null) 'installId': id});
     if (status == 200 && json != null) return VpnSession.fromJson(json);
     final code = _errorCode(json);
     if (status == 429 || status == 503) throw PartnerVpnException(PartnerVpnError.busy, code, retryAfter: retry);
@@ -266,6 +289,8 @@ class VpnSession {
 class VpnPoll {
   final String status; // pending | ready | expired
   final bool confirmed, busy;
+  /// 1.3.300: Happ on the TV has really taken the subscription in this session (false until then).
+  final bool imported;
   final int pollAfterMs;
   final String deepLink, subscriptionStatus;
   final DateTime? periodEnd;
@@ -273,6 +298,7 @@ class VpnPoll {
     required this.status,
     this.confirmed = false,
     this.busy = false,
+    this.imported = false,
     this.pollAfterMs = 3000,
     this.deepLink = '',
     this.subscriptionStatus = '',
@@ -291,6 +317,7 @@ class VpnPoll {
     return VpnPoll(
       status: j['status'] is String ? j['status'] as String : 'pending',
       confirmed: j['confirmed'] == true,
+      imported: j['imported'] == true,
       pollAfterMs: ms.clamp(2000, 30000).toInt(),
       deepLink: safe ? link : '',
       subscriptionStatus: '${sub['status'] ?? ''}',

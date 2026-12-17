@@ -30,5 +30,21 @@ The launcher is plain Java, so it has its own small table class `T` (`T.t("ру�
 
 Keys are collected from the `T.t`/`T.f` literals in `launcher/src`. Each string is taken from
 `tools/l10n/launcher/<lang>.json` (launcher-only strings, `{"русский": "перевод"}`) or, if it is
-there, from the app tables above. The TV language comes from the system locale; Russian, tg, tk
-and mo show Russian, unknown languages show English. Rebuild the APK with `./launcher/build.sh`.
+there, from the app tables above. Rebuild the APK with `./launcher/build.sh` (Mac) or
+`launcher\build.ps1` (Windows).
+
+Language (launcher 2.62): the owner's choice in the launcher's settings («Внешний вид» → «Язык ·
+Language», pref `lang`, also settable from the phone with the `lang` extra), otherwise the TV's
+system locale. `Lang.java` makes the choice the process's default locale, so dates and the weather
+follow it too. Russian, tg, tk and mo show Russian; unknown languages show English.
+
+A string with no translation shows in English (`T.alt`), not in Russian. The exception is the
+languages of people who commonly read Russian (uk, be, kk, uz, hy, az, ka, ky): they fall back to
+Russian. The generator prints how many strings each language still lacks; keep `en` at 0.
+
+The four strings Android itself shows (the accessibility service's name and description, the two
+screensavers) live in `launcher/res/values*/strings.xml`: English by default, `values-ru` Russian.
+
+State on 14.12.2026: complete are en, uk, es, pt, de, fr, it, tr, pl. The other 20 languages have
+368 of 656 strings; the missing 288 are the same in each (settings sections, prayer times, kids'
+limits, the voice check, the partner VPN flow).

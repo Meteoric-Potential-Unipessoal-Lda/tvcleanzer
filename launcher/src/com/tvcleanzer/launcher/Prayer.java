@@ -23,11 +23,14 @@ final class Prayer {
     }
 
     /** Ways of working it out: {Fajr angle, Isha angle or -minutes after Maghrib}. */
-    static final double[][] METHODS = {{18, 17}, {19.5, 17.5}, {18.5, -90}, {15, 15}, {18, 18}};
+    // 2.63: {16, 15} — the Spiritual Administration of Muslims of Russia. An owner in Nazran: the times
+    // were «неправильно»; his app's computed table («Назрань 2», December 2026) is this pair within
+    // 1–2 minutes, while the default 18/17 gave Fajr 10 min early and Isha 12 min late.
+    static final double[][] METHODS = {{18, 17}, {19.5, 17.5}, {18.5, -90}, {15, 15}, {18, 18}, {16, 15}};
 
     static String[] methodNames() {
         return new String[]{T.t("Всемирная исламская лига"), T.t("Египет"), T.t("Умм аль-Кура (Мекка)"),
-                T.t("ISNA (Северная Америка)"), T.t("Карачи")};
+                T.t("ISNA (Северная Америка)"), T.t("Карачи"), T.t("Россия (ДУМ РФ)")};
     }
 
     /** Minutes from the day's midnight (local time of tz), for the six times; -1 if none. */

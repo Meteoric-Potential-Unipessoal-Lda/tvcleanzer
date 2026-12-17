@@ -488,5 +488,12 @@
 "Плеер и история": "Player and history",
 "Включите «Сейчас играет» в TVCleanzer на телефоне (Лаунчер → Плеер и история): телефон даст лаунчеру доступ к плееру.": "Turn on «Now playing» in TVCleanzer on the phone (Launcher → Player and history): the phone gives the launcher access to the player.",
 "Лёгкий режим": "Light mode",
-"Для слабых телевизоров: без анимаций, живых обоев, фоторамки, погоды на обоях, «Продолжить просмотр» и «Сейчас играет». Настройки ниже сохраняются и вернутся, когда выключите.": "For weak TVs: no animations, live wallpapers, photo frame, weather effects, «Continue watching» or «Now playing». The settings below are kept and come back when you turn it off."
+"Для слабых телевизоров: без анимаций, живых обоев, фоторамки, погоды на обоях, «Продолжить просмотр» и «Сейчас играет». Настройки ниже сохраняются и вернутся, когда выключите.": "For weak TVs: no animations, live wallpapers, photo frame, weather effects, «Continue watching» or «Now playing». The settings below are kept and come back when you turn it off.",
+"Родной голосовой поиск на этой кнопке перестанет работать": "The TV's own voice search on this button will stop working",
+"Запущенных приложений нет: «Освобождать память по «Домой»» закрывает их при выходе на главный экран.": "No running apps: “Free memory on Home” closes them when you go to the home screen.",
+"Запущенных приложений нет.": "No running apps.",
+"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: История → вернуть.": "Voice from the remote doesn't work because Google voice search is hidden or turned off. Bring it back in TVCleanzer on your phone: History → restore.",
+"не услышала пульт — так бывает, решает шаг 4": "didn't hear the remote — this happens, step 4 decides",
+"Язык": "Language",
+"Этого приложения нет в детском режиме": "This app is not in kids mode"
 }

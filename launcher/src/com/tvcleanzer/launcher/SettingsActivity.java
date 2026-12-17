@@ -327,6 +327,14 @@ public class SettingsActivity extends Activity {
     }
 
     private void rowsLook(Skin skin) {
+        // 2.62: the launcher's language, the TV's by default. The names are in their own words and
+        // «Language» is added for whoever cannot read the current one.
+        final String[] langNames = Lang.NAMES.clone();
+        langNames[0] = T.t("Как у телевизора");
+        String langTitle = T.t("Язык");
+        if (!"Language".equals(langTitle)) langTitle += " · Language";
+        addChoice(skin, langTitle, langNames,
+                Math.max(0, java.util.Arrays.asList(Lang.CODES).indexOf(prefs.lang())), i -> prefs.setLang(Lang.CODES[i]));
         // 2.55: for weak TVs — no animations, live or photo wallpapers, weather effects, «Продолжить
         // просмотр», «Сейчас играет», glow or splash; the choices below stay and come back
         pendingHint = T.t("Для слабых телевизоров: без анимаций, живых обоев, фоторамки, погоды на обоях, «Продолжить просмотр» и «Сейчас играет». Настройки ниже сохраняются и вернутся, когда выключите.");

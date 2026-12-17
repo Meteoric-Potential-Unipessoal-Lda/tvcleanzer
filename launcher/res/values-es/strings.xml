@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_service_label">TVCleanzer: botón Inicio</string>
+    <string name="home_service_desc">El botón Inicio del mando abre TVCleanzer Launcher aunque el firmware del televisor vuelva a poner su propio launcher. Se desactiva aquí o quitando el launcher.</string>
+    <string name="dream_label">TVCleanzer: reloj</string>
+    <string name="photo_dream_label">TVCleanzer: marco de fotos</string>
+</resources>

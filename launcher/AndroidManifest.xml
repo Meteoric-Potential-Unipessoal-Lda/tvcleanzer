@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.tvcleanzer.launcher"
-    android:versionCode="261"
-    android:versionName="2.61">
+    android:versionCode="267"
+    android:versionName="2.67">
 
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
 
@@ -19,6 +19,11 @@
     <!-- the tuner's channel list, to open «ТВ» on the antenna rather than the last HDMI;
          granted by the phone app over ADB (pm grant) -->
     <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA" />
+    <!-- 2.67: Yandex TV. Its screen that shows an HDMI input (SourcePlaybackActivity) is open only to
+         apps with this permission of its own; it is «normal», so asking is enough. Without it every
+         input of ours was refused and the fallback opened Yandex's TV channels (YNDX-00102, magritte:
+         «на любую кнопку включает ТВ»). On other TVs the name means nothing. -->
+    <uses-permission android:name="yandex.tv.permission.ACCESS_TV_SOURCE" />
     <!-- wallpaper and photo-frame pictures from a USB stick, chosen on the TV (FilesActivity) -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />

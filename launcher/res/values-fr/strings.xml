@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_service_label">TVCleanzer : bouton Accueil</string>
+    <string name="home_service_desc">Le bouton Accueil de la télécommande ouvre TVCleanzer Launcher même si le firmware du téléviseur remet son propre launcher. Se désactive ici ou en supprimant le launcher.</string>
+    <string name="dream_label">TVCleanzer : horloge</string>
+    <string name="photo_dream_label">TVCleanzer : cadre photo</string>
+</resources>

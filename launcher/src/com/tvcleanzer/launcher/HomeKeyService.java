@@ -342,9 +342,29 @@ public class HomeKeyService extends AccessibilityService {
                         android.widget.Toast.LENGTH_LONG).show();
                 return;
             }
+            // 2.65: an app that is not one of the kids' — closed. The remote's own shortcut keys (Okko,
+            // YouTube, ivi) open their apps past the launcher (an owner: «ребёнок нажимает эту кнопку
+            // и попадает в ОККО, который ему был не доступен»). Only what opens as an app (has a start
+            // screen): dialogs, the keyboard, the TV's panels and its voice assistant are not touched.
+            if (!p.kidsApps().contains(pkg) && !stockHomes.contains(pkg) && !VOICE_UIS.contains(pkg) && startsAsApp(pkg)) {
+                log("kids: " + pkg + " is not one of the kids' apps, closed");
+                openHome();
+                android.widget.Toast.makeText(this, T.t("Этого приложения нет в детском режиме"),
+                        android.widget.Toast.LENGTH_LONG).show();
+                return;
+            }
             if (KidsTime.state(this) != KidsTime.FREE && !KidsLockActivity.up) KidsLockActivity.show(this, pkg);
         } catch (Throwable t) {
             log("kids: " + t);
+        }
+    }
+
+    private boolean startsAsApp(String pkg) {
+        try {
+            android.content.pm.PackageManager pm = getPackageManager();
+            return pm.getLaunchIntentForPackage(pkg) != null || pm.getLeanbackLaunchIntentForPackage(pkg) != null;
+        } catch (Throwable t) {
+            return false;
         }
     }
 

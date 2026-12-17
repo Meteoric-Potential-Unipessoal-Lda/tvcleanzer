@@ -34,7 +34,8 @@ final class Quirks {
     static final String KEYS_CAUGHT = "keysCaught";
     /** HomeKeyService: «off» — a stock home that comes up after voice is replaced as before 2.59. */
     static final String VOICE_SESSION = "voiceSession";
-    /** HomeWatch: «on» — a stock home that comes up right after the TV's voice assistant is left. */
+    /** HomeWatch: «on» — a stock home that comes up right after the TV's voice assistant, or
+     *  (2.62) without the remote's Home key before it, is left. */
     static final String VOICE_WATCH = "voiceWatch";
     /** Inputs.tv: the package that shows live TV here, asked before the ones found by themselves. */
     static final String TV_APP = "tvApp";
@@ -42,6 +43,8 @@ final class Quirks {
     /** scope, key, value, why (who, when — so the row can be taken out when it is not needed). */
     private static final String[][] RULES = {
             // {"model:Smart TV Pro+googletv", SEARCH_KEY, "system", "example: owner N, 14.12.2026"},
+            {"device:magritte+yandex", VOICE_WATCH, "on",
+                    "Дмитрий Хижов, 15.12.2026: Alice's videos open inside Yandex's home and ours covered them"},
     };
 
     // ── asking ──

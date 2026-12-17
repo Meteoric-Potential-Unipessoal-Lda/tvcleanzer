@@ -40,3 +40,6 @@ Thumbs.db
 # Generated
 *.g.dart
 *.freezed.dart
+
+# Python
+__pycache__/

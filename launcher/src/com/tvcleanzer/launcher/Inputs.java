@@ -28,6 +28,10 @@ final class Inputs {
         Item(String id, String label, Intent open) { this.id = id; this.label = label; this.open = open; }
     }
 
+    /** Apps that may say they view a TV address and are not the TV's player. */
+    private static final java.util.regex.Pattern NOT_PLAYERS = java.util.regex.Pattern.compile(
+            "kinopoisk|\\.ivi\\.|okko|more\\.play|wink|rt\\.video|youtube|ytplayer|netflix|rutube|vkvideo|com\\.vk\\.|kion|mtstv|premier|ru\\.start|megogo|browser|chrome|explorer|filemanager");
+
     /** Opens [i]: the tuner channel / tuner input first, the TV app as the last resort. */
     static boolean open(Context c, Item i) {
         if (i.open == null && i.id != null && i.id.startsWith("vendor:")) {
@@ -45,17 +49,46 @@ final class Inputs {
             // 1.86: the TV's own player, not whatever installed app says it views such an address.
             // ES Explorer took the request on a HARPER 75Q850TS (MediaTek, Android 11): its windows
             // flashed at every input, and with it removed came «Не удалось открыть HDMI».
+            // 2.67: Yandex TV — its own screen for an HDMI input first. Its «Эфир» also answers the
+            // standard request below, as a system app, and shows its TV channels whatever the input
+            // (YNDX-00102: «на любую кнопку включает ТВ»); the screen the remote's Source key opens is
+            // SourcePlaybackActivity, and it needs Yandex's permission (asked for in the manifest).
+            if (Build.VERSION.SDK_INT >= 24 && std.getData() != null
+                    && android.media.tv.TvContract.isChannelUriForPassthroughInput(std.getData())) {
+                for (Intent direct : directPlayers(c, std.getData(), i.label)) {
+                    if (direct.getComponent() == null || !"com.yandex.tv.live".equals(direct.getComponent().getPackageName())
+                            || direct.getAction() == null || !direct.getAction().startsWith("yandex.")) continue;
+                    try {
+                        c.startActivity(direct);
+                        HomeKeyService.log("input " + i.id + ": Yandex's own screen (" + direct.getAction() + ")");
+                        return true;
+                    } catch (Throwable t) {
+                        HomeKeyService.log("input " + i.id + ": Yandex's own screen refused — " + t.getClass().getSimpleName());
+                    }
+                }
+            }
             java.util.List<android.content.pm.ResolveInfo> all = pm.queryIntentActivities(std, 0);
             String sys = null;
             for (android.content.pm.ResolveInfo ri : all) {
                 if (ri.activityInfo != null && ri.activityInfo.applicationInfo != null
                         && (ri.activityInfo.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0) {
+                    // 2.62: a film service built into the firmware is not the TV's player. On a
+                    // HARTENS (Yandex TV) every HDMI opened Кинопоиск: it is a system app there and
+                    // says it views such addresses (an owner: «при выборе HDMI загружается КиноПоиск»)
+                    if (NOT_PLAYERS.matcher(ri.activityInfo.packageName).find()) {
+                        HomeKeyService.log("input " + i.id + ": " + ri.activityInfo.packageName + " answers but is not a TV player, skipped");
+                        continue;
+                    }
                     sys = ri.activityInfo.packageName;
                     break;
                 }
             }
             if (sys != null) {
-                try { c.startActivity(new Intent(std).setPackage(sys)); return true; } catch (Throwable ignored) {}
+                try {
+                    c.startActivity(new Intent(std).setPackage(sys));
+                    HomeKeyService.log("input " + i.id + ": opened by " + sys);
+                    return true;
+                } catch (Throwable ignored) {}
             } else {
                 // nobody of the TV's own answers: its known players by name, then as before
                 for (String pkg : LIVE_TV) {
@@ -158,6 +191,12 @@ final class Inputs {
                 i.putExtra("inputId", id);
                 i.putExtra("android.media.tv.extra.INPUT_ID", id);
                 if (d.length > 2) for (String k : new String[]{"input_id", "INPUT_ID", "sourceId", "source_id", "tv_input_id", "input", "source", "inputSource"}) i.putExtra(k, id);
+                // 2.67: the names found in Yandex's own player (an owner's magritte, 16.12.2026); which
+                // of them it reads is not known — the start itself was refused until 2.67 (see the manifest)
+                if ("com.yandex.tv.live".equals(d[0])) {
+                    i.putExtra("com.yandex.devices.ITEM_INPUT_ID", id);
+                    i.putExtra("hdmi_input_id", id);
+                }
             }
             if ("com.xiaomi.mitv.tvplayer".equals(d[0])) {
                 int src = xiaomiSource(label, id);

@@ -117,6 +117,19 @@ final class KidsTime {
         HomeKeyService.log("kids: bedtime opened by PIN");
     }
 
+    /** 2.66: the limit or the bedtime was set anew: earlier allowances end (see ConfigReceiver). */
+    static void rulesChanged(Context c, boolean limit, boolean bed) {
+        if (!limit && !bed) return;
+        SharedPreferences s = sp(c);
+        final boolean wasOpen = s.getLong("bedOpenUntil", 0) > System.currentTimeMillis();
+        SharedPreferences.Editor e = s.edit();
+        if (limit) e.putBoolean("allDay", false).putLong("extra", 0).putBoolean("warned", false);
+        if (bed) e.remove("bedOpenUntil");
+        e.apply();
+        HomeKeyService.log("kids: new " + (limit ? "limit " : "") + (bed ? "bedtime " : "") + "— earlier allowances ended"
+                + (bed && wasOpen ? " (bedtime had been opened by PIN)" : ""));
+    }
+
     // ── the verdict ──
 
     static final int FREE = 0, TIME_OVER = 1, BEDTIME = 2;
