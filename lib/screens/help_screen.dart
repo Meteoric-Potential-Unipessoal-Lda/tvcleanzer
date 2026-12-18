@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../services/adb_package_manager.dart';
@@ -17,6 +16,7 @@ import '../state/current_tv.dart';
 import '../theme/app_theme.dart';
 
 import '../l10n/l10n.dart';
+import '../widgets/look_sheet.dart';
 import '../widgets/support_card.dart';
 import '../widgets/support_sheet.dart';
 import 'faq_screen.dart';
@@ -45,7 +45,7 @@ class _HelpScreenState extends State<HelpScreen> {
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
           Text(tr('Выберите свой телевизор:'),
-              style: const TextStyle(color: AppColors.fgMid, fontSize: 13)),
+              style: TextStyle(color: AppColors.fgMid, fontSize: 13)),
           const Gap(10),
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (var i = 0; i < tvGuides.length; i++)
@@ -74,10 +74,10 @@ class _HelpScreenState extends State<HelpScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(g.brand,
-                    style: GoogleFonts.syne(
+                    style: AppFonts.syne(
                         fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.fg)),
                 const Gap(2),
-                Text(g.hint, style: const TextStyle(color: AppColors.fgMuted, fontSize: 13)),
+                Text(g.hint, style: TextStyle(color: AppColors.fgMuted, fontSize: 13)),
                 const Gap(16),
                 for (var s = 0; s < g.steps.length; s++)
                   _step(s + 1, g.steps[s], g.supported)
@@ -130,7 +130,7 @@ class _HelpScreenState extends State<HelpScreen> {
             child: Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(text,
-                  style: const TextStyle(color: AppColors.fg, fontSize: 15, height: 1.45)),
+                  style: TextStyle(color: AppColors.fg, fontSize: 15, height: 1.45)),
             ),
           ),
         ]),
@@ -176,13 +176,13 @@ Future<void> reportProblem(BuildContext context, WidgetRef ref) async {
     context: context,
     builder: (d) => AlertDialog(
       backgroundColor: AppColors.bgCard,
-      title: Text(tr('Журнал ошибок'), style: const TextStyle(color: AppColors.fg, fontSize: 17)),
+      title: Text(tr('Журнал ошибок'), style: TextStyle(color: AppColors.fg, fontSize: 17)),
       content: SizedBox(
         width: double.maxFinite,
         height: MediaQuery.of(d).size.height * 0.55,
         child: SingleChildScrollView(
           child: SelectableText(text,
-              style: const TextStyle(color: AppColors.fgMid, fontSize: 11, fontFamily: 'monospace', height: 1.35)),
+              style: TextStyle(color: AppColors.fgMid, fontSize: 11, fontFamily: 'monospace', height: 1.35)),
         ),
       ),
       actions: [
@@ -210,8 +210,8 @@ class ReportButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Align(
         alignment: AlignmentDirectional.centerStart,
         child: TextButton.icon(
-          icon: const Icon(Icons.bug_report_rounded, size: 16, color: AppColors.warn),
-          label: Text(tr('Сообщить о проблеме'), style: const TextStyle(color: AppColors.warn, fontSize: 13)),
+          icon: Icon(Icons.bug_report_rounded, size: 16, color: AppColors.warn),
+          label: Text(tr('Сообщить о проблеме'), style: TextStyle(color: AppColors.warn, fontSize: 13)),
           style: TextButton.styleFrom(padding: EdgeInsets.zero, visualDensity: VisualDensity.compact),
           onPressed: () => reportProblem(context, ref),
         ),
@@ -259,7 +259,7 @@ Future<void> showHelpSheet(BuildContext context, WidgetRef ref) {
           const Gap(12),
           // 1.3.303: first in the list — owners did not find it at the bottom
           ListTile(
-            leading: const Icon(Icons.bug_report_rounded, color: AppColors.warn),
+            leading: Icon(Icons.bug_report_rounded, color: AppColors.warn),
             title: Text(tr('Сообщить о проблеме')),
             subtitle: Text(tr('Скопирует модель ТВ и журнал ошибок')),
             onTap: () {
@@ -267,8 +267,20 @@ Future<void> showHelpSheet(BuildContext context, WidgetRef ref) {
               reportProblem(context, ref);
             },
           ),
+          // 1.3.304: the app's looks — seasonal, festive, and whatever comes next
           ListTile(
-            leading: const Icon(Icons.quiz_rounded, color: AppColors.accent),
+            leading: Icon(Icons.palette_rounded, color: AppColors.accent),
+            title: Text(tr('Оформление')),
+            subtitle: Text(tr(AppLookController.instance.choice == AppLookController.auto
+                ? 'Авто'
+                : AppLookController.instance.current.name)),
+            onTap: () {
+              Navigator.pop(ctx);
+              showLookSheet(context);
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.quiz_rounded, color: AppColors.accent),
             title: Text(tr('Частые вопросы')),
             subtitle: Text(tr('Подключение, очистка, лаунчер — ответы сразу')),
             onTap: () {
@@ -277,7 +289,7 @@ Future<void> showHelpSheet(BuildContext context, WidgetRef ref) {
             },
           ),
           ListTile(
-            leading: const Icon(Icons.menu_book_rounded, color: AppColors.accent),
+            leading: Icon(Icons.menu_book_rounded, color: AppColors.accent),
             title: Text(tr('Как включить отладку на ТВ')),
             subtitle: Text(tr('Пошагово для вашего бренда')),
             onTap: () {
@@ -286,7 +298,7 @@ Future<void> showHelpSheet(BuildContext context, WidgetRef ref) {
             },
           ),
           ListTile(
-            leading: const Icon(Icons.healing_rounded, color: AppColors.danger),
+            leading: Icon(Icons.healing_rounded, color: AppColors.danger),
             title: Text(tr('Чёрный экран после чистки?')),
             subtitle: Text(tr('Как вернуть главный экран и настройки')),
             onTap: () {
@@ -295,7 +307,7 @@ Future<void> showHelpSheet(BuildContext context, WidgetRef ref) {
             },
           ),
           ListTile(
-            leading: const Icon(Icons.public_rounded, color: AppColors.accent),
+            leading: Icon(Icons.public_rounded, color: AppColors.accent),
             title: Text(tr('Сайт {0}', [Support.siteShort])),
             subtitle: Text(tr('Инструкции, новости и все версии приложения')),
             onTap: () {
@@ -306,7 +318,7 @@ Future<void> showHelpSheet(BuildContext context, WidgetRef ref) {
           // 1.3.190: Sergey «не нашёл кнопки проверки и обновления версии» (Telegram build, Android)
           if (AppUpdate.supported)
             ListTile(
-              leading: const Icon(Icons.system_update_rounded, color: AppColors.accent),
+              leading: Icon(Icons.system_update_rounded, color: AppColors.accent),
               title: Text(tr('Проверить обновления')),
               subtitle: const Text('TVCleanzer $appVersion'),
               onTap: () async {
@@ -327,7 +339,7 @@ Future<void> showHelpSheet(BuildContext context, WidgetRef ref) {
           Text(
               tr('TVCleanzer {0} · база {1}версия {2} · на основе CleanYourTV (MIT)', [appVersion, PackageDb.count > 0 ? tr('{0} приложений, ', [PackageDb.count]) : '', PackageDb.version]),
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.fgMuted, fontSize: 11)),
+              style: TextStyle(color: AppColors.fgMuted, fontSize: 11)),
         ]),
       ),
     )),

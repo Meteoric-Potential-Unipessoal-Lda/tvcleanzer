@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../models/tv_device.dart';
 import '../services/adb_client.dart';
@@ -211,18 +210,18 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
             width: 40,
             height: 40,
             decoration: BoxDecoration(color: AppColors.accentDim, borderRadius: BorderRadius.circular(10)),
-            child: const Icon(Icons.drive_file_move_rounded, color: AppColors.accent, size: 22),
+            child: Icon(Icons.drive_file_move_rounded, color: AppColors.accent, size: 22),
           ),
           const Gap(12),
           Expanded(
             child: Text(tr('Отправить файл на ТВ'),
-                style: GoogleFonts.syne(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.fg)),
+                style: AppFonts.syne(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.fg)),
           ),
         ]),
         const Gap(10),
         Text(
           tr('Плейлист IPTV (.m3u), фильм, музыка, фото, документ — без флешки. Файл ляжет на телевизоре в «Загрузки» → «TVCleanzer». Плейлист потом добавьте в IPTV-приложении: «Добавить плейлист» → «Файл».'),
-          style: const TextStyle(fontSize: 13, height: 1.45, color: AppColors.fgMid),
+          style: TextStyle(fontSize: 13, height: 1.45, color: AppColors.fgMid),
         ),
         const Gap(12),
         SizedBox(
@@ -279,7 +278,7 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Отмена'))),
           TextButton(
             onPressed: () => Navigator.pop(c, true),
-            child: Text(tr('Удалить'), style: const TextStyle(color: AppColors.danger)),
+            child: Text(tr('Удалить'), style: TextStyle(color: AppColors.danger)),
           ),
         ],
       ),
@@ -354,11 +353,11 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
                   if (PartnerVpn.supported) ...[const Gap(14), _vpnCard()],
                   const Gap(20),
                   Text(tr('НА ТЕЛЕВИЗОРЕ'),
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 12, letterSpacing: 1.2, fontWeight: FontWeight.w700, color: AppColors.fgMuted)),
                   const Gap(10),
                   if (_error != null)
-                    Text(_error!, style: const TextStyle(color: AppColors.danger, height: 1.4))
+                    Text(_error!, style: TextStyle(color: AppColors.danger, height: 1.4))
                   else if (_apps == null)
                     const Padding(
                       padding: EdgeInsets.all(24),
@@ -366,7 +365,7 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
                     )
                   else if (_apps!.isEmpty)
                     Text(tr('Телевизор не показал ни одного приложения.'),
-                        style: const TextStyle(color: AppColors.fgMid))
+                        style: TextStyle(color: AppColors.fgMid))
                   else
                     for (var i = 0; i < _apps!.length; i++)
                       Padding(
@@ -385,9 +384,9 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
         child: Padding(
           padding: const EdgeInsets.all(32),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.apps_rounded, size: 56, color: AppColors.fgMuted),
+            Icon(Icons.apps_rounded, size: 56, color: AppColors.fgMuted),
             const Gap(16),
-            Text(text, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.fgMid, height: 1.5)),
+            Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.fgMid, height: 1.5)),
           ]),
         ),
       );
@@ -425,18 +424,18 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
             border: Border.all(color: AppColors.cardBd),
           ),
           child: Row(children: [
-            const Icon(Icons.shield_outlined, color: AppColors.accent),
+            Icon(Icons.shield_outlined, color: AppColors.accent),
             const Gap(14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(tr('Защищённое соединение'),
-                    style: GoogleFonts.syne(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.fg)),
+                    style: AppFonts.syne(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.fg)),
                 const Gap(4),
                 Text(tr('Зарубежные приложения на телевизоре работают стабильно. Поставим и настроим сами. Партнёрский сервис.'),
-                    style: const TextStyle(fontSize: 13, height: 1.4, color: AppColors.fgMid)),
+                    style: TextStyle(fontSize: 13, height: 1.4, color: AppColors.fgMid)),
               ]),
             ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.fgMuted),
+            Icon(Icons.chevron_right_rounded, color: AppColors.fgMuted),
           ]),
         ),
       );
@@ -450,11 +449,11 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(tr('Google Play выключен'),
-              style: GoogleFonts.syne(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.fg)),
+              style: AppFonts.syne(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.fg)),
           const Gap(8),
           Text(
             tr('Google Play есть в прошивке телевизора, но выключен или скрыт. Его не нужно ставить из файла: достаточно включить.'),
-            style: const TextStyle(fontSize: 13, height: 1.45, color: AppColors.fgMid),
+            style: TextStyle(fontSize: 13, height: 1.45, color: AppColors.fgMid),
           ),
           const Gap(12),
           SizedBox(
@@ -485,18 +484,18 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
             width: 40,
             height: 40,
             decoration: BoxDecoration(color: AppColors.accentDim, borderRadius: BorderRadius.circular(10)),
-            child: const Icon(Icons.install_mobile_rounded, color: AppColors.accent, size: 22),
+            child: Icon(Icons.install_mobile_rounded, color: AppColors.accent, size: 22),
           ),
           const Gap(12),
           Expanded(
             child: Text(tr('Установить приложение из файла'),
-                style: GoogleFonts.syne(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.fg)),
+                style: AppFonts.syne(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.fg)),
           ),
         ]),
         const Gap(10),
         Text(
           tr('Скачайте APK на телефон (например, SmartTube или Кинопоиск для ТВ) и выберите его здесь — TVCleanzer поставит его на телевизор. Нужно для Яндекс ТВ, Сбера и других телевизоров без Google Play. Подходят .apk, .apks и .xapk.'),
-          style: const TextStyle(fontSize: 13, height: 1.45, color: AppColors.fgMid),
+          style: TextStyle(fontSize: 13, height: 1.45, color: AppColors.fgMid),
         ),
         const Gap(12),
         SizedBox(
@@ -516,7 +515,7 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
         ],
         const Gap(8),
         Text(tr('Ставьте приложения только из источников, которым доверяете.'),
-            style: const TextStyle(fontSize: 12, color: AppColors.fgMuted)),
+            style: TextStyle(fontSize: 12, color: AppColors.fgMuted)),
       ]),
     );
   }
@@ -539,11 +538,11 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
             Text(a.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.fg)),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.fg)),
             Text(a.pkg,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 11, color: AppColors.fgMuted)),
+                style: TextStyle(fontSize: 11, color: AppColors.fgMuted)),
           ]),
         ),
         if (busy)
@@ -558,7 +557,7 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
             IconButton(
               tooltip: tr('Удалить'),
               onPressed: () => _uninstall(a),
-              icon: const Icon(Icons.delete_outline_rounded, color: AppColors.fgMid),
+              icon: Icon(Icons.delete_outline_rounded, color: AppColors.fgMid),
             ),
         ],
       ]),

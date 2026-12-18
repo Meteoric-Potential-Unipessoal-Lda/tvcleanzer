@@ -73,15 +73,15 @@ class _LauncherUpdateBannerState extends ConsumerState<LauncherUpdateBanner> {
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            const Icon(Icons.tv_rounded, color: AppColors.accent, size: 20),
+            Icon(Icons.tv_rounded, color: AppColors.accent, size: 20),
             const Gap(10),
             Expanded(child: Text(tr('Обновите лаунчер на телевизоре'),
-                style: const TextStyle(color: AppColors.fg, fontWeight: FontWeight.w600, fontSize: 15))),
+                style: TextStyle(color: AppColors.fg, fontWeight: FontWeight.w600, fontSize: 15))),
           ]),
           const Gap(6),
           Text(tr('На телевизоре {0}, в приложении {1}. Избранное и настройки сохранятся.',
                   [_lv(v), _lv(AdbPackageManager.bundledLauncherVersion)]),
-              style: const TextStyle(color: AppColors.fgMid, fontSize: 12, height: 1.4)),
+              style: TextStyle(color: AppColors.fgMid, fontSize: 12, height: 1.4)),
           Row(mainAxisAlignment: MainAxisAlignment.end, children: [
             TextButton(
               onPressed: () => setState(() => _closed.add(tv.id)),

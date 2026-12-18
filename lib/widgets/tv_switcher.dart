@@ -44,19 +44,19 @@ class TvBanner extends ConsumerWidget {
             border: Border.all(color: AppColors.cardBd),
           ),
           child: Row(children: [
-            const Icon(Icons.tv_rounded, color: AppColors.accent),
+            Icon(Icons.tv_rounded, color: AppColors.accent),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(nameOf(tv),
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.fg)),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.fg)),
                 const SizedBox(height: 2),
                 Text(sw ? tr('Нажмите, чтобы выбрать другой телевизор') : (tv.isDemo ? tr('Без настоящего телевизора') : tv.ipAddress),
-                    style: const TextStyle(fontSize: 12, color: AppColors.fgMuted)),
+                    style: TextStyle(fontSize: 12, color: AppColors.fgMuted)),
               ]),
             ),
-            if (sw) const Icon(Icons.unfold_more_rounded, color: AppColors.fgMid),
+            if (sw) Icon(Icons.unfold_more_rounded, color: AppColors.fgMid),
           ]),
         ),
       ),
@@ -77,15 +77,15 @@ class TvBanner extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
             child: Text(tr('С каким телевизором работать?'),
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.fg)),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.fg)),
           ),
           for (final d in devices)
             ListTile(
               leading: Icon(Icons.tv_rounded, color: d.id == current?.id ? AppColors.accent : AppColors.fgMuted),
-              title: Text(nameOf(d), style: const TextStyle(color: AppColors.fg)),
+              title: Text(nameOf(d), style: TextStyle(color: AppColors.fg)),
               subtitle: Text(d.isDemo ? tr('Без настоящего телевизора') : d.ipAddress,
-                  style: const TextStyle(fontSize: 12, color: AppColors.fgMuted)),
-              trailing: d.id == current?.id ? const Icon(Icons.check_rounded, color: AppColors.accent) : null,
+                  style: TextStyle(fontSize: 12, color: AppColors.fgMuted)),
+              trailing: d.id == current?.id ? Icon(Icons.check_rounded, color: AppColors.accent) : null,
               onTap: () => Navigator.pop(c, d),
             ),
           const SizedBox(height: 8),

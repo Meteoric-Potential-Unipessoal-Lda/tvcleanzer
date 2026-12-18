@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../services/adb_package_manager.dart';
 import '../services/app_log.dart';
@@ -134,21 +133,21 @@ class _PairScreenState extends ConsumerState<PairScreen> {
           ],
           if (_error != null) ...[
             const Gap(16),
-            Text(_error!, style: const TextStyle(color: AppColors.danger, fontSize: 13, height: 1.4)),
+            Text(_error!, style: TextStyle(color: AppColors.danger, fontSize: 13, height: 1.4)),
           ],
           const Gap(24),
           FilledButton(
             onPressed: _busy ? null : (pairing ? _pair : _connect),
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
             child: _busy
-                ? const SizedBox(width: 20, height: 20,
+                ? SizedBox(width: 20, height: 20,
                     child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.bg))
                 : Text(pairing ? tr('Сопрячь') : tr('Подключить')),
           ),
           const Gap(16),
           Text(
             tr('Нужно один раз. Для старых ТВ с «Отладкой по сети» (порт 5555) этот шаг не нужен — они находятся автоматически.'),
-            style: const TextStyle(color: AppColors.fgMuted, fontSize: 12, height: 1.4),
+            style: TextStyle(color: AppColors.fgMuted, fontSize: 12, height: 1.4),
           ),
         ],
       ),
@@ -172,11 +171,11 @@ class _StepHeader extends StatelessWidget {
         decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: c, width: 1.5),
             color: done ? AppColors.accent : null),
         child: done
-            ? const Icon(Icons.check_rounded, size: 18, color: AppColors.bg)
+            ? Icon(Icons.check_rounded, size: 18, color: AppColors.bg)
             : Text('$n', style: TextStyle(color: c, fontWeight: FontWeight.w700)),
       ),
       const Gap(12),
-      Text(title, style: GoogleFonts.syne(
+      Text(title, style: AppFonts.syne(
           fontSize: 18, fontWeight: FontWeight.w700, color: dim ? AppColors.fgMuted : AppColors.fg)),
     ]);
   }
@@ -187,7 +186,7 @@ class _Hint extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => Text(text,
-      style: const TextStyle(color: AppColors.fgMid, fontSize: 14, height: 1.5));
+      style: TextStyle(color: AppColors.fgMid, fontSize: 14, height: 1.5));
 }
 
 class _Field extends StatelessWidget {

@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/tv_device.dart';
 import '../services/adb_package_manager.dart';
@@ -14,6 +13,7 @@ import '../services/demo_tv.dart';
 import '../services/manual_tvs.dart';
 import '../services/tv_discovery.dart';
 import '../state/current_tv.dart';
+import '../widgets/look_decor.dart';
 import '../theme/app_theme.dart';
 import '../widgets/launcher_update_banner.dart';
 import '../widgets/manual_connect.dart';
@@ -193,6 +193,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               if (_update != null) ...[_buildUpdate(_update!), const Gap(12)],
               LauncherUpdateBanner(devices: state.devices),
               _buildSearchStatus(state),
+              if (AppLookController.instance.current.greeting != null) ...[
+                const Gap(14),
+                const Center(child: LookGreeting()),
+              ],
               const Gap(24),
               if (state.devices.isNotEmpty) ...[
                 _sectionLabel(tr('Телевизоры в сети')),
@@ -247,14 +251,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     pinned: true,
     expandedHeight: 110,
     flexibleSpace: FlexibleSpaceBar(
-      title: Text('TVCleanzer',
-        style: GoogleFonts.syne(
-          fontWeight: FontWeight.w800,
-          fontSize: 22,
-          color: AppColors.fg,
-          letterSpacing: -.5,
+      title: Row(mainAxisSize: MainAxisSize.min, children: [
+        Text('TVCleanzer',
+          style: AppFonts.logo(
+            fontWeight: FontWeight.w800,
+            fontSize: 22,
+            color: AppColors.fg,
+            letterSpacing: -.5,
+          ),
         ),
-      ),
+        // 1.3.304: the look's mark beside the logo (holly, a neon tree, a snowflake)
+        const LookLogoMark(),
+      ]),
       titlePadding: const EdgeInsetsDirectional.only(start: 16, bottom: 16),
     ),
     actions: [
@@ -286,14 +294,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
-        const Icon(Icons.system_update_rounded, color: AppColors.accent, size: 20),
+        Icon(Icons.system_update_rounded, color: AppColors.accent, size: 20),
         const Gap(10),
         Expanded(child: Text(tr('Вышла TVCleanzer {0}', [u.$1]),
-          style: const TextStyle(color: AppColors.fg, fontWeight: FontWeight.w600, fontSize: 15))),
+          style: TextStyle(color: AppColors.fg, fontWeight: FontWeight.w600, fontSize: 15))),
       ]),
       const Gap(6),
       Text(tr('Телефон скачает новую версию браузером: откройте файл и нажмите «Установить».'),
-        style: const TextStyle(color: AppColors.fgMid, fontSize: 12, height: 1.4)),
+        style: TextStyle(color: AppColors.fgMid, fontSize: 12, height: 1.4)),
       Row(mainAxisAlignment: MainAxisAlignment.end, children: [
         TextButton(onPressed: () => setState(() => _update = null), child: Text(tr('Позже'))),
         FilledButton(onPressed: () => Support.open(u.$2), child: Text(tr('Обновить'))),
@@ -311,7 +319,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         border: Border.all(color: AppColors.accent.withValues(alpha: .25)),
       ),
       child: Row(children: [
-        const SizedBox(
+        SizedBox(
           width: 18, height: 18,
           child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.accent),
         ),
@@ -321,24 +329,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             state.devices.isEmpty
               ? tr('Ищем телевизоры в сети…')
               : tr('Продолжаем поиск…'),
-            style: const TextStyle(color: AppColors.accent, fontWeight: FontWeight.w500),
+            style: TextStyle(color: AppColors.accent, fontWeight: FontWeight.w500),
           ),
           const Gap(4),
           Text(
             tr('Если на телевизоре появится запрос отладки — отметьте «Всегда разрешать» и нажмите «Разрешить».'),
-            style: const TextStyle(color: AppColors.fgMid, fontSize: 12, height: 1.4),
+            style: TextStyle(color: AppColors.fgMid, fontSize: 12, height: 1.4),
           ),
         ])),
         if (state.devices.isNotEmpty)
           Text(tr('{0} найдено', [state.devices.length]),
-            style: const TextStyle(color: AppColors.accent, fontSize: 12)),
+            style: TextStyle(color: AppColors.accent, fontSize: 12)),
       ]),
     ).animate().fadeIn(duration: 300.ms);
   }
 
   Widget _sectionLabel(String text) => Text(
     text.toUpperCase(),
-    style: const TextStyle(
+    style: TextStyle(
       fontSize: 11, fontWeight: FontWeight.w600,
       letterSpacing: .08, color: AppColors.fgMuted,
     ),
@@ -350,27 +358,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       const Text('📺', style: TextStyle(fontSize: 48)),
       const Gap(16),
       Text(tr('Телевизоры не найдены'),
-        style: GoogleFonts.syne(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.fg)),
+        style: AppFonts.syne(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.fg)),
       const Gap(8),
       if (error != null)
         Text(error,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.danger, fontSize: 13))
+          style: TextStyle(color: AppColors.danger, fontSize: 13))
       else
         Text(
           tr('Включите отладку по сети на телевизоре:\nНастройки → Параметры разработчика →\nОтладка по ADB (сеть) → ВКЛ'),
           textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.fgMid, fontSize: 14, height: 1.6),
+          style: TextStyle(color: AppColors.fgMid, fontSize: 14, height: 1.6),
         ),
       const Gap(8),
       Text(tr('Телефон и телевизор — в одной сети, VPN на телефоне выключен.'),
           textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.fgMuted, fontSize: 13, height: 1.4)),
+          style: TextStyle(color: AppColors.fgMuted, fontSize: 13, height: 1.4)),
       const Gap(4),
       // a review: found the TV only after moving the phone to the 5 GHz network
       Text(tr('Если роутер раздаёт две сети (2,4 и 5 ГГц), подключите телефон и телевизор к одной из них.'),
           textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.fgMuted, fontSize: 13, height: 1.4)),
+          style: TextStyle(color: AppColors.fgMuted, fontSize: 13, height: 1.4)),
       const Gap(24),
       // the guide that stays until the TV is connected (brand → home screen → steps)
       FilledButton.icon(

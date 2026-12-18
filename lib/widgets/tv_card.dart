@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../models/tv_device.dart';
 import '../services/adb_package_manager.dart';
 import '../services/tv_names.dart';
@@ -10,6 +9,7 @@ import '../screens/home_screen.dart';
 import '../screens/scan_screen.dart';
 import '../screens/terminal_screen.dart';
 import '../state/current_tv.dart';
+import 'look_decor.dart';
 import 'tv_language_sheet.dart';
 import 'tv_sleep_sheet.dart';
 
@@ -59,7 +59,8 @@ class TvCard extends ConsumerWidget {
       await discovery.refresh(device);
     }
 
-    return Material(
+    // 1.3.304: the look may put snow on the card's top edge (Уютный)
+    return Stack(clipBehavior: Clip.none, children: [Material(
       color: AppColors.bgCard,
       borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.hardEdge,
@@ -79,22 +80,22 @@ class TvCard extends ConsumerWidget {
                   color: AppColors.accentDim,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.tv_rounded, color: AppColors.accent, size: 24),
+                child: Icon(Icons.tv_rounded, color: AppColors.accent, size: 24),
               ),
               const Gap(12),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(device.shortName,
-                  style: GoogleFonts.syne(
+                  style: AppFonts.syne(
                     fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.fg)),
                 Text(device.isDemo ? tr('Демо-режим: без настоящего телевизора') : device.ipAddress,
                   style: TextStyle(fontSize: 12,
                       color: device.isDemo ? AppColors.accent : AppColors.fgMuted)),
               ])),
               if (device.isDemo)
-                const Icon(Icons.chevron_right_rounded, color: AppColors.fgMuted)
+                Icon(Icons.chevron_right_rounded, color: AppColors.fgMuted)
               else
                 PopupMenuButton<String>(
-                  icon: const Icon(Icons.more_vert_rounded, color: AppColors.fgMuted),
+                  icon: Icon(Icons.more_vert_rounded, color: AppColors.fgMuted),
                   tooltip: tr('Ещё'),
                   onSelected: (v) async {
                     if (v == 'remove') ref.read(discoveryProvider.notifier).remove(device);
@@ -159,7 +160,7 @@ class TvCard extends ConsumerWidget {
 
             // RAM bar
             if (hasRam) Row(children: [
-              Text(tr('ОЗУ'), style: const TextStyle(fontSize: 12, color: AppColors.fgMuted)),
+              Text(tr('ОЗУ'), style: TextStyle(fontSize: 12, color: AppColors.fgMuted)),
               const Gap(8),
               Expanded(child: ClipRRect(
                 borderRadius: BorderRadius.circular(4),
@@ -174,7 +175,7 @@ class TvCard extends ConsumerWidget {
               )),
               const Gap(8),
               Text(tr('{0} МБ свободно', [device.ramFreeMb]),
-                style: const TextStyle(fontSize: 11, color: AppColors.fgMid)),
+                style: TextStyle(fontSize: 11, color: AppColors.fgMid)),
             ]),
 
             if (hasRam) const Gap(14),
@@ -192,7 +193,7 @@ class TvCard extends ConsumerWidget {
                 label: Text(tr('Выйти из демо')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.fg,
-                  side: const BorderSide(color: AppColors.cardBd),
+                  side: BorderSide(color: AppColors.cardBd),
                 ),
                 onPressed: () => ref.read(discoveryProvider.notifier).exitDemo(),
               )),
@@ -200,7 +201,7 @@ class TvCard extends ConsumerWidget {
           ]),
         ),
       ),
-    );
+    ), const LookSnowCap()]);
   }
 
   Widget _chip(String label) => Container(
@@ -211,6 +212,6 @@ class TvCard extends ConsumerWidget {
       border: Border.all(color: AppColors.accent.withValues(alpha: .2)),
     ),
     child: Text(label,
-      style: const TextStyle(fontSize: 11, color: AppColors.accent, fontWeight: FontWeight.w500)),
+      style: TextStyle(fontSize: 11, color: AppColors.accent, fontWeight: FontWeight.w500)),
   );
 }

@@ -97,10 +97,10 @@ class _ThanksCardState extends State<ThanksCard> {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(widget.title,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.fg)),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.fg)),
         const Gap(6),
         Text(tr('TVCleanzer бесплатный, без рекламы и подписок. Его делает один человек. Поддержка идёт на тестовые телевизоры и новые функции.'),
-            style: const TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.4)),
+            style: TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.4)),
         const Gap(10),
         Row(children: [
           Expanded(
@@ -115,7 +115,7 @@ class _ThanksCardState extends State<ThanksCard> {
           ),
           TextButton(
             onPressed: () => setState(() => _show = false),
-            child: Text(tr('Не сейчас'), style: const TextStyle(color: AppColors.fgMid)),
+            child: Text(tr('Не сейчас'), style: TextStyle(color: AppColors.fgMid)),
           ),
         ]),
       ]),
@@ -223,14 +223,14 @@ class _SupportBodyState extends State<_SupportBody> {
       context: context,
       builder: (d) => AlertDialog(
         backgroundColor: AppColors.bgCard,
-        title: Text(tr('Удалить аккаунт и данные?'), style: const TextStyle(color: AppColors.fg, fontSize: 17)),
+        title: Text(tr('Удалить аккаунт и данные?'), style: TextStyle(color: AppColors.fg, fontSize: 17)),
         content: Text(tr('Аккаунт и всё, что с ним связано, будет удалено без возможности вернуть. Знак благодарности, полученный через вход, пропадёт.'),
-            style: const TextStyle(color: AppColors.fgMid, fontSize: 13, height: 1.4)),
+            style: TextStyle(color: AppColors.fgMid, fontSize: 13, height: 1.4)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(d, false), child: Text(tr('Отмена'))),
           TextButton(
             onPressed: () => Navigator.pop(d, true),
-            child: Text(tr('Удалить'), style: const TextStyle(color: AppColors.danger)),
+            child: Text(tr('Удалить'), style: TextStyle(color: AppColors.danger)),
           ),
         ],
       ),
@@ -244,8 +244,8 @@ class _SupportBodyState extends State<_SupportBody> {
         content: Text(ok ? tr('Аккаунт и данные удалены.') : tr('Не получилось удалить. Попробуйте позже.'))));
   }
 
-  static const _muted = TextStyle(fontSize: 12, color: AppColors.fgMuted, height: 1.4);
-  static const _body = TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.4);
+  static TextStyle get _muted => TextStyle(fontSize: 12, color: AppColors.fgMuted, height: 1.4);
+  static TextStyle get _body => TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.4);
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -259,7 +259,7 @@ class _SupportBodyState extends State<_SupportBody> {
             ),
             const Gap(14),
             Text(tr('Поддержать автора'),
-                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.fg)),
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.fg)),
             if (_s.level > 0) ...[
               const Gap(8),
               const SupporterBadge(),
@@ -267,7 +267,7 @@ class _SupportBodyState extends State<_SupportBody> {
             const Gap(8),
             if (_s.level > 0 || _jar.thanks > _thanksSeen)
               Text(tr('Спасибо, что поддержали TVCleanzer'),
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.ok))
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.ok))
             else
               Text(tr('TVCleanzer бесплатный, без рекламы и подписок. Его делает один человек. Поддержка идёт на тестовые телевизоры и новые функции.'),
                   style: _body),
@@ -277,7 +277,7 @@ class _SupportBodyState extends State<_SupportBody> {
             const Gap(12),
             if (Support.storeBuild) ..._store() else ..._outside(),
             const Gap(6),
-            const Divider(color: AppColors.cardBd, height: 20),
+            Divider(color: AppColors.cardBd, height: 20),
             ..._account(),
           ]),
         ),
@@ -290,7 +290,7 @@ class _SupportBodyState extends State<_SupportBody> {
           alignment: Alignment.centerLeft,
           child: TextButton(
             onPressed: _jar.restore,
-            child: Text(tr('Восстановить покупки'), style: const TextStyle(color: AppColors.fgMid, fontSize: 13)),
+            child: Text(tr('Восстановить покупки'), style: TextStyle(color: AppColors.fgMid, fontSize: 13)),
           ),
         ),
       ];
@@ -304,9 +304,9 @@ class _SupportBodyState extends State<_SupportBody> {
       child: Row(children: [
         Icon(Icons.favorite_rounded, size: 18, color: c),
         const Gap(10),
-        Expanded(child: Text(Supporter.levelName(lvl), style: const TextStyle(fontSize: 15, color: AppColors.fg))),
+        Expanded(child: Text(Supporter.levelName(lvl), style: TextStyle(fontSize: 15, color: AppColors.fg))),
         if (have)
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(horizontal: 18, vertical: 8),
             child: Icon(Icons.check_rounded, color: AppColors.ok),
           )
@@ -343,7 +343,7 @@ class _SupportBodyState extends State<_SupportBody> {
     if (_s.signedIn) {
       return [
         Text(_s.name.isEmpty ? tr('Вы вошли.') : tr('Вы вошли: {0}', [_s.name]),
-            style: const TextStyle(fontSize: 14, color: AppColors.fg)),
+            style: TextStyle(fontSize: 14, color: AppColors.fg)),
         if (_s.serverLevel == 0) ...[
           const Gap(4),
           Text(tr('Знак благодарности появится после поддержки проекта.'), style: _muted),
@@ -353,7 +353,7 @@ class _SupportBodyState extends State<_SupportBody> {
           TextButton(onPressed: _s.signOut, child: Text(tr('Выйти из аккаунта'))),
           TextButton(
             onPressed: _deleting ? null : _delete,
-            child: Text(tr('Удалить аккаунт и данные'), style: const TextStyle(color: AppColors.danger)),
+            child: Text(tr('Удалить аккаунт и данные'), style: TextStyle(color: AppColors.danger)),
           ),
         ]),
       ];
@@ -369,14 +369,14 @@ class _SupportBodyState extends State<_SupportBody> {
       ];
     }
     return [
-      Text(tr('Уже поддержали проект?'), style: const TextStyle(fontSize: 14, color: AppColors.fg)),
+      Text(tr('Уже поддержали проект?'), style: TextStyle(fontSize: 14, color: AppColors.fg)),
       const Gap(8),
       SizedBox(
         width: double.infinity,
         child: OutlinedButton.icon(
           icon: const Icon(Icons.send_rounded, size: 16),
           label: Text(tr('Войти через Telegram')),
-          style: OutlinedButton.styleFrom(foregroundColor: AppColors.fg, side: const BorderSide(color: AppColors.cardBd)),
+          style: OutlinedButton.styleFrom(foregroundColor: AppColors.fg, side: BorderSide(color: AppColors.cardBd)),
           onPressed: _starting ? null : _login,
         ),
       ),

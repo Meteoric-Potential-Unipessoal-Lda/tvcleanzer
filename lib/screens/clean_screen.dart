@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../models/tv_device.dart';
 import '../services/adb_package_manager.dart';
 import '../state/history.dart';
@@ -145,11 +144,11 @@ class CleanScreen extends ConsumerWidget {
             border: Border.all(color: AppColors.warn.withValues(alpha: .3)),
           ),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Icon(Icons.info_outline_rounded, color: AppColors.warn, size: 20),
+            Icon(Icons.info_outline_rounded, color: AppColors.warn, size: 20),
             const Gap(10),
             Expanded(child: Text(
               tr('Приложения будут скрыты, а не удалены навсегда. Восстановить их можно в любой момент.'),
-              style: const TextStyle(color: AppColors.warn, fontSize: 13, height: 1.5),
+              style: TextStyle(color: AppColors.warn, fontSize: 13, height: 1.5),
             )),
           ]),
         ).animate().fadeIn(duration: 300.ms),
@@ -158,11 +157,11 @@ class CleanScreen extends ConsumerWidget {
         const Gap(20),
 
         Text(tr('{0} приложений будут скрыты', [packages.length]),
-          style: GoogleFonts.syne(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.fg)),
+          style: AppFonts.syne(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.fg)),
         if (totalMb > 0) ...[
           const Gap(4),
           Text(tr('Освободится ~{0} МБ', [totalMb]),
-            style: const TextStyle(color: AppColors.fgMuted, fontSize: 13)),
+            style: TextStyle(color: AppColors.fgMuted, fontSize: 13)),
         ],
         const Gap(16),
 
@@ -209,18 +208,18 @@ class CleanScreen extends ConsumerWidget {
         ),
         const Gap(24),
         Text('${(progress * 100).round()}%',
-          style: GoogleFonts.syne(fontSize: 32, fontWeight: FontWeight.w800, color: AppColors.fg)),
+          style: AppFonts.syne(fontSize: 32, fontWeight: FontWeight.w800, color: AppColors.fg)),
         const Gap(8),
         Text(
           state.removed < state.total
             ? tr('Убираем {0} из {1}…', [state.removed + 1, state.total])
             : tr('Завершаем…'),
-          style: const TextStyle(color: AppColors.fgMid),
+          style: TextStyle(color: AppColors.fgMid),
         ),
         const Gap(4),
         if (state.removed < state.total && state.removed < packages.length)
           Text(packages[state.removed].displayName,
-            style: const TextStyle(color: AppColors.fgMuted, fontSize: 12),
+            style: TextStyle(color: AppColors.fgMuted, fontSize: 12),
             maxLines: 1, overflow: TextOverflow.ellipsis),
       ]).animate().fadeIn(duration: 400.ms)),
     );
@@ -240,12 +239,12 @@ class CleanScreen extends ConsumerWidget {
 
   Widget _buildError(BuildContext context, String error, WidgetRef ref, _CleanArgs args) =>
     Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
-      const Icon(Icons.error_outline_rounded, color: AppColors.danger, size: 48),
+      Icon(Icons.error_outline_rounded, color: AppColors.danger, size: 48),
       const Gap(16),
       Text(tr('Ошибка очистки'),
-        style: GoogleFonts.syne(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.fg)),
+        style: AppFonts.syne(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.fg)),
       const Gap(8),
-      Text(error, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.fgMid, fontSize: 13)),
+      Text(error, textAlign: TextAlign.center, style: TextStyle(color: AppColors.fgMid, fontSize: 13)),
       const Gap(24),
       Row(mainAxisSize: MainAxisSize.min, children: [
         OutlinedButton(onPressed: () => Navigator.pop(context), child: Text(tr('Назад'))),

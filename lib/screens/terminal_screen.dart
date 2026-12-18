@@ -25,7 +25,8 @@ enum _St { gate, connecting, ready, error }
 class _TerminalScreenState extends State<TerminalScreen> with WidgetsBindingObserver {
   static const _ackKey = 'terminal_ack';
   static const _maxChars = 120000;
-  static const _bg = Color(0xFF05080F);
+  /// Near black with a trace of the look's background, so the screen is not a hole in it.
+  static Color get _bg => Color.lerp(AppColors.bg, const Color(0xFF05080F), .7)!;
   static const _mono = TextStyle(
     fontFamily: 'monospace',
     fontFamilyFallback: ['Menlo', 'Courier New', 'Courier'],
@@ -222,7 +223,7 @@ class _TerminalScreenState extends State<TerminalScreen> with WidgetsBindingObse
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Отмена'))),
           TextButton(onPressed: () => Navigator.pop(c, true),
-              child: Text(tr('Выполнить'), style: const TextStyle(color: AppColors.warn))),
+              child: Text(tr('Выполнить'), style: TextStyle(color: AppColors.warn))),
         ],
       ),
     );
@@ -271,7 +272,7 @@ class _TerminalScreenState extends State<TerminalScreen> with WidgetsBindingObse
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(tr('Терминал'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
           Text(widget.device.shortName.isEmpty ? widget.device.ipAddress : widget.device.shortName,
-              style: const TextStyle(fontSize: 12, color: AppColors.fgMuted)),
+              style: TextStyle(fontSize: 12, color: AppColors.fgMuted)),
         ]),
         actions: _st == _St.gate
             ? null
@@ -292,19 +293,19 @@ class _TerminalScreenState extends State<TerminalScreen> with WidgetsBindingObse
   }
 
   Widget _gate() => ListView(padding: const EdgeInsets.all(20), children: [
-        const Icon(Icons.warning_amber_rounded, color: AppColors.warn, size: 48),
+        Icon(Icons.warning_amber_rounded, color: AppColors.warn, size: 48),
         const Gap(14),
         Text(tr('Для разработчиков'),
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.fg)),
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.fg)),
         const Gap(12),
         Text(
           tr('Терминал отправляет команды на телевизор напрямую, как «adb shell» с компьютера. TVCleanzer их не проверяет и не может отменить: неверная команда может сломать прошивку или стереть данные.'),
-          style: const TextStyle(fontSize: 15, height: 1.45, color: AppColors.fgMid),
+          style: TextStyle(fontSize: 15, height: 1.45, color: AppColors.fgMid),
         ),
         const Gap(10),
         Text(
           tr('Пользуйтесь, только если понимаете, что делаете. Всё — на ваш страх и риск.'),
-          style: const TextStyle(fontSize: 15, height: 1.45, color: AppColors.fgMid),
+          style: TextStyle(fontSize: 15, height: 1.45, color: AppColors.fgMid),
         ),
         const Gap(18),
         CheckboxListTile(
@@ -312,7 +313,7 @@ class _TerminalScreenState extends State<TerminalScreen> with WidgetsBindingObse
           value: _agree,
           onChanged: (v) => setState(() => _agree = v == true),
           title: Text(tr('Я понимаю и беру ответственность на себя'),
-              style: const TextStyle(fontSize: 14, color: AppColors.fg)),
+              style: TextStyle(fontSize: 14, color: AppColors.fg)),
           controlAffinity: ListTileControlAffinity.leading,
         ),
         const Gap(10),
@@ -354,7 +355,7 @@ class _TerminalScreenState extends State<TerminalScreen> with WidgetsBindingObse
                   Expanded(
                     child: Text(
                       _error == null ? tr('Связь прервалась. Подключаемся снова…') : tr('Не удалось подключиться к телевизору.'),
-                      style: const TextStyle(fontSize: 13, color: AppColors.fg),
+                      style: TextStyle(fontSize: 13, color: AppColors.fg),
                     ),
                   ),
                   TextButton(onPressed: _connect, child: Text(tr('Подключиться снова'))),
@@ -383,13 +384,13 @@ class _TerminalScreenState extends State<TerminalScreen> with WidgetsBindingObse
       ),
       Container(
         padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           border: Border(top: BorderSide(color: AppColors.cardBd)),
         ),
         child: Row(children: [
           IconButton(
             tooltip: tr('Остановить команду (Ctrl+C)'),
-            icon: const Icon(Icons.stop_circle_outlined, color: AppColors.warn),
+            icon: Icon(Icons.stop_circle_outlined, color: AppColors.warn),
             onPressed: ready ? () => _session?.interrupt() : null,
           ),
           Expanded(
@@ -413,7 +414,7 @@ class _TerminalScreenState extends State<TerminalScreen> with WidgetsBindingObse
               decoration: InputDecoration(
                 isDense: true,
                 hintText: tr('команда, например: pm list packages'),
-                hintStyle: const TextStyle(fontSize: 13, color: AppColors.fgMuted),
+                hintStyle: TextStyle(fontSize: 13, color: AppColors.fgMuted),
                 prefixText: '\$ ',
                 prefixStyle: _mono.copyWith(color: AppColors.accent, fontSize: 14),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
@@ -427,7 +428,7 @@ class _TerminalScreenState extends State<TerminalScreen> with WidgetsBindingObse
           ),
           IconButton(
             tooltip: tr('Выполнить'),
-            icon: const Icon(Icons.send_rounded, color: AppColors.accent),
+            icon: Icon(Icons.send_rounded, color: AppColors.accent),
             onPressed: ready ? () => _send() : null,
           ),
         ]),

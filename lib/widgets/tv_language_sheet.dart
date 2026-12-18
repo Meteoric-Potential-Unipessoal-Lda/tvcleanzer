@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../l10n/l10n.dart';
 import '../models/tv_device.dart';
@@ -129,17 +128,17 @@ class _TvLanguageSheetState extends ConsumerState<_TvLanguageSheet> {
         constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * .85),
         child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(16, 16, 16, 24), children: [
           Text(tr('Язык и клавиатура ТВ'),
-              style: GoogleFonts.syne(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.fg)),
+              style: AppFonts.syne(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.fg)),
           const Gap(4),
           Text(tr('Если поиск на телевизоре печатает только иероглифы или меню на чужом языке — выберите здесь.'),
-              style: const TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.4)),
+              style: TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.4)),
           if (_msg != null) ...[
             const Gap(12),
-            Text(_msg!, style: const TextStyle(fontSize: 13, color: AppColors.accent, height: 1.4)),
+            Text(_msg!, style: TextStyle(fontSize: 13, color: AppColors.accent, height: 1.4)),
           ],
           if (_error != null) ...[
             const Gap(16),
-            Text(_error!, style: const TextStyle(color: AppColors.danger)),
+            Text(_error!, style: TextStyle(color: AppColors.danger)),
           ] else if (kbs == null) ...[
             const Gap(24),
             const Center(child: CircularProgressIndicator()),
@@ -147,34 +146,34 @@ class _TvLanguageSheetState extends ConsumerState<_TvLanguageSheet> {
             const Gap(18),
             _header(tr('Клавиатура')),
             if (kbs.isEmpty)
-              Text(tr('Телевизор не показал свои клавиатуры.'), style: const TextStyle(color: AppColors.fgMid)),
+              Text(tr('Телевизор не показал свои клавиатуры.'), style: TextStyle(color: AppColors.fgMid)),
             for (final id in kbs)
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 dense: true,
-                title: Text(AdbPackageManager.keyboardName(id), style: const TextStyle(color: AppColors.fg)),
+                title: Text(AdbPackageManager.keyboardName(id), style: TextStyle(color: AppColors.fg)),
                 subtitle: Text(_enabled.contains(id) || id == _current ? id : '$id · ${tr('выключена')}',
-                    style: const TextStyle(fontSize: 11, color: AppColors.fgMuted)),
+                    style: TextStyle(fontSize: 11, color: AppColors.fgMuted)),
                 trailing: _busy == id
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                     : id == _current
-                        ? const Icon(Icons.check_circle_rounded, color: AppColors.accent)
+                        ? Icon(Icons.check_circle_rounded, color: AppColors.accent)
                         : null,
                 onTap: _busy != null || id == _current ? null : () => _setKeyboard(id),
               ),
             Text(tr('Русской нет в списке? Поставьте клавиатуру с русским языком (например, Gboard) на вкладке «Приложения» → «Установить приложение из файла».'),
-                style: const TextStyle(fontSize: 12, color: AppColors.fgMuted, height: 1.4)),
+                style: TextStyle(fontSize: 12, color: AppColors.fgMuted, height: 1.4)),
             const Gap(18),
             _header(tr('Язык системы')),
             Text(
               _locale.isEmpty
                   ? tr('Сейчас: не удалось узнать')
                   : tr('Сейчас: {0}', [_locale]),
-              style: const TextStyle(fontSize: 12, color: AppColors.fgMuted),
+              style: TextStyle(fontSize: 12, color: AppColors.fgMuted),
             ),
             const Gap(4),
             Text(tr('Меняет наш TVCleanzer Launcher (0.59+), главным экраном он при этом может не быть.'),
-                style: const TextStyle(fontSize: 12, color: AppColors.fgMuted, height: 1.4)),
+                style: TextStyle(fontSize: 12, color: AppColors.fgMuted, height: 1.4)),
             const Gap(8),
             Wrap(spacing: 8, runSpacing: 8, children: [
               for (final (tag, name) in tvLanguages)
@@ -195,6 +194,6 @@ class _TvLanguageSheetState extends ConsumerState<_TvLanguageSheet> {
   Widget _header(String t) => Padding(
         padding: const EdgeInsets.only(bottom: 6),
         child: Text(t.toUpperCase(),
-            style: const TextStyle(fontSize: 12, letterSpacing: .8, color: AppColors.fgMuted, fontWeight: FontWeight.w700)),
+            style: TextStyle(fontSize: 12, letterSpacing: .8, color: AppColors.fgMuted, fontWeight: FontWeight.w700)),
       );
 }

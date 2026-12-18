@@ -75,11 +75,11 @@ class _ManualConnectState extends ConsumerState<_ManualConnect> {
             ),
             const Gap(14),
             Text(tr('Ввести IP телевизора'),
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.fg)),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.fg)),
             const Gap(6),
             Text(
                 tr('Если поиск не находит телевизор, хотя отладка включена. IP есть на ТВ: Настройки → Об устройстве → Статус (или Сеть).'),
-                style: const TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.4)),
+                style: TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.4)),
             const Gap(16),
             TextField(
               controller: _addr,
@@ -88,7 +88,7 @@ class _ManualConnectState extends ConsumerState<_ManualConnect> {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: [AddrFormatter()],
               onSubmitted: (_) => _busy ? null : _connect(),
-              style: const TextStyle(fontSize: 18, color: AppColors.fg, letterSpacing: .5),
+              style: TextStyle(fontSize: 18, color: AppColors.fg, letterSpacing: .5),
               decoration: InputDecoration(
                 labelText: tr('IP-адрес'),
                 hintText: '192.168.1.50',
@@ -99,18 +99,18 @@ class _ManualConnectState extends ConsumerState<_ManualConnect> {
             if (_busy) ...[
               const Gap(12),
               Text(tr('На экране телевизора может появиться «Разрешить отладку?» — отметьте «Всегда разрешать» и нажмите «Разрешить».'),
-                  style: const TextStyle(fontSize: 13, color: AppColors.accent, height: 1.4)),
+                  style: TextStyle(fontSize: 13, color: AppColors.accent, height: 1.4)),
             ],
             if (_error != null) ...[
               const Gap(12),
-              Text(_error!, style: const TextStyle(fontSize: 13, color: AppColors.danger, height: 1.4)),
+              Text(_error!, style: TextStyle(fontSize: 13, color: AppColors.danger, height: 1.4)),
             ],
             const Gap(18),
             FilledButton(
               onPressed: _busy ? null : _connect,
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
               child: _busy
-                  ? const SizedBox(width: 20, height: 20,
+                  ? SizedBox(width: 20, height: 20,
                       child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.bg))
                   : Text(tr('Подключить')),
             ),

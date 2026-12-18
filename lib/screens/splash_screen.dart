@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../services/adb_client.dart';
 import '../services/adb_package_manager.dart';
@@ -110,7 +109,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                 .shimmer(duration: 1200.ms, color: Colors.white24),
             const Gap(24),
             Text('TVCleanzer',
-                    style: GoogleFonts.syne(
+                    style: AppFonts.logo(
                         fontSize: 30,
                         fontWeight: FontWeight.w800,
                         color: AppColors.fg,
@@ -120,7 +119,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                 .slideY(begin: .3, end: 0, curve: Curves.easeOutCubic),
             const Gap(6),
             Text(tr('Чистый телевизор без лишнего'),
-                    style: const TextStyle(color: AppColors.fgMid, fontSize: 14))
+                    style: TextStyle(color: AppColors.fgMid, fontSize: 14))
                 .animate()
                 .fadeIn(delay: 400.ms, duration: 400.ms),
           ]),
@@ -136,7 +135,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
               duration: const Duration(milliseconds: 250),
               child: Text(_status,
                   key: ValueKey(_status),
-                  style: const TextStyle(color: AppColors.fgMuted, fontSize: 12)),
+                  style: TextStyle(color: AppColors.fgMuted, fontSize: 12)),
             ),
           ]).animate().fadeIn(delay: 500.ms),
         ),
@@ -156,7 +155,7 @@ class _DotsLoader extends StatelessWidget {
           width: 8,
           height: 8,
           margin: const EdgeInsets.symmetric(horizontal: 4),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
               color: AppColors.accent, shape: BoxShape.circle),
         )
             .animate(onPlay: (c) => c.repeat())

@@ -351,7 +351,7 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
           Text(_step, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15)),
           const Gap(8),
           Text(tr('Не закрывайте приложение и не выключайте телевизор.'),
-              textAlign: TextAlign.center, style: const TextStyle(color: AppColors.fgMid, fontSize: 13)),
+              textAlign: TextAlign.center, style: TextStyle(color: AppColors.fgMid, fontSize: 13)),
         ];
       case _Stage.done:
         return _done();
@@ -387,13 +387,13 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
         if (PartnerVpn.showPrices && cfg.trialDays > 0) ...[
           const Gap(12),
           Text(tr('{0} дней бесплатно, до {1} устройств', [cfg.trialDays, cfg.trialDevices]),
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.accent)),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.accent)),
         ],
       ])),
       if (PartnerVpn.showPrices && cfg.plans.isNotEmpty) ...[
         const Gap(12),
         _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(tr('Потом, если понравится'), style: const TextStyle(color: AppColors.fgMid, fontSize: 13)),
+          Text(tr('Потом, если понравится'), style: TextStyle(color: AppColors.fgMid, fontSize: 13)),
           const Gap(8),
           for (final p in cfg.plans)
             Padding(
@@ -403,7 +403,7 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
                 Text(tr('{0} ₽', [p.priceRub]), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                 if (p.perMonthRub > 0 && p.days > 31) ...[
                   const Gap(8),
-                  Text(tr('{0} ₽/мес', [p.perMonthRub]), style: const TextStyle(color: AppColors.fgMid, fontSize: 13)),
+                  Text(tr('{0} ₽/мес', [p.perMonthRub]), style: TextStyle(color: AppColors.fgMid, fontSize: 13)),
                 ],
               ]),
             ),
@@ -419,7 +419,7 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
       Text(
           tr('Это партнёрский сервис, не часть TVCleanzer: условия и поддержка на его стороне, в его Telegram-боте. Телевизор: {0}.',
               [tv.shortName]),
-          style: const TextStyle(color: AppColors.fgMid, fontSize: 12.5, height: 1.35)),
+          style: TextStyle(color: AppColors.fgMid, fontSize: 12.5, height: 1.35)),
     ];
   }
 
@@ -428,11 +428,11 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
     return [
       _card(Column(children: [
         Text(tr('Выберите этот код в Telegram-боте'),
-            textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, color: AppColors.fgMid)),
+            textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: AppColors.fgMid)),
         const Gap(10),
         FittedBox(
           child: Text(s.confirmCode.split('').join(' '),
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 72, fontWeight: FontWeight.w800, letterSpacing: 4, color: AppColors.accent)),
         ),
         const Gap(6),
@@ -478,7 +478,7 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
         Text(tr('Профиль не появился в Happ? Введите код из 5 символов'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
         const Gap(4),
         Text(tr('В Happ на телевизоре: «+» → «Поделиться с ТВ» → «Поделиться через Веб». Если профилей ещё нет, этот экран откроется сам. Сайт открывать не нужно — введите 5 символов сюда.'),
-            style: const TextStyle(fontSize: 13.5, height: 1.35, color: AppColors.fgMid)),
+            style: TextStyle(fontSize: 13.5, height: 1.35, color: AppColors.fgMid)),
         const Gap(10),
         Row(children: [
           Expanded(
@@ -532,7 +532,7 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
         if (until != null) ...[
           const Gap(8),
           Text(tr('Действует до {0}', ['${until.day.toString().padLeft(2, '0')}.${until.month.toString().padLeft(2, '0')}.${until.year}']),
-              style: const TextStyle(color: AppColors.fgMid, fontSize: 13)),
+              style: TextStyle(color: AppColors.fgMid, fontSize: 13)),
         ],
       ])),
       if (!taken) ...[const Gap(12), codeCard],
@@ -542,7 +542,7 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
           Text(tr('Умная маршрутизация'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
           const Gap(4),
           Text(tr('Российские сервисы идут напрямую, зарубежные через защищённое соединение.'),
-              style: const TextStyle(fontSize: 13.5, color: AppColors.fgMid)),
+              style: TextStyle(fontSize: 13.5, color: AppColors.fgMid)),
           const Gap(10),
           OutlinedButton(
             onPressed: _routingBusy ? null : _routing,

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../models/tv_device.dart';
 import '../services/adb_package_manager.dart';
@@ -70,7 +69,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   /// phone or when History lost records (a chat report: the TV could not be put back).
   Widget _restoreAllCard() {
     final tv = ref.watch(currentTvProvider);
-    const sub = TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.4);
+    final sub = TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.4);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -80,11 +79,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Icon(Icons.settings_backup_restore_rounded, color: AppColors.accent, size: 22),
+          Icon(Icons.settings_backup_restore_rounded, color: AppColors.accent, size: 22),
           const Gap(10),
           Expanded(
             child: Text(tr('Вернуть всё скрытое'),
-                style: GoogleFonts.syne(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.fg)),
+                style: AppFonts.syne(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.fg)),
           ),
         ]),
         const Gap(6),
@@ -93,7 +92,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
         const Gap(10),
         if (tv == null)
           Text(tr('Выберите телевизор на вкладке «Очистка».'),
-              style: const TextStyle(fontSize: 13, color: AppColors.fgMuted))
+              style: TextStyle(fontSize: 13, color: AppColors.fgMuted))
         else
           SizedBox(
             width: double.infinity,
@@ -180,16 +179,16 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
         child: Padding(
           padding: const EdgeInsets.all(32),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.history_rounded, size: 56, color: AppColors.fgMuted),
+            Icon(Icons.history_rounded, size: 56, color: AppColors.fgMuted),
             const Gap(16),
             Text(tr('Пока пусто'),
-                style: GoogleFonts.syne(
+                style: AppFonts.syne(
                     fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.fg)),
             const Gap(8),
             Text(
               tr('После очистки здесь появится список скрытых приложений. Их можно вернуть в любой момент.'),
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.fgMid, height: 1.5),
+              style: TextStyle(color: AppColors.fgMid, height: 1.5),
             ),
           ]),
         ),
@@ -198,7 +197,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   Widget _card(CleanRecord r) {
     final busy = _busy.contains(r.id);
     final boost = r.isBoost;
-    const sub = TextStyle(fontSize: 13, color: AppColors.fgMid);
+    final sub = TextStyle(fontSize: 13, color: AppColors.fgMid);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -222,10 +221,10 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(boost ? tr('Ускорение · {0}', [r.tvName]) : r.tvName,
-                  style: GoogleFonts.syne(
+                  style: AppFonts.syne(
                       fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.fg)),
               Text(_fmt(r.date),
-                  style: const TextStyle(fontSize: 12, color: AppColors.fgMuted)),
+                  style: TextStyle(fontSize: 12, color: AppColors.fgMuted)),
             ]),
           ),
           _badge(r),
@@ -240,7 +239,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
         if (r.savedMb > 0) ...[
           const Gap(8),
           Text(tr('Освобождено около {0} МБ', [r.savedMb]),
-              style: const TextStyle(fontSize: 13, color: AppColors.fgMid)),
+              style: TextStyle(fontSize: 13, color: AppColors.fgMid)),
         ],
         if (!boost) Material(
           // Own Material: the card's background would hide the tile's ink.
@@ -253,17 +252,17 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             iconColor: AppColors.fgMid,
             collapsedIconColor: AppColors.fgMuted,
             title: Text(tr('Приложения ({0})', [r.packages.length]),
-                style: const TextStyle(fontSize: 13, color: AppColors.fg)),
+                style: TextStyle(fontSize: 13, color: AppColors.fg)),
             children: [
               for (final p in r.packages)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 3),
                   child: Row(children: [
-                    const Icon(Icons.circle, size: 6, color: AppColors.fgMuted),
+                    Icon(Icons.circle, size: 6, color: AppColors.fgMuted),
                     const Gap(8),
                     Expanded(
                       child: Text(r.labelOf(p),
-                          style: const TextStyle(fontSize: 13, color: AppColors.fgMid)),
+                          style: TextStyle(fontSize: 13, color: AppColors.fgMid)),
                     ),
                   ]),
                 ),
@@ -284,7 +283,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
               label: Text(busy ? tr('Возвращаем…') : (boost ? tr('Вернуть анимации') : tr('Вернуть всё'))),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.fg,
-                side: const BorderSide(color: AppColors.cardBd),
+                side: BorderSide(color: AppColors.cardBd),
                 padding: const EdgeInsets.symmetric(vertical: 12),
               ),
               onPressed: busy ? null : () => _confirm(r),

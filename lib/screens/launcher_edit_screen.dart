@@ -168,9 +168,9 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.tv_off_rounded, size: 48, color: AppColors.danger),
+            Icon(Icons.tv_off_rounded, size: 48, color: AppColors.danger),
             const Gap(12),
-            Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.fgMid)),
+            Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.fgMid)),
             const Gap(16),
             FilledButton(onPressed: _load, child: Text(tr('Попробовать снова'))),
           ]),
@@ -207,7 +207,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
                 Row(children: [
                 Expanded(
                   child: Text(tr('Потяните за ручку, чтобы поменять порядок. Первые четыре видны сразу.'),
-                      style: const TextStyle(color: AppColors.fgMuted, fontSize: 12, height: 1.4)),
+                      style: TextStyle(color: AppColors.fgMuted, fontSize: 12, height: 1.4)),
                 ),
                 TextButton.icon(
                   icon: const Icon(Icons.add_rounded),
@@ -231,17 +231,17 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
                 leading: CircleAvatar(
                   radius: 14,
                   backgroundColor: AppColors.accentDim,
-                  child: Text('${i + 1}', style: const TextStyle(color: AppColors.accent, fontSize: 12)),
+                  child: Text('${i + 1}', style: TextStyle(color: AppColors.accent, fontSize: 12)),
                 ),
                 title: Text(_label(_favs[i]), maxLines: 1, overflow: TextOverflow.ellipsis),
                 trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: AppColors.fgMuted),
+                    icon: Icon(Icons.close_rounded, color: AppColors.fgMuted),
                     onPressed: () => setState(() => _favs.removeAt(i)),
                   ),
                   ReorderableDragStartListener(
                     index: i,
-                    child: const Icon(Icons.drag_handle_rounded, color: AppColors.fgMid),
+                    child: Icon(Icons.drag_handle_rounded, color: AppColors.fgMid),
                   ),
                 ]),
               )),
@@ -293,7 +293,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
           newEnough
               ? tr('Например, YouTube или онлайн-кинотеатр: включили телевизор — и сразу в нём. Кнопка «Домой» по-прежнему ведёт в лаунчер.')
               : tr('Эта настройка появилась в новой версии лаунчера: обновите его на вкладке «Лаунчер».'),
-          style: const TextStyle(color: AppColors.fgMuted, fontSize: 12, height: 1.4),
+          style: TextStyle(color: AppColors.fgMuted, fontSize: 12, height: 1.4),
         ),
       ]),
     );
@@ -320,8 +320,8 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
             for (final a in rest)
               ListTile(
                 title: Text(a.label),
-                subtitle: Text(a.pkg, style: const TextStyle(fontSize: 11, color: AppColors.fgMuted)),
-                trailing: const Icon(Icons.add_circle_outline_rounded, color: AppColors.accent),
+                subtitle: Text(a.pkg, style: TextStyle(fontSize: 11, color: AppColors.fgMuted)),
+                trailing: Icon(Icons.add_circle_outline_rounded, color: AppColors.accent),
                 onTap: () {
                   setState(() => _favs.add(a.pkg));
                   Navigator.pop(ctx);
@@ -352,7 +352,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
               onChanged: (v) => setState(() => _kids = v),
               title: Text(tr('Детский режим')),
               subtitle: Text(tr('На ТВ останутся только выбранные приложения. Выйти — по PIN.'),
-                  style: const TextStyle(fontSize: 12, color: AppColors.fgMuted)),
+                  style: TextStyle(fontSize: 12, color: AppColors.fgMuted)),
             )),
           ),
           const Gap(12),
@@ -370,10 +370,10 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
             ),
           ),
           Text(tr('Не настоящая блокировка: ребёнок, который знает про отладку, обойдёт её. Но от случайных приложений и рекламы — защитит.'),
-              style: const TextStyle(fontSize: 11, color: AppColors.fgMuted, height: 1.4)),
+              style: TextStyle(fontSize: 11, color: AppColors.fgMuted, height: 1.4)),
           const Gap(16),
           Text(tr('ЧТО МОЖНО ДЕТЯМ'),
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: .8, color: AppColors.fgMuted)),
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: .8, color: AppColors.fgMuted)),
           const Gap(6),
           for (final a in st.apps)
             CheckboxListTile(
@@ -444,7 +444,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
                       size: 48, color: has ? AppColors.accent : AppColors.fgMid),
                   const Gap(8),
                   Text(has ? tr('На ТВ стоит ваше фото') : tr('Фон сейчас из темы'),
-                      style: const TextStyle(color: AppColors.fg, fontWeight: FontWeight.w600)),
+                      style: TextStyle(color: AppColors.fg, fontWeight: FontWeight.w600)),
                 ]),
               ),
           ]),
@@ -453,9 +453,9 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
       const Gap(16),
       if (has || st.settings['liveWall'] == '1') ...[
         Row(children: [
-          Text(tr('Затемнение обоев'), style: const TextStyle(color: AppColors.fg, fontSize: 14)),
+          Text(tr('Затемнение обоев'), style: TextStyle(color: AppColors.fg, fontSize: 14)),
           const Spacer(),
-          Text('${dim.round()}%', style: const TextStyle(color: AppColors.fgMid, fontSize: 13)),
+          Text('${dim.round()}%', style: TextStyle(color: AppColors.fgMid, fontSize: 13)),
         ]),
         Slider(
           value: dim,
@@ -477,11 +477,11 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
         ),
         if (st.version < 4)
           Text(tr('Затемнение работает в новой версии лаунчера: обновите его на вкладке «Лаунчер».'),
-              style: const TextStyle(color: AppColors.warn, fontSize: 12, height: 1.4)),
+              style: TextStyle(color: AppColors.warn, fontSize: 12, height: 1.4)),
         const Gap(8),
       ],
       Text(tr('Лучше горизонтальное фото, 16:9. Затемнение помогает читать часы и названия на ярких снимках.'),
-          style: const TextStyle(color: AppColors.fgMuted, fontSize: 12, height: 1.4)),
+          style: TextStyle(color: AppColors.fgMuted, fontSize: 12, height: 1.4)),
       const Gap(16),
       FilledButton.icon(
         icon: _saving
@@ -497,7 +497,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
           label: Text(tr('Убрать фото')),
           style: OutlinedButton.styleFrom(
             foregroundColor: AppColors.fg,
-            side: const BorderSide(color: AppColors.cardBd),
+            side: BorderSide(color: AppColors.cardBd),
             padding: const EdgeInsets.symmetric(vertical: 12),
           ),
           onPressed: _saving ? null : () => _run(tr('Фон вернулся к теме'), () async {
@@ -525,20 +525,20 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
     final on = st.settings['liveWallOn'] != '0';
     final busy = _saving || _liveStep != null;
     return [
-      Text(tr('Живые обои'), style: const TextStyle(color: AppColors.fg, fontSize: 17, fontWeight: FontWeight.w700)),
+      Text(tr('Живые обои'), style: TextStyle(color: AppColors.fg, fontSize: 17, fontWeight: FontWeight.w700)),
       const Gap(6),
       Text(tr('Короткое видео без звука вместо фона главного экрана: 10–30 секунд, по кругу. На слабых телевизорах (1 ГБ памяти) может подтормаживать — тогда выключите.'),
-          style: const TextStyle(color: AppColors.fgMid, fontSize: 13, height: 1.4)),
+          style: TextStyle(color: AppColors.fgMid, fontSize: 13, height: 1.4)),
       const Gap(12),
       if (st.version < AdbPackageManager.liveWallLauncher)
         Text(tr('Живые обои появились в новой версии лаунчера: обновите его на вкладке «Лаунчер».'),
-            style: const TextStyle(color: AppColors.warn, fontSize: 12, height: 1.4))
+            style: TextStyle(color: AppColors.warn, fontSize: 12, height: 1.4))
       else ...[
         if (_liveStep != null) ...[
           Row(children: [
             const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
             const Gap(10),
-            Expanded(child: Text(_liveStep!, style: const TextStyle(color: AppColors.fgMid, fontSize: 13))),
+            Expanded(child: Text(_liveStep!, style: TextStyle(color: AppColors.fgMid, fontSize: 13))),
           ]),
           const Gap(10),
         ],
@@ -555,7 +555,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
             OutlinedButton(
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.fg,
-                side: const BorderSide(color: AppColors.cardBd),
+                side: BorderSide(color: AppColors.cardBd),
               ),
               onPressed: busy ? null : () => _run(tr('Живые обои убраны'), () async {
                 await ref.read(adbServiceProvider).removeLiveWall(widget.tv);
@@ -572,7 +572,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
               contentPadding: EdgeInsets.zero,
               value: on,
               activeThumbColor: AppColors.accent,
-              title: Text(tr('Живые обои на главном экране'), style: const TextStyle(color: AppColors.fg, fontSize: 14)),
+              title: Text(tr('Живые обои на главном экране'), style: TextStyle(color: AppColors.fg, fontSize: 14)),
               onChanged: busy ? null : (v) => _run(tr('Сохранено'), () async {
                 await ref.read(adbServiceProvider).setLiveWallOn(widget.tv, v);
                 await _load();
@@ -586,7 +586,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
               contentPadding: EdgeInsets.zero,
               value: st.settings['liveSound'] == '1',
               activeThumbColor: AppColors.accent,
-              title: Text(tr('Звук живых обоев'), style: const TextStyle(color: AppColors.fg, fontSize: 14)),
+              title: Text(tr('Звук живых обоев'), style: TextStyle(color: AppColors.fg, fontSize: 14)),
               onChanged: busy ? null : (v) => _run(tr('Сохранено'), () async {
                 await ref.read(adbServiceProvider).setLiveSound(widget.tv, v);
                 await _load();
@@ -620,9 +620,9 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
               contentPadding: EdgeInsets.zero,
               value: st.settings['frameLive'] == '1' && _dream.contains('PhotoDream'),
               activeThumbColor: AppColors.accent,
-              title: Text(tr('Живые обои в заставке'), style: const TextStyle(color: AppColors.fg, fontSize: 14)),
+              title: Text(tr('Живые обои в заставке'), style: TextStyle(color: AppColors.fg, fontSize: 14)),
               subtitle: Text(tr('Когда телевизор постоит без дела. Через сколько минут — в разделе «Фоторамка» ниже.'),
-                  style: const TextStyle(color: AppColors.fgMid, fontSize: 12)),
+                  style: TextStyle(color: AppColors.fgMid, fontSize: 12)),
               onChanged: busy ? null : (v) => _run(
                   v ? tr('Живые обои будут заставкой телевизора') : tr('Сохранено'), () async {
                 await ref.read(adbServiceProvider).setFrameLive(widget.tv, v);
@@ -697,23 +697,23 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
     final busy = _saving || _photoStep != null || _musicStep != null;
     return [
       Text(tr('Фоторамка'),
-          style: const TextStyle(color: AppColors.fg, fontSize: 17, fontWeight: FontWeight.w700)),
+          style: TextStyle(color: AppColors.fg, fontSize: 17, fontWeight: FontWeight.w700)),
       const Gap(6),
       Text(tr('Ваши фото по очереди, с часами и погодой: когда телевизор простаивает, и, если хотите, фоном главного экрана. Включается только по вашему желанию.'),
-          style: const TextStyle(color: AppColors.fgMid, fontSize: 13, height: 1.4)),
+          style: TextStyle(color: AppColors.fgMid, fontSize: 13, height: 1.4)),
       const Gap(12),
       if (st.version < 15)
         Text(tr('Эта настройка появилась в новой версии лаунчера: обновите его на вкладке «Лаунчер».'),
-            style: const TextStyle(color: AppColors.warn, fontSize: 12, height: 1.4))
+            style: TextStyle(color: AppColors.warn, fontSize: 12, height: 1.4))
       else ...[
         Text(tr('На телевизоре фото: {0}', [count]),
-            style: const TextStyle(color: AppColors.fg, fontSize: 14)),
+            style: TextStyle(color: AppColors.fg, fontSize: 14)),
         if (_photoStep != null) ...[
           const Gap(8),
           Row(children: [
             const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
             const Gap(10),
-            Expanded(child: Text(_photoStep!, style: const TextStyle(color: AppColors.fgMid, fontSize: 13))),
+            Expanded(child: Text(_photoStep!, style: TextStyle(color: AppColors.fgMid, fontSize: 13))),
           ]),
         ],
         const Gap(10),
@@ -730,7 +730,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
             OutlinedButton(
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.fg,
-                side: const BorderSide(color: AppColors.cardBd),
+                side: BorderSide(color: AppColors.cardBd),
               ),
               onPressed: busy ? null : () => _run(tr('Фото удалены'), () async {
                 await ref.read(adbServiceProvider).clearPhotos(widget.tv);
@@ -748,7 +748,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
             child: OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.fg,
-                side: const BorderSide(color: AppColors.cardBd),
+                side: BorderSide(color: AppColors.cardBd),
               ),
               icon: const Icon(Icons.photo_library_outlined, size: 18),
               label: Text(tr('Посмотреть и удалить выбранные')),
@@ -758,10 +758,10 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
         ],
         const Gap(6),
         Text(tr('До 30 фото. Они уменьшаются до 1920 пикселей и занимают немного места.'),
-            style: const TextStyle(color: AppColors.fgMuted, fontSize: 12, height: 1.4)),
+            style: TextStyle(color: AppColors.fgMuted, fontSize: 12, height: 1.4)),
         if (count > 0) ...[
           const Gap(14),
-          Text(tr('Смена фото'), style: const TextStyle(fontSize: 13, color: AppColors.fgMid)),
+          Text(tr('Смена фото'), style: TextStyle(fontSize: 13, color: AppColors.fgMid)),
           const Gap(6),
           SizedBox(
             width: double.infinity,
@@ -783,9 +783,9 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
             contentPadding: EdgeInsets.zero,
             value: home,
             activeThumbColor: AppColors.accent,
-            title: Text(tr('Менять фон главного экрана'), style: const TextStyle(color: AppColors.fg, fontSize: 14)),
+            title: Text(tr('Менять фон главного экрана'), style: TextStyle(color: AppColors.fg, fontSize: 14)),
             subtitle: Text(tr('Фото сменяют друг друга вместо одного фона'),
-                style: const TextStyle(color: AppColors.fgMuted, fontSize: 12)),
+                style: TextStyle(color: AppColors.fgMuted, fontSize: 12)),
             onChanged: busy ? null : (v) => _run(tr('Сохранено'), () async {
               await ref.read(adbServiceProvider).setPhotoOptions(widget.tv, homePhotos: v);
               await _load();
@@ -797,13 +797,13 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
         const Gap(8),
         if (on) ...[
           Row(children: [
-            const Icon(Icons.check_circle_rounded, color: AppColors.ok, size: 18),
+            Icon(Icons.check_circle_rounded, color: AppColors.ok, size: 18),
             const Gap(8),
             Expanded(child: Text(tr('Сейчас заставка телевизора — фоторамка'),
-                style: const TextStyle(color: AppColors.ok, fontSize: 13))),
+                style: TextStyle(color: AppColors.ok, fontSize: 13))),
           ]),
           const Gap(12),
-          Text(tr('Включать, когда телевизор простоит'), style: const TextStyle(fontSize: 13, color: AppColors.fgMid)),
+          Text(tr('Включать, когда телевизор простоит'), style: TextStyle(fontSize: 13, color: AppColors.fgMid)),
           const Gap(6),
           SizedBox(
             width: double.infinity,
@@ -839,7 +839,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
             label: Text(tr('Вернуть прежнюю заставку')),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.fg,
-              side: const BorderSide(color: AppColors.cardBd),
+              side: BorderSide(color: AppColors.cardBd),
               padding: const EdgeInsets.symmetric(vertical: 12),
             ),
             onPressed: busy ? null : () => _run(tr('Прежняя заставка возвращена'), () async {
@@ -853,7 +853,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
             label: Text(tr('Сделать заставкой телевизора')),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.fg,
-              side: const BorderSide(color: AppColors.cardBd),
+              side: BorderSide(color: AppColors.cardBd),
               padding: const EdgeInsets.symmetric(vertical: 12),
             ),
             onPressed: busy ? null : () => _run(
@@ -874,22 +874,22 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
     final playing = st.settings['frameMusic'] != '0';
     return [
       Text(tr('Музыка в фоторамке'),
-          style: const TextStyle(color: AppColors.fg, fontSize: 15, fontWeight: FontWeight.w600)),
+          style: TextStyle(color: AppColors.fg, fontSize: 15, fontWeight: FontWeight.w600)),
       const Gap(4),
       Text(tr('Играет, пока на экране фоторамка. Громкость — пультом телевизора.'),
-          style: const TextStyle(color: AppColors.fgMid, fontSize: 13, height: 1.4)),
+          style: TextStyle(color: AppColors.fgMid, fontSize: 13, height: 1.4)),
       const Gap(8),
       if (st.version < AdbPackageManager.musicLauncher)
         Text(tr('Музыка в фоторамке появилась в новой версии лаунчера: обновите его на вкладке «Лаунчер».'),
-            style: const TextStyle(color: AppColors.warn, fontSize: 12, height: 1.4))
+            style: TextStyle(color: AppColors.warn, fontSize: 12, height: 1.4))
       else ...[
-        Text(tr('На телевизоре треков: {0}', [n]), style: const TextStyle(color: AppColors.fg, fontSize: 14)),
+        Text(tr('На телевизоре треков: {0}', [n]), style: TextStyle(color: AppColors.fg, fontSize: 14)),
         if (_musicStep != null) ...[
           const Gap(8),
           Row(children: [
             const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
             const Gap(10),
-            Expanded(child: Text(_musicStep!, style: const TextStyle(color: AppColors.fgMid, fontSize: 13))),
+            Expanded(child: Text(_musicStep!, style: TextStyle(color: AppColors.fgMid, fontSize: 13))),
           ]),
         ],
         const Gap(10),
@@ -906,7 +906,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
             OutlinedButton(
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.fg,
-                side: const BorderSide(color: AppColors.cardBd),
+                side: BorderSide(color: AppColors.cardBd),
               ),
               onPressed: busy ? null : () => _run(tr('Музыка удалена'), () async {
                 await ref.read(adbServiceProvider).clearMusic(widget.tv);
@@ -923,7 +923,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
               contentPadding: EdgeInsets.zero,
               value: playing,
               activeThumbColor: AppColors.accent,
-              title: Text(tr('Играет вместе с фото'), style: const TextStyle(color: AppColors.fg, fontSize: 14)),
+              title: Text(tr('Играет вместе с фото'), style: TextStyle(color: AppColors.fg, fontSize: 14)),
               onChanged: busy ? null : (v) => _run(tr('Сохранено'), () async {
                 await ref.read(adbServiceProvider).setFrameMusic(widget.tv, v);
                 await _load();
@@ -932,7 +932,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
           ),
         const Gap(4),
         Text(tr('MP3, M4A, FLAC и другие, до 30 треков. Можно и без фото: тогда играет под часы.'),
-            style: const TextStyle(color: AppColors.fgMuted, fontSize: 12, height: 1.4)),
+            style: TextStyle(color: AppColors.fgMuted, fontSize: 12, height: 1.4)),
       ],
     ];
   }

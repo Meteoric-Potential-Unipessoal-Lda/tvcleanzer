@@ -12,7 +12,6 @@ import 'package:speech_to_text/speech_to_text.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../models/tv_device.dart';
 import '../services/adb_client.dart';
@@ -191,12 +190,12 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(
             hex ? tr('Телевизор показал код из 6 знаков (цифры и буквы A–F). Введите его:') : tr('Телевизор показал 6 цифр. Введите их:'),
-            style: const TextStyle(color: AppColors.fgMid, height: 1.4),
+            style: TextStyle(color: AppColors.fgMid, height: 1.4),
           ),
           if (left != null && left < 3) ...[
             const Gap(8),
             Text(tr('Неверный код. Осталось попыток: {0}', ['$left']),
-                style: const TextStyle(color: AppColors.danger)),
+                style: TextStyle(color: AppColors.danger)),
           ],
           const Gap(12),
           TextField(
@@ -205,7 +204,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
             maxLength: 7,
             textCapitalization: TextCapitalization.characters,
             keyboardType: hex ? TextInputType.visiblePassword : TextInputType.number,
-            style: const TextStyle(color: AppColors.fg, fontSize: 24, letterSpacing: 4),
+            style: TextStyle(color: AppColors.fg, fontSize: 24, letterSpacing: 4),
             decoration: InputDecoration(hintText: hex ? 'A1B2C3' : '123456', counterText: ''),
             onSubmitted: (v) => Navigator.pop(ctx, v.trim()),
           ),
@@ -487,10 +486,10 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(tr('Повтор экрана'),
-                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.fg)),
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.fg)),
               const Gap(8),
               Text(tr('Всё, что на экране телефона, появится на телевизоре. Телефон спросит разрешение на запись экрана.'),
-                  style: const TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.4)),
+                  style: TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.4)),
               const Gap(16),
               SegmentedButton<bool>(
                 showSelectedIcon: false,
@@ -506,12 +505,12 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                 contentPadding: EdgeInsets.zero,
                 value: audio,
                 onChanged: (v) => set(() => audio = v),
-                title: Text(tr('Со звуком'), style: const TextStyle(color: AppColors.fg)),
+                title: Text(tr('Со звуком'), style: TextStyle(color: AppColors.fg)),
                 subtitle: Text(Mirror.ios ? tr('Звук игр и видео пойдёт на телевизор') : tr('Звук игр и видео пойдёт на телевизор (Android 10 и новее)'),
-                    style: const TextStyle(fontSize: 12, color: AppColors.fgMuted)),
+                    style: TextStyle(fontSize: 12, color: AppColors.fgMuted)),
               ),
               Text(tr('Платные кинотеатры и банки прячут свой экран: на ТВ там будет чёрный.'),
-                  style: const TextStyle(fontSize: 11.5, color: AppColors.fgMuted)),
+                  style: TextStyle(fontSize: 11.5, color: AppColors.fgMuted)),
               const Gap(14),
               FilledButton.icon(
                 onPressed: () => Navigator.pop(ctx, true),
@@ -618,18 +617,18 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
           Padding(
             padding: const EdgeInsets.all(16),
             child: Text(tr('Таймер сна'),
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.fg)),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.fg)),
           ),
           for (final m in options)
             ListTile(
-              leading: const Icon(Icons.bedtime_rounded, color: AppColors.accent),
-              title: Text(tr('Выключить через {0} мин', ['$m']), style: const TextStyle(color: AppColors.fg)),
+              leading: Icon(Icons.bedtime_rounded, color: AppColors.accent),
+              title: Text(tr('Выключить через {0} мин', ['$m']), style: TextStyle(color: AppColors.fg)),
               onTap: () => Navigator.pop(ctx, m),
             ),
           if (_sleepAt != null)
             ListTile(
-              leading: const Icon(Icons.close_rounded, color: AppColors.warn),
-              title: Text(tr('Отменить таймер'), style: const TextStyle(color: AppColors.fg)),
+              leading: Icon(Icons.close_rounded, color: AppColors.warn),
+              title: Text(tr('Отменить таймер'), style: TextStyle(color: AppColors.fg)),
               onTap: () => Navigator.pop(ctx, 0),
             ),
           const Gap(8),
@@ -700,7 +699,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                 Row(children: [
                   const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
                   const Gap(10),
-                  Expanded(child: Text(_busy!, style: const TextStyle(fontSize: 13, color: AppColors.fgMid))),
+                  Expanded(child: Text(_busy!, style: TextStyle(fontSize: 13, color: AppColors.fgMid))),
                 ]),
               ],
               const Gap(16),
@@ -792,7 +791,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
               _textInput(tv),
               const Gap(6),
               Text(tr('🎤 — скажите, и это найдётся в приложении на экране (YouTube, VK Видео…). ➤ — набрать текст на телевизоре.'),
-                  style: const TextStyle(fontSize: 11.5, color: AppColors.fgMuted)),
+                  style: TextStyle(fontSize: 11.5, color: AppColors.fgMuted)),
               const Gap(24),
               _castRow(tv),
             ]).animate().fadeIn(duration: 300.ms),
@@ -814,14 +813,14 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
         child: Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: Text(title.toUpperCase(),
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: .8, color: AppColors.fgMuted)),
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: .8, color: AppColors.fgMuted)),
         ),
       );
 
   /// Screen brightness: sent when the finger lets go (one command, not a hundred).
   Widget _brightRow(TvDevice tv) => Column(children: [
         Row(children: [
-          const Icon(Icons.brightness_low_rounded, color: AppColors.fgMid, size: 20),
+          Icon(Icons.brightness_low_rounded, color: AppColors.fgMid, size: 20),
           Expanded(
             child: Slider(
               min: 1,
@@ -831,10 +830,10 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
               onChangeEnd: (v) => ref.read(remoteProvider.notifier).setBrightness(tv.id, v.round()).catchError((_) {}),
             ),
           ),
-          const Icon(Icons.brightness_high_rounded, color: AppColors.fgMid, size: 20),
+          Icon(Icons.brightness_high_rounded, color: AppColors.fgMid, size: 20),
         ]),
         Text(tr('Яркость экрана. Некоторые телевизоры берут её только из своих настроек изображения.'),
-            textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, color: AppColors.fgMuted)),
+            textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: AppColors.fgMuted)),
       ]);
 
   Widget _favRow(TvDevice tv) => Column(children: [
@@ -848,7 +847,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
             itemBuilder: (_, i) {
               final a = _favs[i];
               return ActionChip(
-                avatar: const Icon(Icons.play_circle_outline_rounded, size: 18, color: AppColors.accent),
+                avatar: Icon(Icons.play_circle_outline_rounded, size: 18, color: AppColors.accent),
                 label: Text(a.label),
                 onPressed: () => _run(tr('Открываем на ТВ…'), () async {
                   final alt = ref.read(remoteProvider.notifier).altLink(tv.id);
@@ -903,12 +902,12 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
         child: Padding(
           padding: const EdgeInsets.all(32),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.settings_remote_rounded, size: 56, color: AppColors.fgMuted),
+            Icon(Icons.settings_remote_rounded, size: 56, color: AppColors.fgMuted),
             const SizedBox(height: 16),
             Text(
               tr('Сначала выберите телевизор на вкладке «Очистка», и телефон станет его пультом.'),
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.fgMid, height: 1.5),
+              style: TextStyle(color: AppColors.fgMid, height: 1.5),
             ),
           ]),
         ),
@@ -930,12 +929,12 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
         border: Border.all(color: AppColors.cardBd),
       ),
       child: Row(children: [
-        const Icon(Icons.tv_rounded, color: AppColors.accent),
+        Icon(Icons.tv_rounded, color: AppColors.accent),
         const Gap(12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(tv.shortName.isEmpty ? tv.ipAddress : tv.shortName,
-                style: GoogleFonts.syne(
+                style: AppFonts.syne(
                     fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.fg)),
             const Gap(2),
             AnimatedSwitcher(
@@ -953,7 +952,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         // several TVs: tap the card to send the keys to another one
-        if (sw) ...[const Gap(10), const Icon(Icons.unfold_more_rounded, color: AppColors.fgMid)],
+        if (sw) ...[const Gap(10), Icon(Icons.unfold_more_rounded, color: AppColors.fgMid)],
       ]),
     );
     return Material(
@@ -970,7 +969,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
             controller: _text,
             textInputAction: TextInputAction.send,
             onSubmitted: (_) => _sendText(tv),
-            style: const TextStyle(color: AppColors.fg),
+            style: TextStyle(color: AppColors.fg),
             decoration: InputDecoration(
               hintText: _listening ? tr('Говорите…') : tr('Текст или поиск на ТВ'),
               suffixIcon: IconButton(
@@ -979,17 +978,17 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                 icon: Icon(_listening ? Icons.mic_rounded : Icons.mic_none_rounded,
                     color: _listening ? AppColors.accent : AppColors.fgMid),
               ),
-              hintStyle: const TextStyle(color: AppColors.fgMuted),
+              hintStyle: TextStyle(color: AppColors.fgMuted),
               filled: true,
               fillColor: AppColors.bgCard,
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: AppColors.cardBd),
+                borderSide: BorderSide(color: AppColors.cardBd),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: AppColors.cardBd),
+                borderSide: BorderSide(color: AppColors.cardBd),
               ),
             ),
           ),
@@ -1066,7 +1065,7 @@ class _DPad extends StatelessWidget {
             ),
             alignment: Alignment.center,
             child: Text('OK',
-                style: GoogleFonts.syne(
+                style: AppFonts.syne(
                     fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.bg)),
           ),
         ),
@@ -1100,7 +1099,7 @@ class _RoundButton extends StatelessWidget {
         ),
         if (label.isNotEmpty) ...[
           const Gap(6),
-          Text(label, style: const TextStyle(fontSize: 11, color: AppColors.fgMid)),
+          Text(label, style: TextStyle(fontSize: 11, color: AppColors.fgMid)),
         ],
       ]),
     );
@@ -1126,7 +1125,7 @@ class _CastButton extends StatelessWidget {
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(icon, color: AppColors.accent),
             const Gap(6),
-            Text(label, style: const TextStyle(fontSize: 12.5, color: AppColors.fg)),
+            Text(label, style: TextStyle(fontSize: 12.5, color: AppColors.fg)),
           ]),
         ),
       );
@@ -1241,7 +1240,7 @@ class _TouchPadState extends State<_TouchPad> {
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text(tr('Проведите пальцем — стрелки, коснитесь — ОК'),
-                    textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: AppColors.fgMuted)),
+                    textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.fgMuted)),
               ),
             ),
             if (_dot != null)
@@ -1312,7 +1311,7 @@ class _RockerState extends State<_Rocker> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           _half(widget.up, widget.onUp),
           Text(widget.label,
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1, color: AppColors.fgMid)),
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1, color: AppColors.fgMid)),
           _half(widget.down, widget.onDown),
         ]),
       );
@@ -1559,10 +1558,10 @@ class _MouseState extends StatelessWidget {
               ? Column(mainAxisSize: MainAxisSize.min, children: [
                   const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)),
                   const Gap(12),
-                  Text(tr('Подключаем мышь…'), style: const TextStyle(fontSize: 13, color: AppColors.fgMuted)),
+                  Text(tr('Подключаем мышь…'), style: TextStyle(fontSize: 13, color: AppColors.fgMuted)),
                 ])
               : Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text(error!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: AppColors.fgMid)),
+                  Text(error!, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.fgMid)),
                   const Gap(12),
                   if (onPair != null) ...[
                     FilledButton.icon(
@@ -1707,10 +1706,10 @@ class _MousePadState extends State<_MousePad> {
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  const Icon(Icons.mouse_rounded, color: AppColors.fgMuted),
+                  Icon(Icons.mouse_rounded, color: AppColors.fgMuted),
                   const Gap(8),
                   Text(tr('Водите пальцем — курсор, коснитесь — клик, двумя пальцами — прокрутка'),
-                      textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: AppColors.fgMuted)),
+                      textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.fgMuted)),
                 ]),
               ),
             ),

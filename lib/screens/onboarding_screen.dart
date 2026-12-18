@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/tv_brands.dart';
@@ -327,10 +326,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       };
 
   Widget _title(String t) => Text(t,
-      style: GoogleFonts.syne(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.fg, height: 1.2));
+      style: AppFonts.syne(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.fg, height: 1.2));
 
-  Widget _para(String t, {Color color = AppColors.fgMid, double size = 15}) =>
-      Text(t, style: TextStyle(color: color, fontSize: size, height: 1.5));
+  Widget _para(String t, {Color? color, double size = 15}) =>
+      Text(t, style: TextStyle(color: color ?? AppColors.fgMid, fontSize: size, height: 1.5));
 
   Widget _welcome() => ListView(
         padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
@@ -397,11 +396,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
               child: Row(children: [
-                const Icon(Icons.tv_rounded, color: AppColors.accent),
+                Icon(Icons.tv_rounded, color: AppColors.accent),
                 const Gap(12),
                 Expanded(
                   child: Text(tr('Похоже, это {0}', [hintTv.title]),
-                      style: const TextStyle(color: AppColors.fg, fontWeight: FontWeight.w600, fontSize: 14)),
+                      style: TextStyle(color: AppColors.fg, fontWeight: FontWeight.w600, fontSize: 14)),
                 ),
                 TextButton(onPressed: () => _pickBrand(hint!), child: Text(tr('Выбрать'))),
               ]),
@@ -425,7 +424,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               label: Text(b.name),
               onPressed: () => _pickBrand(b),
               backgroundColor: AppColors.bgCard,
-              side: const BorderSide(color: AppColors.cardBd),
+              side: BorderSide(color: AppColors.cardBd),
               labelStyle: TextStyle(
                   color: b.unsupported ? AppColors.fgMuted : AppColors.fg, fontWeight: FontWeight.w600),
             ),
@@ -469,7 +468,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         child: Material(
           color: AppColors.bgCard,
           shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16), side: const BorderSide(color: AppColors.cardBd)),
+              borderRadius: BorderRadius.circular(16), side: BorderSide(color: AppColors.cardBd)),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () => _pickGuide(g),
@@ -482,12 +481,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(g.brand,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.fg)),
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.fg)),
                     const Gap(4),
-                    Text(guideLooks(g.id), style: const TextStyle(fontSize: 13, height: 1.4, color: AppColors.fgMid)),
+                    Text(guideLooks(g.id), style: TextStyle(fontSize: 13, height: 1.4, color: AppColors.fgMid)),
                   ]),
                 ),
-                const Icon(Icons.chevron_right_rounded, color: AppColors.fgMuted),
+                Icon(Icons.chevron_right_rounded, color: AppColors.fgMuted),
               ]),
             ),
           ),
@@ -499,7 +498,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
       children: [
-        const Icon(Icons.block_rounded, size: 48, color: AppColors.danger),
+        Icon(Icons.block_rounded, size: 48, color: AppColors.danger),
         const Gap(16),
         _title(tr('С этим телевизором TVCleanzer не работает')),
         const Gap(12),
@@ -529,7 +528,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
       children: [
-        Text(g.brand, style: const TextStyle(color: AppColors.fgMuted, fontSize: 13)),
+        Text(g.brand, style: TextStyle(color: AppColors.fgMuted, fontSize: 13)),
         const Gap(6),
         ClipRRect(
           borderRadius: BorderRadius.circular(4),
@@ -542,9 +541,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ),
         const Gap(8),
         Text(tr('Шаг {0} из {1}', [_step + 1, n]),
-            style: const TextStyle(color: AppColors.accent, fontWeight: FontWeight.w700)),
+            style: TextStyle(color: AppColors.accent, fontWeight: FontWeight.w700)),
         const Gap(18),
-        Text(g.steps[_step], style: const TextStyle(color: AppColors.fg, fontSize: 19, height: 1.45)),
+        Text(g.steps[_step], style: TextStyle(color: AppColors.fg, fontSize: 19, height: 1.45)),
         if (last)
           for (final n in _notes(g)) ...[
             const Gap(18),
@@ -602,7 +601,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
           secondChild: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(tr('Не находится?'),
-                style: GoogleFonts.syne(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.fg)),
+                style: AppFonts.syne(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.fg)),
             const Gap(10),
             _check(Icons.wifi_rounded, tr('Телефон и телевизор — в одной сети, VPN на телефоне выключен.')),
             _check(Icons.router_rounded,
@@ -664,7 +663,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
       children: [
-        const Icon(Icons.check_circle_rounded, size: 72, color: AppColors.ok)
+        Icon(Icons.check_circle_rounded, size: 72, color: AppColors.ok)
             .animate()
             .scale(begin: const Offset(.5, .5), duration: 500.ms, curve: Curves.elasticOut),
         const Gap(20),
@@ -730,7 +729,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(tr('На телефоне включён VPN — выключите его на время подключения.'),
-                    style: const TextStyle(color: AppColors.warn, fontSize: 13, height: 1.4)),
+                    style: TextStyle(color: AppColors.warn, fontSize: 13, height: 1.4)),
               ),
           ]),
         ),

@@ -18,21 +18,21 @@ class ChinaXiaomiNote extends StatelessWidget {
           border: Border.all(color: AppColors.danger.withValues(alpha: .3)),
         ),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(Icons.warning_amber_rounded, color: AppColors.danger, size: 20),
+          Icon(Icons.warning_amber_rounded, color: AppColors.danger, size: 20),
           const Gap(10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(tr('Китайская прошивка Xiaomi'),
-                  style: const TextStyle(color: AppColors.fg, fontWeight: FontWeight.w700, fontSize: 14)),
+                  style: TextStyle(color: AppColors.fg, fontWeight: FontWeight.w700, fontSize: 14)),
               const Gap(4),
               Text(
                 tr('Такие прошивки хрупкие: приложения Xiaomi мы не трогаем и ничего не отмечаем заранее. Убирайте по одному-два и перезагружайте телевизор после каждого раза.'),
-                style: const TextStyle(color: AppColors.fgMid, fontSize: 13, height: 1.45),
+                style: TextStyle(color: AppColors.fgMid, fontSize: 13, height: 1.45),
               ),
               const Gap(6),
               Text(
                 tr('Если телевизор завис на логотипе: выньте вилку, зажмите на пульте ОК и «Назад» и вставьте вилку — откроется меню восстановления. Там «Reboot», а если не помогло — «Wipe user data» (сбросит настройки).'),
-                style: const TextStyle(color: AppColors.fgMid, fontSize: 13, height: 1.45),
+                style: TextStyle(color: AppColors.fgMid, fontSize: 13, height: 1.45),
               ),
             ]),
           ),

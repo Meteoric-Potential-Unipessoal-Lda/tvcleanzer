@@ -182,6 +182,9 @@ class _NavItem extends StatelessWidget {
         AnimatedDefaultTextStyle(
           duration: const Duration(milliseconds: 200),
           style: TextStyle(
+            // 1.3.304: named here — this style replaces the theme's, and the labels fell back
+            // to the phone's own font
+            fontFamily: AppFonts.body,
             fontSize: 11,
             color: color,
             fontWeight: active ? FontWeight.w700 : FontWeight.w500,

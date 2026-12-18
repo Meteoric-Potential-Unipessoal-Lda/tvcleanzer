@@ -132,12 +132,12 @@ class _PhotoFrameEditScreenState extends ConsumerState<PhotoFrameEditScreen> {
     if (_error != null) {
       return Center(child: Padding(
         padding: const EdgeInsets.all(24),
-        child: Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.fgMid)),
+        child: Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.fgMid)),
       ));
     }
     if (names == null) return const Center(child: CircularProgressIndicator());
     if (names.isEmpty) {
-      return Center(child: Text(tr('На телевизоре нет фото'), style: const TextStyle(color: AppColors.fgMid)));
+      return Center(child: Text(tr('На телевизоре нет фото'), style: TextStyle(color: AppColors.fgMid)));
     }
     return GridView.builder(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
@@ -164,7 +164,7 @@ class _PhotoFrameEditScreenState extends ConsumerState<PhotoFrameEditScreen> {
                 Image.memory(jpeg, fit: BoxFit.cover, cacheWidth: 360, gaplessPlayback: true)
               else
                 Center(child: has
-                    ? Text('${i + 1}', style: const TextStyle(color: AppColors.fgMid, fontSize: 16))
+                    ? Text('${i + 1}', style: TextStyle(color: AppColors.fgMid, fontSize: 16))
                     : const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))),
               if (picked) Container(color: Colors.black.withValues(alpha: .45)),
               Positioned(

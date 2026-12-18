@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../models/tv_device.dart';
 import '../services/adb_package_manager.dart';
 import '../state/history.dart';
 import '../theme/app_theme.dart';
+import '../widgets/look_decor.dart';
 import '../widgets/support_card.dart';
 import '../widgets/support_sheet.dart';
 import '../widgets/tv_sleep_sheet.dart';
@@ -52,14 +52,14 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            const Icon(Icons.bedtime_rounded, color: AppColors.warn, size: 20),
+            Icon(Icons.bedtime_rounded, color: AppColors.warn, size: 20),
             const Gap(8),
             Expanded(child: Text(tr('Телевизор может гаснуть во время фильма'),
-                style: const TextStyle(color: AppColors.fg, fontWeight: FontWeight.w700))),
+                style: TextStyle(color: AppColors.fg, fontWeight: FontWeight.w700))),
           ]),
           const Gap(6),
           Text(tr('Экран выключается через {0} мин без нажатий пульта, а заставки нет — тогда телевизор выключается совсем. Поставить 4 часа?', [_shortSleepMin]),
-              style: const TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.4)),
+              style: TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.4)),
           const Gap(10),
           Row(children: [
             FilledButton(
@@ -143,7 +143,8 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         // Success icon
         Center(child: Column(children: [
-          Container(
+          // 1.3.304: a clean that worked gets the look's frame (a wreath, a bauble, a bow)
+          _LookFrame(festive: !hasFailures, child: Container(
             width: 88, height: 88,
             decoration: BoxDecoration(
               color: (hasFailures ? AppColors.warn : AppColors.ok).withValues(alpha: .15),
@@ -154,18 +155,18 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
               color: hasFailures ? AppColors.warn : AppColors.ok,
               size: 44,
             ),
-          ).animate().scale(begin: const Offset(.6,.6), duration: 500.ms, curve: Curves.elasticOut),
+          )).animate().scale(begin: const Offset(.6,.6), duration: 500.ms, curve: Curves.elasticOut),
           const Gap(20),
           Text(
             hasFailures ? (result.removedCount == 0 ? tr('Телевизор не разрешил очистку') : tr('Частичная очистка')) : tr('Телевизор очищен!'),
-            style: GoogleFonts.syne(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.fg),
+            style: AppFonts.syne(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.fg),
           ).animate().fadeIn(delay: 200.ms, duration: 400.ms),
           const Gap(8),
           Text(
             hasFailures
               ? tr('{0} убрано, {1} не удалось', [result.removedCount, result.failedPackages.length])
               : tr('{0} приложений скрыто', [result.removedCount]),
-            style: const TextStyle(color: AppColors.fgMid),
+            style: TextStyle(color: AppColors.fgMid),
           ).animate().fadeIn(delay: 300.ms),
         ])),
 
@@ -195,7 +196,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
             Container(width: 3, height: 14, decoration: BoxDecoration(
               color: AppColors.warn, borderRadius: BorderRadius.circular(2))),
             const Gap(8),
-            Text(tr('НЕ УДАЛОСЬ УБРАТЬ').toUpperCase(), style: const TextStyle(
+            Text(tr('НЕ УДАЛОСЬ УБРАТЬ').toUpperCase(), style: TextStyle(
               fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.fgMuted, letterSpacing: .08)),
           ]),
           const Gap(6),
@@ -203,7 +204,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                   // 1.3.295: every command refused (KONKA U65D9000K, Android 6: «0 из 10», taken for a broken app)
                   ? tr('Прошивка этого телевизора запрещает убирать приложения с телефона: телевизор отклонил все команды. Это ограничение телевизора, приложение работает исправно. Лаунчер и остальные функции доступны. Отдельные приложения можно отключить на самом телевизоре: нажмите «Открыть на ТВ» и выберите «Отключить».')
                   : tr('Прошивка не даёт убрать их с телефона. Нажмите «Открыть на ТВ» и на телевизоре выберите «Отключить».'),
-              style: const TextStyle(fontSize: 13, height: 1.4, color: AppColors.fgMid)),
+              style: TextStyle(fontSize: 13, height: 1.4, color: AppColors.fgMid)),
           const Gap(10),
           ...result.failedPackages.map((pkg) => Container(
             margin: const EdgeInsets.only(bottom: 6),
@@ -214,9 +215,9 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
               border: Border.all(color: AppColors.warn.withValues(alpha: .3)),
             ),
             child: Row(children: [
-              const Icon(Icons.warning_amber_rounded, color: AppColors.warn, size: 16),
+              Icon(Icons.warning_amber_rounded, color: AppColors.warn, size: 16),
               const Gap(10),
-              Expanded(child: Text(pkg, style: const TextStyle(fontSize: 13, color: AppColors.fg))),
+              Expanded(child: Text(pkg, style: TextStyle(fontSize: 13, color: AppColors.fg))),
               TextButton(
                 onPressed: () => _openOnTv(pkg),
                 child: Text(tr('Открыть на ТВ')),
@@ -236,14 +237,14 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
               border: Border.all(color: AppColors.cardBd),
             ),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Icon(Icons.undo_rounded, color: AppColors.fgMuted, size: 20),
+              Icon(Icons.undo_rounded, color: AppColors.fgMuted, size: 20),
               const Gap(12),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(tr('Можно отменить'), style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.fg)),
+                Text(tr('Можно отменить'), style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.fg)),
                 const Gap(4),
                 Text(
                   tr('Список скрытых приложений сохранён во вкладке «История». Вернуть их можно в любой момент, это займёт пару секунд.'),
-                  style: const TextStyle(fontSize: 12, color: AppColors.fgMuted, height: 1.5),
+                  style: TextStyle(fontSize: 12, color: AppColors.fgMuted, height: 1.5),
                 ),
                 const Gap(10),
                 OutlinedButton.icon(
@@ -251,7 +252,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                   label: Text(tr('Восстановить')),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.fg,
-                    side: const BorderSide(color: AppColors.cardBd),
+                    side: BorderSide(color: AppColors.cardBd),
                     visualDensity: VisualDensity.compact,
                   ),
                   onPressed: () => _confirmRollback(context),
@@ -281,17 +282,17 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
 
   Widget _buildRollingBack() => Center(
     child: Column(mainAxisSize: MainAxisSize.min, children: [
-      const SizedBox(
+      SizedBox(
         width: 64, height: 64,
         child: CircularProgressIndicator(strokeWidth: 3, color: AppColors.warn),
       ),
       const Gap(24),
       Text(tr('Восстанавливаем…'),
-        style: GoogleFonts.syne(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.fg)),
+        style: AppFonts.syne(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.fg)),
       const Gap(8),
       Text(tr('Скрытые приложения возвращаются на телевизор.'),
         textAlign: TextAlign.center,
-        style: const TextStyle(color: AppColors.fgMuted)),
+        style: TextStyle(color: AppColors.fgMuted)),
     ]).animate().fadeIn(duration: 300.ms),
   );
 
@@ -303,15 +304,15 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
           color: AppColors.ok.withValues(alpha: .15),
           shape: BoxShape.circle,
         ),
-        child: const Icon(Icons.check_rounded, color: AppColors.ok, size: 40),
+        child: Icon(Icons.check_rounded, color: AppColors.ok, size: 40),
       ).animate().scale(begin: const Offset(.6,.6), duration: 500.ms, curve: Curves.elasticOut),
       const Gap(20),
       Text(tr('Всё восстановлено!'),
-        style: GoogleFonts.syne(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.fg)),
+        style: AppFonts.syne(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.fg)),
       const Gap(8),
       Text(tr('Приложения вернулись на телевизор.'),
         textAlign: TextAlign.center,
-        style: const TextStyle(color: AppColors.fgMid)),
+        style: TextStyle(color: AppColors.fgMid)),
       const Gap(32),
       FilledButton.icon(
         icon: const Icon(Icons.home_rounded),
@@ -334,8 +335,8 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
         Icon(icon, color: color, size: 22),
         const Gap(10),
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(value, style: GoogleFonts.syne(fontSize: 18, fontWeight: FontWeight.w700, color: color)),
-          Text(label, style: const TextStyle(fontSize: 11, color: AppColors.fgMuted)),
+          Text(value, style: AppFonts.syne(fontSize: 18, fontWeight: FontWeight.w700, color: color)),
+          Text(label, style: TextStyle(fontSize: 11, color: AppColors.fgMuted)),
         ]),
       ]),
     );
@@ -390,4 +391,13 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
       ));
     }
   }
+}
+
+class _LookFrame extends StatelessWidget {
+  const _LookFrame({required this.festive, required this.child});
+  final bool festive;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => festive ? LookBadgeFrame(size: 88, child: child) : child;
 }

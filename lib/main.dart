@@ -11,6 +11,7 @@ import 'services/tip_jar.dart';
 import 'services/tv_names.dart';
 import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
+import 'widgets/look_decor.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -69,6 +70,9 @@ Future<void> main() async {
   // 1.3.303: the supporter level kept on the phone; asks the server when it is time
   Supporter.instance.init();
 
+  // 1.3.304: the look (colours, decorations) is known before the first frame
+  await AppLookController.instance.init();
+
   runApp(
     const ProviderScope(child: TvCleanzerApp()),
   );
@@ -79,7 +83,8 @@ class TvCleanzerApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    // 1.3.304: a change of the look («Оформление») rebuilds every screen in place
+    return RebuildOnLook(builder: (context) => MaterialApp(
       title: 'TVCleanzer',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.buildTheme(),
@@ -94,14 +99,17 @@ class TvCleanzerApp extends StatelessWidget {
       // 1.3.166: nothing under the phone's navigation bar — screens, sheets and dialogs end above
       // it (the bar's strip shows the app's background)
       builder: (context, child) => _DesktopFrame(
-        child: Platform.isAndroid
-            ? ColoredBox(
-                color: AppColors.bg,
-                child: SafeArea(top: false, left: false, right: false, child: child!),
-              )
-            : child!,
+        // the look's decorations lie over every screen, sheet and dialog and take no touches
+        child: LookDecorLayer(
+          child: Platform.isAndroid
+              ? ColoredBox(
+                  color: AppColors.bg,
+                  child: SafeArea(top: false, left: false, right: false, child: child!),
+                )
+              : child!,
+        ),
       ),
-    );
+    ));
   }
 }
 
@@ -117,7 +125,8 @@ class _DesktopFrame extends StatelessWidget {
     final mq = MediaQuery.of(context);
     if (mq.size.width <= _maxWidth + 80) return child;
     return ColoredBox(
-      color: const Color(0xFF070B16),
+      // around the phone-wide column: the look's background, a little darker
+      color: Color.lerp(AppColors.bg, const Color(0xFF000000), .35)!,
       child: Center(
         child: Container(
           width: _maxWidth,

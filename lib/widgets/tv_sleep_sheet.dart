@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../l10n/l10n.dart';
 import '../models/tv_device.dart';
@@ -84,13 +83,13 @@ class _ScreenSleepSheetState extends ConsumerState<_ScreenSleepSheet> {
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(tr('Экран и сон'),
-              style: GoogleFonts.syne(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.fg)),
+              style: AppFonts.syne(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.fg)),
           const Gap(6),
           Text(tr('Через сколько без нажатий пульта гаснет экран. Видео-приложения обычно не дают ему погаснуть, но некоторые (IPTV, браузер) — дают: если телевизор гаснет во время фильма, поставьте 2–4 часа.'),
-              style: const TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.4)),
+              style: TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.4)),
           const Gap(14),
           if (_error != null)
-            Text(_error!, style: const TextStyle(color: AppColors.danger))
+            Text(_error!, style: TextStyle(color: AppColors.danger))
           else if (m == null)
             const Center(child: Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator()))
           else ...[
@@ -100,7 +99,7 @@ class _ScreenSleepSheetState extends ConsumerState<_ScreenSleepSheet> {
                   : m < 0
                       ? tr('Сейчас: экран не гаснет')
                       : tr('Сейчас: через {0}', [sleepLabel(m)]),
-              style: const TextStyle(color: AppColors.fg, fontWeight: FontWeight.w600),
+              style: TextStyle(color: AppColors.fg, fontWeight: FontWeight.w600),
             ),
             const Gap(4),
             Text(
@@ -123,7 +122,7 @@ class _ScreenSleepSheetState extends ConsumerState<_ScreenSleepSheet> {
             if (m < 0) ...[
               const Gap(10),
               Text(tr('«Никогда»: экран не погаснет, даже если телевизор забыли выключить.'),
-                  style: const TextStyle(fontSize: 12, color: AppColors.fgMuted, height: 1.4)),
+                  style: TextStyle(fontSize: 12, color: AppColors.fgMuted, height: 1.4)),
             ],
           ],
         ]),

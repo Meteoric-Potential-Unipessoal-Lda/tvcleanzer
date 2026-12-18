@@ -30,7 +30,7 @@ class VoiceScreen extends ConsumerStatefulWidget {
 }
 
 class _VoiceScreenState extends ConsumerState<VoiceScreen> {
-  static const _violet = Color(0xFF7C5CFF);
+  static Color get _violet => AppColors.feature;
   final _speech = SpeechToText();
   bool? _ready;
   String? _locale;
@@ -557,7 +557,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
     final tv = ref.watch(currentTvProvider);
     final (status, statusColor) = switch (_st) {
       _St.idle => (tr('Нажмите и скажите'), AppColors.fgMid),
-      _St.listen => (tr('Слушаю…'), const Color(0xFFA995FF)),
+      _St.listen => (tr('Слушаю…'), AppColors.featureSoft),
       _St.busy => (tr('Выполняю…'), AppColors.fgMid),
       _St.done => (tr('Готово'), AppColors.ok),
       _St.miss => (tr('Не понял команду'), const Color(0xFFFB923C)),
@@ -575,12 +575,12 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(tr('Голос'))),
       body: tv == null
-          ? Center(child: Text(tr('Сначала подключите телевизор.'), style: const TextStyle(color: AppColors.fgMid)))
+          ? Center(child: Text(tr('Сначала подключите телевизор.'), style: TextStyle(color: AppColors.fgMid)))
           : ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
               children: [
                 Text(tv.name, textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 13, color: AppColors.fgMuted)),
+                    style: TextStyle(fontSize: 13, color: AppColors.fgMuted)),
                 const Gap(18),
                 Text(status, textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: statusColor)),
@@ -603,7 +603,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
                 Text(
                   _st == _St.listen ? tr('Нажмите ещё раз, чтобы остановить') : tr('Речь распознаёт телефон, команды выполняет телевизор'),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 12, color: AppColors.fgMuted),
+                  style: TextStyle(fontSize: 12, color: AppColors.fgMuted),
                 ),
                 const Gap(18),
                 if (card)
@@ -622,11 +622,11 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
                         ),
                         const Gap(10),
                         Expanded(child: Text(_title,
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.fg))),
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.fg))),
                       ]),
                       if (_text.isNotEmpty) ...[
                         const Gap(8),
-                        Text(_text, style: const TextStyle(fontSize: 14, height: 1.4, color: AppColors.fgMid)),
+                        Text(_text, style: TextStyle(fontSize: 14, height: 1.4, color: AppColors.fgMid)),
                       ],
                       if (_st == _St.miss) ...[
                         const Gap(10),
@@ -647,7 +647,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
                   focusNode: _typedFocus,
                   textInputAction: TextInputAction.send,
                   enabled: _st != _St.busy && _st != _St.listen,
-                  style: const TextStyle(color: AppColors.fg),
+                  style: TextStyle(color: AppColors.fg),
                   onSubmitted: (v) {
                     final t = v.trim();
                     if (t.isEmpty) return;
@@ -657,20 +657,20 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
                   },
                   decoration: InputDecoration(
                     hintText: tr('Или напишите команду: «открой ютуб»'),
-                    hintStyle: const TextStyle(color: AppColors.fgMuted),
-                    prefixIcon: const Icon(Icons.keyboard_rounded, color: AppColors.fgMid),
+                    hintStyle: TextStyle(color: AppColors.fgMuted),
+                    prefixIcon: Icon(Icons.keyboard_rounded, color: AppColors.fgMid),
                     filled: true,
                     fillColor: AppColors.bgCard,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: AppColors.cardBd)),
+                        borderSide: BorderSide(color: AppColors.cardBd)),
                     enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: AppColors.cardBd)),
+                        borderSide: BorderSide(color: AppColors.cardBd)),
                   ),
                 ),
                 const Gap(18),
                 Text(tr('МОЖНО СКАЗАТЬ'),
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: .8, color: AppColors.fgMuted)),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: .8, color: AppColors.fgMuted)),
                 const Gap(8),
                 for (final e in _examples)
                   Padding(
@@ -684,9 +684,9 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                           child: Row(children: [
-                            const Icon(Icons.format_quote_rounded, size: 18, color: Color(0xFFA995FF)),
+                            Icon(Icons.format_quote_rounded, size: 18, color: AppColors.featureSoft),
                             const Gap(10),
-                            Expanded(child: Text(e, style: const TextStyle(fontSize: 15, color: AppColors.fg))),
+                            Expanded(child: Text(e, style: TextStyle(fontSize: 15, color: AppColors.fg))),
                           ]),
                         ),
                       ),
@@ -694,7 +694,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
                   ),
                 const Gap(4),
                 Text(tr('Нажмите на фразу — телевизор выполнит её, как будто вы её сказали. Плашка «Слушаю…» на экране ТВ — с лаунчером TVCleanzer.'),
-                    style: const TextStyle(fontSize: 11.5, color: AppColors.fgMuted)),
+                    style: TextStyle(fontSize: 11.5, color: AppColors.fgMuted)),
               ],
             ),
     );
@@ -708,7 +708,7 @@ class _MicButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const v = _VoiceScreenState._violet;
+    final v = _VoiceScreenState._violet;
     return Semantics(
       button: true,
       label: tr('Микрофон'),

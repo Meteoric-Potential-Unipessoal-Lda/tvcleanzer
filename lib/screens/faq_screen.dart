@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
@@ -122,7 +121,7 @@ class _FaqScreenState extends State<FaqScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 24),
               child: Text(tr('Ничего не нашлось. Нажмите «?» вверху главного экрана и пришлите отчёт — разберёмся.'),
-                  style: const TextStyle(color: AppColors.fgMid, height: 1.4)),
+                  style: TextStyle(color: AppColors.fgMid, height: 1.4)),
             ),
           for (final s in shown) ...[
             Padding(
@@ -131,7 +130,7 @@ class _FaqScreenState extends State<FaqScreen> {
                 Icon(s.icon, size: 18, color: AppColors.accent),
                 const Gap(8),
                 Text(s.title,
-                    style: GoogleFonts.syne(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.fg)),
+                    style: AppFonts.syne(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.fg)),
               ]),
             ),
             for (final i in s.items)
@@ -144,7 +143,7 @@ class _FaqScreenState extends State<FaqScreen> {
                   childrenPadding: const EdgeInsets.only(bottom: 12),
                   iconColor: AppColors.fgMid,
                   collapsedIconColor: AppColors.fgMuted,
-                  title: Text(i.q, style: const TextStyle(color: AppColors.fg, fontSize: 14, fontWeight: FontWeight.w600)),
+                  title: Text(i.q, style: TextStyle(color: AppColors.fg, fontSize: 14, fontWeight: FontWeight.w600)),
                   children: [
                     Align(
                       alignment: Alignment.centerLeft,
@@ -154,7 +153,7 @@ class _FaqScreenState extends State<FaqScreen> {
                       // type 'double?'», 1.3.201)
                       child: SelectableText(i.a,
                           key: PageStorageKey('a:${i.q}'),
-                          style: const TextStyle(color: AppColors.fgMid, fontSize: 13.5, height: 1.5)),
+                          style: TextStyle(color: AppColors.fgMid, fontSize: 13.5, height: 1.5)),
                     ),
                   ],
                 ),

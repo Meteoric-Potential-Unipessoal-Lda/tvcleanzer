@@ -27,11 +27,11 @@ class SupportCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.send_rounded, size: 14, color: AppColors.fgMuted),
+          Icon(Icons.send_rounded, size: 14, color: AppColors.fgMuted),
           const Gap(6),
           Flexible(
             child: Text(tr('Автор — {0} · {1}', [tr(Support.author), Support.telegramShort]),
-                style: const TextStyle(fontSize: 12, color: AppColors.fgMuted)),
+                style: TextStyle(fontSize: 12, color: AppColors.fgMuted)),
           ),
         ]),
       ),
@@ -53,15 +53,15 @@ class SupportCard extends StatelessWidget {
         ] else if (!compact) ...[
           Text(tr('TVCleanzer бесплатный и без рекламы. Если он вам помог — можно поддержать автора.'),
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.4)),
+              style: TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.4)),
           const Gap(10),
         ],
         OutlinedButton.icon(
-          icon: const Icon(Icons.favorite_rounded, size: 16, color: AppColors.danger),
+          icon: Icon(Icons.favorite_rounded, size: 16, color: AppColors.danger),
           label: Text(tr('Поддержать автора')),
           style: OutlinedButton.styleFrom(
             foregroundColor: AppColors.fg,
-            side: const BorderSide(color: AppColors.cardBd),
+            side: BorderSide(color: AppColors.cardBd),
             visualDensity: VisualDensity.compact,
           ),
           onPressed: () => showSupportSheet(context),

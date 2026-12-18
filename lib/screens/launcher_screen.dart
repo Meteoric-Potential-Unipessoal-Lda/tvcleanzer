@@ -7,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -377,10 +376,10 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
               child: QrImageView(data: code, size: 200, backgroundColor: Colors.white),
             ),
             const Gap(12),
-            SelectableText(code, style: const TextStyle(fontSize: 11, color: AppColors.fgMid)),
+            SelectableText(code, style: TextStyle(fontSize: 11, color: AppColors.fgMid)),
             const Gap(10),
             Text(tr('Друг вводит этот код в TVCleanzer: Лаунчер → Дополнительно → «Ввести код вида». Тема, часы, значки и фон станут как у вас; приложения, избранное и город не передаются.'),
-                style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
+                style: TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
           ]),
         ),
         actions: [
@@ -419,7 +418,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           autofocus: true,
           minLines: 2,
           maxLines: 5,
-          style: const TextStyle(color: AppColors.fg, fontSize: 13),
+          style: TextStyle(color: AppColors.fg, fontSize: 13),
           decoration: const InputDecoration(hintText: 'TVC1-…'),
         ),
         actions: [
@@ -540,7 +539,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           padding: const EdgeInsets.only(bottom: 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('$title: ${value < 0 ? tr('Как в теме') : names[value]}',
-                style: const TextStyle(fontSize: 13, color: AppColors.fgMid)),
+                style: TextStyle(fontSize: 13, color: AppColors.fgMid)),
             const Gap(8),
             SizedBox(
               height: 40,
@@ -576,7 +575,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         );
     return [
       if (note != null) Padding(padding: const EdgeInsets.only(bottom: 8),
-          child: Text(note, style: const TextStyle(fontSize: 12, color: AppColors.warn))),
+          child: Text(note, style: TextStyle(fontSize: 12, color: AppColors.warn))),
       row(tr('Цвет фона'), [skin.bgBottom, ...LauncherPalette.bottom], LauncherPalette.names, look.themeBg,
           (v) => _setLook(look.copyWith(themeBg: v))),
       row(tr('Акцентный цвет'), [skin.accent, ...LauncherPalette.accent], LauncherPalette.names, look.themeAccent,
@@ -589,7 +588,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
   }
 
   Widget _label(String text) => Text(text.toUpperCase(),
-      style: const TextStyle(
+      style: TextStyle(
           fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: .8, color: AppColors.fgMuted));
 
   Widget _card({required Widget child}) => Container(
@@ -665,7 +664,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: const TextStyle(fontSize: 13, color: AppColors.fgMid)),
+        Text(title, style: TextStyle(fontSize: 13, color: AppColors.fgMid)),
         const Gap(8),
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (var i = 0; i < values.length; i++)
@@ -680,7 +679,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         ]),
         if (note != null) ...[
           const Gap(6),
-          Text(note, style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.warn)),
+          Text(note, style: TextStyle(fontSize: 12, height: 1.4, color: AppColors.warn)),
         ],
       ]),
     );
@@ -692,7 +691,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: const TextStyle(fontSize: 13, color: AppColors.fgMid)),
+        Text(title, style: TextStyle(fontSize: 13, color: AppColors.fgMid)),
         const Gap(8),
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (var i = 0; i < labels.length; i++)
@@ -708,11 +707,11 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         ]),
         if (hint != null) ...[
           const Gap(6),
-          Text(hint, style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
+          Text(hint, style: TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
         ],
         if (note != null) ...[
           const Gap(6),
-          Text(note, style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.warn)),
+          Text(note, style: TextStyle(fontSize: 12, height: 1.4, color: AppColors.warn)),
         ],
       ]),
     );
@@ -723,12 +722,12 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     return SwitchListTile(
       contentPadding: EdgeInsets.zero,
       dense: true,
-      title: Text(title, style: const TextStyle(fontSize: 14, color: AppColors.fg)),
+      title: Text(title, style: TextStyle(fontSize: 14, color: AppColors.fg)),
       subtitle: sub == null && note == null
           ? null
           : Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              if (sub != null) Text(sub, style: const TextStyle(fontSize: 12, color: AppColors.fgMuted)),
-              if (note != null) Text(note, style: const TextStyle(fontSize: 12, color: AppColors.warn)),
+              if (sub != null) Text(sub, style: TextStyle(fontSize: 12, color: AppColors.fgMuted)),
+              if (note != null) Text(note, style: TextStyle(fontSize: 12, color: AppColors.warn)),
             ]),
       value: value,
       onChanged: onChanged,
@@ -751,7 +750,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           width: 44, height: 36,
           child: OutlinedButton(
             style: OutlinedButton.styleFrom(padding: EdgeInsets.zero, foregroundColor: AppColors.fg,
-                side: const BorderSide(color: AppColors.cardBd)),
+                side: BorderSide(color: AppColors.cardBd)),
             onPressed: f,
             child: Text(label, style: const TextStyle(fontSize: 13)),
           ),
@@ -760,18 +759,18 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(tr('Поправка по каждому намазу'), style: const TextStyle(fontSize: 13, color: AppColors.fgMid)),
+        Text(tr('Поправка по каждому намазу'), style: TextStyle(fontSize: 13, color: AppColors.fgMid)),
         const Gap(4),
         Text(tr('Свои минуты для каждого намаза, как в вашей мечети или приложении. Например, Зухр +25.'),
-            style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
-        if (note != null) Text(note, style: const TextStyle(fontSize: 12, color: AppColors.warn)),
+            style: TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
+        if (note != null) Text(note, style: TextStyle(fontSize: 12, color: AppColors.warn)),
         const Gap(6),
         for (var i = 0; i < 6; i++)
           if (i != 1 || look.prayerSunrise)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 3),
               child: Row(children: [
-                Expanded(child: Text(names[i], style: const TextStyle(fontSize: 14, color: AppColors.fg))),
+                Expanded(child: Text(names[i], style: TextStyle(fontSize: 14, color: AppColors.fg))),
                 step('−5', () => set(i, adj[i] - 5)),
                 const Gap(4),
                 step('−1', () => set(i, adj[i] - 1)),
@@ -820,7 +819,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
             child: Text(tr('Время считается по городу из «Погода на главном экране» (группа «Верхняя панель»).'),
-                style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.warn)),
+                style: TextStyle(fontSize: 12, height: 1.4, color: AppColors.warn)),
           ),
         _pills(tr('Способ расчёта'), methodL, look.prayerMethod, (v) => _setLook(look.copyWith(prayerMethod: v)),
             hint: tr('Как считает ваша мечеть. Сравните первые дни с её расписанием.')),
@@ -841,7 +840,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(tr('Плашка и звук: какие намазы'), style: const TextStyle(fontSize: 13, color: AppColors.fgMid)),
+            Text(tr('Плашка и звук: какие намазы'), style: TextStyle(fontSize: 13, color: AppColors.fgMid)),
             const Gap(8),
             Wrap(spacing: 8, runSpacing: 8, children: [
               for (var k = 0; k < bellIdx.length; k++)
@@ -861,7 +860,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         if (_azanStep != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Text(_azanStep!, style: const TextStyle(fontSize: 12, color: AppColors.fgMuted)),
+            child: Text(_azanStep!, style: TextStyle(fontSize: 12, color: AppColors.fgMuted)),
           ),
         Row(children: [
           Expanded(
@@ -882,7 +881,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         ]),
         const Gap(6),
         Text(tr('Для плашки и звука нужна служба «Кнопка „Домой“ всегда сюда» на телевизоре.'),
-            style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
+            style: TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
       ],
     ]);
   }
@@ -1026,8 +1025,8 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         ListTile(
           contentPadding: EdgeInsets.zero,
           dense: true,
-          leading: const Icon(Icons.wb_cloudy_rounded, color: AppColors.accent),
-          title: Text(tr('Погода на главном экране'), style: const TextStyle(fontSize: 14, color: AppColors.fg)),
+          leading: Icon(Icons.wb_cloudy_rounded, color: AppColors.accent),
+          title: Text(tr('Погода на главном экране'), style: TextStyle(fontSize: 14, color: AppColors.fg)),
           subtitle: Text(
               look.weatherCity.isEmpty
                   ? tr('Выключена — нажмите, чтобы выбрать город')
@@ -1035,7 +1034,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
                       ? look.weatherCity
                       : '${look.weatherCity} — ${tr('телевизор не может получить погоду: проверьте, что на нём есть интернет')}',
               style: TextStyle(fontSize: 12, color: _weatherErr == null || look.weatherCity.isEmpty ? AppColors.fgMuted : AppColors.warn)),
-          trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.fgMuted),
+          trailing: Icon(Icons.chevron_right_rounded, color: AppColors.fgMuted),
           onTap: () => _pickCity(look),
         ),
         _sw(tr('Память на главном экране'), tr('Нажатие закрывает приложения в фоне и освобождает память'), look.memPill,
@@ -1150,7 +1149,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         _pills(tr('Автосмена темы'), autoL, look.skinAuto, (v) => _setLook(look.copyWith(skinAuto: v)), need: 48),
         const Gap(4),
         Text(tr('Слабый телевизор подтормаживает? Выключите анимации и живой фон.'),
-            style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
+            style: TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
       ]),
       // 1.3.268: «Продолжить просмотр» in a group of its own, as on the TV (a tester: not inside
       // «Дополнительно»)
@@ -1201,10 +1200,10 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
             child: Text(tr('Сегодня посмотрено: {0}', [_kidsDur(_ti('kidsUsedMin', 0))]),
-                style: const TextStyle(fontSize: 14, color: AppColors.fg)),
+                style: TextStyle(fontSize: 14, color: AppColors.fg)),
           ),
         Text(tr('Работает, когда на телевизоре включён детский режим. Когда время выйдет, продлить можно по PIN на телевизоре или кнопкой ниже.'),
-            style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
+            style: TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
         // 1.3.297: any time of one's own beside the usual ones (an owner: «хочется время выставлять
         // самому… сделать отбой до 10:00 возможности нет»)
         _pillsOwn(tr('Время в день'), const [0, 30, 60, 90, 120, 180],
@@ -1353,7 +1352,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(icon, size: 18, color: AppColors.warn),
             const Gap(8),
-            Expanded(child: Text(text, style: const TextStyle(fontSize: 13, color: AppColors.warn, height: 1.4))),
+            Expanded(child: Text(text, style: TextStyle(fontSize: 13, color: AppColors.warn, height: 1.4))),
           ]),
         );
     return _card(
@@ -1363,7 +1362,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           Expanded(
             child: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
               Text('TVCleanzer Launcher',
-                  style: GoogleFonts.syne(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.fg)),
+                  style: AppFonts.logo(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.fg)),
               if (_installed != null)
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -1383,7 +1382,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
                 : IconButton(
                     tooltip: _checked ? tr('Обновить') : tr('Проверить'),
                     visualDensity: VisualDensity.compact,
-                    icon: const Icon(Icons.refresh_rounded, color: AppColors.fgMuted),
+                    icon: Icon(Icons.refresh_rounded, color: AppColors.fgMuted),
                     onPressed: _check,
                   ),
         ]),
@@ -1396,7 +1395,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             child: Text.rich(
                 TextSpan(children: [
                   if (tv != null && _error == null && _checked)
-                    TextSpan(text: '${tr('Сейчас на телевизоре')}: ', style: const TextStyle(color: AppColors.fgMuted)),
+                    TextSpan(text: '${tr('Сейчас на телевизоре')}: ', style: TextStyle(color: AppColors.fgMuted)),
                   TextSpan(
                       text: now,
                       style: TextStyle(
@@ -1410,7 +1409,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         if (!installed && _installed != null) ...[
           const Gap(8),
           Text(tr('Лёгкий красивый лаунчер: часы, избранное, все приложения, темы. Меньше 100 КБ, работает даже на слабых телевизорах (Android 7+; на Android 5–6 — пробная поддержка).'),
-              style: const TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.5)),
+              style: TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.5)),
         ],
         if (_outdated)
           warnRow(Icons.new_releases_rounded,
@@ -1418,7 +1417,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         if (_installError != null)
           Padding(
             padding: const EdgeInsets.only(top: 10),
-            child: Text(_installError!, style: const TextStyle(fontSize: 13, color: AppColors.danger, height: 1.4)),
+            child: Text(_installError!, style: TextStyle(fontSize: 13, color: AppColors.danger, height: 1.4)),
           ),
         if (_installError != null) const ReportButton(),
         if (_bindMsg != null)
@@ -1437,7 +1436,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
               ? Row(key: const ValueKey('busy'), children: [
                   const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
                   const Gap(12),
-                  Expanded(child: Text(_step!, style: const TextStyle(color: AppColors.fg, fontSize: 14))),
+                  Expanded(child: Text(_step!, style: TextStyle(color: AppColors.fg, fontSize: 14))),
                 ])
               : SizedBox(
                   key: ValueKey('$installed$_outdated$_notHome'),
@@ -1503,7 +1502,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           child: OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.fg,
-              side: const BorderSide(color: AppColors.cardBd),
+              side: BorderSide(color: AppColors.cardBd),
               padding: const EdgeInsets.symmetric(vertical: 12),
             ),
             icon: Icon(icon, size: 18),
@@ -1514,7 +1513,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     return _group('tv', Icons.build_rounded, tr('Лаунчер на телевизоре'),
         '${tr('установлен')}${v > 0 ? ' · ${_lv(v)}' : ''}', [
       Text(tr('Тема меняется сразу: просто выберите другую выше. На телевизоре: долгое нажатие OK на приложении — добавить в избранное, переставить или скрыть; шестерёнка — настройки.'),
-          style: const TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.5)),
+          style: TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.5)),
       const Gap(4),
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (!_notHome) btn(Icons.home_rounded, tr('Сделать главным ещё раз'), _rebind),
@@ -1547,7 +1546,7 @@ class _Group extends StatelessWidget {
         color: AppColors.bgCard,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.cardBd),
+          side: BorderSide(color: AppColors.cardBd),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1572,13 +1571,13 @@ class _Group extends StatelessWidget {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(title,
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.fg)),
+                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.fg)),
                       if (summary.isNotEmpty) ...[
                         const Gap(2),
                         Text(summary,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 12, height: 1.3, color: AppColors.fgMuted)),
+                            style: TextStyle(fontSize: 12, height: 1.3, color: AppColors.fgMuted)),
                       ],
                     ]),
                   ),
@@ -1586,7 +1585,7 @@ class _Group extends StatelessWidget {
                   AnimatedRotation(
                     turns: open ? .5 : 0,
                     duration: const Duration(milliseconds: 200),
-                    child: const Icon(Icons.expand_more_rounded, color: AppColors.fgMuted),
+                    child: Icon(Icons.expand_more_rounded, color: AppColors.fgMuted),
                   ),
                 ]),
               ),
@@ -1600,7 +1599,7 @@ class _Group extends StatelessWidget {
                 ? Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Divider(height: 1, color: AppColors.cardBd),
+                      Divider(height: 1, color: AppColors.cardBd),
                       const Gap(6),
                       ...children,
                     ]),
@@ -1899,7 +1898,7 @@ class _CitySheetState extends State<_CitySheet> {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(tr('Город для погоды'),
-                  style: GoogleFonts.syne(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.fg)),
+                  style: AppFonts.syne(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.fg)),
               const Gap(12),
               TextField(
                 controller: _q,
@@ -1914,7 +1913,7 @@ class _CitySheetState extends State<_CitySheet> {
               ),
               if (_msg != null) ...[
                 const Gap(8),
-                Text(_msg!, style: const TextStyle(color: AppColors.fgMuted, fontSize: 13)),
+                Text(_msg!, style: TextStyle(color: AppColors.fgMuted, fontSize: 13)),
               ],
               ConstrainedBox(
                 constraints: const BoxConstraints(maxHeight: 280),
@@ -1922,8 +1921,8 @@ class _CitySheetState extends State<_CitySheet> {
                   for (final p in _found)
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: Text(p.name, style: const TextStyle(color: AppColors.fg)),
-                      subtitle: Text(p.region, style: const TextStyle(color: AppColors.fgMuted, fontSize: 12)),
+                      title: Text(p.name, style: TextStyle(color: AppColors.fg)),
+                      subtitle: Text(p.region, style: TextStyle(color: AppColors.fgMuted, fontSize: 12)),
                       onTap: () => Navigator.pop(context, p),
                     ),
                 ]),
@@ -1934,7 +1933,7 @@ class _CitySheetState extends State<_CitySheet> {
                 onPressed: () => Navigator.pop(context, const GeoPlace('', '', 0, 0)),
               ),
               Text(tr('Погоду телевизор берёт с Open-Meteo или met.no раз в полчаса; о вас туда ничего не отправляется.'),
-                  style: const TextStyle(color: AppColors.fgMuted, fontSize: 11, height: 1.4)),
+                  style: TextStyle(color: AppColors.fgMuted, fontSize: 11, height: 1.4)),
             ]),
           ),
         ),

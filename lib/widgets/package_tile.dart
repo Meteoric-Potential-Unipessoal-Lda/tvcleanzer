@@ -69,17 +69,17 @@ class PackageTile extends StatelessWidget {
           // Name + reason
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(pkg.displayName,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.fg),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.fg),
               maxLines: 1, overflow: TextOverflow.ellipsis),
             if (about.isNotEmpty) ...[
               const Gap(3),
               Text(about,
-                style: const TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.3),
+                style: TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.3),
                 maxLines: 4, overflow: TextOverflow.ellipsis),
             ],
             if (count != null) ...[
               const Gap(2),
-              Text(count, style: const TextStyle(fontSize: 11, color: AppColors.fgMuted)),
+              Text(count, style: TextStyle(fontSize: 11, color: AppColors.fgMuted)),
             ],
           ])),
 
@@ -134,12 +134,12 @@ void showPackageInfo(BuildContext context, TvPackage pkg) {
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(pkg.displayName,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.fg)),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.fg)),
           const Gap(4),
           GestureDetector(
             onLongPress: () => Clipboard.setData(ClipboardData(text: pkg.packageName)),
             child: SelectableText(pkg.packageName,
-                style: const TextStyle(fontSize: 12, color: AppColors.fgMuted, fontFamily: 'monospace')),
+                style: TextStyle(fontSize: 12, color: AppColors.fgMuted, fontFamily: 'monospace')),
           ),
           const Gap(14),
           Container(
@@ -150,20 +150,20 @@ void showPackageInfo(BuildContext context, TvPackage pkg) {
           ),
           if (lines.first.isNotEmpty) ...[
             const Gap(12),
-            Text(lines.first, style: const TextStyle(fontSize: 15, color: AppColors.fg, height: 1.4)),
+            Text(lines.first, style: TextStyle(fontSize: 15, color: AppColors.fg, height: 1.4)),
           ],
           if (lines.length > 1) ...[
             const Gap(8),
-            Text(lines[1], style: const TextStyle(fontSize: 12, color: AppColors.fgMid)),
+            Text(lines[1], style: TextStyle(fontSize: 12, color: AppColors.fgMid)),
           ],
           if (pkg.sizeMb > 0) ...[
             const Gap(4),
-            Text(tr('Занимает {0} МБ', [pkg.sizeMb]), style: const TextStyle(fontSize: 12, color: AppColors.fgMid)),
+            Text(tr('Занимает {0} МБ', [pkg.sizeMb]), style: TextStyle(fontSize: 12, color: AppColors.fgMid)),
           ],
           if (pkg.verdict == PackageVerdict.remove || pkg.verdict == PackageVerdict.caution) ...[
             const Gap(12),
             Text(tr('Всё скрытое можно вернуть из «Истории»'),
-                style: const TextStyle(fontSize: 12, color: AppColors.fgMid)),
+                style: TextStyle(fontSize: 12, color: AppColors.fgMid)),
           ],
           const Gap(8),
           Align(

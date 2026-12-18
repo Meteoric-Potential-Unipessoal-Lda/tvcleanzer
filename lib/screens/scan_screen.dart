@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../models/tv_device.dart';
 import '../services/adb_package_manager.dart';
 import '../services/app_log.dart';
@@ -146,16 +145,16 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
 
   Widget _buildScanning() => Center(
     child: Column(mainAxisSize: MainAxisSize.min, children: [
-      const SizedBox(
+      SizedBox(
         width: 72, height: 72,
         child: CircularProgressIndicator(strokeWidth: 3, color: AppColors.accent),
       ),
       const Gap(24),
       Text(tr('Анализируем телевизор…'),
-        style: GoogleFonts.syne(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.fg)),
+        style: AppFonts.syne(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.fg)),
       const Gap(8),
       Text(tr('Сверяем с 472 проверенными списками'),
-        style: const TextStyle(color: AppColors.fgMuted)),
+        style: TextStyle(color: AppColors.fgMuted)),
     ]).animate().fadeIn(duration: 400.ms),
   );
 
@@ -192,7 +191,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
           _sectionHeader(tr('Рекомендуем убрать'), AppColors.danger, '${toRemove.length}'),
           const Gap(4),
           Text(tr('Не знаете, что это? Нажмите на значок слева или удерживайте строку.'),
-              style: const TextStyle(fontSize: 12, color: AppColors.fgMid, height: 1.4)),
+              style: TextStyle(fontSize: 12, color: AppColors.fgMid, height: 1.4)),
           const Gap(8),
           ...toRemove.asMap().entries.map((e) =>
             PackageTile(
@@ -209,7 +208,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
           _sectionHeader(tr('На ваше усмотрение'), AppColors.warn, '${toCaution.length}'),
           const Gap(4),
           Text(tr('Функции и приложения: голос, трансляция, сервисы видео. Отметьте, только если точно не пользуетесь.'),
-              style: const TextStyle(fontSize: 12, color: AppColors.fgMid, height: 1.4)),
+              style: TextStyle(fontSize: 12, color: AppColors.fgMid, height: 1.4)),
           const Gap(8),
           ...toCaution.map((p) => PackageTile(
                 pkg: p,
@@ -229,7 +228,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
               subtitle: Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(tr('Система, входы HDMI, пульт, главный экран и ваши приложения'),
-                    style: const TextStyle(fontSize: 12, color: AppColors.fgMuted)),
+                    style: TextStyle(fontSize: 12, color: AppColors.fgMuted)),
               ),
               children: [for (final p in toKeep.take(200)) PackageTile(pkg: p, dimmed: true)],
             ),
@@ -270,10 +269,10 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       const Gap(14),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(remove > 0 ? tr('Лишних приложений: {0}', [remove]) : tr('Явного мусора нет'),
-          style: GoogleFonts.syne(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.fg)),
+          style: AppFonts.syne(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.fg)),
         const Gap(2),
         Text(caution > 0 ? tr('Ещё {0} — на ваше усмотрение', [caution]) : tr('Всё скрытое можно вернуть из «Истории»'),
-          style: const TextStyle(color: AppColors.fgMid, fontSize: 13)),
+          style: TextStyle(color: AppColors.fgMid, fontSize: 13)),
       ])),
     ]),
   ).animate().fadeIn(duration: 300.ms).slideY(begin: .15, end: 0);
@@ -281,8 +280,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   Widget _boostCard() => Container(
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      gradient: const LinearGradient(
-        colors: [Color(0x332E2A5C), Color(0x1A00CFA8)],
+      gradient: LinearGradient(
+        colors: [AppColors.feature.withValues(alpha: .16), AppColors.accentDim],
         begin: Alignment.topLeft, end: Alignment.bottomRight,
       ),
       borderRadius: BorderRadius.circular(16),
@@ -292,18 +291,18 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       Container(
         width: 44, height: 44,
         decoration: BoxDecoration(
-          color: const Color(0x33A78BFA),
+          color: AppColors.featureSoft.withValues(alpha: .2),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: const Icon(Icons.bolt_rounded, color: Color(0xFFC4B5FD)),
+        child: Icon(Icons.bolt_rounded, color: AppColors.featureSoft),
       ),
       const Gap(12),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(tr('Ускорить телевизор'),
-            style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.fg, fontSize: 15)),
+            style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.fg, fontSize: 15)),
         const SizedBox(height: 2),
         Text(tr('Быстрее анимации, свободнее память, чище кэш. С замером до и после.'),
-            style: const TextStyle(fontSize: 12, color: AppColors.fgMid, height: 1.35)),
+            style: TextStyle(fontSize: 12, color: AppColors.fgMid, height: 1.35)),
       ])),
       const Gap(8),
       _boosting
@@ -311,7 +310,10 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
           : FilledButton(
               onPressed: _boost,
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFA78BFA),
+                backgroundColor: AppColors.featureSoft,
+                foregroundColor: AppColors.bg,
+                side: BorderSide.none,
+                shadowColor: Colors.transparent,
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               ),
               child: Text(tr('Пуск')),
@@ -350,11 +352,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       const Text('✅', style: TextStyle(fontSize: 48)),
       const Gap(16),
       Text(tr('Телевизор чистый!'),
-        style: GoogleFonts.syne(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.fg)),
+        style: AppFonts.syne(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.fg)),
       const Gap(8),
       Text(tr('Мусорных приложений не обнаружено. Попробуйте «Ускорить».'),
         textAlign: TextAlign.center,
-        style: const TextStyle(color: AppColors.fgMid)),
+        style: TextStyle(color: AppColors.fgMid)),
     ]),
   );
 
@@ -362,14 +364,14 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     child: Padding(
       padding: const EdgeInsets.all(24),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Icon(Icons.wifi_off_rounded, color: AppColors.danger, size: 48),
+        Icon(Icons.wifi_off_rounded, color: AppColors.danger, size: 48),
         const Gap(16),
         Text(tr('Не удалось подключиться'),
-          style: GoogleFonts.syne(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.fg)),
+          style: AppFonts.syne(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.fg)),
         const Gap(8),
         Text(error,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.fgMid)),
+          style: TextStyle(color: AppColors.fgMid)),
         const Gap(24),
         FilledButton(
           onPressed: () => ref.read(scanProvider(widget.device).notifier).startScan(),
@@ -384,7 +386,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       color: color, borderRadius: BorderRadius.circular(2),
     )),
     const Gap(8),
-    Text(label.toUpperCase(), style: const TextStyle(
+    Text(label.toUpperCase(), style: TextStyle(
       fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: .8, color: AppColors.fgMuted,
     )),
     const Gap(6),
@@ -407,31 +409,31 @@ class _BoostSheet extends StatelessWidget {
           Container(width: 40, height: 4, decoration: BoxDecoration(
               color: AppColors.cardBd, borderRadius: BorderRadius.circular(2))),
           const Gap(20),
-          const Icon(Icons.bolt_rounded, color: Color(0xFFC4B5FD), size: 44)
+          Icon(Icons.bolt_rounded, color: AppColors.featureSoft, size: 44)
               .animate().scale(begin: const Offset(.5, .5), duration: 500.ms, curve: Curves.elasticOut),
           const Gap(10),
           Text(tr('Телевизор ускорен'),
-              style: GoogleFonts.syne(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.fg)),
+              style: AppFonts.syne(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.fg)),
           const Gap(20),
           Row(children: [
             _metric(tr('Было'), r.ramBeforeMb, AppColors.fgMid),
-            const Icon(Icons.arrow_forward_rounded, color: AppColors.fgMuted),
+            Icon(Icons.arrow_forward_rounded, color: AppColors.fgMuted),
             _metric(tr('Стало'), r.ramAfterMb, AppColors.accent, animate: true),
           ]),
           const Gap(6),
           Text(r.ramTotalMb > 0
               ? tr('свободной памяти из {0} МБ', [r.ramTotalMb])
               : tr('свободной памяти'),
-              style: const TextStyle(color: AppColors.fgMuted, fontSize: 12)),
+              style: TextStyle(color: AppColors.fgMuted, fontSize: 12)),
           const Gap(18),
           Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
             if (r.ramGainMb > 0) _chip(tr('+{0} МБ памяти', [r.ramGainMb]), AppColors.accent),
-            if (r.cacheFreedMb > 0) _chip(tr('−{0} МБ кэша', [r.cacheFreedMb]), const Color(0xFFC4B5FD)),
+            if (r.cacheFreedMb > 0) _chip(tr('−{0} МБ кэша', [r.cacheFreedMb]), AppColors.featureSoft),
             if (r.oldSettings.isNotEmpty) _chip(tr('анимации ×2 быстрее'), AppColors.warn),
           ]),
           const Gap(14),
           Text(tr('Анимации можно вернуть во вкладке «История».'),
-              style: const TextStyle(color: AppColors.fgMuted, fontSize: 12)),
+              style: TextStyle(color: AppColors.fgMuted, fontSize: 12)),
           const Gap(16),
           SizedBox(width: double.infinity, child: FilledButton(
             onPressed: () => Navigator.pop(context),
@@ -444,14 +446,14 @@ class _BoostSheet extends StatelessWidget {
 
   Widget _metric(String label, int mb, Color color, {bool animate = false}) => Expanded(
     child: Column(children: [
-      Text(label, style: const TextStyle(color: AppColors.fgMuted, fontSize: 12)),
+      Text(label, style: TextStyle(color: AppColors.fgMuted, fontSize: 12)),
       const Gap(4),
       TweenAnimationBuilder<int>(
         tween: IntTween(begin: animate ? (mb * .6).round() : mb, end: mb),
         duration: const Duration(milliseconds: 1100),
         curve: Curves.easeOutCubic,
         builder: (_, v, __) => Text(tr('{0} МБ', [v]),
-            style: GoogleFonts.syne(fontSize: 26, fontWeight: FontWeight.w800, color: color)),
+            style: AppFonts.syne(fontSize: 26, fontWeight: FontWeight.w800, color: color)),
       ),
     ]),
   );
