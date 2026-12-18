@@ -38,6 +38,8 @@ class SupportCard extends StatelessWidget {
     );
     if (!canSupport) return Center(child: author);
     return Container(
+      // 1.3.303: as wide as the cards above it (it shrank to the button on the result screen)
+      width: double.infinity,
       padding: EdgeInsets.all(compact ? 10 : 14),
       decoration: BoxDecoration(
         color: AppColors.bgCard,

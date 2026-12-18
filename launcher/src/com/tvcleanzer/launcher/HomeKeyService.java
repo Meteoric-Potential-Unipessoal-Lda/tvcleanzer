@@ -696,6 +696,15 @@ public class HomeKeyService extends AccessibilityService {
         int code = e.getKeyCode();
         if (code != KeyEvent.KEYCODE_VOLUME_UP && code != KeyEvent.KEYCODE_VOLUME_DOWN) return false;
         final int dir = code == KeyEvent.KEYCODE_VOLUME_UP ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER;
+        // 2.70: the first Volume events after the service starts, as they came (seregali, TCL
+        // BeyondTV4: two steps a tap with keys mapped, and not one «volume tap» line to go by)
+        if (volKeysLogged < 24 && (e.getRepeatCount() == 0 || e.getAction() == KeyEvent.ACTION_UP)) {
+            volKeysLogged++;
+            log("vol key " + (e.getAction() == KeyEvent.ACTION_DOWN ? "down" : e.getAction() == KeyEvent.ACTION_UP ? "up" : "?")
+                    + " " + (dir == AudioManager.ADJUST_RAISE ? "+" : "-") + ", held " + (e.getEventTime() - e.getDownTime())
+                    + " ms, device " + e.getDeviceId() + ", flags 0x" + Integer.toHexString(e.getFlags())
+                    + ", kept " + volTwice + ", level " + volLevels());
+        }
         if (e.getAction() == KeyEvent.ACTION_UP) {
             stopVolRepeat();
             // 1.01: what a held Volume did (a Haier: one step only, and nothing in the report)
@@ -777,6 +786,12 @@ public class HomeKeyService extends AccessibilityService {
             // plain tap did nothing — only holding moved it (Арик, 1.3.198 / launcher 1.76).
             int taps = volTaps;
             volTaps = 0;
+            // 2.70: every settle of the first ones is said, not only a lone clean tap
+            if (settlesLogged < 12) {
+                settlesLogged++;
+                log("volume settle: " + taps + " press(es), plain tap " + tap + ", " + was + "→" + now + " of " + max
+                        + ", kept " + volTwice + ", level " + volLevels());
+            }
             if (taps != 1) return;
             if (tap && tapsLogged < 8) {
                 tapsLogged++;
@@ -810,6 +825,21 @@ public class HomeKeyService extends AccessibilityService {
     }
 
     private boolean volLogged;
+    private int volKeysLogged, settlesLogged;
+
+    /** 2.70: the level on every stream a TV may keep its volume on (a TCL keeps it off «music»). */
+    private String volLevels() {
+        try {
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            if (am == null) return "?";
+            return "music " + am.getStreamVolume(AudioManager.STREAM_MUSIC) + "/" + am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+                    + " system " + am.getStreamVolume(AudioManager.STREAM_SYSTEM)
+                    + " ring " + am.getStreamVolume(AudioManager.STREAM_RING)
+                    + (am.isVolumeFixed() ? " fixed" : "");
+        } catch (Throwable t) {
+            return "?";
+        }
+    }
     private int volRepeats, volSteps;
     /** 1.81: presses since the last settle check. */
     private int volTaps;
