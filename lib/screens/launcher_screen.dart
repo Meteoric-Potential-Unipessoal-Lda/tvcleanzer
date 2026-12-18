@@ -22,9 +22,12 @@ import '../services/look_code.dart';
 import '../state/current_tv.dart';
 import '../state/launcher_look_state.dart';
 import '../state/launcher_skin_state.dart';
+import 'help_screen.dart';
 import '../theme/app_theme.dart';
 import 'launcher_edit_screen.dart';
 import '../widgets/support_card.dart';
+import '../widgets/support_sheet.dart';
+import '../services/supporter.dart';
 
 import '../l10n/l10n.dart';
 import '../widgets/tv_switcher.dart';
@@ -64,8 +67,13 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
   String? _lookTv;      // id of the TV whose settings the phone now shows (#21)
   int _gen = 0;         // bumps on a TV switch: a late answer from the old TV is dropped
 
+  void _onSupporter() {
+    if (mounted) setState(() {}); // a supporter's themes open
+  }
+
   @override
   void dispose() {
+    Supporter.instance.removeListener(_onSupporter);
     _lookDebounce?.cancel();
     super.dispose();
   }
@@ -83,6 +91,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
   @override
   void initState() {
     super.initState();
+    Supporter.instance.addListener(_onSupporter);
     WidgetsBinding.instance.addPostFrameCallback((_) => _check(silent: true));
   }
 
@@ -473,7 +482,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     });
     final tv = ref.watch(currentTvProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(tr('Лаунчер'))),
+      appBar: AppBar(title: Text(tr('Лаунчер')), actions: const [HelpButton(), Gap(8)]),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
@@ -497,7 +506,11 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
                 return _SkinChip(
                   skin: s,
                   selected: s.id == skin.id,
-                  onTap: () => _selectSkin(s),
+                  locked: s.supporter && Supporter.instance.level <= 0,
+                  // a supporter's theme: the way to get it, not a dead tile
+                  onTap: () => s.supporter && Supporter.instance.level <= 0
+                      ? showSupportSheet(context)
+                      : _selectSkin(s),
                 ).animate(delay: (i * 50).ms).fadeIn().slideX(begin: .2, end: 0);
               },
             ),
@@ -510,6 +523,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           ..._lookGroups(look),
           if (_installed == true) _tvGroup(),
           const Gap(10),
+          if (_installed == true) ThanksCard(title: tr('Нравится оформление?')),
           const SupportCard(compact: true),
         ],
       ),
@@ -1406,6 +1420,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             padding: const EdgeInsets.only(top: 10),
             child: Text(_installError!, style: const TextStyle(fontSize: 13, color: AppColors.danger, height: 1.4)),
           ),
+        if (_installError != null) const ReportButton(),
         if (_bindMsg != null)
           Padding(
             padding: const EdgeInsets.only(top: 10),
@@ -1778,7 +1793,8 @@ class _SkinChip extends StatelessWidget {
   final LauncherSkin skin;
   final bool selected;
   final VoidCallback onTap;
-  const _SkinChip({required this.skin, required this.selected, required this.onTap});
+  final bool locked;
+  const _SkinChip({required this.skin, required this.selected, required this.onTap, this.locked = false});
 
   @override
   Widget build(BuildContext context) {
@@ -1808,12 +1824,14 @@ class _SkinChip extends StatelessWidget {
             alignment: Alignment.bottomRight,
             child: Padding(
               padding: const EdgeInsets.all(8),
-              child: AnimatedScale(
-                scale: selected ? 1 : 0,
-                duration: const Duration(milliseconds: 250),
-                curve: Curves.easeOutBack,
-                child: Icon(Icons.check_circle_rounded, color: skin.accent, size: 20),
-              ),
+              child: locked
+                  ? Icon(Icons.favorite_rounded, color: skin.accent, size: 18)
+                  : AnimatedScale(
+                      scale: selected ? 1 : 0,
+                      duration: const Duration(milliseconds: 250),
+                      curve: Curves.easeOutBack,
+                      child: Icon(Icons.check_circle_rounded, color: skin.accent, size: 20),
+                    ),
             ),
           ),
         ),

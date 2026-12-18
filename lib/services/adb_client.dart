@@ -228,6 +228,9 @@ class AdbClient {
       });
 
   String? _shim;
+  String? _setShim;
+  /// `settings` as a command of its own: at the start, or after ; | & ( and the like.
+  static final _setWord = RegExp(r'(^|[;|&({]\s*|\bthen\s+|\bdo\s+|\belse\s+)settings\s');
   static final _shimWords = RegExp(r'\b(head|tail|wc)\b');
 
   /// head -N [file], tail -N and wc -c for a shell that has none of them (mksh builtins, cat,
@@ -257,6 +260,30 @@ class AdbClient {
     }
     final shim = _shim ?? '';
     if (shim.isNotEmpty && _shimWords.hasMatch(command)) command = '$shim$command';
+    // 1.3.301: a box whose `settings` cannot be run by the shell (KinHank BA003, Android 11:
+    // «sh: settings: can't execute: Permission denied», while `cmd settings` and `content query`
+    // answer). Asked for alone, such a command is closed before it starts — «TV refused the
+    // command» — and the scan, the setup and the launcher's Home service all stopped on it.
+    // Asked once per connection; where it cannot run, the word itself is rewritten to `cmd settings`.
+    // 1.3.302: rewritten, not a shell function put in front (1.3.301): this box also closes any
+    // command that BEGINS with «settings», and the function's own text began with it — «TV refused
+    // the command: settings(){ cmd settings "$@"; }; settings get secure …» in the owner's report.
+    if (_setShim == null && _setWord.hasMatch(command)) {
+      _setShim = '';
+      try {
+        // refused outright counts too: then only `cmd` can tell whether there is a way round
+        var own = 'rc=126';
+        try {
+          own = await shell('true; settings get global device_provisioned >/dev/null 2>&1; echo rc=\$?');
+        } on AdbException catch (_) {}
+        if (RegExp(r'rc=12[67]').hasMatch(own)) {
+          final viaCmd = await shell('cmd settings get global device_provisioned >/dev/null 2>&1; echo rc=\$?');
+          if (viaCmd.contains('rc=0')) _setShim = 'cmd';
+        }
+      } catch (_) {}
+    }
+    final setShim = _setShim ?? '';
+    if (setShim.isNotEmpty) command = command.replaceAllMapped(_setWord, (m) => '${m[1]}cmd settings ');
     final localId = _nextLocalId++;
     _send(_Msg(_cmdOpen, localId, 0, _cString('shell:$command')));
 

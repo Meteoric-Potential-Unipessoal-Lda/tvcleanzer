@@ -8,6 +8,7 @@ import '../services/adb_package_manager.dart';
 import '../state/history.dart';
 import '../theme/app_theme.dart';
 import '../widgets/support_card.dart';
+import '../widgets/support_sheet.dart';
 import '../widgets/tv_sleep_sheet.dart';
 
 import '../l10n/l10n.dart';
@@ -261,7 +262,9 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
         ],
 
         const Gap(20),
-        const SupportCard().animate().fadeIn(delay: 800.ms, duration: 400.ms),
+        // 1.3.303: «Помогло?» right after a clean that worked, at most once a month
+        if (!hasFailures && result.removedCount > 0) ThanksCard(title: tr('Помогло?')),
+        const SupportCard(compact: true).animate().fadeIn(delay: 800.ms, duration: 400.ms),
 
         const Gap(24),
 

@@ -265,12 +265,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           tooltip: tr('Подключить по коду'),
           onPressed: _openPair,
         ),
-      IconButton(
-        icon: const Icon(Icons.help_outline_rounded),
-        color: AppColors.fgMid,
-        tooltip: tr('Помощь'),
-        onPressed: () => showHelpSheet(context, ref),
-      ),
+      const HelpButton(),
       IconButton(
         icon: const Icon(Icons.refresh_rounded),
         color: AppColors.accent,

@@ -907,6 +907,28 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         mid.setPadding(padH, 0, padH, 0);
         if (prefs.clockGlass()) glassBehind(mid, center, padH);
         root.addView(mid, mlp);
+        // 2.68: «Сейчас играет» under the clock's block, on the clock's side. At the top right it lay
+        // over the big clock (the same photos: the plate across «17»). A slot of its own, not inside
+        // «mid»: the clock's glass must not grow around the plate, which has its own.
+        if (prefs.nowPlaying()) {
+            final FrameLayout slot = new FrameLayout(this);
+            slot.setClipChildren(false);
+            slot.setClipToPadding(false);
+            final FrameLayout.LayoutParams nlp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.TOP | (center ? Gravity.CENTER_HORIZONTAL : Gravity.START));
+            if (!center) nlp.leftMargin = padH;
+            nlp.topMargin = mlp.topMargin;
+            mid.addOnLayoutChangeListener((v, l, t, r2, b, ol, ot, or, ob) -> {
+                int want = b + Ui.dp(this, 14);
+                if (want != nlp.topMargin) {
+                    nlp.topMargin = want;
+                    slot.post(() -> { if (slot.getParent() != null) slot.setLayoutParams(nlp); });
+                }
+            });
+            root.addView(slot, nlp);
+            npSlot = slot;
+        }
         }
 
         // Dock: inputs, favourites (icons), settings, all apps
@@ -1081,6 +1103,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         cornerTop = -1;
         final int inputsPos = prefs.inputsPos();
         if (inputsPos == Prefs.INPUTS_TOP) addInputs(page);
+        // 2.68: «Сейчас играет» in the page here too, as in «Плитки» since 2.12. At the top right it
+        // lay over the date and the weather (Александр Александрович, 1.3.300: «Радио Monte Carlo»
+        // across «-16°» and «пятница 18 декабря»).
+        if (prefs.nowPlaying()) {
+            npSlot = new FrameLayout(this);
+            npSlot.setClipChildren(false);
+            npSlot.setClipToPadding(false);
+            LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            sl.topMargin = Ui.dp(this, 22);
+            page.addView(npSlot, sl);
+        }
 
         // Big title of the focused app (can be switched off: «only takes room», owners said);
         // the old «ОК — открыть · …» hint line is gone for the same reason.

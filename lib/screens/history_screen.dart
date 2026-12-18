@@ -9,6 +9,7 @@ import '../services/adb_package_manager.dart';
 import '../state/current_tv.dart';
 import '../state/history.dart';
 import 'home_screen.dart';
+import 'help_screen.dart';
 import '../theme/app_theme.dart';
 
 import '../l10n/l10n.dart';
@@ -41,7 +42,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     });
     final records = ref.watch(historyProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(tr('История'))),
+      appBar: AppBar(title: Text(tr('История')), actions: const [HelpButton(), Gap(8)]),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [

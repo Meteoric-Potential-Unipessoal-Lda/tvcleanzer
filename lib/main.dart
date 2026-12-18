@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'l10n/l10n.dart';
 import 'services/app_log.dart';
+import 'services/supporter.dart';
 import 'services/tip_jar.dart';
 import 'services/tv_names.dart';
 import 'screens/splash_screen.dart';
@@ -65,6 +66,8 @@ Future<void> main() async {
 
   // Store builds: listen for tip purchases from the start (the store may finish one later).
   TipJar.instance.init();
+  // 1.3.303: the supporter level kept on the phone; asks the server when it is time
+  Supporter.instance.init();
 
   runApp(
     const ProviderScope(child: TvCleanzerApp()),

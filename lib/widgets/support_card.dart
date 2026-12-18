@@ -4,9 +4,10 @@ import 'package:gap/gap.dart';
 
 import '../l10n/l10n.dart';
 import '../services/support.dart';
+import '../services/supporter.dart';
 import '../services/tip_jar.dart';
 import '../theme/app_theme.dart';
-import 'sheet_scroll.dart';
+import 'support_sheet.dart';
 
 /// A quiet line about the author (Telegram), and «Поддержать автора» where donations are allowed.
 class SupportCard extends StatelessWidget {
@@ -15,13 +16,9 @@ class SupportCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: TipJar.instance,
+        listenable: Listenable.merge([TipJar.instance, Supporter.instance]),
         builder: (context, _) => _build(context),
       );
-
-  /// Store builds: tips through the store; other builds: Boosty / Buy Me a Coffee.
-  static bool get _canSupport =>
-      Support.storeBuild ? TipJar.instance.products.isNotEmpty : Support.canDonate;
 
   Widget _build(BuildContext context) {
     final author = InkWell(
@@ -39,7 +36,7 @@ class SupportCard extends StatelessWidget {
         ]),
       ),
     );
-    if (!_canSupport) return Center(child: author);
+    if (!canSupport) return Center(child: author);
     return Container(
       padding: EdgeInsets.all(compact ? 10 : 14),
       decoration: BoxDecoration(
@@ -48,7 +45,10 @@ class SupportCard extends StatelessWidget {
         border: Border.all(color: AppColors.cardBd),
       ),
       child: Column(children: [
-        if (!compact) ...[
+        if (Supporter.instance.level > 0) ...[
+          const SupporterBadge(),
+          const Gap(8),
+        ] else if (!compact) ...[
           Text(tr('TVCleanzer бесплатный и без рекламы. Если он вам помог — можно поддержать автора.'),
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.4)),
@@ -62,7 +62,7 @@ class SupportCard extends StatelessWidget {
             side: const BorderSide(color: AppColors.cardBd),
             visualDensity: VisualDensity.compact,
           ),
-          onPressed: () => Support.storeBuild ? _tips(context) : _donate(context),
+          onPressed: () => showSupportSheet(context),
         ),
         const Gap(4),
         author,
@@ -82,78 +82,5 @@ class SupportCard extends StatelessWidget {
             SnackBar(content: Text(tr('Ссылка скопирована: {0}', [url]))));
       }
     }
-  }
-
-  static void _tips(BuildContext context) {
-    final jar = TipJar.instance;
-    final seen = jar.thanks;
-    showModalBottomSheet<void>(
-      isScrollControlled: true,
-      context: context,
-      backgroundColor: AppColors.bgCard,
-      builder: (c) => SheetScroll(child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-          child: ListenableBuilder(
-            listenable: jar,
-            builder: (c, _) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(tr('Поддержать автора'),
-                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.fg)),
-              const Gap(6),
-              Text(
-                  jar.thanks > seen
-                      ? tr('Спасибо! Это очень помогает делать TVCleanzer дальше.')
-                      : tr('Чаевые разработчику: ничего не открывают и не продлеваются — просто спасибо за приложение.'),
-                  style: TextStyle(fontSize: 13, color: jar.thanks > seen ? AppColors.ok : AppColors.fgMid, height: 1.4)),
-              const Gap(12),
-              Row(children: [
-                for (final p in jar.products) ...[
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: jar.busy ? null : () => jar.buy(p),
-                      child: Text(p.price),
-                    ),
-                  ),
-                  if (p != jar.products.last) const Gap(8),
-                ],
-              ]),
-              const Gap(8),
-            ]),
-          ),
-        ),
-      )),
-    );
-  }
-
-  static void _donate(BuildContext context) {
-    showModalBottomSheet<void>(
-      isScrollControlled: true,
-      context: context,
-      backgroundColor: AppColors.bgCard,
-      builder: (c) => SheetScroll(child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(tr('Поддержать автора'),
-                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.fg)),
-            const Gap(6),
-            Text(tr('Спасибо! Любая сумма помогает делать TVCleanzer дальше.'),
-                style: const TextStyle(fontSize: 13, color: AppColors.fgMid)),
-            const Gap(8),
-            for (final (name, url) in Support.donations)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.favorite_border_rounded, color: AppColors.accent),
-                title: Text(name, style: const TextStyle(color: AppColors.fg)),
-                trailing: const Icon(Icons.open_in_new_rounded, size: 18, color: AppColors.fgMuted),
-                onTap: () {
-                  Navigator.pop(c);
-                  _open(context, url);
-                },
-              ),
-          ]),
-        ),
-      )),
-    );
   }
 }

@@ -9,6 +9,8 @@ class LauncherSkin {
   final Color bgBottom;
   final Color accent;
   final Color tile;
+  /// 1.3.303: a theme for the people who supported the project (launcher 2.69+).
+  final bool supporter;
 
   const LauncherSkin({
     required this.id,
@@ -17,6 +19,7 @@ class LauncherSkin {
     required this.bgBottom,
     required this.accent,
     required this.tile,
+    this.supporter = false,
   });
 
   static final all = <LauncherSkin>[
@@ -50,6 +53,12 @@ class LauncherSkin {
     LauncherSkin(id: 'neon', name: tr('Неон'),
         bgTop: const Color(0xFF0D0716), bgBottom: const Color(0xFF2A0F3D),
         accent: const Color(0xFFF472B6), tile: const Color(0xFF311A44)),
+    LauncherSkin(id: 'sapphire', name: tr('Сапфир'), supporter: true,
+        bgTop: const Color(0xFF050A1A), bgBottom: const Color(0xFF0E1F4D),
+        accent: const Color(0xFF5B8CFF), tile: const Color(0xFF16264F)),
+    LauncherSkin(id: 'copper', name: tr('Медь'), supporter: true,
+        bgTop: const Color(0xFF0E0907), bgBottom: const Color(0xFF2E1810),
+        accent: const Color(0xFFE08A5B), tile: const Color(0xFF33201A)),
   ];
 
   static LauncherSkin byId(String? id) =>

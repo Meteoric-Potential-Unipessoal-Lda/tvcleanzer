@@ -340,7 +340,7 @@ public class SettingsActivity extends Activity {
         pendingHint = T.t("Для слабых телевизоров: без анимаций, живых обоев, фоторамки, погоды на обоях, «Продолжить просмотр» и «Сейчас играет». Настройки ниже сохраняются и вернутся, когда выключите.");
         addToggle(skin, T.t("Лёгкий режим"), prefs.lightOn(), T.t("Включён"), T.t("Выключен"), prefs::setLight);
         final String[] skinNames = new String[Skin.ALL.length];
-        int skinIdx = 0;
+        int skinIdx = -1; // 2.69: -1 = a supporter's theme, set from the phone: not in this list
         for (int i = 0; i < Skin.ALL.length; i++) {
             skinNames[i] = Skin.ALL[i].name;
             if (Skin.ALL[i].id.equals(skin.id)) skinIdx = i;
@@ -354,7 +354,7 @@ public class SettingsActivity extends Activity {
         final String themeName = T.t("Готовая тема");
         final int themeCur = skinIdx;
         pendingHint = T.t("Ставит фон, акцент и выделение разом.");
-        addRow(skin, themeName, own ? T.t("Своя") : skinNames[skinIdx], () -> {
+        addRow(skin, themeName, own ? T.t("Своя") : themeCur < 0 ? skin.name : skinNames[themeCur], () -> {
             openPicker(themeName, skinNames, own ? -1 : themeCur, i -> prefs.setSkin(Skin.ALL[i]));
             pickDots = skinDots;
         });

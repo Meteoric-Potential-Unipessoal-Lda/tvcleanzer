@@ -23,6 +23,13 @@ final class Skin {
         new Skin("neon",     T.t("Неон"),     0xFF0D0716, 0xFF2A0F3D, 0xFFF472B6, 0xFF311A44),
     };
 
+    /** 2.69: the two themes of the people who supported the project. The phone app sets them
+     *  (it knows the supporter's level); the TV's own list shows ALL only. */
+    static final Skin[] EXTRA = {
+        new Skin("sapphire", T.t("Сапфир"), 0xFF050A1A, 0xFF0E1F4D, 0xFF5B8CFF, 0xFF16264F),
+        new Skin("copper",   T.t("Медь"),   0xFF0E0907, 0xFF2E1810, 0xFFE08A5B, 0xFF33201A),
+    };
+
     /** 2.06: «Цветовая тема» — the background and the accent picked apart from the ready themes
      *  (Alexander: «тема должна менять всё, не только значки»). Same order and colours as the
      *  phone app (LauncherPalette). */
@@ -54,6 +61,7 @@ final class Skin {
 
     static Skin byId(String id) {
         for (Skin s : ALL) if (s.id.equals(id)) return s;
+        for (Skin s : EXTRA) if (s.id.equals(id)) return s;
         return ALL[0];
     }
 

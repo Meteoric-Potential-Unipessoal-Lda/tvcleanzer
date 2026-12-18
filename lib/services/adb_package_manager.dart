@@ -759,7 +759,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 267;
+  static const bundledLauncherVersion = 269;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -823,6 +823,23 @@ class AdbPackageManager {
       }
       if (!res.contains('Success')) throw AdbException(_installError(res, launcher: true));
 
+      // 1.3.301: the launcher removed on the TV itself (a file manager, the TV's settings) can stay
+      // as a package that is «not installed» for the TV's user. `install -r` then answers Success
+      // and only updates that copy: no path, no HOME role («Failed»), the launcher never starts
+      // (Александр Назимов, TCL Smart TV Pro, Android 12: «не установлен», launcher 2.67, stopped
+      // true). Given back to the user first; put in anew only if that does not help.
+      if (await _notForUser(adb)) {
+        final ex = await adb.shell('cmd package install-existing --user 0 $launcherPkg 2>&1');
+        AppLog.error('launcher install', 'not installed for the user; install-existing: ${ex.trim()}');
+        if (await _notForUser(adb)) {
+          await adb.shell('pm uninstall --user 0 $launcherPkg 2>&1; pm uninstall $launcherPkg 2>&1');
+          res = await _installOne(adb, apk, const Duration(seconds: 90), flags: '-r');
+          keep = false;
+          if (!res.contains('Success')) throw AdbException(_installError(res, launcher: true));
+          if (await _notForUser(adb)) AppLog.error('launcher install', 'still not installed for the user');
+        }
+      }
+
       if (!keep) await adb.shell(_applyCommand(skin, look));
       await _allowWatch(adb, look);
       final bind = await _bind(adb, sdk, onStep: onStep);
@@ -841,6 +858,15 @@ class AdbPackageManager {
     } finally {
       adb.close();
     }
+  }
+
+  /// The launcher's package is on the TV, but not for the user who watches it: the system says
+  /// so itself (`installed=false`) and gives no path. Only both together: a firmware that
+  /// answers one of the two with nothing must not get its launcher put in anew.
+  Future<bool> _notForUser(AdbClient adb) async {
+    if ((await adb.shell('pm path $launcherPkg 2>/dev/null')).contains('package:')) return false;
+    final d = await adb.shell('dumpsys package $launcherPkg 2>/dev/null | grep -m1 "User 0:"');
+    return d.contains('installed=false');
   }
 
   /// The launcher APK bundled with this app, or null in a build without it.

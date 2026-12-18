@@ -23,6 +23,7 @@ import '../services/mirror.dart';
 import '../services/no_adb.dart';
 import '../state/current_tv.dart';
 import '../state/remote.dart';
+import 'help_screen.dart';
 import '../theme/app_theme.dart';
 import '../widgets/pressable.dart';
 
@@ -798,6 +799,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
           );
     return Scaffold(
       appBar: AppBar(title: Text(tr('Пульт')), actions: [
+        const HelpButton(),
         if (tv != null)
           IconButton(tooltip: tr('Голос'), onPressed: _openVoice, icon: const Icon(Icons.mic_rounded)),
       ]),

@@ -11,11 +11,14 @@ import '../services/app_log.dart';
 import '../services/app_update.dart';
 import '../services/package_db.dart';
 import '../services/support.dart';
+import '../services/supporter.dart';
+import '../services/tip_jar.dart';
 import '../state/current_tv.dart';
 import '../theme/app_theme.dart';
 
 import '../l10n/l10n.dart';
 import '../widgets/support_card.dart';
+import '../widgets/support_sheet.dart';
 import 'faq_screen.dart';
 import '../data/tv_guides.dart';
 import '../widgets/sheet_scroll.dart';
@@ -144,6 +147,101 @@ class _HelpScreenState extends State<HelpScreen> {
       );
 }
 
+/// «Сообщить о проблеме»: collects the report (the TV's model, the journal, what the
+/// launcher's service did last), copies it and shows it to read and share.
+// 1.3.239: something shows at once, and the journal opens to read and share — before,
+// the TV's part could take up to a minute with nothing on the screen (a tester:
+// «нажимаю — ничего не происходит», he wanted to look at the log)
+// one at a time: repeated taps queued «Скопировано» five times (a tester)
+Future<void> reportProblem(BuildContext context, WidgetRef ref) async {
+  if (_reportBusy) return;
+  _reportBusy = true;
+  final messenger = ScaffoldMessenger.of(context);
+  messenger.showSnackBar(SnackBar(
+      content: Text(tr('Собираем журнал…')), duration: const Duration(seconds: 20)));
+  final tv = ref.read(currentTvProvider);
+  var text = AppLog.report(tv: tv);
+  if (tv != null) {
+    // what the launcher's Home-key service did last (why Home or an input ended where it did)
+    text += await ref
+        .read(adbServiceProvider)
+        .launcherServiceLog(tv)
+        .timeout(const Duration(seconds: 20), onTimeout: () => '--- launcher: the TV did not answer in 20 s ---\n');
+  }
+  await Clipboard.setData(ClipboardData(text: text));
+  messenger.hideCurrentSnackBar();
+  _reportBusy = false;
+  if (!context.mounted) return;
+  await showDialog<void>(
+    context: context,
+    builder: (d) => AlertDialog(
+      backgroundColor: AppColors.bgCard,
+      title: Text(tr('Журнал ошибок'), style: const TextStyle(color: AppColors.fg, fontSize: 17)),
+      content: SizedBox(
+        width: double.maxFinite,
+        height: MediaQuery.of(d).size.height * 0.55,
+        child: SingleChildScrollView(
+          child: SelectableText(text,
+              style: const TextStyle(color: AppColors.fgMid, fontSize: 11, fontFamily: 'monospace', height: 1.35)),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => SharePlus.instance.share(ShareParams(text: text)),
+          child: Text(tr('Поделиться')),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(d),
+          child: Text(tr('Закрыть')),
+        ),
+      ],
+    ),
+  );
+  messenger.showSnackBar(SnackBar(
+    content: Text(tr('Скопировано. Вставьте в чат TVCleanzer в Telegram и допишите, что случилось.')),
+    duration: const Duration(seconds: 5),
+  ));
+}
+
+/// The same, as a small button under an error: the owner sends the report from where it broke.
+class ReportButton extends ConsumerWidget {
+  const ReportButton({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: TextButton.icon(
+          icon: const Icon(Icons.bug_report_rounded, size: 16, color: AppColors.warn),
+          label: Text(tr('Сообщить о проблеме'), style: const TextStyle(color: AppColors.warn, fontSize: 13)),
+          style: TextButton.styleFrom(padding: EdgeInsets.zero, visualDensity: VisualDensity.compact),
+          onPressed: () => reportProblem(context, ref),
+        ),
+      );
+}
+
+/// «?» and «♥» for every tab's header (1.3.303: they were on «Очистка» only).
+class HelpButton extends ConsumerWidget {
+  const HelpButton({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ListenableBuilder(
+        listenable: Listenable.merge([TipJar.instance, Supporter.instance]),
+        builder: (context, _) => Row(mainAxisSize: MainAxisSize.min, children: [
+          if (canSupport)
+            IconButton(
+              icon: Icon(Supporter.instance.level > 0 ? Icons.favorite_rounded : Icons.favorite_border_rounded),
+              color: Supporter.instance.level > 0 ? AppColors.danger : AppColors.fgMid,
+              tooltip: tr('Поддержать автора'),
+              onPressed: () => showSupportSheet(context),
+            ),
+          IconButton(
+            icon: const Icon(Icons.help_outline_rounded),
+            color: AppColors.fgMid,
+            tooltip: tr('Помощь'),
+            onPressed: () => showHelpSheet(context, ref),
+          ),
+        ]),
+      );
+}
+
 /// Bottom sheet behind the "?" button: guide + problem report.
 Future<void> showHelpSheet(BuildContext context, WidgetRef ref) {
   return showModalBottomSheet(
@@ -159,6 +257,16 @@ Future<void> showHelpSheet(BuildContext context, WidgetRef ref) {
           Container(width: 40, height: 4, decoration: BoxDecoration(
               color: AppColors.cardBd, borderRadius: BorderRadius.circular(2))),
           const Gap(12),
+          // 1.3.303: first in the list — owners did not find it at the bottom
+          ListTile(
+            leading: const Icon(Icons.bug_report_rounded, color: AppColors.warn),
+            title: Text(tr('Сообщить о проблеме')),
+            subtitle: Text(tr('Скопирует модель ТВ и журнал ошибок')),
+            onTap: () {
+              Navigator.pop(ctx);
+              reportProblem(context, ref);
+            },
+          ),
           ListTile(
             leading: const Icon(Icons.quiz_rounded, color: AppColors.accent),
             title: Text(tr('Частые вопросы')),
@@ -213,65 +321,6 @@ Future<void> showHelpSheet(BuildContext context, WidgetRef ref) {
                 }
               },
             ),
-          ListTile(
-            leading: const Icon(Icons.bug_report_rounded, color: AppColors.warn),
-            title: Text(tr('Сообщить о проблеме')),
-            subtitle: Text(tr('Скопирует модель ТВ и журнал ошибок')),
-            onTap: () async {
-              // 1.3.239: something shows at once, and the journal opens to read and share — before,
-              // the TV's part could take up to a minute with nothing on the screen (a tester:
-              // «нажимаю — ничего не происходит», he wanted to look at the log)
-              // one at a time: repeated taps queued «Скопировано» five times (a tester)
-              if (_reportBusy) return;
-              _reportBusy = true;
-              final messenger = ScaffoldMessenger.of(context);
-              messenger.showSnackBar(SnackBar(
-                  content: Text(tr('Собираем журнал…')), duration: const Duration(seconds: 20)));
-              final tv = ref.read(currentTvProvider);
-              var text = AppLog.report(tv: tv);
-              if (tv != null) {
-                // what the launcher's Home-key service did last (why Home or an input ended where it did)
-                text += await ref
-                    .read(adbServiceProvider)
-                    .launcherServiceLog(tv)
-                    .timeout(const Duration(seconds: 20), onTimeout: () => '--- launcher: the TV did not answer in 20 s ---\n');
-              }
-              await Clipboard.setData(ClipboardData(text: text));
-              messenger.hideCurrentSnackBar();
-              _reportBusy = false;
-              if (ctx.mounted) Navigator.pop(ctx);
-              if (!context.mounted) return;
-              await showDialog<void>(
-                context: context,
-                builder: (d) => AlertDialog(
-                  backgroundColor: AppColors.bgCard,
-                  title: Text(tr('Журнал ошибок'), style: const TextStyle(color: AppColors.fg, fontSize: 17)),
-                  content: SizedBox(
-                    width: double.maxFinite,
-                    height: MediaQuery.of(d).size.height * 0.55,
-                    child: SingleChildScrollView(
-                      child: SelectableText(text,
-                          style: const TextStyle(color: AppColors.fgMid, fontSize: 11, fontFamily: 'monospace', height: 1.35)),
-                    ),
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => SharePlus.instance.share(ShareParams(text: text)),
-                      child: Text(tr('Поделиться')),
-                    ),
-                    TextButton(
-                      onPressed: () => Navigator.pop(d),
-                      child: Text(tr('Закрыть')),
-                    ),
-                  ],
-                ),
-              );
-              messenger.showSnackBar(SnackBar(
-                content: Text(tr('Скопировано. Вставьте в чат TVCleanzer в Telegram и допишите, что случилось.')),
-                duration: const Duration(seconds: 5),
-              ));
-            },
-          ),
           const Gap(4),
           const SupportCard(compact: true),
           const Gap(6),

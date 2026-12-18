@@ -14,6 +14,7 @@ import '../services/adb_package_manager.dart';
 import '../services/app_log.dart';
 import '../services/partner_vpn.dart';
 import '../state/current_tv.dart';
+import 'help_screen.dart';
 import '../theme/app_theme.dart';
 
 import '../l10n/l10n.dart';
@@ -328,6 +329,7 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
       appBar: AppBar(
         title: Text(tr('Приложения')),
         actions: [
+          const HelpButton(),
           if (tv != null)
             IconButton(
               tooltip: tr('Обновить'),
