@@ -400,6 +400,9 @@ public class SettingsActivity extends Activity {
         pendingHint = T.t("Насколько виден главный экран под этими настройками.");
         addChoice(skin, T.t("Прозрачность панели настроек"), new String[]{"90%", "70%", "50%", "30%", "10%"},
                 prefs.panelDim(), prefs::setPanelDim);
+        // 2.71: said what it is — taken for video wallpaper (a SaluteTV owner: «не работают живые обои»
+        // with «Живой фон» switched on and off and no video on the TV)
+        pendingHint = T.t("Цветные пятна темы медленно двигаются по фону. Это не видео: видео на фон отправляют с телефона (TVCleanzer → «Лаунчер» → «Обои»).");
         addToggle(skin, T.t("Живой фон"), prefs.ambient(), T.t("Включён"), T.t("Выключен"), prefs::setAmbient);
         final int[] speeds = {0, 8, 30, 90};
         addChoice(skin, T.t("Скорость живого фона"),
@@ -604,6 +607,12 @@ public class SettingsActivity extends Activity {
                 Toast.makeText(this, T.t("Обои убраны"), Toast.LENGTH_SHORT).show();
             });
         }
+        if (!LiveWall.exists(this)) {
+            // 2.71: the row is there before the first video too, or nobody learns it exists
+            pendingHint = T.t("Видео вместо фона. Отправьте его с телефона: TVCleanzer → «Лаунчер» → «Обои».");
+            addRow(skin, T.t("Живые обои"), T.t("Нет видео"), () ->
+                    Toast.makeText(this, T.t("Видео вместо фона. Отправьте его с телефона: TVCleanzer → «Лаунчер» → «Обои»."), Toast.LENGTH_LONG).show());
+        }
         if (LiveWall.exists(this)) {
             // «Живые обои» come from the phone (TVCleanzer → Лаунчер → Обои)
             pendingHint = T.t("Видео вместо фона. На слабых телевизорах может тормозить.");
@@ -686,6 +695,27 @@ public class SettingsActivity extends Activity {
         }
     }
 
+    /** «Громкость при зажатии» and, 2.71, «Двойное „Домой“…»: one choice under two names. */
+    private void volSmoothChosen(boolean v) {
+        prefs.setVolSmooth(v);
+        if (!v) prefs.setKeyFilter(true);
+        else prefs.setKeyFilter(false);
+        prefs.setKeysHintShown();
+        HomeKeyService s = HomeKeyService.running;
+        if (s != null) s.updateKeyFilter();
+        // 1.85: mapped keys keep the filter on whatever is chosen (MiTV-MOEU1, Android 14:
+        // «в обоих вариантах только на одно деление», the log said «as the TV does», filter true)
+        if (v && !prefs.keyMap().isEmpty()) {
+            Toast.makeText(this, T.t("Громкость шагами, пока назначены кнопки пульта. Уберите их строкой выше, в «Кнопки пульта»"),
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+        Toast.makeText(this, v
+                ? T.t("Громкость плавная. «Источник», ⚙ и двойное «Домой» на нашем экране могут не работать. Если «Домой» перестанет открывать лаунчер, верните «Шагами»")
+                : T.t("Лаунчер ловит кнопки пульта: работают «Источник», ⚙ и двойное «Домой». Громкость при зажатии идёт шагами"),
+                Toast.LENGTH_LONG).show();
+    }
+
     private void rowsRemote(Skin skin) {
         addRow(skin, T.t("Кнопки пульта"), "›", () -> startActivity(new Intent(this, KeyMapActivity.class)));
         // 2.29: voice on the TV itself — Google's voice window, its words become one TV action
@@ -706,28 +736,16 @@ public class SettingsActivity extends Activity {
         // 1.87: the row says what really happens — with mapped keys the filter stays on and the
         // volume steps whatever is chosen (a MiTV-MOEU1 with 7 mapped keys: the row read «как у
         // телевизора», the volume went a step a press)
+        // 2.71: the same switch under the name of what people look for. Two owners in two days
+        // could not find the double Home: it was only a word in the hint of «Громкость при зажатии»
+        // (hakxer, TCL 50C725; FoxEye, MiTV-AESP0: «кружок не работает при двойном нажатии»).
+        pendingHint = T.t("Двойное нажатие и удержание «Домой» открывают запущенные приложения. Лаунчер для этого ловит кнопки пульта, и громкость при удержании идёт шагами.");
+        addToggle(skin, T.t("Двойное «Домой», «Источник» и ⚙"), HomeKeyService.volumeFiltered(this, prefs),
+                T.t("Работают"), T.t("Выключены"), v -> volSmoothChosen(!v));
         pendingHint = T.t("«Плавно» — как у телевизора. «Шагами» — лаунчер ловит кнопки пульта: работают «Источник», ⚙ и двойное «Домой».");
         addToggle(skin, T.t("Громкость при зажатии"), !HomeKeyService.volumeFiltered(this, prefs),
                 prefs.keyMap().isEmpty() ? T.t("Плавно") : T.t("Шагами: кнопки"),
-                T.t("Шагами"), v -> {
-            prefs.setVolSmooth(v);
-            if (!v) prefs.setKeyFilter(true);
-            else prefs.setKeyFilter(false);
-            prefs.setKeysHintShown();
-            HomeKeyService s = HomeKeyService.running;
-            if (s != null) s.updateKeyFilter();
-            // 1.85: mapped keys keep the filter on whatever is chosen (MiTV-MOEU1, Android 14:
-            // «в обоих вариантах только на одно деление», the log said «as the TV does», filter true)
-            if (v && !prefs.keyMap().isEmpty()) {
-                Toast.makeText(this, T.t("Громкость шагами, пока назначены кнопки пульта. Уберите их строкой выше, в «Кнопки пульта»"),
-                        Toast.LENGTH_LONG).show();
-                return;
-            }
-            Toast.makeText(this, v
-                    ? T.t("Громкость плавная. «Источник», ⚙ и двойное «Домой» на нашем экране могут не работать. Если «Домой» перестанет открывать лаунчер, верните «Шагами»")
-                    : T.t("Лаунчер ловит кнопки пульта: работают «Источник», ⚙ и двойное «Домой». Громкость при зажатии идёт шагами"),
-                    Toast.LENGTH_LONG).show();
-        });
+                T.t("Шагами"), this::volSmoothChosen);
         addToggle(skin, T.t("Пульт с телефона по Wi-Fi"), prefs.lanRemote(), T.t("Включён"), T.t("Выключен"), v -> {
             prefs.setLanRemote(v);
             LanRemote.ensure(this);

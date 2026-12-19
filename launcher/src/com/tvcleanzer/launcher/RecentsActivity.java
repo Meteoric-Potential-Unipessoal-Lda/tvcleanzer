@@ -82,6 +82,8 @@ public class RecentsActivity extends Activity {
             for (String p : pkgs) {
                 AppEntry a = apps.get(p);
                 if (p.equals(c.getPackageName())) continue;
+                // 2.71: the TV's settings are not an app to jump back to (hakxer, TCL 50C725)
+                if (NOT_APPS.contains(p)) continue;
                 if (a == null) { unknown++; continue; }
                 Object at = closed.get(p);
                 // 2.61: a mark from a clock that ran ahead is not a mark (it hid the app until that time)
@@ -99,6 +101,9 @@ public class RecentsActivity extends Activity {
         }
         return out;
     }
+    private static final java.util.Set<String> NOT_APPS = new java.util.HashSet<>(java.util.Arrays.asList(
+            "com.android.tv.settings", "com.android.settings", "com.tcl.settings"));
+
     /** How the last list came to be (for the log). */
     static volatile String why = "";
 

@@ -985,8 +985,10 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             (v) => _setLook(look.copyWith(favCols: const [0, 4, 5, 6][v]))),
         if (s0) ...[
           if (favI == 0)
-            _pills(tr('Рамка избранного'), [tr('Во всю ширину'), tr('Слева'), tr('По центру')], look.favAlign,
-                (v) => _setLook(look.copyWith(favAlign: v)), need: 68),
+            // 1.3.305: two choices, as on the TV since launcher 1.86. «Слева» has been drawn in
+            // the middle since 1.62 and changed nothing (FoxEye: «по центру и слева — по центру»)
+            _pills(tr('Рамка избранного'), [tr('Во всю ширину'), tr('По центру')], look.favAlign == 0 ? 0 : 1,
+                (v) => _setLook(look.copyWith(favAlign: v == 0 ? 0 : 2)), need: 68),
           // 1.3.259: the TV's three places (74150, Андрей: «на ТВ есть, в приложении нет»)
           _appsPlace(look),
         ],

@@ -33,6 +33,14 @@ final class Inputs {
             "kinopoisk|\\.ivi\\.|okko|more\\.play|wink|rt\\.video|youtube|ytplayer|netflix|rutube|vkvideo|com\\.vk\\.|kion|mtstv|premier|ru\\.start|megogo|browser|chrome|explorer|filemanager");
 
     /** Opens [i]: the tuner channel / tuner input first, the TV app as the last resort. */
+    /** 2.71: an intent in a few words, for the report. */
+    private static String say(Intent t) {
+        if (t == null) return "?";
+        String who = t.getComponent() != null ? t.getComponent().flattenToShortString() : t.getPackage();
+        return (who != null ? who : "anyone") + (t.getAction() != null ? " " + t.getAction() : "")
+                + (t.getData() != null ? " " + t.getData() : "");
+    }
+
     static boolean open(Context c, Item i) {
         if (i.open == null && i.id != null && i.id.startsWith("vendor:")) {
             Item v = vendorSources(c, i.id.substring(7));
@@ -41,7 +49,15 @@ final class Inputs {
             i = v;
         }
         for (Intent t : i.first) {
-            try { c.startActivity(t); return true; } catch (Throwable ignored) {}
+            // 2.71: said in the report. This way was silent: «HDMI не работают» (a HARTENS) and
+            // «кнопка TV не срабатывает» (two Sony) came with not a line about what was opened.
+            try {
+                c.startActivity(t);
+                HomeKeyService.log("input " + i.id + ": opened the first way, " + say(t));
+                return true;
+            } catch (Throwable e) {
+                HomeKeyService.log("input " + i.id + ": the first way refused (" + say(t) + ") — " + e.getClass().getSimpleName());
+            }
         }
         Intent std = intent(i);
         if (i.open == null) {

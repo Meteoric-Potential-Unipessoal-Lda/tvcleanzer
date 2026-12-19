@@ -248,5 +248,11 @@
 "Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "Opent Home de launcher niet meer, zet het terug op «Launcher regelt het»",
 "Плавно": "Vloeiend",
 "Шагами": "In stappen",
-"Этого приложения нет в детском режиме": "Deze app zit niet in de kindermodus"
+"Этого приложения нет в детском режиме": "Deze app zit niet in de kindermodus",
+"Двойное нажатие и удержание «Домой» открывают запущенные приложения. Лаунчер для этого ловит кнопки пульта, и громкость при удержании идёт шагами.": "Twee keer drukken op «Home» of ingedrukt houden opent de actieve apps. Daarvoor vangt de launcher de toetsen van de afstandsbediening op, en het volume verandert bij ingedrukt houden in stappen.",
+"Двойное «Домой», «Источник» и ⚙": "Dubbel «Home», «Bron» en ⚙",
+"Работают": "Actief",
+"Цветные пятна темы медленно двигаются по фону. Это не видео: видео на фон отправляют с телефона (TVCleanzer → «Лаунчер» → «Обои»).": "Gekleurde vlekken van het thema bewegen langzaam over de achtergrond. Dit is geen video: een video als achtergrond stuur je vanaf de telefoon (TVCleanzer → «Launcher» → «Achtergronden»).",
+"Видео вместо фона. Отправьте его с телефона: TVCleanzer → «Лаунчер» → «Обои».": "Video in plaats van de achtergrond. Stuur hem vanaf de telefoon: TVCleanzer → «Launcher» → «Achtergronden».",
+"Нет видео": "Geen video"
 }

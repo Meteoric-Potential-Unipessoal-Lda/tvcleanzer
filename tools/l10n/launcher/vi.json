@@ -248,5 +248,11 @@
 "Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "Nếu nút Home không còn mở launcher, hãy đổi lại «Launcher điều khiển»",
 "Плавно": "Liên tục",
 "Шагами": "Từng nấc",
-"Этого приложения нет в детском режиме": "Ứng dụng này không có trong chế độ trẻ em"
+"Этого приложения нет в детском режиме": "Ứng dụng này không có trong chế độ trẻ em",
+"Двойное нажатие и удержание «Домой» открывают запущенные приложения. Лаунчер для этого ловит кнопки пульта, и громкость при удержании идёт шагами.": "Nhấn hai lần hoặc giữ «Trang chủ» sẽ mở các ứng dụng đang chạy. Để làm vậy launcher bắt các phím của điều khiển, và âm lượng thay đổi theo từng nấc khi giữ.",
+"Двойное «Домой», «Источник» и ⚙": "«Trang chủ» hai lần, «Nguồn» và ⚙",
+"Работают": "Hoạt động",
+"Цветные пятна темы медленно двигаются по фону. Это не видео: видео на фон отправляют с телефона (TVCleanzer → «Лаунчер» → «Обои»).": "Các đốm màu của chủ đề di chuyển chậm trên nền. Đây không phải video: video nền được gửi từ điện thoại (TVCleanzer → «Launcher» → «Hình nền»).",
+"Видео вместо фона. Отправьте его с телефона: TVCleanzer → «Лаунчер» → «Обои».": "Video thay cho nền. Hãy gửi từ điện thoại: TVCleanzer → «Launcher» → «Hình nền».",
+"Нет видео": "Không có video"
 }

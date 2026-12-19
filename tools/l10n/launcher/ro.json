@@ -248,5 +248,11 @@
 "Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "Dacă Acasă nu mai deschide launcherul, revino la «Controlat de launcher»",
 "Плавно": "Continuu",
 "Шагами": "În trepte",
-"Этого приложения нет в детском режиме": "Această aplicație nu este în modul pentru copii"
+"Этого приложения нет в детском режиме": "Această aplicație nu este în modul pentru copii",
+"Двойное нажатие и удержание «Домой» открывают запущенные приложения. Лаунчер для этого ловит кнопки пульта, и громкость при удержании идёт шагами.": "Apăsarea dublă și menținerea «Acasă» deschid aplicațiile deschise. Pentru asta launcherul prinde butoanele telecomenzii, iar volumul, la menținere, se schimbă în pași.",
+"Двойное «Домой», «Источник» и ⚙": "Dublu «Acasă», «Sursă» și ⚙",
+"Работают": "Funcționează",
+"Цветные пятна темы медленно двигаются по фону. Это не видео: видео на фон отправляют с телефона (TVCleanzer → «Лаунчер» → «Обои»).": "Pete colorate ale temei se mișcă încet pe fundal. Nu este un video: videoul de fundal se trimite de pe telefon (TVCleanzer → «Launcher» → «Imagini de fundal»).",
+"Видео вместо фона. Отправьте его с телефона: TVCleanzer → «Лаунчер» → «Обои».": "Video în locul fundalului. Trimite-l de pe telefon: TVCleanzer → «Launcher» → «Imagini de fundal».",
+"Нет видео": "Niciun video"
 }

@@ -248,5 +248,11 @@
 "Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "Pokud Domů přestane otevírat launcher, vraťte «Řídí launcher»",
 "Плавно": "Plynule",
 "Шагами": "Po krocích",
-"Этого приложения нет в детском режиме": "Tato aplikace není v dětském režimu"
+"Этого приложения нет в детском режиме": "Tato aplikace není v dětském režimu",
+"Двойное нажатие и удержание «Домой» открывают запущенные приложения. Лаунчер для этого ловит кнопки пульта, и громкость при удержании идёт шагами.": "Dvojí stisk a podržení «Domů» otevře spuštěné aplikace. Launcher kvůli tomu zachytává tlačítka ovladače a hlasitost se při podržení mění po krocích.",
+"Двойное «Домой», «Источник» и ⚙": "Dvojité «Domů», «Zdroj» a ⚙",
+"Работают": "Fungují",
+"Цветные пятна темы медленно двигаются по фону. Это не видео: видео на фон отправляют с телефона (TVCleanzer → «Лаунчер» → «Обои»).": "Barevné skvrny motivu se pomalu pohybují po pozadí. Není to video: video na pozadí se posílá z telefonu (TVCleanzer → «Launcher» → «Tapety»).",
+"Видео вместо фона. Отправьте его с телефона: TVCleanzer → «Лаунчер» → «Обои».": "Video místo pozadí. Pošlete ho z telefonu: TVCleanzer → «Launcher» → «Tapety».",
+"Нет видео": "Žádné video"
 }

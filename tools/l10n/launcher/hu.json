@@ -248,5 +248,11 @@
 "Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "Ha a Kezdőlap nem nyitja meg a launchert, állítsd vissza «A launcher kezeli»-re",
 "Плавно": "Folyamatos",
 "Шагами": "Lépésenként",
-"Этого приложения нет в детском режиме": "Ez az alkalmazás nincs a gyerek módban"
+"Этого приложения нет в детском режиме": "Ez az alkalmazás nincs a gyerek módban",
+"Двойное нажатие и удержание «Домой» открывают запущенные приложения. Лаунчер для этого ловит кнопки пульта, и громкость при удержании идёт шагами.": "A «Kezdőlap» dupla megnyomása és nyomva tartása megnyitja a futó alkalmazásokat. Ehhez a launcher elkapja a távirányító gombjait, a hangerő pedig nyomva tartva lépésenként változik.",
+"Двойное «Домой», «Источник» и ⚙": "Dupla «Kezdőlap», «Forrás» és ⚙",
+"Работают": "Működnek",
+"Цветные пятна темы медленно двигаются по фону. Это не видео: видео на фон отправляют с телефона (TVCleanzer → «Лаунчер» → «Обои»).": "A téma színes foltjai lassan mozognak a háttéren. Ez nem videó: a háttérvideót a telefonról kell elküldeni (TVCleanzer → «Launcher» → «Háttérképek»).",
+"Видео вместо фона. Отправьте его с телефона: TVCleanzer → «Лаунчер» → «Обои».": "Videó a háttér helyett. Küldje el a telefonról: TVCleanzer → «Launcher» → «Háttérképek».",
+"Нет видео": "Nincs videó"
 }

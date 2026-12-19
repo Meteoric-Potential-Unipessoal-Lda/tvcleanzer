@@ -13,6 +13,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 
+import '../models/remote_layout.dart';
 import '../models/tv_device.dart';
 import '../services/adb_client.dart';
 import '../services/adb_package_manager.dart';
@@ -23,6 +24,7 @@ import '../services/no_adb.dart';
 import '../state/current_tv.dart';
 import '../state/remote.dart';
 import 'help_screen.dart';
+import 'remote_layout_screen.dart';
 import '../theme/app_theme.dart';
 import '../widgets/pressable.dart';
 
@@ -60,6 +62,8 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
   void initState() {
     super.initState();
     _notices = ref.read(remoteProvider.notifier).notices.listen(_snack);
+    RemoteLayout.current.addListener(_onLayout);
+    RemoteLayout.ensureLoaded();
     Mirror.sync();
     _mirrorEnded = Mirror.ended.listen((reason) {
       // 'connect|<system error>': the detail helps when someone sends a screenshot
@@ -136,6 +140,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
 
   @override
   void dispose() {
+    RemoteLayout.current.removeListener(_onLayout);
     _closeMouse();
     _notices?.cancel();
     _mirrorEnded?.cancel();
@@ -674,13 +679,16 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
   Widget build(BuildContext context) {
     final tv = ref.watch(currentTvProvider);
     final rs = ref.watch(remoteProvider);
+    final lay = RemoteLayout.current.value;
     if (tv != null) _loadFavs(tv);
     final body = tv == null
         ? _noTv()
         : SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
             child: Column(children: [
-              _status(tv, rs),
+              // 1.3.305: the TV's card is a block too; hidden, it still comes back to say what is wrong
+              if (!lay.shows('status') && (rs.status == RemoteStatus.error || rs.status == RemoteStatus.needsPair))
+                _status(tv, rs),
               if (rs.status == RemoteStatus.needsPair && rs.via != null) ...[
                 const Gap(10),
                 SizedBox(
@@ -702,103 +710,26 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                   Expanded(child: Text(_busy!, style: TextStyle(fontSize: 13, color: AppColors.fgMid))),
                 ]),
               ],
-              const Gap(16),
-              SegmentedButton<int>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(value: 0, icon: const Icon(Icons.gamepad_rounded), label: Text(tr('Кнопки'))),
-                  ButtonSegment(value: 1, icon: const Icon(Icons.touch_app_rounded), label: Text(tr('Панель'))),
-                  ButtonSegment(value: 2, icon: const Icon(Icons.mouse_rounded), label: Text(tr('Мышь'))),
-                ],
-                selected: {_mode},
-                onSelectionChanged: (v) {
-                  setState(() => _mode = v.first);
-                  if (_mode == 2) {
-                    _openMouse(tv);
-                  } else {
-                    _closeMouse();
-                  }
-                },
-              ),
-              const Gap(18),
-              if (_mode == 2 && _mouseTv != null && _mouseTv != tv.id) ...[
-                // another TV was picked: the mouse follows it
-                Builder(builder: (_) {
-                  WidgetsBinding.instance.addPostFrameCallback((_) => _openMouse(tv));
-                  return const SizedBox.shrink();
-                }),
+              // 1.3.305: the blocks in the owner's order, without what they hid («Настроить пульт»)
+              for (final id in lay.order)
+                if (lay.shows(id)) ..._block(id, tv, lay),
+              if (lay.nothingShown) ...[
+                const Gap(28),
+                Text(tr('Все блоки скрыты.'), style: TextStyle(fontSize: 13, color: AppColors.fgMid)),
               ],
-              switch (_mode) {
-                1 => _TouchPad(onKey: (c) => _key(tv, c), onLongOk: () => ref.read(remoteProvider.notifier).longKey(tv.id, Keys.ok)),
-                2 => _mouse != null
-                    ? _MousePad(link: _mouse!)
-                    : _MouseState(
-                        busy: _mouseOpening || _pairing,
-                        error: _mouseErr,
-                        onRetry: () => _openMouse(tv),
-                        onPair: _mousePair ? () => _pairMouse(tv) : null,
-                      ),
-                _ => _DPad(onKey: (c) => _key(tv, c)),
-              },
-              const Gap(24),
-              Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                _RoundButton(icon: Icons.arrow_back_rounded, label: tr('Назад'), onTap: () => _key(tv, Keys.back)),
-                _RoundButton(icon: Icons.home_rounded, label: tr('Домой'), onTap: () => _key(tv, Keys.home)),
-                _RoundButton(icon: Icons.menu_rounded, label: tr('Меню'), onTap: () => _key(tv, Keys.menu)),
-                _RoundButton(icon: Icons.power_settings_new_rounded, label: tr('Питание'),
-                    onTap: () => _power(tv), color: AppColors.danger),
-              ]),
-              const Gap(18),
-              Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                _Rocker(label: 'VOL', up: Icons.add_rounded, down: Icons.remove_rounded,
-                    onUp: () => _key(tv, Keys.volUp), onDown: () => _key(tv, Keys.volDown)),
-                Expanded(
-                  child: Column(children: [
-                    Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                      _RoundButton(icon: Icons.volume_off_rounded, label: tr('Без звука'), onTap: () => _key(tv, Keys.mute)),
-                      _RoundButton(icon: Icons.input_rounded, label: tr('Источник'), onTap: () => _key(tv, Keys.input)),
-                    ]),
-                    const Gap(14),
-                    Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                      _RoundButton(icon: Icons.view_carousel_rounded, label: tr('Запущенные'), onTap: () => ref.read(remoteProvider.notifier).recents(tv.id).catchError((_) {})),
-                      _RoundButton(icon: Icons.settings_rounded, label: tr('Настройки'), onTap: () => _key(tv, Keys.settings)),
-                    ]),
-                  ]),
-                ),
-                _Rocker(label: 'CH', up: Icons.keyboard_arrow_up_rounded, down: Icons.keyboard_arrow_down_rounded,
-                    onUp: () => _key(tv, Keys.chUp), onDown: () => _key(tv, Keys.chDown)),
-              ]),
-              const Gap(18),
-              Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                _RoundButton(icon: Icons.skip_previous_rounded, label: '', onTap: () => _key(tv, Keys.prev), small: true),
-                _RoundButton(icon: Icons.fast_rewind_rounded, label: '', onTap: () => _key(tv, Keys.rewind), small: true),
-                _RoundButton(icon: Icons.play_arrow_rounded, label: '', onTap: () => _key(tv, Keys.playPause), small: true),
-                _RoundButton(icon: Icons.fast_forward_rounded, label: '', onTap: () => _key(tv, Keys.forward), small: true),
-                _RoundButton(icon: Icons.skip_next_rounded, label: '', onTap: () => _key(tv, Keys.next), small: true),
-              ]),
-              const Gap(18),
-              Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                _RoundButton(icon: Icons.bedtime_rounded,
-                    label: _sleepAt == null ? tr('Таймер сна') : tr('{0} мин', ['$_sleepMin']),
-                    onTap: () => _sleep(tv)),
-                _RoundButton(icon: Icons.screenshot_monitor_rounded, label: tr('Снимок'), onTap: () => _screenshot(tv)),
-                _RoundButton(icon: Icons.mic_rounded, label: tr('Голос'), onTap: _openVoice),
-              ]),
-              // brightness only over ADB (1.3.161: the slider stayed after the link went without it)
-              if (_bright != null && ref.read(remoteProvider.notifier).altLink(tv.id) == null) ...[const Gap(14), _brightRow(tv)],
-              if (_favs.isNotEmpty) ...[const Gap(24), _favRow(tv)],
-              const Gap(24),
-              _textInput(tv),
-              const Gap(6),
-              Text(tr('🎤 — скажите, и это найдётся в приложении на экране (YouTube, VK Видео…). ➤ — набрать текст на телевизоре.'),
-                  style: TextStyle(fontSize: 11.5, color: AppColors.fgMuted)),
-              const Gap(24),
-              _castRow(tv),
+              // no «Настроить пульт» under the blocks: the button in the title bar is the same one
+              // (U.N.Owen: «нижний можно убрать, он же дублирует верхнюю шестерёнку»)
             ]).animate().fadeIn(duration: 300.ms),
           );
     return Scaffold(
-      appBar: AppBar(title: Text(tr('Пульт')), actions: [
+      appBar: AppBar(
+          // 1.3.305: shrinks to fit: with one more button the German title was cut to «Fern…»
+          title: tv != null && !lay.shows('status')
+              ? _titleTv(tv, rs)
+              : FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(tr('Пульт'))),
+          actions: [
         const HelpButton(),
+        IconButton(tooltip: tr('Настроить пульт'), onPressed: _openLayout, icon: const Icon(Icons.tune_rounded)),
         if (tv != null)
           IconButton(tooltip: tr('Голос'), onPressed: _openVoice, icon: const Icon(Icons.mic_rounded)),
       ]),
@@ -806,6 +737,195 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
           ? body
           : Focus(autofocus: true, focusNode: _focus, onKeyEvent: (_, e) => _onKey(tv, e), child: body),
     );
+  }
+
+  /// A word of the mode switch on one line, smaller when it does not fit. With the bundled font
+  /// «Buttons» and «Mouse» broke in two («Button / s») on a narrow phone (U.N.Owen's screenshot).
+  Widget _seg(String s) => FittedBox(fit: BoxFit.scaleDown, child: Text(s, maxLines: 1, softWrap: false));
+
+  /// The TV's name and state in the title bar, when its card is hidden («Настроить пульт»).
+  Widget _titleTv(TvDevice tv, RemoteState rs) {
+    final color = switch (rs.status) {
+      RemoteStatus.idle => AppColors.fgMuted,
+      RemoteStatus.connecting || RemoteStatus.needsPair => AppColors.warn,
+      RemoteStatus.ready => AppColors.ok,
+      RemoteStatus.error => AppColors.danger,
+    };
+    final sw = TvBanner.canSwitch(ref);
+    return InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: sw ? () => TvBanner.pick(context, ref) : null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Container(width: 9, height: 9, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+          const Gap(8),
+          Flexible(
+            child: Text(tv.shortName.isEmpty ? tv.ipAddress : tv.shortName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                // the text font, not the wide title one: a TV's name has to fit beside four buttons
+                style: TextStyle(fontFamily: AppFonts.body, fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.fg)),
+          ),
+          if (sw) Icon(Icons.unfold_more_rounded, size: 18, color: AppColors.fgMid),
+        ]),
+      ),
+    );
+  }
+
+  void _openLayout() =>
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RemoteLayoutScreen()));
+
+  void _onLayout() {
+    if (!mounted) return;
+    // the pad hidden while the mouse is open: nothing draws it, so it is closed
+    if (_mode == 2 && !RemoteLayout.current.value.shows('pad')) {
+      _closeMouse();
+      _mode = 0;
+    }
+    setState(() {});
+  }
+
+  /// The buttons that are left, evenly spaced, on a second line when one does not hold them
+  /// (a block can be given any number of them); null when none is.
+  Widget? _buttonRow(List<Widget> buttons) {
+    if (buttons.isEmpty) return null;
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(alignment: WrapAlignment.spaceEvenly, runSpacing: 14, children: buttons),
+    );
+  }
+
+  /// 1.3.305: one round button of the remote by its id: it can stand in any block.
+  Widget _round(String id, TvDevice tv) => switch (id) {
+        'back' => _RoundButton(icon: Icons.arrow_back_rounded, label: tr('Назад'), onTap: () => _key(tv, Keys.back)),
+        'home' => _RoundButton(icon: Icons.home_rounded, label: tr('Домой'), onTap: () => _key(tv, Keys.home)),
+        'menu' => _RoundButton(icon: Icons.menu_rounded, label: tr('Меню'), onTap: () => _key(tv, Keys.menu)),
+        'power' => _RoundButton(
+            icon: Icons.power_settings_new_rounded, label: tr('Питание'), onTap: () => _power(tv), color: AppColors.danger),
+        'mute' => _RoundButton(icon: Icons.volume_off_rounded, label: tr('Без звука'), onTap: () => _key(tv, Keys.mute)),
+        'input' => _RoundButton(icon: Icons.input_rounded, label: tr('Источник'), onTap: () => _key(tv, Keys.input)),
+        'recents' => _RoundButton(
+            icon: Icons.view_carousel_rounded,
+            label: tr('Запущенные'),
+            onTap: () => ref.read(remoteProvider.notifier).recents(tv.id).catchError((_) {})),
+        'settings' =>
+          _RoundButton(icon: Icons.settings_rounded, label: tr('Настройки'), onTap: () => _key(tv, Keys.settings)),
+        'prev' => _RoundButton(icon: Icons.skip_previous_rounded, label: '', onTap: () => _key(tv, Keys.prev), small: true),
+        'rewind' => _RoundButton(icon: Icons.fast_rewind_rounded, label: '', onTap: () => _key(tv, Keys.rewind), small: true),
+        'play' => _RoundButton(icon: Icons.play_arrow_rounded, label: '', onTap: () => _key(tv, Keys.playPause), small: true),
+        'forward' =>
+          _RoundButton(icon: Icons.fast_forward_rounded, label: '', onTap: () => _key(tv, Keys.forward), small: true),
+        'next' => _RoundButton(icon: Icons.skip_next_rounded, label: '', onTap: () => _key(tv, Keys.next), small: true),
+        'sleep' => _RoundButton(
+            icon: Icons.bedtime_rounded,
+            label: _sleepAt == null ? tr('Таймер сна') : tr('{0} мин', ['$_sleepMin']),
+            onTap: () => _sleep(tv)),
+        'shot' => _RoundButton(icon: Icons.screenshot_monitor_rounded, label: tr('Снимок'), onTap: () => _screenshot(tv)),
+        'voice' => _RoundButton(icon: Icons.mic_rounded, label: tr('Голос'), onTap: _openVoice),
+        _ => const SizedBox.shrink(),
+      };
+
+  /// 1.3.305: one block of the remote with the gap above it; nothing when it has nothing to show.
+  List<Widget> _block(String id, TvDevice tv, RemoteLayout lay) {
+    bool on(String b) => lay.showsButton(b);
+    switch (id) {
+      case 'mode':
+        return [
+          const Gap(16),
+          SegmentedButton<int>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(value: 0, icon: const Icon(Icons.gamepad_rounded), label: _seg(tr('Кнопки'))),
+              ButtonSegment(value: 1, icon: const Icon(Icons.touch_app_rounded), label: _seg(tr('Панель'))),
+              ButtonSegment(value: 2, icon: const Icon(Icons.mouse_rounded), label: _seg(tr('Мышь'))),
+            ],
+            selected: {_mode},
+            onSelectionChanged: (v) {
+              setState(() => _mode = v.first);
+              if (_mode == 2) {
+                _openMouse(tv);
+              } else {
+                _closeMouse();
+              }
+            },
+          ),
+        ];
+      case 'pad':
+        return [
+          const Gap(18),
+          if (_mode == 2 && _mouseTv != null && _mouseTv != tv.id) ...[
+            // another TV was picked: the mouse follows it
+            Builder(builder: (_) {
+              WidgetsBinding.instance.addPostFrameCallback((_) => _openMouse(tv));
+              return const SizedBox.shrink();
+            }),
+          ],
+          switch (_mode) {
+            1 => _TouchPad(onKey: (c) => _key(tv, c), onLongOk: () => ref.read(remoteProvider.notifier).longKey(tv.id, Keys.ok)),
+            2 => _mouse != null
+                ? _MousePad(link: _mouse!)
+                : _MouseState(
+                    busy: _mouseOpening || _pairing,
+                    error: _mouseErr,
+                    onRetry: () => _openMouse(tv),
+                    onPair: _mousePair ? () => _pairMouse(tv) : null,
+                  ),
+            _ => _DPad(onKey: (c) => _key(tv, c)),
+          },
+        ];
+      case 'status':
+        return [if (lay.order.first != 'status') const Gap(16), _status(tv, ref.read(remoteProvider))];
+      case 'nav' || 'media' || 'tools':
+        final row = _buttonRow([for (final b in lay.buttonsOf(id)) if (on(b)) _round(b, tv)]);
+        return row == null ? const [] : [Gap(id == 'nav' ? 24 : 18), row];
+      case 'vol':
+        final mid = <Widget>[for (final b in lay.buttonsOf(id)) if (on(b)) _round(b, tv)];
+        if (mid.isEmpty && !on('vol') && !on('ch')) return const [];
+        // no rocker left: an ordinary row of buttons
+        if (!on('vol') && !on('ch')) return [const Gap(18), _buttonRow(mid)!];
+        // between the rockers there is room for two in a row, three when one rocker is gone
+        final per = on('vol') && on('ch') ? 2 : 3;
+        return [
+          const Gap(18),
+          Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+            if (on('vol'))
+              _Rocker(label: 'VOL', up: Icons.add_rounded, down: Icons.remove_rounded,
+                  onUp: () => _key(tv, Keys.volUp), onDown: () => _key(tv, Keys.volDown)),
+            Expanded(
+              child: Column(children: [
+                for (var i = 0; i < mid.length; i += per) ...[
+                  if (i > 0) const Gap(14),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: mid.sublist(i, i + per > mid.length ? mid.length : i + per),
+                  ),
+                ],
+              ]),
+            ),
+            if (on('ch'))
+              _Rocker(label: 'CH', up: Icons.keyboard_arrow_up_rounded, down: Icons.keyboard_arrow_down_rounded,
+                  onUp: () => _key(tv, Keys.chUp), onDown: () => _key(tv, Keys.chDown)),
+          ]),
+        ];
+      case 'bright':
+        // brightness only over ADB (1.3.161: the slider stayed after the link went without it)
+        if (_bright == null || ref.read(remoteProvider.notifier).altLink(tv.id) != null) return const [];
+        return [const Gap(14), _brightRow(tv)];
+      case 'favs':
+        return _favs.isEmpty ? const [] : [const Gap(24), _favRow(tv)];
+      case 'text':
+        return [
+          const Gap(24),
+          _textInput(tv),
+          const Gap(6),
+          Text(tr('🎤 — скажите, и это найдётся в приложении на экране (YouTube, VK Видео…). ➤ — набрать текст на телевизоре.'),
+              style: TextStyle(fontSize: 11.5, color: AppColors.fgMuted)),
+        ];
+      case 'cast':
+        return [const Gap(24), _castRow(tv)];
+    }
+    return const [];
   }
 
   Widget _section(String title) => Align(

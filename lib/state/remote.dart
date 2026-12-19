@@ -385,8 +385,22 @@ class RemoteController extends StateNotifier<RemoteState> {
 
   /// Sets it (manual mode first: automatic brightness would undo it). Many TVs take their
   /// backlight from the picture settings instead and ignore this.
-  Future<void> setBrightness(String ip, int value) => _enqueue(ip,
-      () => 'settings put system screen_brightness_mode 0; settings put system screen_brightness ${value.clamp(1, 255)}');
+  ///
+  /// 1.3.305: a TCL takes its backlight from its own settings panel, which has a service for
+  /// it (hakxer, TCL 50C725: the command below moves the backlight, `screen_brightness` stays
+  /// where it was whatever the TV shows). Asked for as well where that panel is installed, 0–100,
+  /// and the panel closed after it. The value we put in `screen_brightness` is then what the
+  /// slider opens on next time: the TV's own value cannot be read.
+  Future<void> setBrightness(String ip, int value) {
+    final v = value.clamp(1, 255);
+    final pct = (v * 100 / 255).round().clamp(0, 100);
+    return _enqueue(ip,
+        () => 'settings put system screen_brightness_mode 0; settings put system screen_brightness $v; '
+            'if pm path com.tcl.settings >/dev/null 2>&1; then '
+            'am startservice -n com.tcl.settings/.ShowWindowService -a com.tcl.settings.SHOW_WINDOW '
+            '--es Type Settings --es ITEM brightness --es MOTION SET --es MOTION_VALUE $pct >/dev/null 2>&1 '
+            '&& sleep 1 && am force-stop com.tcl.settings; fi');
+  }
 
   /// «Запущенные»: many TVs do nothing on the Recents key, so our launcher (0.47+) shows its
   /// own row of recent apps; the Recents key only where the launcher is older or missing.

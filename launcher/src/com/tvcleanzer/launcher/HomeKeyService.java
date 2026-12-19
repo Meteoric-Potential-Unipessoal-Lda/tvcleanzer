@@ -653,9 +653,11 @@ public class HomeKeyService extends AccessibilityService {
                 i = new Intent(this, HomeActivity.class).putExtra(HomeActivity.EXTRA_INPUTS, true);
             } else {
                 Inputs.Item tv = Inputs.tv(this, true);
-                if (tv == null) return false;
+                // 2.71: the TV key, said in the report (two Sony owners: «кнопка TV не срабатывает»)
+                if (tv == null) { log("TV key: no live TV app found, left to the TV"); return false; }
                 quiet(15000);
-                Inputs.open(this, tv);
+                boolean ok = Inputs.open(this, tv);
+                log("TV key: " + tv.id + (ok ? " asked for" : " could not be opened"));
                 return true;
             }
             if (i == null) return false;
@@ -749,7 +751,8 @@ public class HomeKeyService extends AccessibilityService {
         // 630–660 ms, so every tap got one step of ours after the TV's own (Serg: «два деления»)
         handler.postDelayed(volRepeat, tapMs == 0 ? 600 : Math.max(600, Math.min(1200, tapMs + 200)));
         // 1.75: a TV that already took this press before the filter: passing it on would step twice
-        return volTwice == 1;
+        // 2.71: state 3 keeps the press and lets the release through (see volSettled)
+        return volTwice == 1 || volTwice == 3;
     }
 
     /** 1.75: some firmwares change the volume as the key comes in — before an accessibility
@@ -814,6 +817,31 @@ public class HomeKeyService extends AccessibilityService {
                 return;
             }
             if (now <= 0 || now >= max || was <= 0 || was >= max) return;
+            // 2.71: a TV that steps on the press and again on the release of a key that came
+            // through the filter. seregali's TCL BeyondTV4 (Android 11), keys mapped so the filter
+            // is on: a tap passed on moved 23→25, a tap kept whole moved nothing («a kept tap
+            // changed nothing»), so both steps come after the filter. Keeping the press and
+            // letting the release through should leave one. A lone release cannot hold the key
+            // down, so nothing runs away if the guess is wrong; it is tried once and judged on
+            // the next plain tap.
+            if (volTwice == 3) {
+                if (d == 1) {
+                    if (!volHalfSaid) { volHalfSaid = true; log("volume: press kept, release passed — one step a tap"); }
+                } else {
+                    volTwice = 2;
+                    new Prefs(this).setVolTwice(2);
+                    log("volume: press kept and release passed moved " + was + "→" + now + " — left to the TV for good");
+                }
+                return;
+            }
+            if (volTwice == 2 && d == 2 && !new Prefs(this).volHalfTried()) {
+                volTwice = 3;
+                Prefs p = new Prefs(this);
+                p.setVolHalfTried();
+                p.setVolTwice(3);
+                log("volume: a tap moved " + was + "→" + now + " with keeping no help — trying press kept, release passed");
+                return;
+            }
             if (volTwice != 1 && volTwice != 2 && d >= 2) {
                 volTwice = 1;
                 new Prefs(this).setVolTwice(1);
@@ -825,6 +853,7 @@ public class HomeKeyService extends AccessibilityService {
     }
 
     private boolean volLogged;
+    private boolean volHalfSaid;
     private int volKeysLogged, settlesLogged;
 
     /** 2.70: the level on every stream a TV may keep its volume on (a TCL keeps it off «music»). */
@@ -942,6 +971,14 @@ public class HomeKeyService extends AccessibilityService {
         if (l != null && e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
             log("learn: key " + KeyEvent.keyCodeToString(code) + " " + code + ", scan " + e.getScanCode());
         }
+        // 2.71: a key that cannot be taken is said on the screen at once. It was never told: the
+        // screen waited 12 s and said «кнопка не дошла до лаунчера» about OK (FoxEye, MiTV-AESP0:
+        // six tries, the log had «learn: key KEYCODE_DPAD_CENTER» each time). Back is left out:
+        // it leaves the screen.
+        if (l != null && !remappable(id) && code != KeyEvent.KEYCODE_BACK
+                && e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
+            l.key(id);
+        }
         if (l != null && remappable(id)) {
             if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
                 learnedKey = id;
@@ -1002,6 +1039,8 @@ public class HomeKeyService extends AccessibilityService {
         voiceUntil = 0; // 2.59: Home ends a voice session — home is what is asked for now
         // Home held down = running apps too (a chat wish, together with the double press)
         if (code == KeyEvent.KEYCODE_HOME && e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 1) {
+            handler.removeCallbacks(homeHoldRun);
+            if (homeHeld) return true; // 2.71: the timer below was first
             homeHeld = true;
             handler.removeCallbacks(freeOnHomeRun);
             lastHomeUp = 0;
@@ -1013,6 +1052,11 @@ public class HomeKeyService extends AccessibilityService {
         if (code == KeyEvent.KEYCODE_HOME && e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
             homeHeld = false;
             log("Home key caught");
+            // 2.71: a hold is told by the clock too. A remote that sends no repeats of Home never
+            // got «Запущенные» by holding (hakxer, TCL 50C725: «на удержание не реагирует», the
+            // double press worked).
+            handler.removeCallbacks(homeHoldRun);
+            handler.postDelayed(homeHoldRun, HOME_HOLD_MS);
             // 1.88: room for our home before it is drawn, where the owner asked for it
             // 1.89: only on the way out of an app. On our own home the first press of «Домой дважды»
             // closed everything and «Запущенные» came up empty (an owner: «на рабочем столе двойное
@@ -1028,6 +1072,7 @@ public class HomeKeyService extends AccessibilityService {
                 }
             } catch (Throwable ignored) {}
         }
+        if (e.getAction() == KeyEvent.ACTION_UP && code == KeyEvent.KEYCODE_HOME) handler.removeCallbacks(homeHoldRun);
         if (e.getAction() == KeyEvent.ACTION_UP && homeHeld && code == KeyEvent.KEYCODE_HOME) {
             homeHeld = false;
             return true; // the hold already opened running apps
@@ -1048,9 +1093,35 @@ public class HomeKeyService extends AccessibilityService {
             lastHomeUp = code == KeyEvent.KEYCODE_HOME ? now : 0;
             allowedStockPkg = null;
             arm(8000);
+            // 2.71: a panel the firmware draws over everything is not an app: our home opened under
+            // it and the panel stayed (hakxer, TCL 50C725: the picture settings of com.tcl.settings,
+            // «убирается только кнопкой назад»). Back closes it, then home as usual.
+            if (code == KeyEvent.KEYCODE_HOME && lastPkg != null && OVERLAY_PANELS.contains(lastPkg)) {
+                log("Home over " + lastPkg + ": a panel over the screen, Back first");
+                try { performGlobalAction(GLOBAL_ACTION_BACK); } catch (Throwable ignored) {}
+                handler.postDelayed(this::openHome, 200);
+                return true;
+            }
             openHome();
         }
         return true; // consume both down and up
+    }
+
+    /** 2.71: the firmware's own panels drawn over whatever is on screen (not activities). */
+    private static final Set<String> OVERLAY_PANELS = new HashSet<>(Arrays.asList("com.tcl.settings"));
+    /** 2.71: how long Home is held before it means «Запущенные». */
+    private static final long HOME_HOLD_MS = 700;
+    private final Runnable homeHoldRun = this::homeHoldFired;
+
+    private void homeHoldFired() {
+        if (homeHeld) return;
+        homeHeld = true;
+        handler.removeCallbacks(freeOnHomeRun);
+        lastHomeUp = 0;
+        armedUntil = 0;
+        recentsAt = SystemClock.uptimeMillis();
+        log("Home held " + HOME_HOLD_MS + " ms (no repeats from the remote): running apps");
+        if (!recents()) openHome();
     }
 
     /** 1.83: the key whose press was just learned, until its UP. */

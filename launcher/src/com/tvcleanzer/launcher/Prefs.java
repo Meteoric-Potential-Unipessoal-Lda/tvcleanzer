@@ -486,7 +486,8 @@ final class Prefs {
     void setServiceWanted(boolean v) { sp.edit().putBoolean("serviceWanted", v).apply(); }
     boolean volSmooth()      { return sp.getBoolean(VOL_SMOOTH, false); }
     /** 1.75: the TV changes the volume itself before our key filter sees the key, and again
-     *  when the filter passes it on (TCL 55C745: «два деления»): -1 not known, 0 no, 1 yes. */
+     *  when the filter passes it on (TCL 55C745: «два деления»): -1 not known, 0 no, 1 yes,
+     *  2 keeping does not help, 3 (2.71) the press is kept and the release passed. */
     int volTwice() {
         // 1.85: learned anew once — before 1.81 two quick taps were read as «the TV steps twice»
         // and the wrong answer stayed in the settings (short presses dead on a TCL)
@@ -494,6 +495,9 @@ final class Prefs {
         return sp.getInt("volTwice", -1);
     }
     void setVolTwice(int v)  { sp.edit().putInt("volTwice", v).apply(); }
+    /** 2.71: «press kept, release passed» (volTwice 3) was tried on this TV: it is tried once. */
+    boolean volHalfTried()   { return sp.getBoolean("volHalfTried", false); }
+    void setVolHalfTried()   { sp.edit().putBoolean("volHalfTried", true).apply(); }
     void setVolSmooth(boolean v) { sp.edit().putBoolean(VOL_SMOOTH, v).apply(); }
     /** 1.85: the one-time word about the volume going back to the TV. */
     boolean keysHintShown()  { return sp.getBoolean("keysHint185", false); }

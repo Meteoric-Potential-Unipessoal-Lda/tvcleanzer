@@ -536,5 +536,11 @@
 "ещё {0} ч {1} мин": "jeszcze {0} godz. {1} min",
 "ещё {0} мин": "jeszcze {0} min",
 "Язык": "Język",
-"Этого приложения нет в детском режиме": "Tej aplikacji nie ma w trybie dziecięcym"
+"Этого приложения нет в детском режиме": "Tej aplikacji nie ma w trybie dziecięcym",
+"Двойное нажатие и удержание «Домой» открывают запущенные приложения. Лаунчер для этого ловит кнопки пульта, и громкость при удержании идёт шагами.": "Podwójne naciśnięcie i przytrzymanie «Ekranu głównego» otwiera uruchomione aplikacje. Launcher przechwytuje w tym celu przyciski pilota, a głośność przy przytrzymaniu zmienia się skokami.",
+"Двойное «Домой», «Источник» и ⚙": "Podwójny «Ekran główny», «Źródło» i ⚙",
+"Работают": "Działają",
+"Цветные пятна темы медленно двигаются по фону. Это не видео: видео на фон отправляют с телефона (TVCleanzer → «Лаунчер» → «Обои»).": "Kolorowe plamy motywu powoli przesuwają się po tle. To nie jest wideo: wideo na tło wysyła się z telefonu (TVCleanzer → «Launcher» → «Tapety»).",
+"Видео вместо фона. Отправьте его с телефона: TVCleanzer → «Лаунчер» → «Обои».": "Wideo zamiast tła. Wyślij je z telefonu: TVCleanzer → «Launcher» → «Tapety».",
+"Нет видео": "Brak wideo"
 }

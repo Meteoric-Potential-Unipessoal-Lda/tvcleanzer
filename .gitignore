@@ -43,3 +43,7 @@ Thumbs.db
 
 # Python
 __pycache__/
+
+# JVM crash reports (a build that ran out of memory)
+hs_err_pid*.log
+replay_pid*.log

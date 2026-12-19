@@ -536,5 +536,11 @@
 "ещё {0} ч {1} мин": "faltam {0} h {1} min",
 "ещё {0} мин": "faltam {0} min",
 "Язык": "Idioma",
-"Этого приложения нет в детском режиме": "Esta aplicação não está no modo infantil"
+"Этого приложения нет в детском режиме": "Esta aplicação não está no modo infantil",
+"Двойное нажатие и удержание «Домой» открывают запущенные приложения. Лаунчер для этого ловит кнопки пульта, и громкость при удержании идёт шагами.": "Premir duas vezes ou manter «Início» abre as apps abertas. Para isso o launcher capta os botões do comando e o volume, ao manter premido, avança por passos.",
+"Двойное «Домой», «Источник» и ⚙": "Duplo «Início», «Entrada» e ⚙",
+"Работают": "Funcionam",
+"Цветные пятна темы медленно двигаются по фону. Это не видео: видео на фон отправляют с телефона (TVCleanzer → «Лаунчер» → «Обои»).": "Manchas de cor do tema movem-se lentamente pelo fundo. Não é um vídeo: o vídeo de fundo é enviado a partir do telemóvel (TVCleanzer → «Launcher» → «Fundo»).",
+"Видео вместо фона. Отправьте его с телефона: TVCleanzer → «Лаунчер» → «Обои».": "Vídeo em vez do fundo. Envie-o a partir do telemóvel: TVCleanzer → «Launcher» → «Fundo».",
+"Нет видео": "Sem vídeo"
 }

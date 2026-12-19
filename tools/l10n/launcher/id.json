@@ -248,5 +248,11 @@
 "Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "Jika Home tidak lagi membuka launcher, kembalikan ke «Diatur launcher»",
 "Плавно": "Halus",
 "Шагами": "Bertahap",
-"Этого приложения нет в детском режиме": "Aplikasi ini tidak ada di mode anak"
+"Этого приложения нет в детском режиме": "Aplikasi ini tidak ada di mode anak",
+"Двойное нажатие и удержание «Домой» открывают запущенные приложения. Лаунчер для этого ловит кнопки пульта, и громкость при удержании идёт шагами.": "Menekan «Beranda» dua kali atau menahannya membuka aplikasi yang berjalan. Untuk itu launcher menangkap tombol remote, dan volume berubah bertahap saat ditahan.",
+"Двойное «Домой», «Источник» и ⚙": "«Beranda» dua kali, «Sumber», dan ⚙",
+"Работают": "Berfungsi",
+"Цветные пятна темы медленно двигаются по фону. Это не видео: видео на фон отправляют с телефона (TVCleanzer → «Лаунчер» → «Обои»).": "Bercak warna tema bergerak perlahan di latar. Ini bukan video: video latar dikirim dari ponsel (TVCleanzer → «Launcher» → «Wallpaper»).",
+"Видео вместо фона. Отправьте его с телефона: TVCleanzer → «Лаунчер» → «Обои».": "Video sebagai pengganti latar. Kirim dari ponsel: TVCleanzer → «Launcher» → «Wallpaper».",
+"Нет видео": "Tidak ada video"
 }

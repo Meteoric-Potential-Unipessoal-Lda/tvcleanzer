@@ -14,6 +14,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -347,8 +348,20 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         super.onNewIntent(intent);
         if (aside) return;
         if (showGrid) { showGrid = false; build(); }
+        // 2.71: Home pressed on the home screen itself goes to the first tile, as Back does and as
+        // the stock home did (hakxer, TCL 50C725). Coming back from an app the place is kept:
+        // then we were paused long before this. «Just paused» counts as on screen — Home on our
+        // own home pauses and resumes us on some TVs (a Philips Google TV, 2.54).
+        boolean onHome = resumed || SystemClock.uptimeMillis() - pausedAt < 1500;
+        if (onHome && !intent.getBooleanExtra(EXTRA_INPUTS, false) && scroll != null) {
+            scroll.smoothScrollTo(0, 0);
+            focusFirst();
+        }
         maybeChooseInput(intent);
     }
+
+    /** 2.71: when this screen last left the front (uptime, ms). */
+    private long pausedAt;
 
     /** The remote's Source key, answered by our key service where the stock home is off. */
     static final String EXTRA_INPUTS = "inputs";
@@ -627,6 +640,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** 1.70: the picked weather dark on its white plate — text, picture, divider; back when left. */
     private int ink() { int i = Ui.ink(Ui.sel(this)); return i == 0xFF111111 ? 0xFF1C2028 : i; }
     private final java.util.Map<TextView, Object[]> inkWas = new java.util.WeakHashMap<>();
+    /** 2.71: what a picked weather picture is multiplied by: a grey on a light plate, 0 (nothing) on a dark one. */
+    private int wxShade() { return android.graphics.Color.red(ink()) < 0x80 ? 0xFFA9B0BD : 0; }
 
     private void focusInk(View v, boolean on) {
         if (v instanceof TextView) {
@@ -644,7 +659,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     t.setShadowLayer((Float) s[1], (Float) s[2], (Float) s[3], (Integer) s[4]);
                 }
             }
-            WeatherIcons.tint(t, on ? ink() : 0);
+            WeatherIcons.tint(t, on ? wxShade() : 0);
+        } else if (v == weatherPic || v == weatherLinePic) {
+            // 2.71: the weather's picture keeps its colours when picked. It was painted over with
+            // the ink — a black blot for a sun and a cloud (GUGA33, Sony X90L). On a light plate
+            // it is only darkened, so that a white cloud still shows; on a dark one left as it is.
+            int sh = wxShade();
+            if (on && sh != 0) ((android.widget.ImageView) v).setColorFilter(sh, android.graphics.PorterDuff.Mode.MULTIPLY);
+            else ((android.widget.ImageView) v).clearColorFilter();
         } else if (v instanceof android.widget.ImageView) {
             if (on) ((android.widget.ImageView) v).setColorFilter(ink(), android.graphics.PorterDuff.Mode.SRC_ATOP);
             else ((android.widget.ImageView) v).clearColorFilter();
@@ -1397,6 +1419,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (aside) { super.onPause(); return; }
         HomeWatch.snapshot(this); // 1.79: what to show at once when the stock home pushes in
         resumed = false;
+        pausedAt = SystemClock.uptimeMillis();
         if (weatherFx != null) weatherFx.stop();
         if (nowPlaying != null) nowPlaying.pause();
         main.removeCallbacks(frameTick);

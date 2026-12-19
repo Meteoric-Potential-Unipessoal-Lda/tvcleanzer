@@ -536,5 +536,11 @@
 "ещё {0} ч {1} мин": "{0} sa {1} dk daha",
 "ещё {0} мин": "{0} dk daha",
 "Язык": "Dil",
-"Этого приложения нет в детском режиме": "Bu uygulama çocuk modunda yok"
+"Этого приложения нет в детском режиме": "Bu uygulama çocuk modunda yok",
+"Двойное нажатие и удержание «Домой» открывают запущенные приложения. Лаунчер для этого ловит кнопки пульта, и громкость при удержании идёт шагами.": "«Ana sayfa» tuşuna iki kez basmak ve basılı tutmak açık uygulamaları açar. Bunun için başlatıcı kumanda tuşlarını yakalar ve ses basılı tutulduğunda adım adım değişir.",
+"Двойное «Домой», «Источник» и ⚙": "Çift «Ana sayfa», «Kaynak» ve ⚙",
+"Работают": "Çalışıyor",
+"Цветные пятна темы медленно двигаются по фону. Это не видео: видео на фон отправляют с телефона (TVCleanzer → «Лаунчер» → «Обои»).": "Temanın renkli lekeleri arka planda yavaşça hareket eder. Bu bir video değildir: arka plan videosu telefondan gönderilir (TVCleanzer → «Başlatıcı» → «Duvar kâğıdı»).",
+"Видео вместо фона. Отправьте его с телефона: TVCleanzer → «Лаунчер» → «Обои».": "Arka plan yerine video. Telefondan gönderin: TVCleanzer → «Başlatıcı» → «Duvar kâğıdı».",
+"Нет видео": "Video yok"
 }

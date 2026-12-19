@@ -248,5 +248,11 @@
 "Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "Agar «Uy» launcherni ochmay qo'ysa, «Launcher boshqaradi»ga qaytaring",
 "Плавно": "Ravon",
 "Шагами": "Qadamlab",
-"Этого приложения нет в детском режиме": "Bu ilova bolalar rejimida yo‘q"
+"Этого приложения нет в детском режиме": "Bu ilova bolalar rejimida yo‘q",
+"Двойное нажатие и удержание «Домой» открывают запущенные приложения. Лаунчер для этого ловит кнопки пульта, и громкость при удержании идёт шагами.": "«Uy» tugmasini ikki marta bosish va bosib turish ishlayotgan ilovalarni ochadi. Buning uchun launcher pult tugmalarini ushlaydi, ovoz esa bosib turilganda qadamlab o‘zgaradi.",
+"Двойное «Домой», «Источник» и ⚙": "Ikki marta «Uy», «Manba» va ⚙",
+"Работают": "Ishlaydi",
+"Цветные пятна темы медленно двигаются по фону. Это не видео: видео на фон отправляют с телефона (TVCleanzer → «Лаунчер» → «Обои»).": "Mavzuning rangli dog‘lari fonda sekin harakatlanadi. Bu video emas: fon uchun video telefondan yuboriladi (TVCleanzer → «Launcher» → «Fon rasmlari»).",
+"Видео вместо фона. Отправьте его с телефона: TVCleanzer → «Лаунчер» → «Обои».": "Fon o‘rniga video. Uni telefondan yuboring: TVCleanzer → «Launcher» → «Fon rasmlari».",
+"Нет видео": "Video yo‘q"
 }

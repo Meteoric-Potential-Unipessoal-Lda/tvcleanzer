@@ -15,6 +15,9 @@ import 'package:tvcleanzer/screens/onboarding_screen.dart';
 import 'package:tvcleanzer/screens/pair_screen.dart';
 import 'package:tvcleanzer/screens/result_screen.dart';
 import 'package:tvcleanzer/screens/root_shell.dart';
+import 'package:tvcleanzer/models/remote_layout.dart';
+import 'package:tvcleanzer/screens/remote_layout_screen.dart';
+import 'package:tvcleanzer/screens/remote_screen.dart';
 import 'package:tvcleanzer/screens/scan_screen.dart';
 import 'package:tvcleanzer/screens/terminal_screen.dart';
 import 'package:tvcleanzer/screens/voice_screen.dart';
@@ -134,6 +137,18 @@ void main() {
       await page('4voice', const VoiceScreen());
       await page('4vpn', const VpnScreen());
       await page('4launcheredit', LauncherEditScreen(tv: d));
+      // 1.3.305: «Настроить пульт», and the remote after it
+      await page('6layout', const RemoteLayoutScreen());
+      await page('6remote', const RemoteScreen());
+      // as U.N.Owen set his up: the card in the title, the switch under the pad, «Снимок» and
+      // «Голос» next to «Без звука»
+      var custom = RemoteLayout.standard.toggled('status').toggled('cast').toggled('b:power').toggled('b:input').toggled('b:recents').toggled('b:sleep');
+      custom = custom.sentTo('shot', 'vol').sentTo('voice', 'vol');
+      custom = custom.moved(custom.order.indexOf('mode'), custom.order.indexOf('pad') + 1);
+      await RemoteLayout.set(custom);
+      await page('6remotecustom', const RemoteScreen());
+      await page('6layoutcustom', const RemoteLayoutScreen());
+      await RemoteLayout.set(RemoteLayout.standard);
       await t.tap(find.byIcon(Icons.help_outline_rounded).first);
       await shot('5help');
       _nav.currentState!.popUntil((r) => r.isFirst);

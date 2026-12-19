@@ -495,5 +495,11 @@
 "Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: История → вернуть.": "Voice from the remote doesn't work because Google voice search is hidden or turned off. Bring it back in TVCleanzer on your phone: History → restore.",
 "не услышала пульт — так бывает, решает шаг 4": "didn't hear the remote — this happens, step 4 decides",
 "Язык": "Language",
-"Этого приложения нет в детском режиме": "This app is not in kids mode"
+"Этого приложения нет в детском режиме": "This app is not in kids mode",
+"Двойное нажатие и удержание «Домой» открывают запущенные приложения. Лаунчер для этого ловит кнопки пульта, и громкость при удержании идёт шагами.": "Double press and hold of Home open running apps. For this the launcher catches the remote's keys, and held volume moves in steps.",
+"Двойное «Домой», «Источник» и ⚙": "Double Home, Input and ⚙",
+"Работают": "Working",
+"Цветные пятна темы медленно двигаются по фону. Это не видео: видео на фон отправляют с телефона (TVCleanzer → «Лаунчер» → «Обои»).": "Coloured glows of the theme drift slowly across the background. This is not a video: a video background is sent from the phone (TVCleanzer → Launcher → Wallpaper).",
+"Видео вместо фона. Отправьте его с телефона: TVCleanzer → «Лаунчер» → «Обои».": "Video instead of the background. Send it from the phone: TVCleanzer → Launcher → Wallpaper.",
+"Нет видео": "No video"
 }

@@ -248,5 +248,11 @@
 "Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "Om Hem slutar öppna launchern, ställ tillbaka till «Startprogrammet styr»",
 "Плавно": "Steglöst",
 "Шагами": "Stegvis",
-"Этого приложения нет в детском режиме": "Den här appen finns inte i barnläget"
+"Этого приложения нет в детском режиме": "Den här appen finns inte i barnläget",
+"Двойное нажатие и удержание «Домой» открывают запущенные приложения. Лаунчер для этого ловит кнопки пульта, и громкость при удержании идёт шагами.": "Dubbeltryck och håll in «Hem» öppnar öppna appar. För det fångar launchern fjärrkontrollens knappar, och volymen ändras stegvis när knappen hålls in.",
+"Двойное «Домой», «Источник» и ⚙": "Dubbelt «Hem», «Källa» och ⚙",
+"Работают": "Fungerar",
+"Цветные пятна темы медленно двигаются по фону. Это не видео: видео на фон отправляют с телефона (TVCleanzer → «Лаунчер» → «Обои»).": "Färgade fläckar i temat rör sig långsamt över bakgrunden. Det här är ingen video: en video som bakgrund skickas från telefonen (TVCleanzer → «Launcher» → «Bakgrunder»).",
+"Видео вместо фона. Отправьте его с телефона: TVCleanzer → «Лаунчер» → «Обои».": "Video i stället för bakgrunden. Skicka den från telefonen: TVCleanzer → «Launcher» → «Bakgrunder».",
+"Нет видео": "Ingen video"
 }

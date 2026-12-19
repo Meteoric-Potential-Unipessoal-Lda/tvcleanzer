@@ -137,7 +137,8 @@ final class WeatherIcons {
         if (!(t instanceof android.text.Spanned)) return;
         for (IconSpan s : ((android.text.Spanned) t).getSpans(0, t.length(), IconSpan.class)) {
             if (colour == 0) s.d.clearColorFilter();
-            else s.d.setColorFilter(colour, android.graphics.PorterDuff.Mode.SRC_ATOP);
+            // 2.71: darkened, not painted over — the picture keeps its colours
+            else s.d.setColorFilter(colour, android.graphics.PorterDuff.Mode.MULTIPLY);
         }
         v.invalidate();
     }

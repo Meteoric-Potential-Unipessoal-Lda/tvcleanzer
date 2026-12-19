@@ -248,5 +248,11 @@
 "Если «Домой» перестанет открывать лаунчер, верните «Шагами»": "«Ev» launcher-i açmasa, «Launcher idarə edir»-a qaytarın",
 "Плавно": "Rəvan",
 "Шагами": "Addım-addım",
-"Этого приложения нет в детском режиме": "Bu tətbiq uşaq rejimində yoxdur"
+"Этого приложения нет в детском режиме": "Bu tətbiq uşaq rejimində yoxdur",
+"Двойное нажатие и удержание «Домой» открывают запущенные приложения. Лаунчер для этого ловит кнопки пульта, и громкость при удержании идёт шагами.": "«Ev» düyməsini iki dəfə basmaq və basıb saxlamaq işləyən tətbiqləri açır. Bunun üçün launcher pult düymələrini tutur, səs isə basıb saxlayanda addımlarla dəyişir.",
+"Двойное «Домой», «Источник» и ⚙": "İkiqat «Ev», «Mənbə» və ⚙",
+"Работают": "İşləyir",
+"Цветные пятна темы медленно двигаются по фону. Это не видео: видео на фон отправляют с телефона (TVCleanzer → «Лаунчер» → «Обои»).": "Mövzunun rəngli ləkələri fonda yavaş-yavaş hərəkət edir. Bu video deyil: fon üçün video telefondan göndərilir (TVCleanzer → «Launcher» → «Divar kağızları»).",
+"Видео вместо фона. Отправьте его с телефона: TVCleanzer → «Лаунчер» → «Обои».": "Fonun yerinə video. Onu telefondan göndərin: TVCleanzer → «Launcher» → «Divar kağızları».",
+"Нет видео": "Video yoxdur"
 }
