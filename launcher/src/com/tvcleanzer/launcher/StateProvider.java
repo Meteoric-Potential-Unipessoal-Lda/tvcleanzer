@@ -85,6 +85,7 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"panelDim", p.panelDim()});
             // 2.75: the look chosen, the one shown now, and what this TV has (id=name, …)
             c.addRow(new Object[]{"fest", p.festChoice()});
+            c.addRow(new Object[]{"festSound", p.festSound() ? 1 : 0});
             Fest shown = p.fest();
             c.addRow(new Object[]{"festNow", shown == null ? "-" : shown.id});
             StringBuilder fl = new StringBuilder();

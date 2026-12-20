@@ -61,10 +61,25 @@ import java.util.Random;
  *                                                               size, colors | cols (one for each), alpha, speed
  *   particles  with "shape":"image": cells (pictures side by side in the file, one for each particle),
  *              flap (the cells are one movement, so many a second), tumble, upright + wobble, pulse, add (light adds up),
- *              tint, both (with vx: half of them go the other way),
+ *              tint, both (with vx: half of them go the other way), pop (each one bursts on its way),
  *              area[x0,y0,x1,y1] (they live inside this part of the picture and fade at its ends)
  *   fireworks  file + cells: photographed bursts instead of drawn ones
  *   image      alpha, fill (stretched over the whole screen)
+ *   show       a fireworks display that does not repeat: single     files[small,mid,big], cells[n,n,n], cols[n,n,n],
+ *              shells, volleys of small ones, pairs, a giant one, a finale;  area[x0,y0,x1,y1], horizon (the water's line, 0 — none)
+ *              every shell climbs with a tail, bursts and droops
+ *   clip       a short film inside the photo (a fire, a moving sky): file, cells, cols, fps, at[x,y,w,h] (pixels of the
+ *              1920×1080 picture), add (its light adds up), pingpong (there and back — for what has no direction);
+ *              pulse[min,max] + speed, phase, buzz — one frame that grows dim and bright (a neon sign)
+ * 2.81:
+ *   flyby      now and then something flies across the screen     file, width, every, speed, y[min,max] (parts of the height),
+ *              (the picture looks to the left)                    bob, both (from either side), first (seconds before the first one)
+ *   peek       a creature rises from below, looks at you, blinks  file (two cells: eyes open, eyes shut), width, every
+ *   orbit      glints running round an ellipse (a planet's ring)  at[cx,cy], radii[a,b], tilt, count, speed, size, color
+ *   particles  "face":true — with vx, the picture (which looks left) is turned to where it goes
+ * A look may have "sound" (a res/raw name that goes round), "volume" and "pops" (fireworks bang) — see FestSound.
+ *   twinkle    "mode":"garland" — the bulbs run through programs (breathing, a running wave, every other one,
+ *              colour after colour, sparkling, filling up), each for "hold" seconds
  * A "file" without a dot is one of the launcher's own pictures (res/drawable-nodpi/fx_*), with a dot — the pack's.
  * A look may set "fps" (30 by default): heavy pictures ask for fewer frames.
  * Sizes are pixels of a 1920-wide screen. With animations off the picture stands still.
@@ -110,11 +125,15 @@ final class FestView extends View {
     void start() {
         if (running) return;
         running = true;
+        if (!front) { try { FestSound.start(getContext(), fest, animate && new Prefs(getContext()).festSound()); } catch (Throwable ignored) {} }
         if (t0 == 0) t0 = SystemClock.uptimeMillis();
         postInvalidateOnAnimation();
     }
 
-    void stop() { running = false; }
+    void stop() {
+        if (running && !front) FestSound.stop();
+        running = false;
+    }
 
     @Override
     protected void onSizeChanged(int w, int h, int ow, int oh) {
@@ -257,6 +276,11 @@ final class FestView extends View {
             case "hills": return hills(o, rnd, w, h);
             case "photo": return photo(o, w, h);
             case "twinkle": return twinkle(o, rnd);
+            case "show": return show(o, rnd, w, h);
+            case "clip": return clip(o);
+            case "flyby": return flyby(o, rnd, w, h);
+            case "peek": return peek(o, rnd, w, h);
+            case "orbit": return orbit(o, rnd);
             default:
                 HomeKeyService.log("look " + fest.id + ": this launcher does not know the layer «" + type + "»");
                 return null;
@@ -297,6 +321,9 @@ final class FestView extends View {
         final float flap = (float) o.optDouble("flap", 0), pulse = (float) o.optDouble("pulse", 0);
         final float wobble = (float) o.optDouble("wobble", 0);
         final boolean tumble = o.optBoolean("tumble"), upright = o.optBoolean("upright");
+        // 2.80: each one bursts somewhere on its way («сердечки чтобы лопались»)
+        final boolean pop = o.optBoolean("pop");
+        final boolean face = o.optBoolean("face");
         final JSONArray ar = o.optJSONArray("area");
         final float[] box = ar != null && ar.length() >= 4
                 ? new float[]{(float) ar.optDouble(0), (float) ar.optDouble(1), (float) ar.optDouble(2), (float) ar.optDouble(3)} : null;
@@ -364,8 +391,22 @@ final class FestView extends View {
                             glow(c, xx, yy, r[i] * 1.6f, col[i], a[i] * (0.55f + 0.45f * (float) Math.sin(t * 2.2f + ph[i])));
                             break;
                         case "image": {
-                            float al = a[i] * edge;
+                            float al = a[i] * edge, grow = 1f;
                             if (pulse > 0) al *= 0.55f + 0.45f * (float) Math.sin(t * pulse + ph[i] * 3);
+                            if (pop && v[i] != 0) {
+                                // how far along its way it is, 0…1, and where on that way it bursts
+                                float way = (yy + pad) / span;
+                                if (v[i] < 0) way = 1f - way;
+                                float at = 0.30f + 0.55f * (ph[i] / 6.28f);
+                                if (way > at) {
+                                    float since = (way - at) * span / Math.abs(v[i]); // seconds
+                                    if (since > 0.26f) break; // gone until it comes round again
+                                    float f = since / 0.26f;
+                                    grow = 1f + 0.9f * f;
+                                    al *= 1f - f;
+                                    glow(c, xx, yy, r[i] * (1.2f + 2.2f * f), 0xFFFFD0DC, 0.5f * (1f - f));
+                                }
+                            }
                             q.setAlpha(Math.max(0, Math.min(255, Math.round(al * 255))));
                             int ci = cell[i];
                             if (flap > 0 && cells > 1) { // there and back through the cells: wings up … down … up
@@ -381,8 +422,9 @@ final class FestView extends View {
                             // every second one turns the other way
                             else c.rotate((float) Math.toDegrees(t * spin * ((i & 1) == 0 ? 1 : -1) + ph[i]));
                             // a leaf or a petal turning over shows its edge now and then
+                            if (face && vx[i] > 0) c.scale(-1f, 1f);
                             if (tumble) c.scale(0.3f + 0.7f * (float) Math.abs(Math.cos(t * (0.7f + 0.6f * a[i]) + ph[i])), 1f);
-                            dst.set(-r[i], -hh, r[i], hh);
+                            dst.set(-r[i] * grow, -hh * grow, r[i] * grow, hh * grow);
                             c.drawBitmap(pic, src, dst, q);
                             c.restore();
                             break;
@@ -688,9 +730,32 @@ final class FestView extends View {
             // bulbs of one colour breathe together, the colours out of step
             ph[i] = "breathe".equals(mode) && own != null ? ((col[i] >> 4) & 0xFFF) % 7 * 0.9f : rnd.nextFloat() * 6.28f;
         }
+        // "garland": which of the four colours a bulb is (red, amber, green, blue), by its hue
+        final int[] grp = new int[n];
+        final float[] hsv = new float[3];
+        for (int i = 0; i < n; i++) {
+            Color.colorToHSV(col[i], hsv);
+            grp[i] = hsv[0] < 15 || hsv[0] > 330 ? 0 : hsv[0] < 70 ? 1 : hsv[0] < 180 ? 2 : 3;
+        }
+        final boolean garland = "garland".equals(mode);
+        final float hold = (float) o.optDouble("hold", 22);
         return new Layer() {
             @Override void draw(Canvas c, float t) {
                 float s = ms();
+                if (garland) { // one program after another, the next one fading in over two seconds
+                    float pos = t / hold;
+                    int prog = (int) pos;
+                    float in = Math.min(1f, (pos - prog) * hold / 2f);
+                    for (int i = 0; i < n; i++) {
+                        float v = lit(prog % 6, i, t) * in + (in < 1f ? lit((prog + 5) % 6, i, t) * (1f - in) : 0);
+                        float x = mx(px[i]), y = my(py[i]);
+                        if (v > 0.02f) {
+                            glow(c, x, y, r[i] * s, col[i], alpha * v);
+                            glow(c, x, y, r[i] * s * 0.3f, Skin.mix(col[i], 0xFFFFFFFF, 0.6f), 0.9f * v); // the lit glass
+                        }
+                    }
+                    return;
+                }
                 for (int i = 0; i < n; i++) {
                     float v;
                     switch (mode) {
@@ -704,6 +769,363 @@ final class FestView extends View {
                     }
                     if (v <= 0.01f) continue;
                     glow(c, mx(px[i]), my(py[i]), r[i] * s, col[i], alpha * v);
+                }
+            }
+
+            /** How bright bulb i is in a garland program, 0…1. All of them are slow: a garland that
+             *  flashes tires the eyes («сделай, чтобы было медленнее, она мигала красивее»). */
+            float lit(int prog, int i, float t) {
+                float sp = speed;
+                switch (prog) {
+                    case 0: // the colours breathe in turn, softly overlapping
+                        return 0.12f + 0.88f * sm(0.5f + 0.5f * (float) Math.sin(t * sp * 0.8f - grp[i] * 1.57f));
+                    case 1: // a wave of light runs along the string
+                        return 0.10f + 0.90f * sm(0.5f + 0.5f * (float) Math.sin(t * sp * 1.1f - i * 0.45f));
+                    case 2: // every other bulb, changing places
+                        return 0.08f + 0.92f * sm(0.5f + 0.9f * (float) Math.sin(t * sp * 0.9f + (i & 1) * 3.1416f));
+                    case 3: { // one colour at a time
+                        float turn = (t * sp * 0.35f) % 4f, d = Math.abs(turn - grp[i]);
+                        d = Math.min(d, 4f - d);
+                        return 0.06f + 0.94f * sm(1.15f - d);
+                    }
+                    case 4: // sparkling: every bulb in its own time
+                        return 0.15f + 0.85f * sm(0.5f + 0.5f * (float) Math.sin(t * sp * (0.6f + 0.5f * ((i * 37) % 10) / 10f) + i * 2.4f));
+                    default: { // the string fills up from one end, glows, and goes out
+                        float cyc = (t * sp * 0.16f) % 1f, at = i / (float) Math.max(1, n - 1);
+                        float on = sm((cyc * 1.9f - at) * 6f), out = cyc > 0.8f ? 1f - sm((cyc - 0.8f) / 0.18f) : 1f;
+                        return 0.06f + 0.94f * on * out;
+                    }
+                }
+            }
+
+            float sm(float x) { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3f - 2f * x); }
+        };
+    }
+
+    /** 2.78: a film of a few dozen frames played inside the photo, each frame melting into the next,
+     *  so that ten frames a second look smooth. The camera of such a film stood still, and only what
+     *  moved was kept from it (flames, the northern lights) — the photo under it stays sharp. */
+    private Layer clip(JSONObject o) {
+        final int cells = Math.max(1, Math.min(120, o.optInt("cells", 1))), cols = Math.max(1, o.optInt("cols", cells));
+        JSONArray at = o.optJSONArray("at");
+        if (at == null || at.length() < 4) return null;
+        final float ax = (float) at.optDouble(0), ay = (float) at.optDouble(1), aw = (float) at.optDouble(2), ah = (float) at.optDouble(3);
+        final Bitmap b = picture(o.optString("file"), Math.round(aw * k) * cols);
+        if (b == null) return null;
+        final int rows = (cells + cols - 1) / cols, cw = b.getWidth() / cols, ch = b.getHeight() / rows;
+        if (cw <= 0 || ch <= 0) return null;
+        final float fps = (float) o.optDouble("fps", 10), alpha = (float) o.optDouble("alpha", 1);
+        final boolean pingpong = o.optBoolean("pingpong");
+        // 2.79: one still frame that grows dim and bright — a neon sign with its light on the wet road
+        final float[] pulse = o.has("pulse") ? range(o, "pulse", 0.2f, 1f) : null;
+        final float speed = (float) o.optDouble("speed", 0.4), phase = (float) o.optDouble("phase", 0);
+        final boolean buzz = o.optBoolean("buzz");
+        final Paint q = new Paint(Paint.FILTER_BITMAP_FLAG);
+        final boolean add = o.optBoolean("add");
+        if (add) q.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.ADD));
+        final Rect src = new Rect();
+        final int per = pingpong && cells > 1 ? cells * 2 - 2 : cells;
+        return new Layer() {
+            int frame(int i) { i = ((i % per) + per) % per; return i < cells ? i : per - i; }
+            void one(Canvas c, int f, float a) {
+                if (a <= 0.004f) return;
+                src.set((f % cols) * cw, (f / cols) * ch, (f % cols) * cw + cw, (f / cols) * ch + ch);
+                q.setAlpha(Math.min(255, Math.round(255 * a)));
+                c.drawBitmap(b, src, dst, q);
+            }
+            @Override void draw(Canvas c, float t) {
+                dst.set(mx(ax), my(ay), mx(ax + aw), my(ay + ah));
+                if (pulse != null) {
+                    // two slow waves of different length, so that the sign never repeats its breath exactly
+                    float v = 0.5f + 0.32f * (float) Math.sin(t * speed + phase) + 0.18f * (float) Math.sin(t * speed * 0.37f + phase * 2.3f);
+                    v = v < 0 ? 0 : v > 1 ? 1 : v;
+                    v = v * v * (3f - 2f * v);
+                    float a = pulse[0] + (pulse[1] - pulse[0]) * v;
+                    // an old tube: now and then it stutters for a moment
+                    if (buzz && Math.sin(t * 0.21f + phase * 1.7f) > 0.965 && Math.sin(t * 43f + phase) > 0.2) a *= 0.45f;
+                    one(c, 0, alpha * a);
+                    return;
+                }
+                float pos = t * fps;
+                int i = (int) pos;
+                float f = pos - i;
+                if (add) { one(c, frame(i), alpha * (1f - f)); one(c, frame(i + 1), alpha * f); }
+                else { one(c, frame(i), alpha); one(c, frame(i + 1), alpha * f); }
+            }
+        };
+    }
+
+    // ── 2.81: things that come and go ──────────────────────────────────────────────────────────
+    /** Now and then something flies across the screen: a witch, a sleigh, a shoal of fish. */
+    private Layer flyby(JSONObject o, final Random rnd, final int w, final int h) {
+        final float pw = (float) o.optDouble("width", 300) * k;
+        final Bitmap b = picture(o.optString("file"), Math.round(pw));
+        if (b == null || !animate) return null;
+        final float ph = pw * b.getHeight() / b.getWidth();
+        final float every = (float) o.optDouble("every", 45), speed = (float) o.optDouble("speed", 140) * k, bob = (float) o.optDouble("bob", 14) * k;
+        final float[] yr = range(o, "y", 0.12f, 0.35f);
+        final boolean both = o.optBoolean("both");
+        final float first = (float) o.optDouble("first", every * 0.3);
+        final Paint q = new Paint(Paint.FILTER_BITMAP_FLAG);
+        q.setAlpha(Math.max(0, Math.min(255, (int) Math.round(o.optDouble("alpha", 1) * 255))));
+        return new Layer() {
+            float from = first, y = h * pick(rnd, yr);
+            boolean right;
+            @Override void draw(Canvas c, float t) {
+                if (t < from) return;
+                float p = (t - from) * speed;
+                if (p > w + pw * 2) { // gone: the next one in its own time, at its own height
+                    from = t + every * (0.6f + rnd.nextFloat() * 0.8f);
+                    y = h * pick(rnd, yr);
+                    right = both && rnd.nextBoolean();
+                    return;
+                }
+                float x = right ? p - pw : w + pw - p, yy = y + (float) Math.sin(t * 1.3f) * bob;
+                c.save();
+                if (right) c.scale(-1f, 1f, x, yy);
+                dst.set(x - pw / 2f, yy - ph / 2f, x + pw / 2f, yy + ph / 2f);
+                c.drawBitmap(b, null, dst, q);
+                c.restore();
+            }
+        };
+    }
+
+    /** A fish comes up from below, looks straight at you, blinks and goes («чтобы иногда прямо на
+     *  тебя с экрана смотрела и моргала»). The file holds it twice: eyes open, eyes shut. */
+    private Layer peek(JSONObject o, final Random rnd, final int w, final int h) {
+        final float pw = (float) o.optDouble("width", 320) * k;
+        final Bitmap b = picture(o.optString("file"), Math.round(pw) * 2);
+        if (b == null || !animate) return null;
+        final int cw = b.getWidth() / 2;
+        final float ph = pw * b.getHeight() / cw, every = (float) o.optDouble("every", 40);
+        final Paint q = new Paint(Paint.FILTER_BITMAP_FLAG);
+        final Rect src = new Rect();
+        return new Layer() {
+            float from = every * 0.35f, x = w * 0.5f;
+            @Override void draw(Canvas c, float t) {
+                float el = t - from;
+                if (el < 0) return;
+                final float up = 1.4f, stay = 5.0f, down = 1.1f;
+                if (el > up + stay + down) {
+                    from = t + every * (0.7f + rnd.nextFloat() * 0.7f);
+                    x = w * (0.22f + rnd.nextFloat() * 0.56f);
+                    return;
+                }
+                float f = el < up ? el / up : el < up + stay ? 1f : 1f - (el - up - stay) / down;
+                f = f * f * (3f - 2f * f);
+                float e2 = el - up;
+                boolean shut = (e2 > 1.3f && e2 < 1.46f) || (e2 > 3.2f && e2 < 3.36f) || (e2 > 3.6f && e2 < 3.74f);
+                src.set(shut ? cw : 0, 0, shut ? cw * 2 : cw, b.getHeight());
+                float top = h - ph * 0.86f * f + (float) Math.sin(t * 1.7f) * 6 * k;
+                float xx = x + (float) Math.sin(t * 0.9f) * 10 * k;
+                dst.set(xx - pw / 2f, top, xx + pw / 2f, top + ph);
+                c.drawBitmap(b, src, dst, q);
+            }
+        };
+    }
+
+    /** Glints running round a tilted ellipse in the photo: a planet's ring seems to turn
+     *  («кольца пусть крутятся» — the photographed ring itself cannot). */
+    private Layer orbit(JSONObject o, Random rnd) {
+        JSONArray at = o.optJSONArray("at"), rr = o.optJSONArray("radii");
+        if (at == null || at.length() < 2 || rr == null || rr.length() < 2) return null;
+        final float cx = (float) at.optDouble(0), cy = (float) at.optDouble(1), ra = (float) rr.optDouble(0), rb = (float) rr.optDouble(1);
+        final double tilt = Math.toRadians(o.optDouble("tilt", 0));
+        final float cs = (float) Math.cos(tilt), sn = (float) Math.sin(tilt);
+        final int n = Math.max(1, Math.min(120, o.optInt("count", 30)));
+        final float speed = (float) o.optDouble("speed", 0.03), alpha = (float) o.optDouble("alpha", 0.8);
+        final float[] size = range(o, "size", 5, 11);
+        final int[] cols = colors(o, 0xFFFFFFFF);
+        final float[] a0 = new float[n], r = new float[n], lane = new float[n];
+        final int[] col = new int[n];
+        for (int i = 0; i < n; i++) {
+            a0[i] = rnd.nextFloat() * 6.2832f; r[i] = pick(rnd, size); lane[i] = 0.78f + rnd.nextFloat() * 0.24f;
+            col[i] = cols[rnd.nextInt(cols.length)];
+        }
+        return new Layer() {
+            @Override void draw(Canvas c, float t) {
+                float s = ms();
+                for (int i = 0; i < n; i++) {
+                    // the inner lanes go round faster, as in a real ring
+                    float a = a0[i] + t * speed * 6.2832f / (lane[i] * lane[i]);
+                    float ex = (float) Math.cos(a) * ra * lane[i], ey = (float) Math.sin(a) * rb * lane[i];
+                    float near = 0.5f + 0.5f * (float) Math.sin(a); // the half of the ring nearer to us is brighter
+                    float tw = 0.6f + 0.4f * (float) Math.sin(t * 2.1f + a0[i] * 7);
+                    glow(c, mx(cx + ex * cs - ey * sn), my(cy + ex * sn + ey * cs), r[i] * s, col[i], alpha * (0.25f + 0.75f * near) * tw);
+                }
+            }
+        };
+    }
+
+    /** 2.78 «Салют»: a display, not bursts in turn. Acts follow one another and never the same way
+     *  twice in a row: single shells, a volley of small ones across the sky, a pair with a third
+     *  between them, a giant one over the whole screen, and now and then a finale. A shell climbs
+     *  with a tail, flashes, opens fast and droops as it fades; the water below shows it back. */
+    private Layer show(JSONObject o, final Random rnd, final int w, final int h) {
+        JSONArray fa = o.optJSONArray("files"), ca = o.optJSONArray("cells"), la = o.optJSONArray("cols");
+        if (fa == null || fa.length() < 3 || ca == null || ca.length() < 3) return null;
+        final Bitmap[] pic = new Bitmap[3];
+        final int[] cells = new int[3], cols = new int[3], cw = new int[3];
+        final float[] want = {110, 260, 520}; // how wide a cell is drawn, to pick the picture's size
+        for (int i = 0; i < 3; i++) {
+            cells[i] = Math.max(1, ca.optInt(i, 1));
+            cols[i] = Math.max(1, la == null ? cells[i] : la.optInt(i, cells[i]));
+            pic[i] = picture(fa.optString(i), Math.round(want[i] * k) * cols[i]);
+            if (pic[i] == null) return null;
+            cw[i] = Math.max(1, pic[i].getWidth() / cols[i]);
+        }
+        JSONArray ar = o.optJSONArray("area");
+        final float ax0 = ar != null && ar.length() >= 4 ? (float) ar.optDouble(0) : 0.14f, ay0 = ar != null && ar.length() >= 4 ? (float) ar.optDouble(1) : 0.10f;
+        final float ax1 = ar != null && ar.length() >= 4 ? (float) ar.optDouble(2) : 0.96f, ay1 = ar != null && ar.length() >= 4 ? (float) ar.optDouble(3) : 0.50f;
+        final float horizon = (float) o.optDouble("horizon", 0) * h;
+        final int slots = 22, queue = 40;
+        final float[] sx = new float[slots], sy = new float[slots], sr = new float[slots], st = new float[slots], rot = new float[slots], from = new float[slots];
+        final int[] kind = new int[slots], cell = new int[slots];
+        final boolean[] banged = new boolean[slots];
+        for (int i = 0; i < slots; i++) st[i] = -100;
+        final float[] qt = new float[queue], qx = new float[queue], qy = new float[queue];
+        final int[] qk = new int[queue];
+        final float[] life = {1.7f, 2.7f, 3.8f}, rise = {0.55f, 0.85f, 1.1f};
+        final Paint pq = new Paint(Paint.FILTER_BITMAP_FLAG);
+        pq.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.ADD));
+        final Paint tail = new Paint(Paint.ANTI_ALIAS_FLAG);
+        tail.setStrokeCap(Paint.Cap.ROUND);
+        final Rect src = new Rect();
+        return new Layer() {
+            int qn, last = -1, acts;
+            float planned = 0.6f; // the time up to which the display is written
+
+            void add(float at, int kd, float x, float y) {
+                if (qn >= queue) return;
+                qt[qn] = at; qk[qn] = kd; qx[qn] = x; qy[qn] = y; qn++;
+            }
+            float rx() { return ax0 + rnd.nextFloat() * (ax1 - ax0); }
+            float ry() { return ay0 + rnd.nextFloat() * (ay1 - ay0); }
+
+            /** Writes the next act from the time "planned" on. */
+            void plan() {
+                int act;
+                do { act = rnd.nextInt(5); } while (act == last);
+                acts++;
+                if (acts % 9 == 0) act = 5; // the finale
+                last = act;
+                float t = planned;
+                switch (act) {
+                    case 0: { // single shells, unhurried
+                        int n = 3 + rnd.nextInt(3);
+                        for (int i = 0; i < n; i++) { add(t, 1, rx(), ry()); t += 0.9f + rnd.nextFloat() * 0.9f; }
+                        break;
+                    }
+                    case 1: { // small ones run across the sky
+                        int n = 7 + rnd.nextInt(4);
+                        boolean ltr = rnd.nextBoolean();
+                        for (int i = 0; i < n; i++) {
+                            float f = (i + 0.5f) / n;
+                            add(t, 0, ax0 + (ltr ? f : 1f - f) * (ax1 - ax0), ay0 + (0.25f + 0.5f * rnd.nextFloat()) * (ay1 - ay0));
+                            t += 0.16f + rnd.nextFloat() * 0.14f;
+                        }
+                        t += 0.8f;
+                        break;
+                    }
+                    case 2: { // a pair, then one between them
+                        float mid = (ax0 + ax1) / 2f, off = (ax1 - ax0) * (0.22f + 0.12f * rnd.nextFloat()), y = ry();
+                        add(t, 1, mid - off, y); add(t + 0.08f, 1, mid + off, y);
+                        add(t + 1.1f, 1, mid, Math.max(ay0, y - 0.08f));
+                        add(t + 1.5f, 0, mid - off * 1.3f, y + 0.08f); add(t + 1.6f, 0, mid + off * 1.3f, y + 0.08f);
+                        t += 2.8f;
+                        break;
+                    }
+                    case 3: { // a giant one, with crackle around it
+                        float x = 0.5f + (rnd.nextFloat() - 0.5f) * 0.24f, y = 0.40f + rnd.nextFloat() * 0.06f;
+                        t += 0.6f;
+                        add(t, 2, x, y);
+                        for (int i = 0; i < 4; i++) add(t + 1.7f + i * 0.22f, 0, x + (rnd.nextFloat() - 0.5f) * 0.6f, y + (rnd.nextFloat() - 0.5f) * 0.4f);
+                        t += 3.4f;
+                        break;
+                    }
+                    case 4: { // big and small together, loosely
+                        int n = 5 + rnd.nextInt(3);
+                        for (int i = 0; i < n; i++) { add(t, rnd.nextInt(3) == 0 ? 1 : 0, rx(), ry()); t += 0.35f + rnd.nextFloat() * 0.5f; }
+                        add(t, 1, rx(), ry());
+                        t += 1.2f;
+                        break;
+                    }
+                    default: { // the finale: everything at once, and two giants to close
+                        for (int i = 0; i < 14; i++) { add(t, i % 3 == 0 ? 0 : 1, rx(), ry()); t += 0.22f + rnd.nextFloat() * 0.12f; }
+                        add(t + 0.2f, 2, 0.34f, 0.42f); add(t + 0.7f, 2, 0.68f, 0.40f);
+                        for (int i = 0; i < 6; i++) add(t + 1.6f + i * 0.15f, 0, rx(), ry());
+                        t += 5.5f; // and the sky rests
+                    }
+                }
+                planned = t + 1.4f + rnd.nextFloat() * 2.0f;
+            }
+
+            void launch(float at, int kd, float x, float y) {
+                int free = 0;
+                float oldest = Float.MAX_VALUE;
+                for (int i = 0; i < slots; i++) if (st[i] < oldest) { oldest = st[i]; free = i; }
+                kind[free] = kd; st[free] = at; sx[free] = x * w; sy[free] = y * h;
+                sr[free] = (kd == 0 ? 46 + rnd.nextFloat() * 44 : kd == 1 ? 150 + rnd.nextFloat() * 110 : 400 + rnd.nextFloat() * 70) * k;
+                cell[free] = rnd.nextInt(cells[kd]);
+                // the giants hang as they were shot; the others turn any way
+                rot[free] = kd == 2 ? (rnd.nextFloat() - 0.5f) * 14f : rnd.nextFloat() * 360f;
+                from[free] = sx[free] + (rnd.nextFloat() - 0.5f) * 120 * k;
+                banged[free] = !animate;
+            }
+
+            @Override void draw(Canvas c, float t) {
+                if (!animate) { // a still picture: three shells caught open
+                    if (st[0] < -50) {
+                        launch(t - 1.9f, 1, 0.42f, 0.30f); launch(t - 2.4f, 2, 0.70f, 0.42f); launch(t - 1.2f, 0, 0.30f, 0.22f);
+                    }
+                } else {
+                    if (qn == 0 && t >= planned - 0.5f) { if (planned < t) planned = t; plan(); }
+                    for (int i = 0; i < qn; ) {
+                        if (qt[i] <= t) {
+                            launch(qt[i], qk[i], qx[i], qy[i]);
+                            qn--;
+                            qt[i] = qt[qn]; qk[i] = qk[qn]; qx[i] = qx[qn]; qy[i] = qy[qn];
+                        } else i++;
+                    }
+                }
+                float ground = horizon > 0 ? horizon : h * 0.86f;
+                for (int i = 0; i < slots; i++) {
+                    int kd = kind[i];
+                    float el = t - st[i];
+                    if (el < 0 || el > rise[kd] + life[kd]) continue;
+                    if (el < rise[kd]) { // climbing: a spark with a tail, slowing towards the top
+                        float f = el / rise[kd], e = 1f - (1f - f) * (1f - f);
+                        float x = from[i] + (sx[i] - from[i]) * e, y = ground + (sy[i] - ground) * e;
+                        float len = (1f - f) * 90 * k + 8 * k;
+                        tail.setStrokeWidth(Math.max(1.5f, 3 * k));
+                        tail.setColor(0xFFFFD9A0);
+                        tail.setAlpha(Math.round(150 * (1f - f * 0.6f)));
+                        c.drawLine(x, y + len, x, y, tail);
+                        glow(c, x, y, (10 + 6 * kd) * k, 0xFFFFF1D0, 0.9f);
+                        continue;
+                    }
+                    float age = (el - rise[kd]) / life[kd];
+                    if (!banged[i]) { banged[i] = true; FestSound.pop(kd, 1.15f - 0.3f * (sr[i] / (470 * k))); }
+                    float open = 1f - (1f - age) * (1f - age) * (1f - age) * (1f - age); // fast, then slowing
+                    float fade = age < 0.5f ? 1f : 1f - (age - 0.5f) / 0.5f;
+                    fade = fade * fade * (3f - 2f * fade);
+                    float rad = sr[i] * (0.10f + 0.90f * open), fall = sr[i] * 0.20f * age * age;
+                    if (age < 0.10f) glow(c, sx[i], sy[i], sr[i] * (0.5f + kd * 0.15f), 0xFFFFFFFF, 0.75f * (1f - age / 0.10f)); // the flash
+                    int ci = cell[i];
+                    int cx = (ci % cols[kd]) * cw[kd], cy = (ci / cols[kd]) * cw[kd];
+                    src.set(cx, cy, cx + cw[kd], cy + cw[kd]);
+                    pq.setAlpha(Math.round(255 * fade));
+                    c.save();
+                    c.rotate(rot[i], sx[i], sy[i] + fall);
+                    dst.set(sx[i] - rad, sy[i] + fall - rad, sx[i] + rad, sy[i] + fall + rad);
+                    c.drawBitmap(pic[kd], src, dst, pq);
+                    c.restore();
+                    if (horizon > 0) { // the water shows it back, flattened and faint
+                        float my = horizon + (horizon - sy[i] - fall) * 0.30f;
+                        pq.setAlpha(Math.round(46 * fade));
+                        dst.set(sx[i] - rad, my - rad * 0.30f, sx[i] + rad, my + rad * 0.30f);
+                        c.drawBitmap(pic[kd], src, dst, pq);
+                    }
                 }
             }
         };

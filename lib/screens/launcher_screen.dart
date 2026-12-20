@@ -335,6 +335,10 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           if (picked != null && picked != ids[cur]) _tvOne('es', 'fest', picked);
         },
       ),
+      // 1.3.316 (launcher 2.81): a fire crackles, fireworks bang — off until asked for
+      if (_tv.containsKey('festSound'))
+        _sw(tr('Звук оформления'), tr('Камин потрескивает, салют хлопает, ветер и море шумят. Только на главном экране, тихо.'),
+            _tb('festSound', false), (v) => _tvOne('ez', 'festSound', v)),
     ];
   }
 
@@ -1949,7 +1953,7 @@ class _FestSheet extends StatelessWidget {
             const Gap(12),
             Text(tr('Оформление'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: AppColors.fg)),
             const Gap(4),
-            Text(tr('Праздничный вид главного экрана: свои цвета и живые украшения. «Авто» включает его по праздникам.'),
+            Text('${tr('Праздничный вид главного экрана: свои цвета и живые украшения. «Авто» включает его по праздникам.')} ${tr('Если стоят свои обои, видео или фото, «Авто» их не закрывает.')}',
                 style: TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
             const Gap(12),
             Flexible(

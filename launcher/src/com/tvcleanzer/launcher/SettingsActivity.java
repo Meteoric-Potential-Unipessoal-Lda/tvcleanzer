@@ -408,9 +408,13 @@ public class SettingsActivity extends Activity {
                 names[i + 2] = fs[i].name;
                 if (fs[i].id.equals(prefs.festChoice())) cur = i + 2;
             }
-            pendingHint = T.t("Праздничный вид главного экрана: свои цвета и живые украшения. «Авто» включает его по праздникам.");
+            pendingHint = T.t("Праздничный вид главного экрана: свои цвета и живые украшения. «Авто» включает его по праздникам.")
+                    + " " + T.t("Если стоят свои обои, видео или фото, «Авто» их не закрывает.");
             addChoice(skin, T.t("Оформление"), names, cur,
                     i -> prefs.setFestChoice(i == 0 ? Fest.AUTO : i == 1 ? Fest.OFF : fs[i - 2].id));
+            // 2.81 (Sergey: «камин… и звук потрескивания», «салют со звуком»)
+            pendingHint = T.t("Камин потрескивает, салют хлопает, ветер и море шумят. Только на главном экране, тихо.");
+            addToggle(skin, T.t("Звук оформления"), prefs.festSound(), T.t("Включён"), T.t("Выключен"), prefs::setFestSound);
         }
         pendingHint = T.t("Насколько виден главный экран под этими настройками.");
         addChoice(skin, T.t("Прозрачность панели настроек"), new String[]{"90%", "70%", "50%", "30%", "10%"},

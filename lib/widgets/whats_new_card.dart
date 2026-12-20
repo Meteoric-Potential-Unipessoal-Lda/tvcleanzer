@@ -33,10 +33,10 @@ class WhatsNewEntry {
 
 /// Newest first. At most three lines an entry: the card must not push the TV search down.
 const whatsNewLog = [
-  WhatsNewEntry(336, '1.3.312', '20.12.2026', [
+  WhatsNewEntry(342, '1.3.318', '20.12.2026', [
     WhatsNewItem(Icons.celebration_rounded,
         'Праздничный вид главного экрана: свои цвета и живые украшения. «Авто» включает его по праздникам.', tab: 1),
-  ], launcher: '2.77'),
+  ], launcher: '2.83'),
   WhatsNewEntry(331, '1.3.307', '20.12.2026', [
     WhatsNewItem(Icons.settings_remote_rounded,
         'Пульт: яркость меняется сразу, кнопки громкости и каналов отзываются вибрацией', tab: 3),

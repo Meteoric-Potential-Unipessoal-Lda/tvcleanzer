@@ -79,7 +79,37 @@ final class Prefs {
     String festChoice()      { return sp.getString("fest", Fest.AUTO); }
     void setFestChoice(String v) { sp.edit().putString("fest", v == null || v.isEmpty() ? Fest.AUTO : v).apply(); }
     /** The look shown now, null — none. */
-    Fest fest()              { try { return Fest.active(app, festChoice()); } catch (Throwable t) { return null; } }
+    /** 2.81: the looks' sounds (a fire crackling, fireworks banging) — off until the owner wants them. */
+    boolean festSound()      { return sp.getBoolean("festSound", false); }
+    void setFestSound(boolean v) { sp.edit().putBoolean("festSound", v).apply(); }
+    Fest fest() {
+        try {
+            String ch = festChoice();
+            // 2.83: «Авто» never covers what the owner put there himself — a look is a photograph over
+            // the whole screen now, not snow over the wallpaper as it was in 2.75
+            if (Fest.AUTO.equals(ch) && ownBackground()) return null;
+            return Fest.active(app, ch);
+        } catch (Throwable t) { return null; }
+    }
+    private static String ownKey;
+    private static long ownAt;
+    private static boolean own;
+    /** The owner's own wallpaper, video or home photos are on. Asked for with every colour, so the
+     *  files are looked at once in ten seconds, and at once when a new one arrives. */
+    boolean ownBackground() {
+        String key = wallpaperRev() + "/" + photoRev() + "/" + homePhotos() + "/" + liveWallOn();
+        long up = android.os.SystemClock.uptimeMillis();
+        synchronized (Prefs.class) {
+            if (key.equals(ownKey) && up - ownAt < 10_000) return own;
+        }
+        boolean v;
+        try {
+            v = Wallpaper.exists(app) || (liveWallOn() && LiveWall.exists(app))
+                    || (homePhotos() && Photos.count(app) > 0);
+        } catch (Throwable t) { v = false; }
+        synchronized (Prefs.class) { ownKey = key; ownAt = up; own = v; }
+        return v;
+    }
     /** A ready theme: its own colours again (the owner's background and accent let go). */
     void setSkin(Skin s)     { sp.edit().putString(SKIN, s.id).putInt("themeBg", -1).putInt("themeAccent", -1).apply(); }
     /** 2.06: the owner's background / accent from Skin's palette, -1 = the ready theme's. */

@@ -2769,6 +2769,20 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private android.graphics.drawable.Drawable glass(View host, float r) {
         android.graphics.drawable.Drawable plain = Ui.shelf(r, prefs.shelf());
         if (prefs.shelf() != Prefs.SHELF_FROST || prefs.homePhotos()) return plain;
+        // 2.80: a look with a photograph covers the wallpaper, so the glass blurs the look's photo
+        // (Sergey, 20.12.2026: «стекло матовое не делается на этих живых обоях»)
+        final Fest look = prefs.fest();
+        if (look != null && look.photo() != null) {
+            android.graphics.Bitmap fw = festWall(look);
+            android.util.DisplayMetrics fm = getResources().getDisplayMetrics();
+            android.graphics.Bitmap fb = fw == null ? null : Frost.blurred(fw, fm.widthPixels, fm.heightPixels);
+            if (fb == null) return plain;
+            final Frost f = new Frost(host, fb, r, Math.round(Math.min(0.6f, look.photoDim() + 0.12f) * 255), plain);
+            host.getViewTreeObserver().addOnScrollChangedListener(f::invalidateSelf);
+            host.addOnLayoutChangeListener((v, l, t, r2, bb, ol, ot, or, ob) -> f.invalidateSelf());
+            host.postDelayed(f::invalidateSelf, 700);
+            return f;
+        }
         if (liveWall != null) {
             // 1.67: over a video too (Sergey): its frames, read back now and then (TextureView only)
             if (!liveWall.frames()) return plain;
@@ -2788,6 +2802,31 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         host.postDelayed(f::invalidateSelf, 700);
         host.postDelayed(f::invalidateSelf, 1600);
         return f;
+    }
+
+    private String festWallId;
+    private android.graphics.Bitmap festWallBmp;
+
+    /** 2.80: the look's photo, small (it is only blurred), read once for a look. */
+    private android.graphics.Bitmap festWall(Fest f) {
+        if (f.id.equals(festWallId)) return festWallBmp;
+        festWallId = f.id;
+        festWallBmp = null;
+        try {
+            String file = f.photo();
+            android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+            o.inScaled = false;
+            o.inSampleSize = 4;
+            if (file.indexOf('.') < 0) {
+                int id = getResources().getIdentifier(file, "drawable", getPackageName());
+                if (id != 0) festWallBmp = android.graphics.BitmapFactory.decodeResource(getResources(), id, o);
+            } else if (f.dir != null && !file.contains("/") && !file.contains("..")) {
+                festWallBmp = android.graphics.BitmapFactory.decodeFile(new java.io.File(f.dir, file).getPath(), o);
+            }
+        } catch (Throwable t) {
+            HomeKeyService.log("look " + f.id + ": its photo for the glass was not read: " + t);
+        }
+        return festWallBmp;
     }
 
     /** 1.52: the corner's top in «Плитки» = the page's top, level with the clock's glass (Sergey:
@@ -3440,15 +3479,31 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     if (!ai.exported || !(l.contains("accessor") || l.contains("remote"))) continue;
                     if (l.contains("add") || l.contains("pair") || l.contains("rename") || l.contains("unpair")
                             || l.contains("detail") || l.contains("dialog")) continue;
+                    // 2.81: one accessory's own page — it wants to be told which one and closes at once
+                    // without it (MECOOL KM6, Android 10: «в настройки блютуз не зайти», seven presses in the log)
+                    if (l.endsWith(".bluetoothaccessoryactivity")) continue;
                     cands.add(pkg + "/" + n);
                 }
             } catch (Throwable ignored) {}
         }
-        for (String cmp : cands) {
+        btTry(cands, 0);
+    }
+
+    /** 2.81: a screen that started and closed by itself is not an opened one: a moment later the
+     *  home screen is looked at, and if it is still in front the next screen is tried. */
+    private void btTry(final java.util.List<String> cands, int from) {
+        for (int i = from; i < cands.size(); i++) {
+            String cmp = cands.get(i);
             try {
                 startActivity(new Intent().setComponent(android.content.ComponentName.unflattenFromString(cmp))
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 HomeKeyService.log("bt settings: " + cmp);
+                final int next = i + 1;
+                main.postDelayed(() -> {
+                    if (!resumed || !hasWindowFocus() || isFinishing()) return; // it is on the screen
+                    HomeKeyService.log("bt settings: " + cmp + " did not stay, the next one");
+                    btTry(cands, next);
+                }, 1200);
                 return;
             } catch (Throwable ignored) {}
         }
