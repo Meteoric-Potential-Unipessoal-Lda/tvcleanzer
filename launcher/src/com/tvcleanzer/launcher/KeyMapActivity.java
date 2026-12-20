@@ -64,13 +64,36 @@ public class KeyMapActivity extends Activity {
         super.onDestroy();
     }
 
+    /** 2.72: back from the TV's list of services — the hint and the «Включить» row go once it is on. */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (list != null && learned < 0 && HomeKeyService.learn == null) showMappings();
+    }
+
     private void showMappings() {
         learned = -1;
         HomeKeyService.learn = null;
         list.removeAllViews();
         status.setText(HomeKeyService.running == null
-                ? T.t("Нужна служба кнопки «Домой» TVCleanzer: включите её с телефона на вкладке «Лаунчер».")
+                // 2.72: says where on the phone, and the row below opens the TV's own list of
+                // services. It said «на вкладке „Лаунчер“», where nothing has that name: an owner
+                // (and the author) looked for a switch and found none
+                ? T.f("Нужна служба кнопки «Домой» TVCleanzer. Включите её строкой ниже или с телефона: «{0}» → «{1}» → «{2}».",
+                        T.t("Лаунчер"), T.t("Лаунчер на телевизоре"), T.t("Сделать главным ещё раз"))
                 : T.t("Кнопка пульта может открывать любое приложение. ОК на строке — убрать назначение."));
+        if (HomeKeyService.running == null) {
+            row(T.t("Кнопка «Домой» всегда сюда"), T.t("Включить"), () -> {
+                android.widget.Toast.makeText(this, T.t("Включите «TVCleanzer Launcher» в списке служб"),
+                        android.widget.Toast.LENGTH_LONG).show();
+                try {
+                    startActivity(new android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (Exception e) {
+                    HomeKeyService.log("keys: no accessibility settings: " + e);
+                }
+            });
+        }
         row(T.t("Назначить кнопку"), "+", this::learn);
         Map<Integer, String> map = prefs.keyMap();
         List<Integer> codes = new ArrayList<>(map.keySet());

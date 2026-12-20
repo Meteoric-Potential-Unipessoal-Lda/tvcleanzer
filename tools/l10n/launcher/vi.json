@@ -126,7 +126,7 @@
 "Кнопки пульта": "Nút điều khiển",
 "Назначить кнопку": "Gán nút",
 "Нажмите на пульте кнопку, которую хотите назначить…": "Nhấn nút trên điều khiển mà bạn muốn gán…",
-"Нужна служба кнопки «Домой» TVCleanzer: включите её с телефона на вкладке «Лаунчер».": "Cần dịch vụ nút Trang chủ của TVCleanzer: bật nó từ điện thoại ở thẻ «Launcher».",
+"Нужна служба кнопки «Домой» TVCleanzer. Включите её строкой ниже или с телефона: «{0}» → «{1}» → «{2}».": "Cần dịch vụ nút Trang chủ của TVCleanzer. Bật nó bằng dòng bên dưới hoặc từ điện thoại: «{0}» → «{1}» → «{2}».",
 "Кнопка пульта может открывать любое приложение. ОК на строке — убрать назначение.": "Nút điều khiển có thể mở bất kỳ ứng dụng nào. OK trên một dòng — bỏ gán.",
 "Кнопка не дошла до лаунчера: телевизор оставляет её себе. Попробуйте другую.": "Nút không tới được launcher: TV giữ nó cho riêng mình. Hãy thử nút khác.",
 "Эту кнопку ({0}) занять нельзя: она нужна для управления. Нажмите другую.": "Không thể dùng nút này ({0}): nó cần cho việc điều khiển. Nhấn nút khác.",

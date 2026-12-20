@@ -126,7 +126,7 @@
 "Кнопки пульта": "Pult tugmalari",
 "Назначить кнопку": "Tugma tayinlash",
 "Нажмите на пульте кнопку, которую хотите назначить…": "Pultda tayinlamoqchi boʻlgan tugmani bosing…",
-"Нужна служба кнопки «Домой» TVCleanzer: включите её с телефона на вкладке «Лаунчер».": "TVCleanzer «Uyga» tugmasi xizmati kerak: uni telefondan «Launcher» boʻlimida yoqing.",
+"Нужна служба кнопки «Домой» TVCleanzer. Включите её строкой ниже или с телефона: «{0}» → «{1}» → «{2}».": "TVCleanzer «Uyga» tugmasi xizmati kerak. Uni quyidagi qator orqali yoki telefondan yoqing: «{0}» → «{1}» → «{2}».",
 "Кнопка пульта может открывать любое приложение. ОК на строке — убрать назначение.": "Pult tugmasi istalgan ilovani ochishi mumkin. Qatorda OK — tayinlashni olib tashlash.",
 "Кнопка не дошла до лаунчера: телевизор оставляет её себе. Попробуйте другую.": "Tugma launcherga yetib kelmadi: televizor uni oʻziga qoldiradi. Boshqasini sinab koʻring.",
 "Эту кнопку ({0}) занять нельзя: она нужна для управления. Нажмите другую.": "Bu tugmani ({0}) egallab boʻlmaydi: u boshqaruv uchun kerak. Boshqasini bosing.",

@@ -1438,6 +1438,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': 'Hold a button to reorder it or move it to another block.',
     'Перенести в блок': 'Move to block',
     'Крестовина и тачпад': 'D-pad and touchpad',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': 'Stay on this screen: in a few seconds it will be clear whether the profile has arrived.',
   },
   'uk': {
     'Полночь': 'Північ',
@@ -2733,6 +2734,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': 'Утримуйте кнопку, щоб переставити її або перенести в інший блок.',
     'Перенести в блок': 'Перенести в блок',
     'Крестовина и тачпад': 'Хрестовина й тачпад',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': 'Не йдіть із цього екрана: за кілька секунд стане зрозуміло, чи дійшов профіль.',
   },
   'es': {
     'Полночь': 'Medianoche',
@@ -3917,6 +3919,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': 'Mantén pulsado un botón para cambiarlo de sitio o pasarlo a otro bloque.',
     'Перенести в блок': 'Mover al bloque',
     'Крестовина и тачпад': 'Cruceta y panel táctil',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': 'No salgas de esta pantalla: en unos segundos se sabrá si el perfil ha llegado.',
   },
   'pt': {
     'Полночь': 'Meia-noite',
@@ -5101,6 +5104,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': 'Mantenha um botão premido para o mudar de lugar ou passá-lo para outro bloco.',
     'Перенести в блок': 'Mover para o bloco',
     'Крестовина и тачпад': 'Direcional e touchpad',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': 'Não saia deste ecrã: dentro de alguns segundos saberá se o perfil chegou.',
   },
   'de': {
     'Полночь': 'Mitternacht',
@@ -6285,6 +6289,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': 'Halte eine Taste gedrückt, um sie umzusortieren oder in einen anderen Block zu verschieben.',
     'Перенести в блок': 'In Block verschieben',
     'Крестовина и тачпад': 'Steuerkreuz und Touchpad',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': 'Bleib auf diesem Bildschirm: In ein paar Sekunden ist klar, ob das Profil angekommen ist.',
   },
   'fr': {
     'Полночь': 'Minuit',
@@ -7469,6 +7474,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': 'Maintenez un bouton pour le déplacer ou le passer dans un autre bloc.',
     'Перенести в блок': 'Déplacer vers le bloc',
     'Крестовина и тачпад': 'Croix directionnelle et pavé tactile',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': 'Restez sur cet écran : dans quelques secondes, on saura si le profil est arrivé.',
   },
   'it': {
     'Полночь': 'Mezzanotte',
@@ -8653,6 +8659,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': 'Tieni premuto un tasto per spostarlo o portarlo in un altro blocco.',
     'Перенести в блок': 'Sposta nel blocco',
     'Крестовина и тачпад': 'Croce direzionale e touchpad',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': 'Resta su questa schermata: tra qualche secondo si saprà se il profilo è arrivato.',
   },
   'be': {
     'Полночь': 'Поўнач',
@@ -9837,6 +9844,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': 'Утрымлівайце кнопку, каб пераставіць яе або перанесці ў іншы блок.',
     'Перенести в блок': 'Перанесці ў блок',
     'Крестовина и тачпад': 'Крыжавіна і тачпад',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': 'Не сыходзьце з гэтага экрана: праз некалькі секунд стане зразумела, ці дайшоў профіль.',
   },
   'kk': {
     'Полночь': 'Түн ортасы',
@@ -11021,6 +11029,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': 'Түймені орнын ауыстыру немесе басқа блокқа көшіру үшін басып тұрыңыз.',
     'Перенести в блок': 'Блокқа көшіру',
     'Крестовина и тачпад': 'Бағыт түймелері мен тачпад',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': 'Осы экраннан кетпеңіз: бірнеше секундтан кейін профильдің жеткені белгілі болады.',
   },
   'uz': {
     'Полночь': 'Yarim tun',
@@ -12205,6 +12214,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': 'Tugmaning o‘rnini almashtirish yoki boshqa blokka o‘tkazish uchun uni bosib turing.',
     'Перенести в блок': 'Blokka o‘tkazish',
     'Крестовина и тачпад': 'Yo‘nalish tugmalari va tachpad',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': 'Bu ekrandan chiqmang: bir necha soniyada profil yetib kelgani ma’lum bo‘ladi.',
   },
   'hy': {
     'Полночь': 'Կեսգիշեր',
@@ -13389,6 +13399,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': 'Պահեք կոճակը՝ այն տեղափոխելու կամ այլ բլոկ տանելու համար։',
     'Перенести в блок': 'Տեղափոխել բլոկ',
     'Крестовина и тачпад': 'Ուղղության կոճակներ և հպահարթակ',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': 'Մի՛ հեռացեք այս էկրանից․ մի քանի վայրկյանից պարզ կլինի՝ պրոֆիլը հասե՞լ է։',
   },
   'az': {
     'Полночь': 'Gecəyarısı',
@@ -14573,6 +14584,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': 'Düymənin yerini dəyişmək və ya başqa bloka keçirmək üçün onu basıb saxlayın.',
     'Перенести в блок': 'Bloka köçür',
     'Крестовина и тачпад': 'İstiqamət düymələri və taçpad',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': 'Bu ekrandan çıxmayın: bir neçə saniyəyə profilin çatıb-çatmadığı bəlli olacaq.',
   },
   'ka': {
     'Полночь': 'შუაღამე',
@@ -15757,6 +15769,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': 'დააჭირეთ და გააჩერეთ ღილაკი მის გადასაადგილებლად ან სხვა ბლოკში გადასატანად.',
     'Перенести в блок': 'ბლოკში გადატანა',
     'Крестовина и тачпад': 'მიმართულების ღილაკები და თაჩპადი',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': 'დარჩით ამ ეკრანზე: რამდენიმე წამში გაირკვევა, მივიდა თუ არა პროფილი.',
   },
   'ky': {
     'Полночь': 'Түн ортосу',
@@ -16941,6 +16954,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': 'Баскычтын ордун алмаштыруу же башка блокко көчүрүү үчүн аны басып туруңуз.',
     'Перенести в блок': 'Блокко көчүрүү',
     'Крестовина и тачпад': 'Багыт баскычтары жана тачпад',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': 'Бул экрандан чыкпаңыз: бир нече секунддан кийин профилдин жеткени белгилүү болот.',
   },
   'tr': {
     'Полночь': 'Gece yarısı',
@@ -18125,6 +18139,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': 'Bir tuşun yerini değiştirmek veya başka bloğa taşımak için basılı tutun.',
     'Перенести в блок': 'Bloğa taşı',
     'Крестовина и тачпад': 'Yön tuşları ve dokunmatik yüzey',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': 'Bu ekrandan ayrılmayın: birkaç saniye içinde profilin ulaşıp ulaşmadığı belli olacak.',
   },
   'pl': {
     'Полночь': 'Północ',
@@ -19309,6 +19324,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': 'Przytrzymaj przycisk, aby zmienić jego miejsce lub przenieść go do innego bloku.',
     'Перенести в блок': 'Przenieś do bloku',
     'Крестовина и тачпад': 'Krzyżak i touchpad',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': 'Zostań na tym ekranie: za kilka sekund będzie wiadomo, czy profil dotarł.',
   },
   'ro': {
     'Полночь': 'Miezul nopții',
@@ -20493,6 +20509,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': 'Ține apăsat un buton ca să îi schimbi locul sau să îl muți în alt bloc.',
     'Перенести в блок': 'Mută în bloc',
     'Крестовина и тачпад': 'Taste direcționale și touchpad',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': 'Rămâneți pe acest ecran: în câteva secunde se va ști dacă profilul a ajuns.',
   },
   'zh': {
     'Полночь': '午夜',
@@ -21677,6 +21694,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': '长按按键可调整位置或移到其他区块。',
     'Перенести в блок': '移到区块',
     'Крестовина и тачпад': '方向键和触控板',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': '请留在此页面：几秒钟后即可知道配置是否已送达。',
   },
   'ja': {
     'Полночь': 'ミッドナイト',
@@ -22861,6 +22879,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': 'ボタンを長押しすると、並べ替えや別のブロックへの移動ができます。',
     'Перенести в блок': 'ブロックへ移動',
     'Крестовина и тачпад': '十字キーとタッチパッド',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': 'この画面のままお待ちください。数秒でプロファイルが届いたかどうかがわかります。',
   },
   'ko': {
     'Полночь': '미드나잇',
@@ -24045,6 +24064,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': '버튼을 길게 누르면 순서를 바꾸거나 다른 블록으로 옮길 수 있습니다.',
     'Перенести в блок': '블록으로 이동',
     'Крестовина и тачпад': '방향키와 터치패드',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': '이 화면에 머물러 주세요. 몇 초 후 프로필이 도착했는지 알 수 있습니다.',
   },
   'hi': {
     'Полночь': 'मिडनाइट',
@@ -25229,6 +25249,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': 'बटन की जगह बदलने या उसे दूसरे ब्लॉक में ले जाने के लिए उसे दबाए रखें।',
     'Перенести в блок': 'ब्लॉक में ले जाएं',
     'Крестовина и тачпад': 'दिशा बटन और टचपैड',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': 'इस स्क्रीन पर बने रहें: कुछ सेकंड में पता चल जाएगा कि प्रोफ़ाइल पहुँची या नहीं।',
   },
   'id': {
     'Полночь': 'Tengah Malam',
@@ -26413,6 +26434,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': 'Tahan tombol untuk mengubah urutannya atau memindahkannya ke blok lain.',
     'Перенести в блок': 'Pindahkan ke blok',
     'Крестовина и тачпад': 'Tombol arah dan touchpad',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': 'Tetap di layar ini: dalam beberapa detik akan jelas apakah profil sudah sampai.',
   },
   'vi': {
     'Полночь': 'Nửa đêm',
@@ -27597,6 +27619,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': 'Giữ một nút để đổi vị trí hoặc chuyển nó sang khối khác.',
     'Перенести в блок': 'Chuyển sang khối',
     'Крестовина и тачпад': 'Phím điều hướng và bàn di chuột',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': 'Hãy ở lại màn hình này: vài giây nữa sẽ biết hồ sơ đã đến hay chưa.',
   },
   'th': {
     'Полночь': 'เที่ยงคืน',
@@ -28781,6 +28804,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': 'กดปุ่มค้างไว้เพื่อสลับตำแหน่งหรือย้ายไปยังบล็อกอื่น',
     'Перенести в блок': 'ย้ายไปยังบล็อก',
     'Крестовина и тачпад': 'ปุ่มทิศทางและทัชแพด',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': 'อยู่ที่หน้าจอนี้ก่อน อีกไม่กี่วินาทีจะทราบว่าโปรไฟล์มาถึงหรือไม่',
   },
   'nl': {
     'Полночь': 'Middernacht',
@@ -29965,6 +29989,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': 'Houd een knop ingedrukt om hem te verplaatsen of naar een ander blok te zetten.',
     'Перенести в блок': 'Naar blok verplaatsen',
     'Крестовина и тачпад': 'Pijltoetsen en touchpad',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': 'Blijf op dit scherm: over een paar seconden is duidelijk of het profiel is aangekomen.',
   },
   'cs': {
     'Полночь': 'Půlnoc',
@@ -31149,6 +31174,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': 'Podržením tlačítka změníte jeho místo nebo ho přesunete do jiného bloku.',
     'Перенести в блок': 'Přesunout do bloku',
     'Крестовина и тачпад': 'Směrový kříž a touchpad',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': 'Zůstaňte na této obrazovce: za pár sekund bude jasné, zda profil dorazil.',
   },
   'el': {
     'Полночь': 'Μεσάνυχτα',
@@ -32333,6 +32359,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': 'Κρατήστε πατημένο ένα κουμπί για να αλλάξετε τη θέση του ή να το μεταφέρετε σε άλλη ενότητα.',
     'Перенести в блок': 'Μεταφορά στην ενότητα',
     'Крестовина и тачпад': 'Σταυρός κατεύθυνσης και επιφάνεια αφής',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': 'Μείνετε σε αυτή την οθόνη: σε λίγα δευτερόλεπτα θα φανεί αν έφτασε το προφίλ.',
   },
   'hu': {
     'Полночь': 'Éjfél',
@@ -33517,6 +33544,7 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': 'Tartsa nyomva a gombot az áthelyezéséhez vagy másik blokkba viteléhez.',
     'Перенести в блок': 'Áthelyezés blokkba',
     'Крестовина и тачпад': 'Iránygombok és érintőpad',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': 'Maradjon ezen a képernyőn: néhány másodperc múlva kiderül, megérkezett-e a profil.',
   },
   'sv': {
     'Полночь': 'Midnatt',
@@ -34701,5 +34729,6 @@ const Map<String, Map<String, String>> translations = {
     'Удерживайте кнопку, чтобы переставить её или перенести в другой блок.': 'Håll in en knapp för att flytta den eller lägga den i ett annat block.',
     'Перенести в блок': 'Flytta till block',
     'Крестовина и тачпад': 'Styrkors och pekplatta',
+    'Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.': 'Stanna kvar på den här skärmen: om några sekunder står det klart om profilen har kommit fram.',
   },
 };

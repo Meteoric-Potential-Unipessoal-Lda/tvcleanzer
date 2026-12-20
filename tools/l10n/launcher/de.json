@@ -126,7 +126,7 @@
 "Кнопки пульта": "Fernbedienungstasten",
 "Назначить кнопку": "Taste belegen",
 "Нажмите на пульте кнопку, которую хотите назначить…": "Drücke auf der Fernbedienung die Taste, die du belegen willst…",
-"Нужна служба кнопки «Домой» TVCleanzer: включите её с телефона на вкладке «Лаунчер».": "Der TVCleanzer-Dienst für die Home-Taste wird gebraucht: schalte ihn am Handy im Tab „Launcher“ ein.",
+"Нужна служба кнопки «Домой» TVCleanzer. Включите её строкой ниже или с телефона: «{0}» → «{1}» → «{2}».": "Der TVCleanzer-Dienst für die Home-Taste wird gebraucht. Schalte ihn über die Zeile unten ein oder am Handy: „{0}“ → „{1}“ → „{2}“.",
 "Кнопка пульта может открывать любое приложение. ОК на строке — убрать назначение.": "Eine Fernbedienungstaste kann jede App öffnen. OK auf einer Zeile entfernt die Belegung.",
 "Кнопка не дошла до лаунчера: телевизор оставляет её себе. Попробуйте другую.": "Die Taste kam nicht beim Launcher an: der Fernseher behält sie für sich. Versuche eine andere.",
 "Эту кнопку ({0}) занять нельзя: она нужна для управления. Нажмите другую.": "Diese Taste ({0}) kann nicht belegt werden: sie wird zur Bedienung gebraucht. Drücke eine andere.",

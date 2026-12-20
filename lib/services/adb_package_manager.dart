@@ -759,7 +759,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 271;
+  static const bundledLauncherVersion = 272;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -1119,6 +1119,10 @@ class AdbPackageManager {
     // 0.69: the launcher puts its Home-key service back after a reboot if the TV dropped it
     // (TCL Smart TV Pro 55C745: fine until a reboot, then the stock home again)
     await adb.shell('pm grant $launcherPkg android.permission.WRITE_SECURE_SETTINGS 2>&1');
+    // launcher 2.72: «all files» for the photo picker, on every TV (see [_ensureHomeKeyService])
+    await adb.shell('appops set $launcherPkg MANAGE_EXTERNAL_STORAGE allow 2>/dev/null; '
+        'pm grant $launcherPkg android.permission.READ_EXTERNAL_STORAGE 2>/dev/null; '
+        'pm grant $launcherPkg android.permission.READ_MEDIA_IMAGES 2>/dev/null');
     // 1.3.138: «draw over other apps» lets the launcher open itself after a boot where the firmware
     // drops our service (be311 / com.master.t972), and the plain mouse pointer needs it anyway
     await adb.shell('appops set $launcherPkg SYSTEM_ALERT_WINDOW allow 2>&1');
@@ -1193,6 +1197,36 @@ class AdbPackageManager {
     // Xiaomi's own homes stay (PatchWall included): see [_xiaomiOwn].
     final stock = _removableHomes.where((p) => installed.contains(p) && !_xiaomiOwn(p)).toList();
     final googleTv = installed.contains('com.google.android.apps.tv.launcherx');
+    // 1.3.306: Android TV with no Google TV home, its own launcher already gone, and Home
+    // falling to Google's setup screen (MECOOL KD1, Android 10: «не запускается лаунчер при
+    // включении, и кнопка домой не работает» — home: setupwraith/.RecoveryActivity, our service
+    // running, nothing caught). [_healGoogleTvHome] can only bring launcherx back, and there is
+    // none here. The setup screen is switched off as on Google TV with the owner's «yes», under
+    // the same guard, and kept off only if Home then really opens ours.
+    const wraith = 'com.google.android.tungsten.setupwraith';
+    if (!googleTv && installed.contains(wraith) && (await _resolvedHome(adb)).startsWith('$wraith/') &&
+        await _ourHomeListed(adb)) {
+      onStep?.call(tr('Закрепляем лаунчер…'));
+      final token = await _armGuard(adb, [wraith]);
+      AppLog.error('pin', 'Home falls to the setup screen and there is no Google TV home: switching off $wraith');
+      final out = await adb.shell('pm disable-user --user 0 $wraith 2>&1');
+      if (out.contains('new state: disabled')) {
+        if (sdk >= 29) {
+          await adb.shell('cmd role add-role-holder android.app.role.HOME $launcherPkg');
+        } else {
+          await adb.shell('cmd package set-home-activity $launcherHome');
+        }
+        if (await _homeOpensOurs(adb) && await _networkUp(adb)) {
+          await _keepGuard(adb, token);
+          return LauncherBind.hard;
+        }
+        AppLog.error('pin', 'Home still does not open ours: $wraith back on');
+        await adb.shell('pm enable $wraith');
+      } else {
+        AppLog.error('setup screen', out.trim());
+      }
+      await _keepGuard(adb, token);
+    }
     // The firmware's own home that Home opens whatever the HOME setting says (a be311 box,
     // Android 13: HOME resolved to ours, Home opened com.master.t972 every time).
     final fw = googleTv ? null : await _firmwareHome(adb);
@@ -2337,6 +2371,12 @@ class AdbPackageManager {
     // launcher 2.25: the remote's microphone for voice (phase 2); harmless where not declared
     try {
       await adb.shell('pm grant $launcherPkg android.permission.RECORD_AUDIO 2>/dev/null');
+      // launcher 2.72: photos for the wallpaper and the frame from the TV's memory or a flash
+      // drive. Android 11+ lists only what its media index knows, and a copied photo often is
+      // not there (SU N: «Здесь нет фото» in the root, the photo lying in it)
+      await adb.shell('appops set $launcherPkg MANAGE_EXTERNAL_STORAGE allow 2>/dev/null; '
+          'pm grant $launcherPkg android.permission.READ_EXTERNAL_STORAGE 2>/dev/null; '
+          'pm grant $launcherPkg android.permission.READ_MEDIA_IMAGES 2>/dev/null');
     } catch (_) {}
     final raw = (await adb.shell('settings get secure enabled_accessibility_services')).trim();
     final listed = raw.split(':').any(_isHomeKeyService);

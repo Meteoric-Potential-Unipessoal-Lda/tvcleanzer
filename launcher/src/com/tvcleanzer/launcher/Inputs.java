@@ -260,7 +260,13 @@ final class Inputs {
             // Sber (Салют ТВ / StarOS): «Смотреть ТВ» — starlivetv (an owner's Sber TV, CVTE am30ah:
             // no «ТВ» in our launcher, the stock one had it); Yandex TV: «Эфир»
             "ru.sberdevices.starlivetv", "ru.sberdevices.tv", "com.yandex.tv.live",
+            // 2.72: Cultraview boards (Vekta, CV9256): the tuner's own player
+            "com.cultraview.livetv",
     };
+
+    /** 2.72: players the firmware starts by name, with no launch entry of their own (see [launch]). */
+    private static final Set<String> NO_ENTRY = new java.util.HashSet<>(java.util.Arrays.asList("com.cultraview.livetv"));
+    private static final Set<String> noEntrySaid = new java.util.HashSet<>();
 
     /** Package names that look like a live TV app on firmwares we don't know yet. */
     private static final java.util.regex.Pattern LIVE_LIKE = java.util.regex.Pattern.compile(
@@ -279,6 +285,26 @@ final class Inputs {
                     i = new Intent(Intent.ACTION_MAIN)
                             .setClassName(ri.activityInfo.packageName, ri.activityInfo.name);
                     break;
+                }
+            }
+            // 2.72: a player with no «main» entry at all, started by the firmware by its name
+            // (Vekta LD-32SF4850BS, Cultraview: com.cultraview.livetv/.MainActivity, opened only
+            // by com.cultraview.tvboot — «ТВ» offered ТВ24 alone and autostart into TV had
+            // nothing to start). Its exported screen, «Main…» first. Only for the players named in
+            // NO_ENTRY: a firmware's nameless «…livetv» service picked this way would become
+            // «ТВ» on TVs where another app is the right one today.
+            if (i == null && NO_ENTRY.contains(p)) {
+                android.content.pm.ActivityInfo pick = null;
+                android.content.pm.PackageInfo pi = pm.getPackageInfo(p, PackageManager.GET_ACTIVITIES);
+                if (pi.activities != null) for (android.content.pm.ActivityInfo ai : pi.activities) {
+                    if (!ai.exported || !ai.enabled) continue;
+                    if (pick == null) pick = ai;
+                    if (ai.name.endsWith(".MainActivity")) { pick = ai; break; }
+                }
+                if (pick != null) i = new Intent().setClassName(pick.packageName, pick.name);
+                if (noEntrySaid.add(p)) {
+                    HomeKeyService.log(pick != null ? "tv: " + p + " has no launch entry, opened by its screen " + pick.name
+                            : "tv: " + p + " has no screen other apps may open (" + (pi.activities == null ? 0 : pi.activities.length) + " in all)");
                 }
             }
         } catch (Throwable ignored) {}

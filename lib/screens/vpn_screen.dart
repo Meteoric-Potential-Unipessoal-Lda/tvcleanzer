@@ -51,7 +51,8 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
   Timer? _importTimer;
   DateTime? _sentAt;
   String _sentLink = '';
-  bool _freshHapp = false, _resent = false;
+  bool _freshHapp = false, _resent = false, _resent2 = false;
+  final _codeFocus = FocusNode();
 
   AdbPackageManager get _api => ref.read(adbServiceProvider);
 
@@ -68,6 +69,7 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
     _timer?.cancel();
     _importTimer?.cancel();
     _tvCode.dispose();
+    _codeFocus.dispose();
     super.dispose();
   }
 
@@ -216,6 +218,7 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
     _importTimer?.cancel();
     _sentAt = DateTime.now();
     _resent = false;
+    _resent2 = false;
     if (mounted) setState(() => _imported = null);
     _importTimer = Timer(const Duration(seconds: 3), _askImported);
   }
@@ -225,11 +228,25 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
     if (s == null || at == null || !mounted || _stage != _Stage.done) return;
     final waited = DateTime.now().difference(at);
     var next = 3000;
+    // the answer just received says «not imported» (a lost answer says nothing)
+    var notYet = false;
     try {
       final p = await PartnerVpn.poll(s.pollToken);
       if (!mounted || _stage != _Stage.done) return;
+      notYet = true;
       if (p.status == 'ready' && p.imported) {
         setState(() => _imported = true);
+        // 1.3.306: Happ is put in front on the TV, so that the steps below («кнопка включения»)
+        // are about what the owner sees there. The partner (20.12.2026): one in ten imports the
+        // profile and never switches it on; Happ for TV has no documented «connect» link.
+        final tv = ref.read(currentTvProvider);
+        if (tv != null && _pkg.isNotEmpty) {
+          try {
+            await _api.openApp(tv, _pkg);
+          } catch (e) {
+            AppLog.error('vpn front', e is AdbException ? e.message : e.runtimeType);
+          }
+        }
         return;
       }
       if (p.status == 'expired') {
@@ -242,17 +259,33 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
       next = 6000;
     }
     if (!mounted || _stage != _Stage.done) return;
-    if (_freshHapp && !_resent && waited.inSeconds >= 8 && _sentLink.isNotEmpty && _pkg.isNotEmpty) {
+    // 1.3.306: sent again to every TV that has not taken it, not only to a Happ installed just
+    // now, and once more at 25 s. The partner (20.12.2026): a third of the new version's
+    // accounts still end with no device in Happ, and almost nobody goes on to the code.
+    // The partner on the timing (20.12.2026): their side takes a repeat safely (one TV, one
+    // HWID), but a Happ that took the first link at 5–6 s is reported «imported» only some
+    // seconds later (3 s between answers, 2 s of their cache), and a repeat in that gap can add
+    // a second line to its list. So not before 12 s, and only straight after an answer that
+    // still says «not imported».
+    final again = !_resent && waited.inSeconds >= 12 || _resent && !_resent2 && waited.inSeconds >= 25;
+    if (again && notYet && _sentLink.isNotEmpty && _pkg.isNotEmpty) {
+      final first = !_resent;
       _resent = true;
+      if (!first) _resent2 = true;
       final tv = ref.read(currentTvProvider);
       if (tv != null) {
         try {
           await _api.viewLinkIn(tv, _pkg, _sentLink);
-          AppLog.error('vpn deliver', 'link sent again to a Happ installed just now');
+          AppLog.error('vpn deliver', 'link sent again (${first ? (_freshHapp ? 'first, Happ installed just now' : 'first') : 'second'})');
         } catch (_) {}
       }
     }
-    if (_imported == null && waited.inSeconds >= 15) setState(() => _imported = false);
+    if (_imported == null && waited.inSeconds >= 12) {
+      setState(() => _imported = false);
+      // the owner is told at once and the field is ready: nothing to look for on the screen
+      HapticFeedback.mediumImpact();
+      _codeFocus.requestFocus();
+    }
     if (waited.inSeconds < 180) _importTimer = Timer(Duration(milliseconds: next), _askImported);
   }
 
@@ -306,6 +339,7 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
       _importTimer?.cancel();
       _sentAt = DateTime.now();
       _resent = true;
+      _resent2 = true;
       _importTimer = Timer(const Duration(seconds: 3), _askImported);
     }
   }
@@ -484,6 +518,7 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
           Expanded(
             child: TextField(
               controller: _tvCode,
+              focusNode: _codeFocus,
               maxLength: 5,
               textCapitalization: TextCapitalization.characters,
               autocorrect: false,
@@ -526,6 +561,12 @@ class _VpnScreenState extends ConsumerState<VpnScreen> with WidgetsBindingObserv
         const Gap(8),
         if (failed || missing)
           Text('${failed ? '${_error!}\n' : ''}${tr('Введите ниже код с экрана Happ на телевизоре — профиль придёт по нему.')}',
+              style: const TextStyle(fontSize: 14.5, height: 1.35))
+        else if (!taken)
+          // 1.3.306: no steps while it is not known whether the profile came. They sent the owner
+          // to the TV at once: where it had not come, Happ was empty there and the code field
+          // stayed on a phone nobody was looking at (425 polls against 1 code in 29 hours)
+          Text(tr('Не уходите с этого экрана: через несколько секунд станет ясно, дошёл ли профиль.'),
               style: const TextStyle(fontSize: 14.5, height: 1.35))
         else
           Text(tr('1. Откройте Happ на телевизоре.\n2. Нажмите большую кнопку включения.\n3. В запросе на подключение нажмите OK.'), style: const TextStyle(fontSize: 16.5, height: 1.5, fontWeight: FontWeight.w600)),

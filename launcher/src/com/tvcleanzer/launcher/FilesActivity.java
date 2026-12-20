@@ -70,11 +70,20 @@ public class FilesActivity extends Activity {
         root.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
         setContentView(root);
 
-        if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(permission()) != PackageManager.PERMISSION_GRANTED) {
+        if (Build.VERSION.SDK_INT >= 23 && !allFiles() && checkSelfPermission(permission()) != PackageManager.PERMISSION_GRANTED) {
             status.setText(T.t("Разрешите лаунчеру доступ к фото — телевизор спросит."));
             requestPermissions(new String[]{permission()}, 1);
         } else {
             showRoots();
+        }
+    }
+
+    /** 2.72: «all files» access given by TVCleanzer over ADB (Android 11+). */
+    private static boolean allFiles() {
+        try {
+            return Build.VERSION.SDK_INT >= 30 && Environment.isExternalStorageManager();
+        } catch (Throwable t) {
+            return false;
         }
     }
 
@@ -157,7 +166,12 @@ public class FilesActivity extends Activity {
                 if (wallpaper) setWallpaper(f); else addPhotos(java.util.Collections.singletonList(f));
             });
         }
-        if (dirs.isEmpty() && images.isEmpty()) status.setText(d.getAbsolutePath() + "\n" + T.t("Здесь нет фото."));
+        if (dirs.isEmpty() && images.isEmpty()) {
+            status.setText(d.getAbsolutePath() + "\n" + T.t("Здесь нет фото."));
+            // 2.72: said in the report — an empty root is the TV hiding files, not an empty disk
+            HomeKeyService.log("files: " + d.getAbsolutePath() + " lists " + (fs == null ? "nothing (null)" : fs.length + " entries")
+                    + ", readable " + d.canRead() + ", all files " + allFiles() + ", sdk " + Build.VERSION.SDK_INT);
+        }
         list.getChildAt(list.getChildCount() > 1 ? 1 : 0).requestFocus();
     }
 

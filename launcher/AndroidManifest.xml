@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.tvcleanzer.launcher"
-    android:versionCode="271"
-    android:versionName="2.71">
+    android:versionCode="272"
+    android:versionName="2.72">
 
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
 
@@ -27,6 +27,10 @@
     <!-- wallpaper and photo-frame pictures from a USB stick, chosen on the TV (FilesActivity) -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <!-- 2.72: «all files» access, switched on by TVCleanzer over ADB (never asked for on the TV).
+         Without it Android 11+ shows the launcher only what its media index knows: a photo copied
+         to the TV's memory or a flash drive was not listed at all (SU N: «Здесь нет фото» in the root). -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <!-- the TV's system language, set from the phone (Locales): granted over ADB (pm grant),
          never asked on the TV -->
     <uses-permission android:name="android.permission.CHANGE_CONFIGURATION" />

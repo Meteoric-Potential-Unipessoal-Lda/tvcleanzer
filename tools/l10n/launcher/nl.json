@@ -126,7 +126,7 @@
 "Кнопки пульта": "Knoppen van de afstandsbediening",
 "Назначить кнопку": "Knop toewijzen",
 "Нажмите на пульте кнопку, которую хотите назначить…": "Druk op de knop van de afstandsbediening die je wilt toewijzen…",
-"Нужна служба кнопки «Домой» TVCleanzer: включите её с телефона на вкладке «Лаунчер».": "De TVCleanzer-dienst voor de Home-knop is nodig: zet hem aan vanaf de telefoon, tab „Launcher”.",
+"Нужна служба кнопки «Домой» TVCleanzer. Включите её строкой ниже или с телефона: «{0}» → «{1}» → «{2}».": "De TVCleanzer-dienst voor de Home-knop is nodig. Zet hem aan met de regel hieronder of vanaf de telefoon: „{0}” → „{1}” → „{2}”.",
 "Кнопка пульта может открывать любое приложение. ОК на строке — убрать назначение.": "Een knop van de afstandsbediening kan elke app openen. OK op een regel verwijdert de toewijzing.",
 "Кнопка не дошла до лаунчера: телевизор оставляет её себе. Попробуйте другую.": "De knop kwam niet aan bij de launcher: de tv houdt hem voor zichzelf. Probeer een andere.",
 "Эту кнопку ({0}) занять нельзя: она нужна для управления. Нажмите другую.": "Deze knop ({0}) kan niet worden gebruikt: hij is nodig voor de bediening. Druk op een andere.",
