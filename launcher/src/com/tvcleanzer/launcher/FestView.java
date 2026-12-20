@@ -5,10 +5,13 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
+import android.graphics.PorterDuffXfermode;
 import android.graphics.RadialGradient;
 import android.graphics.Rect;
 import android.graphics.RectF;
@@ -37,6 +40,33 @@ import java.util.Random;
  *   branches   fir branches with lights in the top corners      lights, colors
  *   image      a picture from the pack                          file, anchor (9 places), width, margin, float
  *   sprite     a moving picture: frames side by side in a file  file, frames, fps, anchor, width, margin
+ * 2.76 — more shapes for particles (petal, leaf, heart, bubble, streak, bat; "vx" moves them sideways) and:
+ *   stars      a still sky with a few stars that twinkle        count, bright, colors
+ *   moon       a moon with a glow                               anchor, size, crescent, color
+ *   rays       beams of light from above (under water)          count, alpha
+ *   fireworks  bursts that open and fade                        colors, every, area[x0,y0,x1,y1] (parts of the screen)
+ *   aurora     slow curtains of light along the top             colors, alpha
+ *   skyline    a town's outline with lit windows                color, colors (windows), height
+ *   matrix     columns of falling signs, dimmer in the middle   color, columns
+ *   planet     a planet with a ring                             anchor, size, colors[light,dark]
+ *   comet      a shooting star now and then                     every
+ *   pumpkins   two glowing pumpkins in the bottom corners       size
+ *   blossom    a flowering branch in a top corner               anchor, colors
+ *   heat       a warm flickering glow from below                color, alpha
+ *   hills      a dark outline of mountains at the bottom        color, height
+ * 2.77 — looks made of pictures (photographs and cut-out things instead of drawn ones):
+ *   photo      a picture over the whole screen, slowly breathing  file, dim, zoom, focus[x,y]
+ *   twinkle    lights of the photo that glint, breathe, flicker   pts[x,y,…] (pixels of the 1920×1080 picture),
+ *                                                               or box[x0,y0,x1,y1] + count; mode glint|breathe|flicker,
+ *                                                               size, colors | cols (one for each), alpha, speed
+ *   particles  with "shape":"image": cells (pictures side by side in the file, one for each particle),
+ *              flap (the cells are one movement, so many a second), tumble, upright + wobble, pulse, add (light adds up),
+ *              tint, both (with vx: half of them go the other way),
+ *              area[x0,y0,x1,y1] (they live inside this part of the picture and fade at its ends)
+ *   fireworks  file + cells: photographed bursts instead of drawn ones
+ *   image      alpha, fill (stretched over the whole screen)
+ * A "file" without a dot is one of the launcher's own pictures (res/drawable-nodpi/fx_*), with a dot — the pack's.
+ * A look may set "fps" (30 by default): heavy pictures ask for fewer frames.
  * Sizes are pixels of a 1920-wide screen. With animations off the picture stands still.
  */
 final class FestView extends View {
@@ -48,12 +78,21 @@ final class FestView extends View {
     private long t0;
     private float k = 1f; // screen pixels in one pixel of the 1920-wide design
     private Bitmap blob;  // one soft round spot, tinted and stretched for every glow
+    private int frameMs = 33;
+    // 2.77: where the photo lies now — a pixel (x, y) of the 1920-wide picture is at phX + x·phS, phY + y·phS.
+    // 0 — there is no photo, and such pixels are simply ×k
+    private float phS, phX, phY;
+
+    private float mx(float x) { return phS > 0 ? phX + x * phS : x * k; }
+    private float my(float y) { return phS > 0 ? phY + y * phS : y * k; }
+    private float ms() { return phS > 0 ? phS : k; }
 
     FestView(Context c, Fest fest, boolean front, boolean animate) {
         super(c);
         this.fest = fest;
         this.front = front;
         this.animate = animate;
+        frameMs = Math.max(16, Math.min(200, 1000 / Math.max(5, fest.fps)));
         setFocusable(false);
         setClickable(false);
         if (android.os.Build.VERSION.SDK_INT >= 16) setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -82,6 +121,7 @@ final class FestView extends View {
         super.onSizeChanged(w, h, ow, oh);
         if (w <= 0 || h <= 0) return;
         k = w / 1920f;
+        phS = 0;
         layers.clear();
         try {
             if (blob == null) blob = makeBlob();
@@ -108,7 +148,7 @@ final class FestView extends View {
             layers.clear();
             return;
         }
-        if (running && animate) postInvalidateDelayed(33);
+        if (running && animate) postInvalidateDelayed(frameMs);
     }
 
     // ── helpers ────────────────────────────────────────────────────────────────────────────────
@@ -157,7 +197,22 @@ final class FestView extends View {
     private static float pick(Random rnd, float[] r) { return r[0] + rnd.nextFloat() * (r[1] - r[0]); }
 
     private Bitmap picture(String file, int maxW) {
-        if (fest.dir == null || file == null || file.isEmpty() || file.contains("/") || file.contains("..")) return null;
+        if (file == null || file.isEmpty() || file.contains("/") || file.contains("..")) return null;
+        if (file.indexOf('.') < 0) { // 2.77: one of the launcher's own pictures
+            int id = getResources().getIdentifier(file, "drawable", getContext().getPackageName());
+            if (id == 0) return null;
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            o.inScaled = false;
+            BitmapFactory.decodeResource(getResources(), id, o);
+            int s = 1;
+            while (o.outWidth / (s * 2) >= maxW) s *= 2;
+            o = new BitmapFactory.Options();
+            o.inScaled = false;
+            o.inSampleSize = s;
+            return BitmapFactory.decodeResource(getResources(), id, o);
+        }
+        if (fest.dir == null) return null;
         File f = new File(fest.dir, file);
         if (!f.isFile() || f.length() > 12_000_000) return null;
         BitmapFactory.Options o = new BitmapFactory.Options();
@@ -187,6 +242,21 @@ final class FestView extends View {
             case "branches": return branches(o, rnd, w);
             case "image": return image(o, w, h);
             case "sprite": return sprite(o, w, h);
+            case "stars": return stars(o, rnd, w, h);
+            case "moon": return moon(o, w, h);
+            case "rays": return rays(o, rnd, w, h);
+            case "fireworks": return fireworks(o, rnd, w, h);
+            case "aurora": return aurora(o, w, h);
+            case "skyline": return skyline(o, rnd, w, h);
+            case "matrix": return matrix(o, rnd, w, h);
+            case "planet": return planet(o, w, h);
+            case "comet": return comet(o, rnd, w, h);
+            case "pumpkins": return pumpkins(o, w, h);
+            case "blossom": return blossom(o, rnd, w, h);
+            case "heat": return heat(o, w, h);
+            case "hills": return hills(o, rnd, w, h);
+            case "photo": return photo(o, w, h);
+            case "twinkle": return twinkle(o, rnd);
             default:
                 HomeKeyService.log("look " + fest.id + ": this launcher does not know the layer «" + type + "»");
                 return null;
@@ -220,24 +290,57 @@ final class FestView extends View {
         final int[] cols = colors(o, 0xFFFFFFFF);
         final float[] size = range(o, "size", 2, 6), speed = range(o, "speed", 20, 60), al = range(o, "alpha", 0.3f, 0.85f);
         final float drift = (float) o.optDouble("drift", 12) * k, spin = (float) o.optDouble("spin", 0);
+        final float[] vxr = o.has("vx") ? range(o, "vx", 0, 0) : null;
+        final float[] vx = new float[n];
+        // 2.77: cut-out pictures — several in one file, a movement of them, a part of the photo to live in
+        final int cells = Math.max(1, Math.min(64, o.optInt("cells", 1)));
+        final float flap = (float) o.optDouble("flap", 0), pulse = (float) o.optDouble("pulse", 0);
+        final float wobble = (float) o.optDouble("wobble", 0);
+        final boolean tumble = o.optBoolean("tumble"), upright = o.optBoolean("upright");
+        final JSONArray ar = o.optJSONArray("area");
+        final float[] box = ar != null && ar.length() >= 4
+                ? new float[]{(float) ar.optDouble(0), (float) ar.optDouble(1), (float) ar.optDouble(2), (float) ar.optDouble(3)} : null;
+        final int[] cell = new int[n];
+        final Path unit = unitShape(shape);
         final float[] x = new float[n], y = new float[n], r = new float[n], v = new float[n], a = new float[n], ph = new float[n];
         final int[] col = new int[n];
         float maxR = 0;
         for (int i = 0; i < n; i++) {
             x[i] = rnd.nextFloat() * w; y[i] = rnd.nextFloat(); r[i] = pick(rnd, size) * k; v[i] = pick(rnd, speed) * k;
             a[i] = pick(rnd, al); ph[i] = rnd.nextFloat() * 6.28f; col[i] = cols[rnd.nextInt(cols.length)];
+            vx[i] = vxr == null ? 0 : pick(rnd, vxr) * k;
+            if (o.optBoolean("both") && rnd.nextBoolean()) vx[i] = -vx[i];
+            cell[i] = rnd.nextInt(cells);
             maxR = Math.max(maxR, r[i]);
         }
-        final float pad = maxR * 2 + 4, span = h + pad * 2;
-        final Bitmap pic = "image".equals(shape) ? picture(o.optString("file"), Math.max(8, Math.round(maxR * 2))) : null;
+        final float pad = maxR * 2 + 4, span = h + pad * 2, spanX = w + pad * 2;
+        final Bitmap pic = "image".equals(shape) ? picture(o.optString("file"), Math.max(8, Math.round(maxR * 2)) * cells) : null;
         if ("image".equals(shape) && pic == null) return null;
+        final int cw = pic == null ? 1 : Math.max(1, pic.getWidth() / cells);
+        final Rect src = new Rect();
         final Paint q = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         q.setStrokeCap(Paint.Cap.ROUND);
+        if (pic != null && o.optBoolean("add")) q.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.ADD));
+        if (pic != null && o.has("tint")) {
+            try { q.setColorFilter(new PorterDuffColorFilter(Color.parseColor(o.optString("tint")), PorterDuff.Mode.MULTIPLY)); }
+            catch (Throwable ignored) {}
+        }
         return new Layer() {
             @Override void draw(Canvas c, float t) {
                 for (int i = 0; i < n; i++) {
                     float yy = ((y[i] * span + v[i] * t) % span + span) % span - pad;
                     float xx = x[i] + (float) Math.sin(t * 0.6f + ph[i]) * drift;
+                    if (vx[i] != 0) xx = ((x[i] + vx[i] * t) % spanX + spanX) % spanX - pad + (float) Math.sin(t * 0.6f + ph[i]) * drift;
+                    float edge = 1f;
+                    if (box != null) { // inside a part of the picture: in at one end, out at the other
+                        float bx0 = mx(box[0]), by0 = my(box[1]), bw = mx(box[2]) - bx0, bh = my(box[3]) - by0;
+                        if (bw <= 0 || bh <= 0) continue;
+                        float fy = ((y[i] + v[i] * t / bh) % 1f + 1f) % 1f, fx = x[i] / w;
+                        if (vx[i] != 0) { fx = ((fx + vx[i] * t / bw) % 1f + 1f) % 1f; edge = Math.min(1f, 5f * Math.min(fx, 1f - fx)); }
+                        if (v[i] != 0) edge = Math.min(edge, Math.min(1f, 4f * Math.min(fy, 1f - fy)));
+                        xx = bx0 + fx * bw + (float) Math.sin(t * 0.6f + ph[i]) * drift;
+                        yy = by0 + fy * bh + (vx[i] != 0 ? (float) Math.sin(t * 0.8f + ph[i] * 2) * drift : 0);
+                    }
                     switch (shape) {
                         case "flake": {
                             q.setStyle(Paint.Style.STROKE);
@@ -260,14 +363,62 @@ final class FestView extends View {
                         case "spark":
                             glow(c, xx, yy, r[i] * 1.6f, col[i], a[i] * (0.55f + 0.45f * (float) Math.sin(t * 2.2f + ph[i])));
                             break;
-                        case "image":
-                            q.setAlpha(Math.round(a[i] * 255));
-                            dst.set(xx - r[i], yy - r[i] * pic.getHeight() / pic.getWidth(), xx + r[i], yy + r[i] * pic.getHeight() / pic.getWidth());
+                        case "image": {
+                            float al = a[i] * edge;
+                            if (pulse > 0) al *= 0.55f + 0.45f * (float) Math.sin(t * pulse + ph[i] * 3);
+                            q.setAlpha(Math.max(0, Math.min(255, Math.round(al * 255))));
+                            int ci = cell[i];
+                            if (flap > 0 && cells > 1) { // there and back through the cells: wings up … down … up
+                                int per = cells * 2 - 2;
+                                ci = (int) (t * flap * (0.85f + 0.3f * a[i]) + ph[i] * 5) % per;
+                                if (ci >= cells) ci = per - ci;
+                            }
+                            src.set(ci * cw, 0, ci * cw + cw, pic.getHeight());
+                            float hh = r[i] * pic.getHeight() / cw;
                             c.save();
-                            c.rotate((float) Math.toDegrees(t * spin + ph[i]), xx, yy);
-                            c.drawBitmap(pic, null, dst, q);
+                            c.translate(xx, yy);
+                            if (upright) { if (wobble != 0) c.rotate((float) Math.sin(t * 0.9f + ph[i]) * wobble); }
+                            // every second one turns the other way
+                            else c.rotate((float) Math.toDegrees(t * spin * ((i & 1) == 0 ? 1 : -1) + ph[i]));
+                            // a leaf or a petal turning over shows its edge now and then
+                            if (tumble) c.scale(0.3f + 0.7f * (float) Math.abs(Math.cos(t * (0.7f + 0.6f * a[i]) + ph[i])), 1f);
+                            dst.set(-r[i], -hh, r[i], hh);
+                            c.drawBitmap(pic, src, dst, q);
                             c.restore();
                             break;
+                        }
+                        case "bubble":
+                            q.setStyle(Paint.Style.STROKE);
+                            q.setStrokeWidth(Math.max(1.5f, 2 * k));
+                            q.setColor(col[i]); q.setAlpha(Math.round(a[i] * 255));
+                            c.drawCircle(xx, yy, r[i], q);
+                            q.setStyle(Paint.Style.FILL);
+                            c.drawCircle(xx - r[i] * 0.35f, yy - r[i] * 0.35f, r[i] * 0.18f, q);
+                            break;
+                        case "streak":
+                            q.setStyle(Paint.Style.STROKE);
+                            q.setStrokeWidth(Math.max(1.2f, 2 * k));
+                            q.setColor(col[i]); q.setAlpha(Math.round(a[i] * 255));
+                            c.drawLine(xx, yy, xx + r[i] * 0.28f, yy + r[i], q);
+                            break;
+                        case "petal": case "leaf": case "heart": case "bat": {
+                            q.setStyle(Paint.Style.FILL);
+                            q.setColor(col[i]); q.setAlpha(Math.round(a[i] * 255));
+                            c.save();
+                            c.translate(xx, yy);
+                            if ("bat".equals(shape)) {
+                                // the wings beat; a bat keeps level
+                                c.scale(r[i], r[i] * (0.55f + 0.45f * (float) Math.sin(t * 9f + ph[i])));
+                            } else {
+                                if (!"heart".equals(shape)) c.rotate((float) Math.toDegrees(t * spin + ph[i]));
+                                // a leaf or a petal turning over shows its edge now and then
+                                float flip = "heart".equals(shape) ? 1f : 0.35f + 0.65f * (float) Math.abs(Math.cos(t * 1.1f + ph[i]));
+                                c.scale(r[i] * flip, r[i]);
+                            }
+                            c.drawPath(unit, q);
+                            c.restore();
+                            break;
+                        }
                         default:
                             q.setStyle(Paint.Style.FILL);
                             q.setColor(col[i]); q.setAlpha(Math.round(a[i] * 255));
@@ -441,10 +592,14 @@ final class FestView extends View {
         final float ph = pw * b.getHeight() / b.getWidth(), fl = (float) o.optDouble("float", 0) * k;
         final float[] at = place(o.optString("anchor", "bottom-right"), pw, ph, (float) o.optDouble("margin", 0) * k, w, h);
         final Paint q = new Paint(Paint.FILTER_BITMAP_FLAG);
+        q.setAlpha(Math.max(0, Math.min(255, (int) Math.round(o.optDouble("alpha", 1) * 255))));
+        final boolean fill = o.optBoolean("fill");
+        final int vw = w, vh = h;
         return new Layer() {
             @Override void draw(Canvas c, float t) {
                 float dy = fl == 0 ? 0 : (float) Math.sin(t * 0.8f) * fl;
-                dst.set(at[0], at[1] + dy, at[0] + pw, at[1] + dy + ph);
+                if (fill) dst.set(0, 0, vw, vh);
+                else dst.set(at[0], at[1] + dy, at[0] + pw, at[1] + dy + ph);
                 c.drawBitmap(b, null, dst, q);
             }
         };
@@ -469,5 +624,591 @@ final class FestView extends View {
                 c.drawBitmap(b, src, dst, q);
             }
         };
+    }
+
+    // ── 2.77: looks made of pictures ───────────────────────────────────────────────────────────
+    /** A photograph over the whole screen. It grows and shrinks a little, very slowly, so that the
+     *  screen is not a still picture; "dim" darkens it for the tiles and the text to read well. */
+    private Layer photo(JSONObject o, final int w, final int h) {
+        final Bitmap b = picture(o.optString("file"), w);
+        if (b == null) return null;
+        final float dim = (float) o.optDouble("dim", 0.2), zoom = (float) o.optDouble("zoom", 0.035);
+        JSONArray f = o.optJSONArray("focus");
+        final float fx = f != null && f.length() >= 2 ? (float) f.optDouble(0, 0.5) : 0.5f, fy = f != null && f.length() >= 2 ? (float) f.optDouble(1, 0.5) : 0.5f;
+        final float base = Math.max(w / (float) b.getWidth(), h / (float) b.getHeight());
+        final Paint q = new Paint(Paint.FILTER_BITMAP_FLAG);
+        final Matrix m = new Matrix();
+        final int veil = Color.argb(Math.max(0, Math.min(255, Math.round(dim * 255))), 0, 0, 0);
+        // the tiles' rows and the dock stand at the bottom: a little darker there
+        final Paint shade = new Paint();
+        final float low = (float) o.optDouble("shade", 0.25);
+        if (low > 0) shade.setShader(new LinearGradient(0, h * 0.45f, 0, h, 0x00000000,
+                Color.argb(Math.min(255, Math.round(low * 255)), 0, 0, 0), Shader.TileMode.CLAMP));
+        return new Layer() {
+            @Override void draw(Canvas c, float t) {
+                float s = base * (1f + zoom * (0.5f - 0.5f * (float) Math.cos(t * 0.06f)));
+                float x = (w - b.getWidth() * s) * fx, y = (h - b.getHeight() * s) * fy;
+                m.setScale(s, s);
+                m.postTranslate(x, y);
+                c.drawBitmap(b, m, q);
+                phS = s * b.getWidth() / 1920f; phX = x; phY = y;
+                if (dim > 0) c.drawColor(veil);
+                if (low > 0) c.drawRect(0, h * 0.45f, w, h, shade);
+            }
+        };
+    }
+
+    /** The photo's own lights come alive: the bulbs of a tree glint, a garland breathes, a fire
+     *  and candles flicker. "pts" are places in the 1920×1080 picture, found when it was made. */
+    private Layer twinkle(JSONObject o, Random rnd) {
+        JSONArray pa = o.optJSONArray("pts");
+        JSONArray bx = o.optJSONArray("box");
+        if (pa == null && bx != null && bx.length() >= 4) { // "count" places anywhere in a part of the picture (a sky)
+            pa = new JSONArray();
+            for (int i = Math.min(400, o.optInt("count", 30)); i > 0; i--) {
+                pa.put((int) Math.round(bx.optDouble(0) + rnd.nextFloat() * (bx.optDouble(2) - bx.optDouble(0))));
+                pa.put((int) Math.round(bx.optDouble(1) + rnd.nextFloat() * (bx.optDouble(3) - bx.optDouble(1))));
+            }
+        }
+        if (pa == null || pa.length() < 2) return null;
+        final JSONArray pts = pa;
+        final int n = Math.min(400, pts.length() / 2);
+        final float[] px = new float[n], py = new float[n], r = new float[n], ph = new float[n], sp = new float[n];
+        final int[] col = new int[n];
+        final int[] cols = colors(o, 0xFFFFE9A8);
+        JSONArray own = o.optJSONArray("cols");
+        final float[] size = range(o, "size", 10, 22);
+        final String mode = o.optString("mode", "glint");
+        final float alpha = (float) o.optDouble("alpha", 0.8), speed = (float) o.optDouble("speed", 1.5);
+        for (int i = 0; i < n; i++) {
+            px[i] = (float) pts.optDouble(i * 2); py[i] = (float) pts.optDouble(i * 2 + 1);
+            r[i] = pick(rnd, size); sp[i] = 0.6f + rnd.nextFloat() * 0.8f;
+            col[i] = cols[rnd.nextInt(cols.length)];
+            if (own != null && i < own.length()) { try { col[i] = Color.parseColor(own.optString(i)); } catch (Throwable ignored) {} }
+            // bulbs of one colour breathe together, the colours out of step
+            ph[i] = "breathe".equals(mode) && own != null ? ((col[i] >> 4) & 0xFFF) % 7 * 0.9f : rnd.nextFloat() * 6.28f;
+        }
+        return new Layer() {
+            @Override void draw(Canvas c, float t) {
+                float s = ms();
+                for (int i = 0; i < n; i++) {
+                    float v;
+                    switch (mode) {
+                        case "breathe": v = 0.55f + 0.45f * (float) Math.sin(t * speed + ph[i]); break;
+                        case "flicker": v = 0.62f + 0.22f * (float) Math.sin(t * speed * 5.3f * sp[i] + ph[i])
+                                + 0.16f * (float) Math.sin(t * speed * 13.7f + ph[i] * 3); break;
+                        default: { // a glint now and then
+                            float q = (float) Math.sin(t * speed * sp[i] + ph[i]);
+                            v = q <= 0 ? 0 : q * q * q * q;
+                        }
+                    }
+                    if (v <= 0.01f) continue;
+                    glow(c, mx(px[i]), my(py[i]), r[i] * s, col[i], alpha * v);
+                }
+            }
+        };
+    }
+
+    // ── 2.76: more shapes and layers ───────────────────────────────────────────────────────────
+    /** A shape about one unit in size around (0, 0), scaled to each particle. */
+    private static Path unitShape(String shape) {
+        Path p = new Path();
+        switch (shape) {
+            case "heart":
+                p.moveTo(0, 0.45f);
+                p.cubicTo(-1.1f, -0.3f, -0.45f, -0.95f, 0, -0.35f);
+                p.cubicTo(0.45f, -0.95f, 1.1f, -0.3f, 0, 0.45f);
+                break;
+            case "leaf":
+                p.moveTo(0, -1);
+                p.cubicTo(0.7f, -0.5f, 0.7f, 0.5f, 0, 1);
+                p.cubicTo(-0.7f, 0.5f, -0.7f, -0.5f, 0, -1);
+                break;
+            case "petal":
+                p.moveTo(0, -0.62f);
+                p.cubicTo(0.9f, -0.37f, 0.8f, 0.5f, 0, 0.62f);
+                p.cubicTo(-0.8f, 0.5f, -0.9f, -0.37f, 0, -0.62f);
+                break;
+            case "bat":
+                p.moveTo(0, 0.1f);
+                p.cubicTo(0.3f, -0.3f, 0.7f, -0.3f, 1.2f, -0.05f);
+                p.cubicTo(0.95f, 0f, 0.9f, 0.15f, 0.85f, 0.3f);
+                p.cubicTo(0.7f, 0.1f, 0.55f, 0.1f, 0.45f, 0.3f);
+                p.cubicTo(0.35f, 0.15f, 0.2f, 0.2f, 0, 0.4f);
+                p.cubicTo(-0.2f, 0.2f, -0.35f, 0.15f, -0.45f, 0.3f);
+                p.cubicTo(-0.55f, 0.1f, -0.7f, 0.1f, -0.85f, 0.3f);
+                p.cubicTo(-0.9f, 0.15f, -0.95f, 0f, -1.2f, -0.05f);
+                p.cubicTo(-0.7f, -0.3f, -0.3f, -0.3f, 0, 0.1f);
+                break;
+            default:
+        }
+        p.close();
+        return p;
+    }
+
+    private static int color(JSONObject o, String key, int def) {
+        try { return o.has(key) ? Color.parseColor(o.getString(key)) : def; } catch (Throwable t) { return def; }
+    }
+
+    private Layer stars(JSONObject o, Random rnd, int w, int h) {
+        final Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        Paint q = new Paint(Paint.ANTI_ALIAS_FLAG);
+        int n = Math.min(800, o.optInt("count", 320));
+        final int[] cols = colors(o, 0xFFFFFFFF);
+        for (int i = 0; i < n; i++) {
+            q.setColor(cols[rnd.nextInt(cols.length)]);
+            q.setAlpha(60 + rnd.nextInt(190));
+            c.drawCircle(rnd.nextFloat() * w, rnd.nextFloat() * h, (0.8f + rnd.nextFloat() * 1.6f) * Math.max(1f, k), q);
+        }
+        final int m = Math.min(60, o.optInt("bright", 16));
+        final float[] x = new float[m], y = new float[m], r = new float[m], ph = new float[m];
+        for (int i = 0; i < m; i++) {
+            x[i] = rnd.nextFloat() * w; y[i] = rnd.nextFloat() * h * 0.85f; r[i] = (8 + rnd.nextFloat() * 12) * k; ph[i] = rnd.nextFloat() * 6.28f;
+        }
+        final Paint cross = new Paint(Paint.ANTI_ALIAS_FLAG);
+        cross.setColor(0xFFFFFFFF);
+        cross.setStrokeWidth(Math.max(1f, 1.6f * k));
+        return new Layer() {
+            @Override void draw(Canvas cv, float t) {
+                cv.drawBitmap(b, 0, 0, null);
+                for (int i = 0; i < m; i++) {
+                    float lit = 0.35f + 0.65f * (float) Math.abs(Math.sin(t * 0.7f + ph[i]));
+                    glow(cv, x[i], y[i], r[i] * 2.2f, 0xFFDDE6FF, 0.5f * lit);
+                    cross.setAlpha(Math.round(230 * lit));
+                    cv.drawLine(x[i] - r[i] * lit, y[i], x[i] + r[i] * lit, y[i], cross);
+                    cv.drawLine(x[i], y[i] - r[i] * lit, x[i], y[i] + r[i] * lit, cross);
+                }
+            }
+        };
+    }
+
+    private Layer moon(JSONObject o, int w, int h) {
+        final float r = (float) o.optDouble("size", 160) * k / 2f;
+        final float[] at = place(o.optString("anchor", "top-right"), r * 2, r * 2, (float) o.optDouble("margin", 110) * k, w, h);
+        final float cx = at[0] + r, cy = at[1] + r;
+        final int col = color(o, "color", 0xFFF7F3DC);
+        final boolean crescent = o.optBoolean("crescent", false);
+        final Bitmap b = Bitmap.createBitmap(Math.round(r * 2) + 2, Math.round(r * 2) + 2, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        Paint q = new Paint(Paint.ANTI_ALIAS_FLAG);
+        q.setColor(col);
+        c.drawCircle(r + 1, r + 1, r, q);
+        if (crescent) {
+            q.setXfermode(new android.graphics.PorterDuffXfermode(PorterDuff.Mode.CLEAR));
+            c.drawCircle(r + 1 + r * 0.42f, r + 1 - r * 0.22f, r * 0.92f, q);
+        } else {
+            q.setColor(Skin.mix(col, 0xFF000000, 0.12f));
+            c.drawCircle(r * 0.7f, r * 0.75f, r * 0.17f, q);
+            c.drawCircle(r * 1.35f, r * 1.3f, r * 0.12f, q);
+            c.drawCircle(r * 1.2f, r * 0.6f, r * 0.08f, q);
+        }
+        return new Layer() {
+            @Override void draw(Canvas cv, float t) {
+                glow(cv, cx, cy, r * 3.2f, col, 0.24f + 0.04f * (float) Math.sin(t * 0.5f));
+                cv.drawBitmap(b, cx - r - 1, cy - r - 1, null);
+            }
+        };
+    }
+
+    private Layer rays(JSONObject o, Random rnd, final int w, int h) {
+        // painted at a quarter of the size: soft light needs no detail
+        final int bw = Math.max(1, w / 4), bh = Math.max(1, h / 4);
+        final Bitmap b = Bitmap.createBitmap(bw + bw / 4, bh, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        Paint q = new Paint(Paint.ANTI_ALIAS_FLAG);
+        float alpha = (float) o.optDouble("alpha", 0.16);
+        int n = Math.min(12, o.optInt("count", 7));
+        Path p = new Path();
+        for (int i = 0; i < n; i++) {
+            float x = rnd.nextFloat() * b.getWidth(), w1 = (10 + rnd.nextFloat() * 18), w2 = 65 + rnd.nextFloat() * 65;
+            q.setShader(new android.graphics.LinearGradient(0, 0, 0, bh, Color.argb(Math.round(255 * alpha), 255, 255, 255), 0x00FFFFFF, Shader.TileMode.CLAMP));
+            p.reset();
+            p.moveTo(x - w1 / 2, 0); p.lineTo(x + w1 / 2, 0); p.lineTo(x + w2 / 2 + 40, bh); p.lineTo(x - w2 / 2 + 40, bh); p.close();
+            c.drawPath(p, q);
+        }
+        final Paint dp = new Paint(Paint.FILTER_BITMAP_FLAG);
+        final int hh = h;
+        final float extra = w / 4f;
+        return new Layer() {
+            @Override void draw(Canvas cv, float t) {
+                float dx = (float) Math.sin(t * 0.12f) * extra / 2f - extra / 2f;
+                dp.setAlpha(Math.round(255 * (0.8f + 0.2f * (float) Math.sin(t * 0.4f))));
+                dst.set(dx, 0, dx + w + extra, hh);
+                cv.drawBitmap(b, null, dst, dp);
+            }
+        };
+    }
+
+    private Layer fireworks(JSONObject o, final Random rnd, final int w, final int h) {
+        final int[] cols = colors(o, 0xFFFFD166);
+        final float every = (float) o.optDouble("every", 1.3);
+        JSONArray ar = o.optJSONArray("area");
+        final float ax0 = ar != null && ar.length() >= 4 ? (float) ar.optDouble(0) : 0.35f, ay0 = ar != null && ar.length() >= 4 ? (float) ar.optDouble(1) : 0.06f;
+        final float ax1 = ar != null && ar.length() >= 4 ? (float) ar.optDouble(2) : 0.97f, ay1 = ar != null && ar.length() >= 4 ? (float) ar.optDouble(3) : 0.52f;
+        final int slots = 5, rays = 36;
+        final float[] bx = new float[slots], by = new float[slots], br = new float[slots], born = new float[slots];
+        final int[] bc = new int[slots];
+        final float[][] jit = new float[slots][rays];
+        for (int i = 0; i < slots; i++) born[i] = -100;
+        final Paint q = new Paint(Paint.ANTI_ALIAS_FLAG);
+        q.setStrokeCap(Paint.Cap.ROUND);
+        final float life = 2.4f;
+        final int cells = Math.max(1, Math.min(32, o.optInt("cells", 1)));
+        final Bitmap pic = o.has("file") ? picture(o.optString("file"), Math.round(340 * k) * cells) : null;
+        final int cw = pic == null ? 1 : Math.max(1, pic.getWidth() / cells);
+        final Rect src = new Rect();
+        final Paint pq = new Paint(Paint.FILTER_BITMAP_FLAG);
+        pq.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.ADD));
+        final float[] rot = new float[slots];
+        return new Layer() {
+            float next = 0.3f;
+            int slot;
+            @Override void draw(Canvas c, float t) {
+                if (!animate) { // a still picture: three bursts caught open
+                    for (int i = 0; i < 3 && born[i] < -50; i++) spawn(i, t - 0.9f - i * 0.35f);
+                } else if (t >= next) {
+                    spawn(slot, t);
+                    slot = (slot + 1) % slots;
+                    next = t + every * (0.6f + rnd.nextFloat() * 0.9f);
+                }
+                for (int i = 0; i < slots; i++) {
+                    float age = (t - born[i]) / life;
+                    if (age < 0 || age > 1) continue;
+                    float open = 1f - (1f - age) * (1f - age) * (1f - age); // fast, then slowing
+                    float fade = age < 0.55f ? 1f : 1f - (age - 0.55f) / 0.45f;
+                    float rad = br[i] * open, fall = br[i] * 0.22f * age * age;
+                    if (pic != null) {
+                        int ci = (bc[i] & 0x7FFFFFFF) % cells;
+                        if (age < 0.12f) glow(c, bx[i], by[i], br[i] * 0.5f, 0xFFFFFFFF, 0.8f * (1f - age / 0.12f)); // the flash
+                        src.set(ci * cw, 0, ci * cw + cw, pic.getHeight());
+                        pq.setAlpha(Math.round(255 * fade));
+                        c.save();
+                        c.rotate(rot[i], bx[i], by[i] + fall);
+                        dst.set(bx[i] - rad, by[i] + fall - rad, bx[i] + rad, by[i] + fall + rad);
+                        c.drawBitmap(pic, src, dst, pq);
+                        c.restore();
+                        continue;
+                    }
+                    glow(c, bx[i], by[i] + fall, rad * 1.25f, bc[i], 0.20f * fade);
+                    q.setColor(bc[i]);
+                    q.setStrokeWidth(Math.max(1.5f, 3 * k));
+                    for (int j = 0; j < rays; j++) {
+                        double a = j * 2 * Math.PI / rays + jit[i][j];
+                        float r2 = rad * (0.8f + 0.2f * (float) Math.cos(jit[i][j] * 20)), r1 = r2 * (0.45f + 0.4f * age);
+                        float cx = (float) Math.cos(a), sy = (float) Math.sin(a);
+                        q.setAlpha(Math.round(200 * fade));
+                        c.drawLine(bx[i] + r1 * cx, by[i] + r1 * sy + fall, bx[i] + r2 * cx, by[i] + r2 * sy + fall, q);
+                        glow(c, bx[i] + r2 * cx, by[i] + r2 * sy + fall, 9 * k, 0xFFFFFFFF, 0.9f * fade);
+                    }
+                }
+            }
+            void spawn(int i, float at) {
+                bx[i] = w * (ax0 + rnd.nextFloat() * (ax1 - ax0));
+                by[i] = h * (ay0 + rnd.nextFloat() * (ay1 - ay0));
+                br[i] = (150 + rnd.nextFloat() * 170) * k;
+                bc[i] = pic != null ? rnd.nextInt(cells) : cols[rnd.nextInt(cols.length)];
+                rot[i] = rnd.nextFloat() * 360f;
+                born[i] = at;
+                for (int j = 0; j < rays; j++) jit[i][j] = (rnd.nextFloat() - 0.5f) * 0.1f;
+            }
+        };
+    }
+
+    private Layer aurora(JSONObject o, final int w, final int h) {
+        final int[] cols = colors(o, 0xFF3CFFB0);
+        final float alpha = (float) o.optDouble("alpha", 0.42);
+        final int n = Math.min(4, cols.length);
+        // each curtain once, small and twice as wide as the screen; then it only slides and breathes
+        final int bw = Math.max(2, w / 4) * 2, bh = Math.max(2, h / 4);
+        final Bitmap[] bands = new Bitmap[n];
+        Paint q = new Paint();
+        for (int i = 0; i < n; i++) {
+            bands[i] = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(bands[i]);
+            float y0 = bh * (0.14f + 0.07f * i), amp = bh * (0.08f - 0.012f * i), hgt = bh * (0.40f - 0.04f * i), ph = i * 1.3f;
+            for (int x = 0; x < bw; x += 2) {
+                // whole waves across the bitmap, so its two ends meet when it wraps
+                double u = x * 2 * Math.PI / bw;
+                float yy = y0 + amp * (float) Math.sin(u * 3 + ph) + amp * 0.4f * (float) Math.sin(u * 8 + ph * 2);
+                float hh = hgt * (0.6f + 0.4f * (float) Math.sin(u * 5 + ph));
+                int a = Math.round(255 * alpha * (i == 0 ? 1f : 0.7f));
+                q.setShader(new android.graphics.LinearGradient(0, yy, 0, yy + hh,
+                        new int[]{cols[i] & 0x00FFFFFF, (a << 24) | (cols[i] & 0x00FFFFFF), cols[i] & 0x00FFFFFF},
+                        new float[]{0f, 0.25f, 1f}, Shader.TileMode.CLAMP));
+                c.drawRect(x, yy, x + 2, yy + hh, q);
+            }
+        }
+        final Paint dp = new Paint(Paint.FILTER_BITMAP_FLAG);
+        return new Layer() {
+            @Override void draw(Canvas cv, float t) {
+                for (int i = 0; i < n; i++) {
+                    float full = w * 2f, off = ((t * (10 + 6 * i) * k * (i % 2 == 0 ? 1 : -1)) % full + full) % full;
+                    dp.setAlpha(Math.round(255 * (0.72f + 0.28f * (float) Math.sin(t * 0.25f + i * 2.1f))));
+                    dst.set(-off, 0, -off + full, h);
+                    cv.drawBitmap(bands[i], null, dst, dp);
+                    dst.set(-off + full, 0, -off + full * 2, h);
+                    cv.drawBitmap(bands[i], null, dst, dp);
+                }
+            }
+        };
+    }
+
+    private Layer skyline(JSONObject o, Random rnd, int w, final int screenH) {
+        final int h = Math.max(2, Math.round((float) o.optDouble("height", 330) * k) + 2);
+        final Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        Paint q = new Paint();
+        int col = color(o, "color", 0xEB0A0520);
+        final int[] win = colors(o, 0xFFFFD166);
+        float maxH = (float) o.optDouble("height", 330) * k;
+        final ArrayList<float[]> live = new ArrayList<>();
+        float x = 0;
+        while (x < w) {
+            float bw = (60 + rnd.nextInt(90)) * k, bh = Math.max(90 * k, rnd.nextFloat() * maxH);
+            q.setColor(col);
+            c.drawRect(x, h - bh, x + bw, h, q);
+            for (float wy = h - bh + 14 * k; wy < h - 10 * k; wy += 22 * k) {
+                for (float wx = x + 10 * k; wx < x + bw - 12 * k; wx += 20 * k) {
+                    if (rnd.nextFloat() > 0.33f) continue;
+                    int wc = win[rnd.nextInt(win.length)];
+                    if (live.size() < 40 && rnd.nextFloat() < 0.12f) { live.add(new float[]{wx, wy, wc, rnd.nextFloat() * 6.28f}); continue; }
+                    q.setColor(wc);
+                    q.setAlpha(130 + rnd.nextInt(110));
+                    c.drawRect(wx, wy, wx + 9 * k, wy + 11 * k, q);
+                }
+            }
+            x += bw + rnd.nextInt(8) * k;
+        }
+        final Paint lp = new Paint();
+        return new Layer() {
+            @Override void draw(Canvas cv, float t) {
+                final float oy = screenH - h;
+                cv.drawBitmap(b, 0, oy, null);
+                for (float[] l : live) { // a few windows go on and off
+                    lp.setColor((int) l[2]);
+                    lp.setAlpha(Math.sin(t * 0.35f + l[3]) > 0 ? 230 : 25);
+                    cv.drawRect(l[0], oy + l[1], l[0] + 9 * k, oy + l[1] + 11 * k, lp);
+                }
+            }
+        };
+    }
+
+    private Layer matrix(JSONObject o, Random rnd, final int w, final int h) {
+        final int col = color(o, "color", 0xFF3CFF7A);
+        final int cols = Math.max(8, Math.min(48, o.optInt("columns", 30)));
+        final float cw = w / (float) cols, row = 36 * k;
+        final char[] signs = "01ЖЯЦФЩЮ7Z$XKTΞΩΣλ<>=+*".toCharArray();
+        final float[] speed = new float[cols], start = new float[cols];
+        final int[] len = new int[cols], seed = new int[cols];
+        for (int i = 0; i < cols; i++) {
+            speed[i] = (5 + rnd.nextFloat() * 9); start[i] = rnd.nextFloat() * 60; len[i] = 7 + rnd.nextInt(10); seed[i] = rnd.nextInt(1000);
+        }
+        final Paint q = new Paint(Paint.ANTI_ALIAS_FLAG);
+        q.setTypeface(android.graphics.Typeface.MONOSPACE);
+        q.setTextSize(30 * k);
+        final int rows = Math.round(h / row) + 2;
+        final char[] one = new char[1];
+        return new Layer() {
+            @Override void draw(Canvas c, float t) {
+                for (int i = 0; i < cols; i++) {
+                    // 2.76: bright at the edges, faint in the middle, where the clock and the tiles are
+                    float x = i * cw + cw * 0.2f, edge = 0.25f + 0.75f * (float) Math.pow(Math.abs(x - w / 2f) / (w / 2f), 1.4);
+                    int total = rows + len[i] + 6;
+                    int head = (int) ((start[i] + t * speed[i]) % total);
+                    for (int j = 0; j < len[i]; j++) {
+                        int r = head - j;
+                        if (r < 0 || r > rows) continue;
+                        one[0] = signs[Math.abs(seed[i] * 31 + r * 17 + (int) (t * 2 + j) / 3 * (j == 0 ? 1 : 0)) % signs.length];
+                        float a = (1f - j / (float) len[i]) * edge;
+                        q.setColor(j == 0 ? 0xFFD9FFE6 : col);
+                        q.setAlpha(Math.round(255 * Math.min(1f, j == 0 ? a * 1.2f : a * 0.75f)));
+                        c.drawText(one, 0, 1, x, r * row, q);
+                    }
+                }
+            }
+        };
+    }
+
+    private Layer planet(JSONObject o, int w, int h) {
+        final float r = (float) o.optDouble("size", 380) * k / 2f;
+        final float[] at = place(o.optString("anchor", "bottom-right"), r * 2, r * 2, (float) o.optDouble("margin", 30) * k, w, h);
+        final float cx = at[0] + r, cy = at[1] + r;
+        final int[] cols = colors(o, 0xFFE7B7FF);
+        final int light = cols[0], dark = cols.length > 1 ? cols[1] : Skin.mix(cols[0], 0xFF000000, 0.6f);
+        final int size = Math.round(r * 4.2f);
+        final Bitmap b = Bitmap.createBitmap(Math.max(2, size), Math.max(2, size), Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        float m = size / 2f;
+        Paint q = new Paint(Paint.ANTI_ALIAS_FLAG);
+        q.setShader(new RadialGradient(m - r * 0.3f, m - r * 0.35f, r * 1.3f, light, dark, Shader.TileMode.CLAMP));
+        c.drawCircle(m, m, r, q);
+        q.setShader(null);
+        q.setStyle(Paint.Style.STROKE);
+        q.setStrokeWidth(r * 0.11f);
+        q.setColor(Skin.mix(light, 0xFFFFFFFF, 0.5f));
+        q.setAlpha(190);
+        c.save();
+        c.rotate(-20, m, m);
+        c.scale(1f, 0.26f, m, m);
+        // the near half of the ring only: the far one is behind the planet
+        c.drawArc(new RectF(m - r * 1.55f, m - r * 1.55f, m + r * 1.55f, m + r * 1.55f), 15, 150, false, q);
+        c.restore();
+        return new Layer() {
+            @Override void draw(Canvas cv, float t) {
+                glow(cv, cx, cy, r * 1.8f, light, 0.22f);
+                cv.drawBitmap(b, cx - b.getWidth() / 2f, cy - b.getHeight() / 2f + (float) Math.sin(t * 0.3f) * 6 * k, null);
+            }
+        };
+    }
+
+    private Layer comet(JSONObject o, final Random rnd, final int w, final int h) {
+        final float every = (float) o.optDouble("every", 7);
+        final Paint q = new Paint(Paint.ANTI_ALIAS_FLAG);
+        q.setStrokeCap(Paint.Cap.ROUND);
+        q.setColor(0xFFFFFFFF);
+        return new Layer() {
+            float born = animate ? 1.5f : 6.9f, x0 = w * 0.62f, y0 = h * 0.11f;
+            @Override void draw(Canvas c, float t) {
+                float age = (t - born) / 1.1f;
+                if (age > 1) {
+                    born += every * (0.7f + rnd.nextFloat() * 0.8f);
+                    x0 = w * (0.3f + rnd.nextFloat() * 0.65f);
+                    y0 = h * (0.05f + rnd.nextFloat() * 0.3f);
+                    return;
+                }
+                if (age < 0) return;
+                float len = 380 * k, hx = x0 - len * age * 1.6f, hy = y0 + len * age * 0.9f;
+                float fade = age < 0.2f ? age / 0.2f : 1f - (age - 0.2f) / 0.8f;
+                for (int i = 0; i < 6; i++) { // a tail thinning away
+                    q.setAlpha(Math.round(230 * fade * (1f - i / 6f)));
+                    q.setStrokeWidth(Math.max(1f, (4 - i * 0.5f) * k));
+                    float a = i / 6f, b = (i + 1) / 6f;
+                    c.drawLine(hx + len * 0.6f * a, hy - len * 0.34f * a, hx + len * 0.6f * b, hy - len * 0.34f * b, q);
+                }
+                glow(c, hx, hy, 26 * k, 0xFFFFFFFF, 0.9f * fade);
+            }
+        };
+    }
+
+    private Layer pumpkins(JSONObject o, int w, int h) {
+        final float sz = (float) o.optDouble("size", 210) * k;
+        final Bitmap b = Bitmap.createBitmap(Math.round(sz * 1.6f), Math.round(sz * 1.5f), Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        Paint q = new Paint(Paint.ANTI_ALIAS_FLAG);
+        float cx = b.getWidth() / 2f, cy = b.getHeight() * 0.58f, u = sz / 200f;
+        for (int i = -1; i <= 1; i++) {
+            q.setColor(i == 0 ? 0xFFF07A12 : 0xFFE06208);
+            c.drawOval(new RectF(cx + i * 50 * u - 50 * u, cy - 78 * u, cx + i * 50 * u + 50 * u, cy + 78 * u), q);
+        }
+        q.setColor(0xFF2E6B2A);
+        c.drawRect(cx - 9 * u, cy - 104 * u, cx + 9 * u, cy - 72 * u, q);
+        q.setColor(0xFFFFE38A);
+        Path p = new Path();
+        for (int s = -1; s <= 1; s += 2) {
+            p.reset();
+            p.moveTo(cx + s * 46 * u, cy - 22 * u); p.lineTo(cx + s * 16 * u, cy - 22 * u); p.lineTo(cx + s * 31 * u, cy - 50 * u); p.close();
+            c.drawPath(p, q);
+        }
+        p.reset();
+        p.moveTo(cx - 52 * u, cy + 14 * u); p.lineTo(cx + 52 * u, cy + 14 * u); p.lineTo(cx + 32 * u, cy + 46 * u); p.lineTo(cx + 15 * u, cy + 28 * u);
+        p.lineTo(cx, cy + 48 * u); p.lineTo(cx - 15 * u, cy + 28 * u); p.lineTo(cx - 32 * u, cy + 46 * u); p.close();
+        c.drawPath(p, q);
+        final float lx = 30 * k, rx = w - b.getWidth() * 0.8f - 30 * k, y1 = h - b.getHeight() + 10 * k, y2 = h - b.getHeight() * 0.8f + 10 * k;
+        final Paint dp = new Paint(Paint.FILTER_BITMAP_FLAG);
+        return new Layer() {
+            @Override void draw(Canvas cv, float t) {
+                float f1 = 0.36f + 0.12f * (float) Math.sin(t * 5.1f) * (float) Math.sin(t * 1.7f), f2 = 0.36f + 0.12f * (float) Math.sin(t * 4.3f + 1) * (float) Math.sin(t * 2.1f);
+                glow(cv, lx + b.getWidth() / 2f, y1 + b.getHeight() * 0.58f, sz * 1.1f, 0xFFFF8A1F, f1);
+                cv.drawBitmap(b, lx, y1, null);
+                glow(cv, rx + b.getWidth() * 0.4f, y2 + b.getHeight() * 0.46f, sz * 0.9f, 0xFFFF8A1F, f2);
+                dst.set(rx, y2, rx + b.getWidth() * 0.8f, y2 + b.getHeight() * 0.8f);
+                cv.drawBitmap(b, null, dst, dp);
+            }
+        };
+    }
+
+    private Layer blossom(JSONObject o, Random rnd, int w, int h) {
+        final boolean left = "left".equals(o.optString("anchor", "right"));
+        final int[] cols = colors(o, 0xFFFFC2DD);
+        final int bw = Math.round(720 * k), bh = Math.round(460 * k);
+        final Bitmap b = Bitmap.createBitmap(Math.max(2, bw), Math.max(2, bh), Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        Paint q = new Paint(Paint.ANTI_ALIAS_FLAG);
+        q.setStyle(Paint.Style.STROKE);
+        q.setStrokeCap(Paint.Cap.ROUND);
+        q.setColor(0xF22A1420);
+        Path p = new Path();
+        float[][][] twigs = {{{720, 40}, {470, 130}, {240, 90}, {80, 190}}, {{470, 130}, {380, 260}, {300, 310}, {220, 400}}, {{320, 105}, {250, 20}, {200, 0}, {140, -10}}};
+        float[] widths = {16, 9, 7};
+        for (int i = 0; i < twigs.length; i++) {
+            q.setStrokeWidth(widths[i] * k);
+            p.reset();
+            p.moveTo(twigs[i][0][0] * k, twigs[i][0][1] * k);
+            p.cubicTo(twigs[i][1][0] * k, twigs[i][1][1] * k, twigs[i][2][0] * k, twigs[i][2][1] * k, twigs[i][3][0] * k, twigs[i][3][1] * k);
+            c.drawPath(p, q);
+        }
+        q.setStyle(Paint.Style.FILL);
+        Path petal = unitShape("petal");
+        for (int i = 0; i < 60; i++) {
+            float tt = rnd.nextFloat(), x = (80 + tt * 640 + (rnd.nextFloat() - 0.5f) * 80) * k;
+            float y = (190 - tt * 140 + (rnd.nextFloat() * 260 - 70) * (1 - tt * 0.5f)) * k;
+            q.setColor(cols[rnd.nextInt(cols.length)]);
+            for (int j = 0; j < 5; j++) {
+                c.save();
+                c.translate(x + 16 * k * (float) Math.cos(j * 1.256), y + 16 * k * (float) Math.sin(j * 1.256));
+                c.rotate((float) Math.toDegrees(j * 1.256 + 1.57));
+                c.scale(13 * k, 13 * k);
+                c.drawPath(petal, q);
+                c.restore();
+            }
+            q.setColor(0xFFFFE08A);
+            c.drawCircle(x, y, 4 * k, q);
+        }
+        final float x0 = left ? 0 : w - bw;
+        final android.graphics.Matrix mx = new android.graphics.Matrix();
+        return new Layer() {
+            @Override void draw(Canvas cv, float t) {
+                // sways a little, as from a breeze, about the corner it grows from
+                mx.reset();
+                if (left) mx.postScale(-1, 1, bw / 2f, 0);
+                mx.postRotate((float) Math.sin(t * 0.5f) * 1.2f, left ? 0 : bw, 0);
+                mx.postTranslate(x0, 0);
+                cv.drawBitmap(b, mx, glowPaintPlain);
+            }
+        };
+    }
+    private final Paint glowPaintPlain = new Paint(Paint.FILTER_BITMAP_FLAG);
+
+    private Layer heat(JSONObject o, final int w, final int h) {
+        final int col = color(o, "color", 0xFFFF6A1A);
+        final float alpha = (float) o.optDouble("alpha", 0.45);
+        final Paint q = new Paint();
+        q.setShader(new android.graphics.LinearGradient(0, h, 0, h * 0.35f,
+                (Math.round(255 * alpha) << 24) | (col & 0x00FFFFFF), col & 0x00FFFFFF, Shader.TileMode.CLAMP));
+        return new Layer() {
+            @Override void draw(Canvas c, float t) {
+                q.setAlpha(Math.round(255 * (0.78f + 0.22f * (float) Math.sin(t * 3.1f) * (float) Math.sin(t * 1.3f))));
+                c.drawRect(0, h * 0.35f, w, h, q);
+            }
+        };
+    }
+
+    private Layer hills(JSONObject o, Random rnd, int w, final int screenH) {
+        // only as tall as the hills: a full-screen bitmap for a strip at the bottom wastes memory
+        final int h = Math.max(2, Math.round((float) o.optDouble("height", 300) * k * 1.25f));
+        final Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        Paint q = new Paint(Paint.ANTI_ALIAS_FLAG);
+        q.setColor(color(o, "color", 0xF5050D14));
+        float top = (float) o.optDouble("height", 300) * k;
+        Path p = new Path();
+        p.moveTo(0, h);
+        int n = 9;
+        for (int i = 0; i <= n; i++) p.lineTo(i * w / (float) n, h - top * (i % 2 == 0 ? 0.6f + rnd.nextFloat() * 0.15f : 0.9f + rnd.nextFloat() * 0.25f));
+        p.lineTo(w, h);
+        p.close();
+        c.drawPath(p, q);
+        return new Layer() { @Override void draw(Canvas cv, float t) { cv.drawBitmap(b, 0, screenH - h, null); } };
     }
 }
