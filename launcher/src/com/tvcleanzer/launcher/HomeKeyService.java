@@ -641,6 +641,11 @@ public class HomeKeyService extends AccessibilityService {
         int code = e.getKeyCode();
         if (code != KeyEvent.KEYCODE_SETTINGS && code != KeyEvent.KEYCODE_TV && code != KeyEvent.KEYCODE_TV_INPUT) return false;
         if (!new Prefs(this).stockOff() && !stockHomeOff(this)) return false;
+        // 2.74: the Source key is ours only where Google's home drew the input list and is now
+        // off. A TV with its own source menu keeps it: ours opened as a screen over the picture,
+        // once per press (hakxer, TCL: «выбор источника заменил системное меню… выкидывает на
+        // домашний экран… сколько раз нажал, столько раз назад»).
+        if (code == KeyEvent.KEYCODE_TV_INPUT && !stockHomeOff(this)) return false;
         // 2.53: ⚙ while live TV is up belongs to the TV app (its own bar: guide, favourites, picture);
         // we opened the system settings instead (Xiaomi MSSP3, TurnkeyUiMainActivity).
         if (code == KeyEvent.KEYCODE_SETTINGS && lastPkg != null && tvPlayers.contains(lastPkg)) return false;
@@ -650,7 +655,8 @@ public class HomeKeyService extends AccessibilityService {
                 i = new Intent(android.provider.Settings.ACTION_SETTINGS);
             } else if (code == KeyEvent.KEYCODE_TV_INPUT) {
                 // the stock home drew the input list: now ours does
-                i = new Intent(this, HomeActivity.class).putExtra(HomeActivity.EXTRA_INPUTS, true);
+                i = new Intent(this, HomeActivity.class).putExtra(HomeActivity.EXTRA_INPUTS, true)
+                        .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             } else {
                 Inputs.Item tv = Inputs.tv(this, true);
                 // 2.71: the TV key, said in the report (two Sony owners: «кнопка TV не срабатывает»)

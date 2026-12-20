@@ -1407,7 +1407,7 @@ class _RockerState extends State<_Rocker> {
     _hold?.cancel();
     _hold = Timer(const Duration(milliseconds: 450), () {
       _hold = Timer.periodic(const Duration(milliseconds: 140), (_) {
-        HapticFeedback.selectionClick();
+        HapticFeedback.lightImpact(); // 1.3.308: the same tick as the first press (hakxer)
         f();
       });
     });

@@ -255,6 +255,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             watchBuiltRev = WatchHistory.rev;
             if (!WatchHistory.shown(this).equals(watchShown)) dirty = true;
         }
+        // 2.74: a video wallpaper that played before and then failed is tried again when the home
+        // comes back. The TV's tuner takes the only decoder while channels are flipped, and the
+        // photo stayed until the TV was switched off and on (hakxer, TCL 50C725: «видеообои
+        // отваливаются после пролистывания каналов»).
+        if (liveFailedRev != -1 && LiveWall.everPlayed
+                && android.os.SystemClock.uptimeMillis() - liveFailedAt > 15000) {
+            HomeKeyService.log("live wallpaper: failed earlier after playing, trying again");
+            liveFailedRev = -1;
+            wallKey = "";
+            dirty = true;
+        }
         if (dirty) { dirty = false; build(); } else startAmbient();
         main.removeCallbacks(liveStop);
         if (liveWall != null) liveWall.play();
@@ -554,6 +565,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
      *  the focus then, with a soft plate while it has it; not in kids mode. */
     private void forecastOnOk(View v) {
         if (!prefs.hasWeather() || prefs.kids()) return;
+        notFirst.add(v);
         // the plate reaches a little past the text (negative insets): no padding, so nothing on the
         // screen moves (the block's place was tuned with UMID)
         // 1.61: a one-line weather inside the thin clock glass: the plate keeps inside it (Sergey:
@@ -3414,6 +3426,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private final Runnable liveStop = () -> { if (!resumed && liveWall != null) liveWall.stop(); };
     /** The wallpaper revision whose video could not play here: the photo is shown instead. */
     private long liveFailedRev = -1;
+    private long liveFailedAt;
     private long liveRev;
 
     private void showLiveWall(boolean on, long rev) {
@@ -3434,6 +3447,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             });
             liveWall.listener = why -> main.post(() -> {
                 liveFailedRev = prefs.wallpaperRev();
+                liveFailedAt = android.os.SystemClock.uptimeMillis();
                 wallKey = ""; // load the photo now
                 build();
             });
@@ -3884,6 +3898,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return false;
     }
 
+    /** Views that take the focus but are not where «to the top» should land (the weather). */
+    private final java.util.Set<View> notFirst = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<View, Boolean>());
+
     private void focusFirst() {
         if (scroll == null) return;
         // 2.73: the first tile of the page itself. «The next one down from the page» was asked
@@ -3892,7 +3909,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         java.util.ArrayList<View> all = new java.util.ArrayList<>();
         scroll.addFocusables(all, View.FOCUS_DOWN);
         for (View v : all) {
-            if (v != scroll && v.isShown() && v.requestFocus()) return;
+            // 2.74: not the weather — Home on the home screen sent the focus there, not to the
+            // first favourite (hakxer: «курсор улетает на погоду»)
+            if (v != scroll && !notFirst.contains(v) && v.isShown() && v.requestFocus()) return;
         }
         View v = scroll.focusSearch(View.FOCUS_DOWN);
         if (v != null) v.requestFocus();

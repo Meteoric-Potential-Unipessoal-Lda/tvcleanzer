@@ -70,6 +70,8 @@ final class LiveWall extends FrameLayout {
     private TextureView texture;
     private SurfaceView sv;
     private MediaPlayer player;
+    /** 2.74: a video has played here since the launcher started: a later failure is a passing one. */
+    static boolean everPlayed;
     private Surface surface;
     private final Runnable stuck = () -> fail("not ready in 10 s");
     private boolean prepared, wanted;
@@ -204,6 +206,7 @@ final class LiveWall extends FrameLayout {
                 if (player != mp) return;
                 removeCallbacks(stuck);
                 prepared = true;
+                everPlayed = true;
                 videoW = mp.getVideoWidth();
                 videoH = mp.getVideoHeight();
                 HomeKeyService.log("live wallpaper: playing " + videoW + "x" + videoH + (useSurface ? " (surface)" : ""));

@@ -271,6 +271,10 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
               ? _autostart
               : '',
           isExpanded: true,
+          // 1.3.308: the list no taller than half the screen. With many apps it covered an iPhone's
+          // whole screen, and with no Back key there was nowhere to tap to close it (shkiper:
+          // «как покинуть этот раздел, кроме как убить приложение?»)
+          menuMaxHeight: MediaQuery.sizeOf(context).height * .5,
           decoration: InputDecoration(labelText: tr('При включении ТВ открывать'), border: InputBorder.none),
           items: [
             DropdownMenuItem(value: '', child: Text(tr('Главный экран (лаунчер)'))),
@@ -284,6 +288,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
               ? null
               : (v) {
                   final pkg = v ?? '';
+                  if (pkg == _autostart) return; // the same value picked: nothing to send
                   setState(() => _autostart = pkg);
                   _run(pkg.isEmpty ? tr('При включении откроется главный экран') : tr('При включении откроется «{0}»', [_label(pkg)]),
                       () => ref.read(adbServiceProvider).setLauncherAutostart(widget.tv, pkg));
