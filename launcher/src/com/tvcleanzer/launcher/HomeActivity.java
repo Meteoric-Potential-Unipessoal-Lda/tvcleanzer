@@ -362,6 +362,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** 2.71: when this screen last left the front (uptime, ms). */
     private long pausedAt;
+    private String lastWallSaid;
 
     /** The remote's Source key, answered by our key service where the stock home is off. */
     static final String EXTRA_INPUTS = "inputs";
@@ -1943,6 +1944,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         firstGridRow = null;
         root.setBackground(live ? null : Ui.background(skin));
 
+        // 2.72: said once per value — a Homatics Box R 4K Plus (Android 14) redrew on every new
+        // «Затемнение обоев» and the picture stayed as it was (fine on 2.61, nothing here changed since)
+        final String wallSaid = prefs.wallDim() + "/" + live + "/" + (wallBitmap != null) + "/" + prefs.nightMode();
+        if (!wallSaid.equals(lastWallSaid)) {
+            lastWallSaid = wallSaid;
+            HomeKeyService.log("wall: dim " + prefs.wallDim() + "%, video " + live + ", photo "
+                    + (wallBitmap == null ? "none" : wallBitmap.getWidth() + "x" + wallBitmap.getHeight())
+                    + ", night mode " + prefs.nightMode() + ", style " + prefs.style() + ", kids " + kids);
+        }
         if (live) {
             wallView = null;
             View dim = new View(this);
@@ -3876,6 +3886,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void focusFirst() {
         if (scroll == null) return;
+        // 2.73: the first tile of the page itself. «The next one down from the page» was asked
+        // for, which is nothing when the focus already sits inside it: the page went up and the
+        // focus stayed out of sight below (hakxer, TCL 50C725: «курсора нет, он остаётся внизу»).
+        java.util.ArrayList<View> all = new java.util.ArrayList<>();
+        scroll.addFocusables(all, View.FOCUS_DOWN);
+        for (View v : all) {
+            if (v != scroll && v.isShown() && v.requestFocus()) return;
+        }
         View v = scroll.focusSearch(View.FOCUS_DOWN);
         if (v != null) v.requestFocus();
     }

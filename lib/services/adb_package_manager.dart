@@ -376,6 +376,10 @@ class AdbPackageManager {
       final old = <String, String>{};
       for (final k in _animKeys) {
         final v = (await adb.shell('settings get global $k')).trim();
+        // 1.3.307: only ever made faster. An owner who had switched animations off (0) got them
+        // back at 0.5 (bomz: «повключало назад все эффекты анимации»).
+        final cur = double.tryParse(v);
+        if (cur != null && cur <= 0.5) continue;
         if (v != '0.5') {
           old[k] = v;
           await adb.shell('settings put global $k 0.5');
@@ -759,7 +763,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 272;
+  static const bundledLauncherVersion = 273;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -3059,8 +3063,23 @@ class AdbPackageManager {
     final adb = AdbClient.open(host: device.ipAddress, port: device.port);
     try {
       await adb.connect();
-      final png = await adb.execOut('screencap -p', timeout: const Duration(seconds: 20));
-      if (png.length < 8 || png[1] != 0x50 || png[2] != 0x4E || png[3] != 0x47) {
+      var png = await adb.execOut('screencap -p', timeout: const Duration(seconds: 20));
+      bool ok(Uint8List b) => b.length >= 8 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47;
+      // 1.3.307: an empty (one-colour) picture packs into a few kilobytes. Some TVs give that
+      // for the default screen (seregali, TCL BeyondTV4: «просто чёрный фон»): each screen the TV
+      // names is tried and the fullest picture kept.
+      if (!ok(png) || png.length < 40000) {
+        final ids = RegExp(r'Display (\d{4,})').allMatches(await adb.shell('dumpsys SurfaceFlinger --display-id 2>/dev/null'))
+            .map((m) => m.group(1)!).toSet();
+        for (final id in ids.take(4)) {
+          try {
+            final p = await adb.execOut('screencap -d $id -p', timeout: const Duration(seconds: 20));
+            if (ok(p) && (!ok(png) || p.length > png.length)) png = p;
+          } catch (_) {}
+        }
+        AppLog.error('screenshot', 'small picture, ${ids.length} screens tried, ${png.length} bytes kept');
+      }
+      if (!ok(png)) {
         throw AdbException(tr('Телевизор не дал сделать снимок экрана.'));
       }
       return png;

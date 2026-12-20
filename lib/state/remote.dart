@@ -391,7 +391,25 @@ class RemoteController extends StateNotifier<RemoteState> {
   /// where it was whatever the TV shows). Asked for as well where that panel is installed, 0–100,
   /// and the panel closed after it. The value we put in `screen_brightness` is then what the
   /// slider opens on next time: the TV's own value cannot be read.
-  Future<void> setBrightness(String ip, int value) {
+  final _brightWant = <String, int>{};
+  final _brightBusy = <String>{};
+
+  /// 1.3.307: only the last value asked for is sent. Every move of the slider stood in a queue
+  /// and the TV worked through them one by one, a second each (hakxer, TCL: «хоть десяток
+  /// изменений — пока все не отработает, не успокоится»).
+  Future<void> setBrightness(String ip, int value) async {
+    _brightWant[ip] = value;
+    if (!_brightBusy.add(ip)) return;
+    try {
+      while (_brightWant.containsKey(ip)) {
+        await _sendBrightness(ip, _brightWant.remove(ip)!);
+      }
+    } finally {
+      _brightBusy.remove(ip);
+    }
+  }
+
+  Future<void> _sendBrightness(String ip, int value) {
     final v = value.clamp(1, 255);
     final pct = (v * 100 / 255).round().clamp(0, 100);
     return _enqueue(ip,

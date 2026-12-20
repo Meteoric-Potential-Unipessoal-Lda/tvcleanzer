@@ -1400,11 +1400,16 @@ class _RockerState extends State<_Rocker> {
   }
 
   void _press(VoidCallback f) {
-    HapticFeedback.selectionClick();
+    // 1.3.307: a real tick, and one per step while held. The «selection click» is silent on
+    // many phones (hakxer, Xiaomi: «нет вибрации на громкость и смену каналов»).
+    HapticFeedback.lightImpact();
     f();
     _hold?.cancel();
     _hold = Timer(const Duration(milliseconds: 450), () {
-      _hold = Timer.periodic(const Duration(milliseconds: 140), (_) => f());
+      _hold = Timer.periodic(const Duration(milliseconds: 140), (_) {
+        HapticFeedback.selectionClick();
+        f();
+      });
     });
   }
 

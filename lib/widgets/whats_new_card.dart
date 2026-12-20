@@ -1,0 +1,218 @@
+import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../l10n/l10n.dart';
+import '../theme/app_theme.dart';
+import 'launcher_update_banner.dart' show rootTabRequest;
+
+/// 1.3.307: «Что нового» — a card on the first tab after an update and a page behind «?».
+/// The owner's idea (20.12.2026: «чтобы человек сразу понимал, что нового появилось»); a card
+/// and not a window: nothing to close before the TV can be found.
+///
+/// A new version gets an entry only when there is something an owner would notice; a version
+/// without one shows nothing. Texts are Russian keys of the common translations (tools/l10n).
+class WhatsNewItem {
+  final IconData icon;
+  final String text;
+  /// The tab «Открыть» leads to (null: nothing to open, a fix).
+  final int? tab;
+  const WhatsNewItem(this.icon, this.text, {this.tab});
+}
+
+class WhatsNewEntry {
+  /// The build number the entry came with (pubspec's «+N»): entries are compared by it.
+  final int build;
+  final String version;
+  final String date;
+  final List<WhatsNewItem> items;
+  /// The TV's launcher changed in this version: the card ends with «Обновить лаунчер».
+  final String? launcher;
+  const WhatsNewEntry(this.build, this.version, this.date, this.items, {this.launcher});
+}
+
+/// Newest first. At most three lines an entry: the card must not push the TV search down.
+const whatsNewLog = [
+  WhatsNewEntry(331, '1.3.307', '20.12.2026', [
+    WhatsNewItem(Icons.settings_remote_rounded,
+        'Пульт: яркость меняется сразу, кнопки громкости и каналов отзываются вибрацией', tab: 3),
+    WhatsNewItem(Icons.speed_rounded, 'Ускорение не включает анимации, если вы их выключили'),
+    WhatsNewItem(Icons.tv_rounded, 'Лаунчер: исправления громкости, кнопки «Домой» и плитки «ТВ»'),
+  ], launcher: '2.73'),
+];
+
+class WhatsNew {
+  static const _seenKey = 'whatsNewSeenBuild';
+
+  /// What the card shows now (null: no card).
+  static final card = ValueNotifier<WhatsNewEntry?>(null);
+
+  /// Called once at start, before anything else writes settings. A first install has nothing
+  /// to compare with: it is marked as having seen everything and gets no card.
+  static Future<void> init() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      if (whatsNewLog.isEmpty) return;
+      final latest = whatsNewLog.first.build;
+      var seen = p.getInt(_seenKey);
+      if (seen == null) {
+        if (p.getKeys().isEmpty) {
+          await p.setInt(_seenKey, latest);
+          return;
+        }
+        seen = 0;
+      }
+      card.value = pending(seen);
+    } catch (_) {}
+  }
+
+  /// The entries newer than [seen], as one: the newest one's title, their lines together (three
+  /// at most) — a person who skipped versions sees one card, not a row of them.
+  static WhatsNewEntry? pending(int seen, [List<WhatsNewEntry> log = whatsNewLog]) {
+    final fresh = [for (final e in log) if (e.build > seen) e];
+    if (fresh.isEmpty) return null;
+    if (fresh.length == 1) return fresh.first;
+    String? launcher;
+    for (final e in fresh) {
+      launcher ??= e.launcher;
+    }
+    return WhatsNewEntry(fresh.first.build, fresh.first.version, fresh.first.date,
+        [for (final e in fresh) ...e.items].take(3).toList(), launcher: launcher);
+  }
+
+  static Future<void> close() async {
+    card.value = null;
+    try {
+      final p = await SharedPreferences.getInstance();
+      if (whatsNewLog.isNotEmpty) await p.setInt(_seenKey, whatsNewLog.first.build);
+    } catch (_) {}
+  }
+}
+
+Widget _row(WhatsNewItem it, {bool compact = false, bool open = false}) => Padding(
+      padding: EdgeInsets.only(top: compact ? 8 : 12),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(padding: const EdgeInsets.only(top: 1), child: Icon(it.icon, size: 18, color: AppColors.accent)),
+        const Gap(10),
+        Expanded(child: Text(tr(it.text), style: TextStyle(color: AppColors.fg, fontSize: 13.5, height: 1.35))),
+        if (open && it.tab != null) ...[
+          const Gap(8),
+          InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: () => rootTabRequest.value = it.tab!,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              child: Text(tr('Открыть'),
+                  style: TextStyle(color: AppColors.accent, fontSize: 13, fontWeight: FontWeight.w700)),
+            ),
+          ),
+        ],
+      ]),
+    );
+
+/// The card: closed with ✕ until the next entry, «Все изменения» opens the page.
+class WhatsNewCard extends StatelessWidget {
+  final WhatsNewEntry entry;
+  const WhatsNewCard({super.key, required this.entry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 6, 10),
+      decoration: BoxDecoration(
+        color: AppColors.bgCard,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.accent.withValues(alpha: .35)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(Icons.auto_awesome_rounded, size: 18, color: AppColors.accent),
+          const Gap(8),
+          Expanded(
+            child: Text(tr('Что нового в {0}', [entry.version]),
+                style: TextStyle(color: AppColors.fg, fontSize: 15.5, fontWeight: FontWeight.w700)),
+          ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+            icon: Icon(Icons.close_rounded, size: 20, color: AppColors.fgMid),
+            onPressed: WhatsNew.close,
+          ),
+        ]),
+        Padding(
+          padding: const EdgeInsets.only(right: 10),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            for (final it in entry.items) _row(it, compact: true, open: true),
+          ]),
+        ),
+        const Gap(10),
+        Padding(
+          padding: const EdgeInsets.only(right: 10),
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            children: [
+              if (entry.launcher != null)
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 14), visualDensity: VisualDensity.compact),
+                  onPressed: () => rootTabRequest.value = 1, // «Лаунчер»: its update button is there
+                  icon: const Icon(Icons.tv_rounded, size: 17),
+                  label: Text(tr('Обновить лаунчер на ТВ')),
+                ),
+              TextButton(
+                style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 8), visualDensity: VisualDensity.compact),
+                onPressed: () =>
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => const WhatsNewScreen())),
+                child: Text(tr('Все изменения')),
+              ),
+            ],
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+/// «?» → «Что нового»: the versions with something to tell, newest first.
+class WhatsNewScreen extends StatelessWidget {
+  const WhatsNewScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('Что нового'))),
+      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
+        for (final e in whatsNewLog) ...[
+          Container(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+            decoration: BoxDecoration(
+              color: AppColors.bgCard,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.cardBd),
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Text(e.version, style: TextStyle(color: AppColors.fg, fontSize: 16, fontWeight: FontWeight.w700)),
+                const Gap(10),
+                Text(e.date, style: TextStyle(color: AppColors.fgMid, fontSize: 13)),
+                const Spacer(),
+                if (e.launcher != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(color: AppColors.accentDim, borderRadius: BorderRadius.circular(8)),
+                    child: Text('${tr('Лаунчер')} ${e.launcher}',
+                        style: TextStyle(color: AppColors.accent, fontSize: 12, fontWeight: FontWeight.w600)),
+                  ),
+              ]),
+              for (final it in e.items) _row(it),
+            ]),
+          ),
+          const Gap(12),
+        ],
+      ]),
+    );
+  }
+}

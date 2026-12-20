@@ -1,3 +1,4 @@
+import 'widgets/whats_new_card.dart';
 import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
@@ -40,6 +41,7 @@ Future<void> main() async {
         child: Text(tr('Ошибка на экране. Нажмите «?» → «Сообщить о проблеме» и пришлите отчёт.'),
             style: const TextStyle(fontSize: 12, color: Color(0xFFFFFFFF))),
       );
+  await WhatsNew.init(); // 1.3.307: first, while a new install still has no settings
   initLanguage();
   await TvNames.load();
 
@@ -104,9 +106,9 @@ class TvCleanzerApp extends StatelessWidget {
           child: Platform.isAndroid
               ? ColoredBox(
                   color: AppColors.bg,
-                  child: SafeArea(top: false, left: false, right: false, child: child!),
+                  child: SafeArea(top: false, left: false, right: false, child: _capText(context, child!)),
                 )
-              : child!,
+              : _capText(context, child!),
         ),
       ),
     ));
@@ -141,4 +143,11 @@ class _DesktopFrame extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 1.3.307: the phone's «large text» grows ours no further than 1.3 times. Past that, rows and
+/// buttons cut their words off (bomz: «половину текста не видно» with enlarged text).
+Widget _capText(BuildContext context, Widget child) {
+  final mq = MediaQuery.of(context);
+  return MediaQuery(data: mq.copyWith(textScaler: mq.textScaler.clamp(maxScaleFactor: 1.3)), child: child);
 }

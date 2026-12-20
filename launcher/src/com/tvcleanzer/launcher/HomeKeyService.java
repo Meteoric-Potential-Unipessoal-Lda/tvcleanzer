@@ -826,11 +826,17 @@ public class HomeKeyService extends AccessibilityService {
             // the next plain tap.
             if (volTwice == 3) {
                 if (d == 1) {
+                    volHalfBad = 0;
                     if (!volHalfSaid) { volHalfSaid = true; log("volume: press kept, release passed — one step a tap"); }
-                } else {
+                } else if (++volHalfBad >= 3) {
+                    // 2.73: three taps in a row, not one. seregali (TCL BeyondTV4, 2.71): «громкость
+                    // пришла в норму», and some minutes later two steps again for good — one odd
+                    // reading (a tap during a hold, a level that had not settled) had ended it.
                     volTwice = 2;
                     new Prefs(this).setVolTwice(2);
-                    log("volume: press kept and release passed moved " + was + "→" + now + " — left to the TV for good");
+                    log("volume: press kept and release passed moved " + was + "→" + now + ", the third time running — left to the TV for good");
+                } else {
+                    log("volume: press kept and release passed moved " + was + "→" + now + " (" + volHalfBad + " of 3)");
                 }
                 return;
             }
@@ -854,6 +860,8 @@ public class HomeKeyService extends AccessibilityService {
 
     private boolean volLogged;
     private boolean volHalfSaid;
+    /** 2.73: taps in a row that did not move one step with the press kept (state 3). */
+    private int volHalfBad;
     private int volKeysLogged, settlesLogged;
 
     /** 2.70: the level on every stream a TV may keep its volume on (a TCL keeps it off «music»). */

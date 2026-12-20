@@ -1,3 +1,4 @@
+import '../widgets/whats_new_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -279,6 +280,17 @@ Future<void> showHelpSheet(BuildContext context, WidgetRef ref) {
               showLookSheet(context);
             },
           ),
+          // 1.3.307: what the last versions brought (the card on the first tab leads here too)
+          if (whatsNewLog.isNotEmpty)
+            ListTile(
+              leading: Icon(Icons.auto_awesome_rounded, color: AppColors.accent),
+              title: Text(tr('Что нового')),
+              subtitle: Text(tr('Что нового в {0}', [whatsNewLog.first.version])),
+              onTap: () {
+                Navigator.pop(ctx);
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const WhatsNewScreen()));
+              },
+            ),
           ListTile(
             leading: Icon(Icons.quiz_rounded, color: AppColors.accent),
             title: Text(tr('Частые вопросы')),

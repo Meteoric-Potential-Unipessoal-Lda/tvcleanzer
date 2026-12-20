@@ -15,6 +15,7 @@ import '../services/tv_discovery.dart';
 import '../state/current_tv.dart';
 import '../widgets/look_decor.dart';
 import '../theme/app_theme.dart';
+import '../widgets/whats_new_card.dart';
 import '../widgets/launcher_update_banner.dart';
 import '../widgets/manual_connect.dart';
 import '../widgets/tv_card.dart';
@@ -191,6 +192,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             sliver: SliverList(delegate: SliverChildListDelegate([
               const Gap(8),
               if (_update != null) ...[_buildUpdate(_update!), const Gap(12)],
+              // 1.3.307: «Что нового» after an update, until closed (the owner's idea)
+              ValueListenableBuilder<WhatsNewEntry?>(
+                valueListenable: WhatsNew.card,
+                builder: (c, w, _) => w == null
+                    ? const SizedBox.shrink()
+                    : Padding(padding: const EdgeInsets.only(bottom: 12), child: WhatsNewCard(entry: w)),
+              ),
               LauncherUpdateBanner(devices: state.devices),
               _buildSearchStatus(state),
               if (AppLookController.instance.current.greeting != null) ...[

@@ -1435,5 +1435,11 @@
 "Hold a button to reorder it or move it to another block.",
 "Move to block",
 "D-pad and touchpad",
-"Stay on this screen: in a few seconds it will be clear whether the profile has arrived."
+"Stay on this screen: in a few seconds it will be clear whether the profile has arrived.",
+"What's new",
+"What's new in {0}",
+"All changes",
+"Remote: brightness changes at once, volume and channel buttons answer with a vibration",
+"Boost no longer turns animations back on if you switched them off",
+"Launcher: fixes for volume, the Home button and the TV tile"
 ]

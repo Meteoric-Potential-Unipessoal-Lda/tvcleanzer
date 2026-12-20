@@ -496,8 +496,9 @@ final class Prefs {
     }
     void setVolTwice(int v)  { sp.edit().putInt("volTwice", v).apply(); }
     /** 2.71: «press kept, release passed» (volTwice 3) was tried on this TV: it is tried once. */
-    boolean volHalfTried()   { return sp.getBoolean("volHalfTried", false); }
-    void setVolHalfTried()   { sp.edit().putBoolean("volHalfTried", true).apply(); }
+    // 2.73: a key of its own — 2.71 gave the try up after one odd tap, and those TVs try again
+    boolean volHalfTried()   { return sp.getBoolean("volHalfTried273", false); }
+    void setVolHalfTried()   { sp.edit().putBoolean("volHalfTried273", true).apply(); }
     void setVolSmooth(boolean v) { sp.edit().putBoolean(VOL_SMOOTH, v).apply(); }
     /** 1.85: the one-time word about the volume going back to the TV. */
     boolean keysHintShown()  { return sp.getBoolean("keysHint185", false); }

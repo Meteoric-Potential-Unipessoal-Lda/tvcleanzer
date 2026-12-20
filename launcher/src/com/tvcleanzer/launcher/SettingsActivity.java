@@ -399,7 +399,12 @@ public class SettingsActivity extends Activity {
                 prefs.anim(), prefs::setAnim);
         pendingHint = T.t("Насколько виден главный экран под этими настройками.");
         addChoice(skin, T.t("Прозрачность панели настроек"), new String[]{"90%", "70%", "50%", "30%", "10%"},
-                prefs.panelDim(), prefs::setPanelDim);
+                prefs.panelDim(), i -> {
+                    prefs.setPanelDim(i);
+                    // 2.73: seen at once. It showed only when the settings were opened again
+                    // (berger, TCL C645: «пункт не меняет ничего»)
+                    if (panel != null) panel.setBackgroundColor(Ui.panel(prefs.skin(), new int[]{0x1A, 0x4D, 0x80, 0xB3, 0xE6}[prefs.panelDim()]));
+                });
         // 2.71: said what it is — taken for video wallpaper (a SaluteTV owner: «не работают живые обои»
         // with «Живой фон» switched on and off and no video on the TV)
         pendingHint = T.t("Цветные пятна темы медленно двигаются по фону. Это не видео: видео на фон отправляют с телефона (TVCleanzer → «Лаунчер» → «Обои»).");
