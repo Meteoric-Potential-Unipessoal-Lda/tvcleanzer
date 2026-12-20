@@ -1434,6 +1434,18 @@ class AdbPackageManager {
       AppLog.error('pin', 'kept $p: never switched off');
       return false;
     }
+    // 1.3.318: Haier Android TV FF Pro (Android 14, a 1.3.304 report, 20.12.2026): right after
+    // Google's home was switched off the TV showed Haier's own «evo» shell, Google Play read as
+    // off and apps stopped opening. Not proven that one caused the other; where that shell is
+    // installed Google's home stays on and our launcher is held by the Home-key service.
+    if (p == 'com.google.android.tvlauncher') {
+      try {
+        if ((await adb.shell('pm path com.haier.apps.evoSmart 2>/dev/null')).contains('package:')) {
+          AppLog.error('pin', 'kept $p: Haier evo shell is installed');
+          return false;
+        }
+      } catch (_) {}
+    }
     try {
       final why = unsafeDump(await adb.shell(
           'dumpsys package $p 2>/dev/null | grep -m8 -E "userId=|appId=|sharedUser=|pkgFlags=|flags="'));
