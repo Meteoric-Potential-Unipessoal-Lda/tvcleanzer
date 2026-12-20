@@ -185,6 +185,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (aside) { super.onDestroy(); return; }
         if (nowPlaying != null) nowPlaying.pause();
         if (weatherFx != null) weatherFx.stop();
+        if (festBack != null) festBack.stop();
+        if (festFront != null) festFront.stop();
         CrashGuard.settled(this); // a normal close is no crash
         main.removeCallbacks(settle);
         prefs.sp.unregisterOnSharedPreferenceChangeListener(this);
@@ -215,6 +217,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         armFrame();
         LanRemote.ensure(this); // 1.40: the phone's remote over Wi-Fi
         if (weatherFx != null) weatherFx.start();
+        if (festBack != null) festBack.start();
+        if (festFront != null) festFront.start();
         if (nowPlaying != null) nowPlaying.resume();
         showBattery();
         HomeWatch.ensure(this); // 1.39: be311 / com.master.t972 — the box drops the Home-key service
@@ -266,6 +270,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             wallKey = "";
             dirty = true;
         }
+        // 2.75: the day changed while the home was away: a look's dates may have begun or ended
+        { Fest nowFest = prefs.fest(); if (!(nowFest == null ? "" : nowFest.id).equals(festShown)) dirty = true; }
         if (dirty) { dirty = false; build(); } else startAmbient();
         main.removeCallbacks(liveStop);
         if (liveWall != null) liveWall.play();
@@ -1056,6 +1062,32 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             dl.gravity = Gravity.CENTER_HORIZONTAL;
             col.addView(hs, dl);
             root.addView(col, dlp);
+            // 2.75: the clock block comes down from the top, this column up from the bottom, and on
+            // a small screen they met: the card lay over the weather line (Дмитрий Катунин, Xiaomi
+            // A32, «Часы и док»). The clock block moves up as far as it can; if that is not enough,
+            // the card gets smaller.
+            final View midF = mid, colF = col, watchF = watch;
+            final int minTop = Math.round(screenH * 0.03f);
+            root.post(() -> {
+                try {
+                    if (midF.getHeight() == 0 || colF.getHeight() == 0) return;
+                    int over = midF.getBottom() - colF.getTop() + Ui.dp(this, 10);
+                    if (over <= 0) return;
+                    FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) midF.getLayoutParams();
+                    int lift = Math.max(0, Math.min(over, lp.topMargin - minTop));
+                    if (lift > 0) { lp.topMargin -= lift; midF.setLayoutParams(lp); }
+                    int left = over - lift;
+                    if (left > 0 && watchF.getHeight() > 0) {
+                        float sc = Math.max(0.6f, 1f - left / (float) watchF.getHeight());
+                        watchF.setPivotX(watchF.getWidth() / 2f);
+                        watchF.setPivotY(watchF.getHeight());
+                        watchF.setScaleX(sc);
+                        watchF.setScaleY(sc);
+                    }
+                    HomeKeyService.log("dock: the clock met «Продолжить просмотр» by " + over + " px: clock up " + lift
+                            + (left > 0 ? ", the card smaller" : ""));
+                } catch (Throwable ignored) {}
+            });
         } else {
             root.addView(hs, dlp);
         }
@@ -1434,6 +1466,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         resumed = false;
         pausedAt = SystemClock.uptimeMillis();
         if (weatherFx != null) weatherFx.stop();
+        if (festBack != null) festBack.stop();
+        if (festFront != null) festFront.stop();
         if (nowPlaying != null) nowPlaying.pause();
         main.removeCallbacks(frameTick);
         main.removeCallbacks(blockDateTick);
@@ -2011,10 +2045,33 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         vig.setBackground(Ui.vignette());
         root.addView(vig, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        // 2.75 «Оформление»: the look's decorations — one layer here, under the tiles and the clock,
+        // and one over the whole screen (the garland), which takes no focus and no presses
+        if (festBack != null) festBack.stop();
+        if (festFront != null) { festFront.stop(); frame.removeView(festFront); }
+        festBack = festFront = null;
+        final Fest fest = prefs.fest();
+        festShown = fest == null ? "" : fest.id;
+        if (fest != null) {
+            final boolean move = prefs.anim() != Prefs.ANIM_OFF;
+            if (FestView.has(fest, false)) {
+                festBack = new FestView(this, fest, false, move);
+                root.addView(festBack, new FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+                if (resumed) festBack.start();
+            }
+            if (FestView.has(fest, true)) {
+                festFront = new FestView(this, fest, true, move);
+                frame.addView(festFront, new FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+                if (resumed) festFront.start();
+            }
+        }
         // 1.46 «Погода на обоях»: over the wallpaper, under everything else
         if (weatherFx != null) weatherFx.stop();
         weatherFx = null;
-        int fxKind = kids ? WeatherFx.NONE : fxKindFor();
+        // 2.75: not together with a look — its own snow is enough
+        int fxKind = kids || fest != null ? WeatherFx.NONE : fxKindFor();
         fxShown = fxKind;
         if (fxKind != WeatherFx.NONE) {
             weatherFx = new WeatherFx(this, fxKind);
@@ -2351,7 +2408,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         left.setOrientation(LinearLayout.VERTICAL);
         TextView greet = Ui.text(this, 15, 0xB3FFFFFF, "sans-serif-medium");
         greetView = greet;
-        greet.setText(greeting().toUpperCase());
+        // 2.75: a look may bring its own words («С Новым годом!»)
+        final Fest gf = prefs.fest();
+        greet.setText((gf != null && !gf.greeting.isEmpty() ? gf.greeting : greeting()).toUpperCase());
         greet.setLetterSpacing(0.16f);
         greet.setPadding(0, 0, Ui.dp(this, 8), 0);
         // «Приветствие» off: no greeting line (owners asked to drop it, 0.61)
@@ -3074,6 +3133,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 ? WeatherFx.kind(prefs.weatherCode()) : WeatherFx.NONE;
     }
     private WeatherFx weatherFx;
+    private FestView festBack, festFront;
+    /** The look the last build drew ("" — none): midnight may change it. */
+    private String festShown = "";
     private NowPlaying nowPlaying;
 
     /** «80%» beside the Bluetooth icon, orange at 20 % and below; hidden when nothing tells. */

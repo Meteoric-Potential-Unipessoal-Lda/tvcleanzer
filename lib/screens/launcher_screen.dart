@@ -295,6 +295,26 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
   /// 2.53: settings the look does not carry, read from the TV and sent one at a time.
   int _ti(String k, int def) => int.tryParse(_tv[k] ?? '') ?? def;
 
+  /// 1.3.309 «Оформление» (launcher 2.75+): festive and themed looks of the TV's home screen.
+  /// The list comes from the TV itself («id=name|…»), so a look added there as a pack shows here
+  /// without a new version of this app.
+  List<Widget> _festRow() {
+    final raw = _tv['fests'] ?? '';
+    if (raw.isEmpty) return const [];
+    final ids = <String>['auto', 'off'], names = <String>[tr('Авто'), tr('Выключено')];
+    for (final part in raw.split('|')) {
+      final i = part.indexOf('=');
+      if (i <= 0) continue;
+      ids.add(part.substring(0, i));
+      names.add(part.substring(i + 1));
+    }
+    final cur = ids.indexOf(_tv['fest'] ?? 'auto');
+    return [
+      _pills(tr('Оформление'), names, cur < 0 ? 0 : cur, (v) => _tvOne('es', 'fest', ids[v]),
+          hint: tr('Праздничный вид главного экрана: свои цвета и живые украшения. «Авто» включает его по праздникам.')),
+    ];
+  }
+
   bool _tb(String k, bool def) {
     final v = _tv[k];
     return v == null ? def : v == '1' || v == 'true';
@@ -1142,6 +1162,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             const ['90%', '70%', '50%', '30%', '10%'], look.panelDim,
             (v) => _setLook(look.copyWith(panelDim: v)),
             hint: tr('Насколько виден главный экран под настройками лаунчера'), need: 197),
+        ..._festRow(),
         _sw(tr('Живой фон'), tr('Свечение медленно плывёт по экрану'), look.ambient,
             (v) => _setLook(look.copyWith(ambient: v))),
         if (look.ambient)

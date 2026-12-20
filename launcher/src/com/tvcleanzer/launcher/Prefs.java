@@ -58,8 +58,10 @@ final class Prefs {
     static final int TILES_COMPACT = 0, TILES_NORMAL = 1, TILES_LARGE = 2;
 
     final SharedPreferences sp;
+    private final Context app;
 
     Prefs(Context c) {
+        app = c.getApplicationContext() != null ? c.getApplicationContext() : c;
         sp = c.getSharedPreferences(FILE, Context.MODE_PRIVATE);
         Lang.apply(sp); // 2.62: the owner's language before any text is asked for
     }
@@ -68,7 +70,16 @@ final class Prefs {
     String lang()            { return sp.getString("lang", ""); }
     void setLang(String v)   { sp.edit().putString("lang", v == null ? "" : v).apply(); Lang.apply(sp); }
 
-    Skin skin()              { return Skin.custom(Skin.byId(sp.getString(SKIN, "midnight")), themeBg(), themeAccent()); }
+    Skin skin() {
+        Skin s = Skin.custom(Skin.byId(sp.getString(SKIN, "midnight")), themeBg(), themeAccent());
+        Fest f = fest();
+        return f == null ? s : f.skin(s);
+    }
+    /** 2.75 «Оформление»: "auto" (by the dates), "off", or a look's id. */
+    String festChoice()      { return sp.getString("fest", Fest.AUTO); }
+    void setFestChoice(String v) { sp.edit().putString("fest", v == null || v.isEmpty() ? Fest.AUTO : v).apply(); }
+    /** The look shown now, null — none. */
+    Fest fest()              { try { return Fest.active(app, festChoice()); } catch (Throwable t) { return null; } }
     /** A ready theme: its own colours again (the owner's background and accent let go). */
     void setSkin(Skin s)     { sp.edit().putString(SKIN, s.id).putInt("themeBg", -1).putInt("themeAccent", -1).apply(); }
     /** 2.06: the owner's background / accent from Skin's palette, -1 = the ready theme's. */

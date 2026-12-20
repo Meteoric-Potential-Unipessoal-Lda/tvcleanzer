@@ -52,6 +52,12 @@ final class Skin {
         return new Skin(base.id, T.t("Своя"), top, bottom, a ? PAL_ACCENT[ac] : base.accent, tile);
     }
 
+    /** 2.75: a look's colours on top of the owner's theme (the theme's id stays: it is what the
+     *  phone app and «Автосмена темы» know it by). */
+    static Skin fest(Skin base, Fest f) {
+        return new Skin(base.id, f.name, f.top, f.bottom, f.accent, f.tile);
+    }
+
     static int mix(int a, int b, float t) {
         int r = Math.round(((a >> 16) & 0xFF) * (1 - t) + ((b >> 16) & 0xFF) * t);
         int g = Math.round(((a >> 8) & 0xFF) * (1 - t) + ((b >> 8) & 0xFF) * t);

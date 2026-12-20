@@ -397,6 +397,21 @@ public class SettingsActivity extends Activity {
                 prefs.skinAuto(), prefs::setSkinAuto);
         addChoice(skin, T.t("Анимации"), new String[]{T.t("Полные"), T.t("Мягкие"), T.t("Выключены")},
                 prefs.anim(), prefs::setAnim);
+        // 2.75 «Оформление»: festive and themed looks — colours and moving decorations
+        {
+            final Fest[] fs = Fest.all(this);
+            final String[] names = new String[fs.length + 2];
+            names[0] = T.t("Авто");
+            names[1] = T.t("Выключено");
+            int cur = Fest.AUTO.equals(prefs.festChoice()) ? 0 : 1;
+            for (int i = 0; i < fs.length; i++) {
+                names[i + 2] = fs[i].name;
+                if (fs[i].id.equals(prefs.festChoice())) cur = i + 2;
+            }
+            pendingHint = T.t("Праздничный вид главного экрана: свои цвета и живые украшения. «Авто» включает его по праздникам.");
+            addChoice(skin, T.t("Оформление"), names, cur,
+                    i -> prefs.setFestChoice(i == 0 ? Fest.AUTO : i == 1 ? Fest.OFF : fs[i - 2].id));
+        }
         pendingHint = T.t("Насколько виден главный экран под этими настройками.");
         addChoice(skin, T.t("Прозрачность панели настроек"), new String[]{"90%", "70%", "50%", "30%", "10%"},
                 prefs.panelDim(), i -> {

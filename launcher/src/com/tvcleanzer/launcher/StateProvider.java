@@ -83,6 +83,13 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"tiles", p.tileSize()});
             c.addRow(new Object[]{"wallDim", p.wallDim()});
             c.addRow(new Object[]{"panelDim", p.panelDim()});
+            // 2.75: the look chosen, the one shown now, and what this TV has (id=name, …)
+            c.addRow(new Object[]{"fest", p.festChoice()});
+            Fest shown = p.fest();
+            c.addRow(new Object[]{"festNow", shown == null ? "-" : shown.id});
+            StringBuilder fl = new StringBuilder();
+            for (Fest f : Fest.all(getContext())) fl.append(fl.length() > 0 ? "|" : "").append(f.id).append('=').append(f.name.replace('|', ' ').replace(',', ' '));
+            c.addRow(new Object[]{"fests", fl.toString()});
             c.addRow(new Object[]{"themeBg", p.themeBg()});
             c.addRow(new Object[]{"themeAccent", p.themeAccent()});
             c.addRow(new Object[]{"themeSel", p.themeSel()});
