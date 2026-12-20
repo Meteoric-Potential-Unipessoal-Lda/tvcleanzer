@@ -308,10 +308,33 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       ids.add(part.substring(0, i));
       names.add(part.substring(i + 1));
     }
-    final cur = ids.indexOf(_tv['fest'] ?? 'auto');
+    final found = ids.indexOf(_tv['fest'] ?? 'auto');
+    final cur = found < 0 ? 0 : found;
+    final shown = _tv['festNow'] ?? '';
+    // 1.3.312: one row and a sheet with pictures instead of a pill for every look — there are
+    // fifteen of them now, and more will come («чтобы это не были бесконечные плитки вниз»)
     return [
-      _pills(tr('Оформление'), names, cur < 0 ? 0 : cur, (v) => _tvOne('es', 'fest', ids[v]),
-          hint: tr('Праздничный вид главного экрана: свои цвета и живые украшения. «Авто» включает его по праздникам.')),
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        dense: true,
+        leading: SizedBox(
+          width: 64,
+          height: 36,
+          child: _FestThumb(id: ids[cur] == 'auto' && shown.isNotEmpty ? shown : ids[cur], radius: 8),
+        ),
+        title: Text(tr('Оформление'), style: TextStyle(fontSize: 14, color: AppColors.fg)),
+        subtitle: Text(names[cur], style: TextStyle(fontSize: 12, color: AppColors.fgMuted)),
+        trailing: Icon(Icons.chevron_right_rounded, color: AppColors.fgMuted),
+        onTap: () async {
+          final picked = await showModalBottomSheet<String>(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: AppColors.bgCard,
+            builder: (_) => _FestSheet(ids: ids, names: names, current: ids[cur]),
+          );
+          if (picked != null && picked != ids[cur]) _tvOne('es', 'fest', picked);
+        },
+      ),
     ];
   }
 
@@ -1871,6 +1894,127 @@ class _SkinChip extends StatelessWidget {
 
 /// City search for the weather (Open-Meteo geocoding). Returns a place, an empty
 /// place for «switch off», or null when closed.
+/// 1.3.312: a look's small picture; «Авто», «Выключено» and a pack the app has no picture of get a sign.
+class _FestThumb extends StatelessWidget {
+  final String id;
+  final double radius;
+  const _FestThumb({required this.id, this.radius = 12});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget sign(IconData icon) => DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [AppColors.accent.withValues(alpha: .28), AppColors.bg],
+            ),
+          ),
+          child: Center(child: Icon(icon, color: AppColors.fgMid, size: radius * 2.2)),
+        );
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: id == 'auto'
+          ? sign(Icons.auto_awesome_rounded)
+          : id == 'off'
+              ? sign(Icons.block_rounded)
+              : Image.asset('assets/fests/$id.webp',
+                  fit: BoxFit.cover, errorBuilder: (_, __, ___) => sign(Icons.celebration_rounded)),
+    );
+  }
+}
+
+class _FestSheet extends StatelessWidget {
+  final List<String> ids, names;
+  final String current;
+  const _FestSheet({required this.ids, required this.names, required this.current});
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final cols = size.width >= 600 ? 3 : 2;
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: size.height * .86),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Center(
+              child: Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(color: AppColors.fgMuted.withValues(alpha: .4), borderRadius: BorderRadius.circular(2)),
+              ),
+            ),
+            const Gap(12),
+            Text(tr('Оформление'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: AppColors.fg)),
+            const Gap(4),
+            Text(tr('Праздничный вид главного экрана: свои цвета и живые украшения. «Авто» включает его по праздникам.'),
+                style: TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
+            const Gap(12),
+            Flexible(
+              child: GridView.builder(
+                shrinkWrap: true,
+                padding: const EdgeInsets.only(bottom: 12),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: cols, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 16 / 11.6),
+                itemCount: ids.length,
+                itemBuilder: (_, i) {
+                  final on = ids[i] == current;
+                  return Semantics(
+                    button: true,
+                    selected: on,
+                    label: names[i],
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () => Navigator.pop(context, ids[i]),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Expanded(
+                          child: Stack(fit: StackFit.expand, children: [
+                            DecoratedBox(
+                              position: DecorationPosition.foreground,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                    color: on ? AppColors.accent : AppColors.fgMuted.withValues(alpha: .18), width: on ? 2.5 : 1),
+                              ),
+                              child: _FestThumb(id: ids[i]),
+                            ),
+                            if (on)
+                              Positioned(
+                                right: 6,
+                                top: 6,
+                                child: CircleAvatar(
+                                  radius: 11,
+                                  backgroundColor: AppColors.accent,
+                                  child: Icon(Icons.check_rounded, size: 15, color: AppColors.bg),
+                                ),
+                              ),
+                          ]),
+                        ),
+                        const Gap(5),
+                        ExcludeSemantics(
+                          child: Text(names[i],
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: on ? FontWeight.w600 : FontWeight.w400,
+                                  color: on ? AppColors.fg : AppColors.fgMid)),
+                        ),
+                      ]),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
 class _CitySheet extends StatefulWidget {
   const _CitySheet();
   @override
