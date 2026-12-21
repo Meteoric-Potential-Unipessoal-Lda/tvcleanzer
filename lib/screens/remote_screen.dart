@@ -943,9 +943,12 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
           Icon(Icons.brightness_low_rounded, color: AppColors.fgMid, size: 20),
           Expanded(
             child: Slider(
-              min: 1,
+              // 1.3.319: not below a tenth. At 1 of 255 a cheap panel switches its backlight
+              // off altogether and the owner is left with a black screen he cannot undo from
+              // the TV (a HARTENS on Yandex TV, 21.12.2026 — the cause there is not proven).
+              min: 26,
               max: 255,
-              value: _bright!,
+              value: _bright!.clamp(26.0, 255.0),
               onChanged: (v) => setState(() => _bright = v),
               onChangeEnd: (v) => ref.read(remoteProvider.notifier).setBrightness(tv.id, v.round()).catchError((_) {}),
             ),

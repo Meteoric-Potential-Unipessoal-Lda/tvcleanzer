@@ -339,6 +339,10 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       if (_tv.containsKey('festSound'))
         _sw(tr('Звук оформления'), tr('Камин потрескивает, салют хлопает, ветер и море шумят. Только на главном экране, тихо.'),
             _tb('festSound', false), (v) => _tvOne('ez', 'festSound', v)),
+      // 1.3.319 (launcher 2.85): the decorations over the owner's own wallpaper (Alexander, chat)
+      if (_tv.containsKey('festOwn'))
+        _sw(tr('Оформление поверх своих обоев'), tr('Украшения оформления идут поверх ваших обоев, видео или фото. Картинка оформления не показывается.'),
+            _tb('festOwn', false), (v) => _tvOne('ez', 'festOwn', v)),
     ];
   }
 

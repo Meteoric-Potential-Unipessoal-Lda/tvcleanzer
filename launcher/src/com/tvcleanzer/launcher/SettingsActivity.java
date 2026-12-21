@@ -415,6 +415,21 @@ public class SettingsActivity extends Activity {
             // 2.81 (Sergey: «камин… и звук потрескивания», «салют со звуком»)
             pendingHint = T.t("Камин потрескивает, салют хлопает, ветер и море шумят. Только на главном экране, тихо.");
             addToggle(skin, T.t("Звук оформления"), prefs.festSound(), T.t("Включён"), T.t("Выключен"), prefs::setFestSound);
+            // 2.85 (Alexander, chat: «новогоднее оформление… со своей картинкой», «отключать снег или летучих мышек»)
+            pendingHint = T.t("Украшения оформления идут поверх ваших обоев, видео или фото. Картинка оформления не показывается.");
+            addToggle(skin, T.t("Оформление поверх своих обоев"), prefs.festOwn(), T.t("Включено"), T.t("Выключено"), prefs::setFestOwn);
+            final Fest now = prefs.fest();
+            if (now != null) {
+                java.util.LinkedHashSet<String> parts = new java.util.LinkedHashSet<>();
+                for (int i = 0; i < now.layers.length(); i++) {
+                    org.json.JSONObject lo = now.layers.optJSONObject(i);
+                    if (lo != null && !lo.optString("name").isEmpty()) parts.add(lo.optString("name"));
+                }
+                for (final String part : parts) {
+                    addToggle(skin, now.name + ": " + T.t(part), !prefs.festHidden(now.id, part), T.t("Показывать"), T.t("Скрыто"),
+                            v -> prefs.setFestHidden(now.id, part, !v));
+                }
+            }
         }
         pendingHint = T.t("Насколько виден главный экран под этими настройками.");
         addChoice(skin, T.t("Прозрачность панели настроек"), new String[]{"90%", "70%", "50%", "30%", "10%"},

@@ -82,12 +82,26 @@ final class Prefs {
     /** 2.81: the looks' sounds (a fire crackling, fireworks banging) — off until the owner wants them. */
     boolean festSound()      { return sp.getBoolean("festSound", false); }
     void setFestSound(boolean v) { sp.edit().putBoolean("festSound", v).apply(); }
+    /** 2.85: a look's decorations over the owner's own wallpaper, its photograph left out (Alexander:
+     *  «новогоднее оформление применить со своей картинкой»). */
+    boolean festOwn()        { return sp.getBoolean("festOwn", false); }
+    void setFestOwn(boolean v) { sp.edit().putBoolean("festOwn", v).apply(); }
+    /** 2.85: parts of a look switched off one by one («отключать снег… или летучих мышек»): "look:part|…". */
+    boolean festHidden(String look, String part) { return ("|" + sp.getString("festOff", "") + "|").contains("|" + look + ":" + part + "|"); }
+    void setFestHidden(String look, String part, boolean hide) {
+        java.util.LinkedHashSet<String> set = new java.util.LinkedHashSet<>();
+        for (String x : sp.getString("festOff", "").split("\\|")) if (!x.isEmpty()) set.add(x);
+        if (hide) set.add(look + ":" + part); else set.remove(look + ":" + part);
+        sp.edit().putString("festOff", android.text.TextUtils.join("|", set)).apply();
+    }
+    /** What the home screen is redrawn for when it changes. */
+    String festKey()         { return festOwn() + "/" + (festOwn() && ownBackground()) + "/" + sp.getString("festOff", ""); }
     Fest fest() {
         try {
             String ch = festChoice();
             // 2.83: «Авто» never covers what the owner put there himself — a look is a photograph over
             // the whole screen now, not snow over the wallpaper as it was in 2.75
-            if (Fest.AUTO.equals(ch) && ownBackground()) return null;
+            if (Fest.AUTO.equals(ch) && ownBackground() && !festOwn()) return null;
             return Fest.active(app, ch);
         } catch (Throwable t) { return null; }
     }

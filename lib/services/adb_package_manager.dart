@@ -763,7 +763,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 283;
+  static const bundledLauncherVersion = 285;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -1433,18 +1433,6 @@ class AdbPackageManager {
     if (_neverOff(p) || _xiaomiOwn(p) || _vitalName.hasMatch(p)) {
       AppLog.error('pin', 'kept $p: never switched off');
       return false;
-    }
-    // 1.3.318: Haier Android TV FF Pro (Android 14, a 1.3.304 report, 20.12.2026): right after
-    // Google's home was switched off the TV showed Haier's own «evo» shell, Google Play read as
-    // off and apps stopped opening. Not proven that one caused the other; where that shell is
-    // installed Google's home stays on and our launcher is held by the Home-key service.
-    if (p == 'com.google.android.tvlauncher') {
-      try {
-        if ((await adb.shell('pm path com.haier.apps.evoSmart 2>/dev/null')).contains('package:')) {
-          AppLog.error('pin', 'kept $p: Haier evo shell is installed');
-          return false;
-        }
-      } catch (_) {}
     }
     try {
       final why = unsafeDump(await adb.shell(

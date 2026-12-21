@@ -144,9 +144,16 @@ final class FestView extends View {
         layers.clear();
         try {
             if (blob == null) blob = makeBlob();
+            final Prefs pr = new Prefs(getContext());
+            final boolean bare = pr.festOwn() && pr.ownBackground();
             for (int i = 0; i < fest.layers.length(); i++) {
                 JSONObject o = fest.layers.optJSONObject(i);
                 if (o == null || "front".equals(o.optString("z", "back")) != front) continue;
+                // 2.85: a part the owner switched off; and over his own wallpaper the look's photograph
+                // and what is tied to its places (lights, a fire) are left out
+                String part = o.optString("name"), ty = o.optString("type");
+                if (!part.isEmpty() && pr.festHidden(fest.id, part)) continue;
+                if (bare && ("photo".equals(ty) || ("twinkle".equals(ty) && !front) || "clip".equals(ty) || "orbit".equals(ty))) continue;
                 Layer l = make(o.optString("type"), o, new Random(31L * i + fest.id.hashCode()), w, h);
                 if (l != null) layers.add(l);
             }
@@ -281,6 +288,7 @@ final class FestView extends View {
             case "flyby": return flyby(o, rnd, w, h);
             case "peek": return peek(o, rnd, w, h);
             case "orbit": return orbit(o, rnd);
+            case "fish": return fish(o, rnd, w, h);
             default:
                 HomeKeyService.log("look " + fest.id + ": this launcher does not know the layer «" + type + "»");
                 return null;
@@ -886,6 +894,207 @@ final class FestView extends View {
                 dst.set(x - pw / 2f, yy - ph / 2f, x + pw / 2f, yy + ph / 2f);
                 c.drawBitmap(b, null, dst, q);
                 c.restore();
+            }
+        };
+    }
+
+    /** 2.85: an aquarium. Every kind of fish is a strip of frames of it swimming in place (head to
+     *  the left; mesh-bent stills looked dead — «рыбы имеют не натуральную анимацию», the owner). The
+     *  frames go there and back, two neighbours blended, faster when the fish hurries. Fish keep their
+     *  depth (far ones are smaller and take the colour of the water), stop, dart, turn round and go
+     *  about in loose shoals. "kinds": [file, how many, width, speed, shoal 0/1]. */
+    private Layer fish(JSONObject o, final Random rnd, final int w, final int h) {
+        final JSONArray kinds = o.optJSONArray("kinds");
+        if (kinds == null) return null;
+        final int F = Math.max(1, Math.min(40, o.optInt("frames", 12)));
+        final Bitmap[] pic = new Bitmap[kinds.length()];
+        // 2.85: the turn itself, filmed — side, three quarters, head-on, the other side («они плоские в
+        // момент разворота», the owner). The sixth word of a kind is that strip, "tframes" its length
+        final Bitmap[] turn = new Bitmap[kinds.length()];
+        final int TF = Math.max(2, Math.min(40, o.optInt("tframes", 9)));
+        final float tscale = (float) Math.max(0.2, o.optDouble("tscale", 1)); // the strip is kept smaller than the swimming one
+        int total = 0, groups = 0;
+        for (int i = 0; i < pic.length; i++) {
+            JSONArray kd = kinds.optJSONArray(i);
+            if (kd == null || kd.length() < 4) continue;
+            pic[i] = picture(kd.optString(0), 16384);
+            if (pic[i] == null) continue;
+            if (kd.length() > 5) turn[i] = picture(kd.optString(5), 16384);
+            int cnt = Math.max(1, Math.min(20, kd.optInt(1)));
+            total += cnt; groups += kd.optInt(4) == 1 ? 1 : cnt;
+        }
+        if (total == 0) return null;
+        JSONArray ar = o.optJSONArray("area");
+        final boolean hasAr = ar != null && ar.length() >= 4;
+        final float ax0 = hasAr ? (float) ar.optDouble(0) : 80, ay0 = hasAr ? (float) ar.optDouble(1) : 180;
+        final float ax1 = hasAr ? (float) ar.optDouble(2) : 1840, ay1 = hasAr ? (float) ar.optDouble(3) : 860;
+        int wc = 0xFF1E5566;
+        try { if (o.has("water")) wc = Color.parseColor(o.optString("water")); } catch (Throwable ignored) {}
+        final int water = wc;
+        final int n = Math.min(60, total), g = groups;
+        // a leader is a point that wanders; every fish follows its own leader, a shoal shares one
+        final float[] gx = new float[g], gy = new float[g], gty = new float[g], gv = new float[g], gvt = new float[g], gbase = new float[g], gnext = new float[g], gturn = new float[g];
+        final int[] gdir = new int[g];
+        final int[] lead = new int[n], kind = new int[n];
+        final float[] fx = new float[n], fy = new float[n], ox = new float[n], oy = new float[n], tox = new float[n], toy = new float[n], spread = new float[n], onext = new float[n];
+        final float[] face = new float[n], wd = new float[n], z = new float[n], al = new float[n];
+        final float[] ph = new float[n], fp = new float[n], late = new float[n], sp = new float[n], tilt = new float[n];
+        // 2.85: a turn is a turn in depth with a beginning and an end, not a flip («резко поворачиваются»)
+        final float[] prog = new float[n], dur = new float[n];
+        final int[] tgt = new int[n];
+        final Paint[] paint = new Paint[n];
+        int fi = 0, gi = -1;
+        for (int i = 0; i < kinds.length() && fi < n; i++) {
+            JSONArray kd = kinds.optJSONArray(i);
+            if (kd == null || pic[i] == null) continue;
+            int cnt = Math.max(1, Math.min(20, kd.optInt(1)));
+            boolean shoal = kd.optInt(4) == 1;
+            float zs = 0.25f + rnd.nextFloat() * 0.6f;
+            for (int j = 0; j < cnt && fi < n; j++, fi++) {
+                if (!shoal || j == 0) {
+                    gi++;
+                    gx[gi] = ax0 + rnd.nextFloat() * (ax1 - ax0); gy[gi] = ay0 + rnd.nextFloat() * (ay1 - ay0); gty[gi] = gy[gi];
+                    gbase[gi] = (float) kd.optDouble(3, 30) * (0.85f + rnd.nextFloat() * 0.3f);
+                    gv[gi] = gvt[gi] = gbase[gi]; gdir[gi] = rnd.nextBoolean() ? 1 : -1; gnext[gi] = 2 + rnd.nextFloat() * 6; gturn[gi] = -10;
+                }
+                lead[fi] = gi; kind[fi] = i;
+                z[fi] = shoal ? Math.max(0f, Math.min(1f, zs + (rnd.nextFloat() - 0.5f) * 0.2f)) : rnd.nextFloat();
+                wd[fi] = (float) kd.optDouble(2, 120) * (0.9f + rnd.nextFloat() * 0.2f) * (0.6f + 0.4f * z[fi]);
+                spread[fi] = shoal ? (float) kd.optDouble(2, 80) * (0.8f + 0.28f * cnt) : 0;
+                ox[fi] = tox[fi] = (rnd.nextFloat() - 0.5f) * 2f * spread[fi]; oy[fi] = toy[fi] = (rnd.nextFloat() - 0.5f) * 1.1f * spread[fi];
+                onext[fi] = 2 + rnd.nextFloat() * 6;
+                fx[fi] = gx[gi] + ox[fi]; fy[fi] = gy[gi] + oy[fi]; face[fi] = gdir[gi];
+                tgt[fi] = gdir[gi]; prog[fi] = 1f; dur[fi] = (turn[i] != null ? 1.5f : 0.9f) + wd[fi] / 230f;
+                ph[fi] = rnd.nextFloat() * 6.28f; fp[fi] = rnd.nextFloat() * 2 * F; late[fi] = shoal ? rnd.nextFloat() * 0.7f : 0;
+                Paint q = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+                float far = (1f - z[fi]) * 0.42f; // how much of the water's colour a far fish takes
+                int mul = Math.round(255 * (1f - far));
+                q.setColorFilter(new android.graphics.LightingColorFilter(Color.rgb(mul, mul, mul),
+                        Color.rgb(Math.round(Color.red(water) * far), Math.round(Color.green(water) * far), Math.round(Color.blue(water) * far))));
+                al[fi] = 0.78f + 0.22f * z[fi];
+                paint[fi] = q;
+            }
+        }
+        final int cnt = fi;
+        // far ones first
+        final Integer[] ord = new Integer[cnt];
+        for (int i = 0; i < cnt; i++) ord[i] = i;
+        java.util.Arrays.sort(ord, new java.util.Comparator<Integer>() {
+            @Override public int compare(Integer a, Integer b) { return Float.compare(z[a], z[b]); }
+        });
+        final Rect src = new Rect();
+        return new Layer() {
+            float last = -1;
+            @Override void draw(Canvas c, float t) {
+                float dt = last < 0 || !animate ? 0f : Math.max(0f, Math.min(0.1f, t - last));
+                last = t;
+                for (int i = 0; i < g && dt > 0; i++) {
+                    if (t > gnext[i]) { // a new thought: another height, another pace, sometimes back
+                        gnext[i] = t + 3.5f + rnd.nextFloat() * 7f;
+                        gty[i] = ay0 + rnd.nextFloat() * (ay1 - ay0);
+                        float r = rnd.nextFloat();
+                        gvt[i] = r < 0.22f ? gbase[i] * 0.1f : r > 0.86f ? gbase[i] * 2.2f : gbase[i] * (0.7f + rnd.nextFloat() * 0.6f);
+                        if (rnd.nextFloat() < 0.24f) { gdir[i] = -gdir[i]; gturn[i] = t; gv[i] *= 0.08f; }
+                    }
+                    if (gx[i] < ax0 && gdir[i] < 0) { gdir[i] = 1; gturn[i] = t; gv[i] *= 0.08f; }
+                    if (gx[i] > ax1 && gdir[i] > 0) { gdir[i] = -1; gturn[i] = t; gv[i] *= 0.08f; }
+                    gv[i] += (gvt[i] - gv[i]) * Math.min(1f, dt * 0.9f);
+                    gx[i] += gdir[i] * gv[i] * dt;
+                    gy[i] += (gty[i] - gy[i]) * Math.min(1f, dt * 0.22f);
+                }
+                for (int oi = 0; oi < cnt; oi++) {
+                    int i = ord[oi], l = lead[i];
+                    Bitmap b = pic[kind[i]];
+                    int cw = b.getWidth() / F, bh = b.getHeight();
+                    if (dt > 0) {
+                        if (spread[i] > 0 && t > onext[i]) { // its place in the shoal is not for ever
+                            onext[i] = t + 3 + rnd.nextFloat() * 6;
+                            tox[i] = (rnd.nextFloat() - 0.5f) * 2f * spread[i]; toy[i] = (rnd.nextFloat() - 0.5f) * 1.1f * spread[i];
+                        }
+                        ox[i] += (tox[i] - ox[i]) * Math.min(1f, dt * 0.35f); oy[i] += (toy[i] - oy[i]) * Math.min(1f, dt * 0.35f);
+                        float tx = gx[l] + ox[i], ty = gy[l] + oy[i] + (float) Math.sin(t * 0.4f + ph[i]) * wd[i] * 0.06f;
+                        float nx = fx[i] + (tx - fx[i]) * Math.min(1f, dt * 1.1f), ny = fy[i] + (ty - fy[i]) * Math.min(1f, dt * 0.9f);
+                        float vx = (nx - fx[i]) / dt, vy = (ny - fy[i]) / dt;
+                        fx[i] = nx; fy[i] = ny;
+                        int want = t - gturn[l] < late[i] ? (face[i] >= 0 ? 1 : -1) : gdir[l];
+                        if (Math.abs(vx) > wd[i] * 0.35f) want = vx > 0 ? 1 : -1; // it is carried the other way: turn after all
+                        if (want != tgt[i]) { tgt[i] = want; prog[i] = 1f - Math.min(1f, prog[i]); }
+                        if (prog[i] < 1f) prog[i] = Math.min(1f, prog[i] + dt / dur[i]);
+                        float e = prog[i] * prog[i] * (3f - 2f * prog[i]);
+                        face[i] = -tgt[i] * (float) Math.cos(e * Math.PI);
+                        float v = (float) Math.sqrt(vx * vx + vy * vy);
+                        sp[i] += (Math.min(1.6f, v / Math.max(8f, wd[i] * 0.45f)) - sp[i]) * Math.min(1f, dt * 2.5f);
+                        fp[i] += dt * (2.6f + 3.2f * sp[i]);
+                        float want2 = (float) Math.toDegrees(Math.atan2(vy, Math.max(Math.abs(vx), wd[i] * 0.3f))) * 0.7f;
+                        tilt[i] += (Math.max(-16f, Math.min(16f, want2)) - tilt[i]) * Math.min(1f, dt * 2f);
+                    }
+                    // there and back through the frames, between two of them
+                    float per = 2f * (F - 1), pp = F > 1 ? fp[i] % per : 0f;
+                    if (pp > F - 1) pp = per - pp;
+                    int i0 = Math.max(0, Math.min(F - 1, (int) pp)), i1 = Math.min(F - 1, i0 + 1);
+                    float mix = pp - i0;
+                    float dw = wd[i] * ms(), dh = dw * bh / cw;
+                    Paint q = paint[i];
+                    int full = Math.round(255 * al[i]);
+                    Bitmap tb = turn[kind[i]];
+                    c.save();
+                    c.translate(mx(fx[i]), my(fy[i]));
+                    if (tb != null && prog[i] < 1f) {
+                        // the film goes from the side to head-on; the second half of a turn is the same
+                        // frames back, mirrored — so it ends in the very fish that swims on («видно небольшой скачок»)
+                        float pr = prog[i], in = Math.min(1f, pr / 0.07f), out = Math.min(1f, (1f - pr) / 0.07f);
+                        int to = tgt[i];
+                        c.rotate(tilt[i] * to);
+                        if (in < 1f || out < 1f) { // the swimming fish under the first and the last frames
+                            c.save();
+                            c.scale(in < 1f ? to : -to, 1f);
+                            dst.set(-dw / 2f, -dh / 2f, dw / 2f, dh / 2f);
+                            src.set(i0 * cw, 0, i0 * cw + cw, bh);
+                            q.setAlpha(full);
+                            c.drawBitmap(b, src, dst, q);
+                            c.restore();
+                        }
+                        int tw = tb.getWidth() / TF, th = tb.getHeight();
+                        float sc2 = dw / cw / tscale, hw = tw * sc2 / 2f, hh = th * sc2 / 2f, edge = Math.min(in, out);
+                        float cross = Math.max(0f, Math.min(1f, (pr - 0.46f) / 0.08f)); // head-on: one side gives way to the other
+                        for (int half = 0; half < 2; half++) {
+                            float a2 = half == 0 ? (cross < 1f ? 1f : 0f) : cross;
+                            if (a2 <= 0.02f) continue;
+                            float tp = Math.min(1f, (half == 0 ? pr : 1f - pr) * 2f) * (TF - 1);
+                            int t0 = Math.max(0, Math.min(TF - 1, (int) tp)), t1 = Math.min(TF - 1, t0 + 1);
+                            float tm = tp - t0;
+                            c.save();
+                            c.scale(half == 0 ? to : -to, 1f);
+                            dst.set(-hw, -hh, hw, hh);
+                            q.setAlpha(Math.round(full * edge * a2));
+                            src.set(t0 * tw, 0, t0 * tw + tw, th);
+                            c.drawBitmap(tb, src, dst, q);
+                            if (t1 != t0 && tm > 0.03f) {
+                                q.setAlpha(Math.round(full * edge * a2 * tm));
+                                src.set(t1 * tw, 0, t1 * tw + tw, th);
+                                c.drawBitmap(tb, src, dst, q);
+                            }
+                            c.restore();
+                        }
+                        c.restore();
+                        continue;
+                    }
+                    // no filmed turn: halfway through the fish is seen head-on, narrow, never flat
+                    float f = face[i], thick = 0.17f * (float) Math.sqrt(Math.max(0f, 1f - f * f));
+                    f = (f < 0 ? -1f : 1f) * (float) Math.sqrt(f * f + thick * thick);
+                    c.rotate(tilt[i] * (f >= 0 ? 1 : -1));
+                    c.scale(-f, 1f);
+                    dst.set(-dw / 2f, -dh / 2f, dw / 2f, dh / 2f);
+                    q.setAlpha(full);
+                    src.set(i0 * cw, 0, i0 * cw + cw, bh);
+                    c.drawBitmap(b, src, dst, q);
+                    if (i1 != i0 && mix > 0.03f) {
+                        q.setAlpha(Math.round(full * mix));
+                        src.set(i1 * cw, 0, i1 * cw + cw, bh);
+                        c.drawBitmap(b, src, dst, q);
+                    }
+                    c.restore();
+                }
             }
         };
     }

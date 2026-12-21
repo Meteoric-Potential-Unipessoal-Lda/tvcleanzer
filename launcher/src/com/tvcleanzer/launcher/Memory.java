@@ -75,8 +75,32 @@ final class Memory {
         } catch (Throwable ignored) {}
         List<ApplicationInfo> all;
         try { all = pm.getInstalledApplications(0); } catch (Throwable e) { return 0; }
+        // 2.84: never the TV's own home screens. Where the stock home cannot be switched off
+        // (TCL Google TV: HDMI is shown by launcherx) every Home press goes through it first;
+        // killed here, it started cold on the next press and came up several times in a row —
+        // the service then took it for a firmware that fights and stood aside for two minutes
+        // (John_Uze, TCL Smart TV Pro, Android 14, 20.12.2026: «очистка по кнопке домой —
+        // основная проблема»). Not proven on his TV; the kill itself was pointless anyway.
+        java.util.Set<String> homes = new java.util.HashSet<>();
+        try {
+            for (android.content.pm.ResolveInfo ri : pm.queryIntentActivities(
+                    new android.content.Intent(android.content.Intent.ACTION_MAIN)
+                            .addCategory(android.content.Intent.CATEGORY_HOME), 0)) {
+                if (ri.activityInfo != null) homes.add(ri.activityInfo.packageName);
+            }
+        } catch (Throwable ignored) {}
+        // 2.84: nor a VPN app. With the launcher on, video through AmneziaVPN stalled as if the
+        // VPN had dropped, on a YaOS TV and two X96Q boxes (pro100hartens, 21.12.2026). Whether
+        // this kill is what dropped it is not proven; a tunnel is not something to close for memory.
+        try {
+            for (android.content.pm.ResolveInfo ri : pm.queryIntentServices(
+                    new android.content.Intent("android.net.VpnService"), 0)) {
+                if (ri.serviceInfo != null) homes.add(ri.serviceInfo.packageName);
+            }
+        } catch (Throwable ignored) {}
         for (ApplicationInfo ai : all) {
             String p = ai.packageName;
+            if (homes.contains(p)) continue;
             if (p.equals(c.getPackageName()) || p.equals(ime) || p.equals("android") || p.equals(keep)
                     || (ai.flags & ApplicationInfo.FLAG_PERSISTENT) != 0
                     || p.contains("inputmethod") || p.contains("tvinput") || p.contains("tv.input")

@@ -410,7 +410,7 @@ class RemoteController extends StateNotifier<RemoteState> {
   }
 
   Future<void> _sendBrightness(String ip, int value) {
-    final v = value.clamp(1, 255);
+    final v = value.clamp(26, 255); // 1.3.319: never near zero, see the slider
     final pct = (v * 100 / 255).round().clamp(0, 100);
     return _enqueue(ip,
         () => 'settings put system screen_brightness_mode 0; settings put system screen_brightness $v; '

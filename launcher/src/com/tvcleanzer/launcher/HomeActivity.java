@@ -271,7 +271,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             dirty = true;
         }
         // 2.75: the day changed while the home was away: a look's dates may have begun or ended
-        { Fest nowFest = prefs.fest(); if (!(nowFest == null ? "" : nowFest.id).equals(festShown)) dirty = true; }
+        { Fest nowFest = prefs.fest(); if (!(nowFest == null ? "" : nowFest.id + "|" + prefs.festKey()).equals(festShown)) dirty = true; }
         if (dirty) { dirty = false; build(); } else startAmbient();
         main.removeCallbacks(liveStop);
         if (liveWall != null) liveWall.play();
@@ -2051,7 +2051,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (festFront != null) { festFront.stop(); frame.removeView(festFront); }
         festBack = festFront = null;
         final Fest fest = prefs.fest();
-        festShown = fest == null ? "" : fest.id;
+        festShown = fest == null ? "" : fest.id + "|" + prefs.festKey();
         if (fest != null) {
             final boolean move = prefs.anim() != Prefs.ANIM_OFF;
             if (FestView.has(fest, false)) {
