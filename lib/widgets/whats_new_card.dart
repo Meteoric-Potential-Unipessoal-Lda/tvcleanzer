@@ -33,7 +33,7 @@ class WhatsNewEntry {
 
 /// Newest first. At most three lines an entry: the card must not push the TV search down.
 const whatsNewLog = [
-  WhatsNewEntry(347, '1.3.320', '22.12.2026', [
+  WhatsNewEntry(350, '1.3.320', '22.12.2026', [
     WhatsNewItem(Icons.timer_outlined, 'Детский режим: своё время в день для каждого приложения'),
     WhatsNewItem(Icons.blur_on_rounded, 'Стеклянные цифры часов и прозрачность стекла в процентах', tab: 1),
     WhatsNewItem(Icons.music_note_rounded, 'В «Диканьке» играет «Щедрик», а части оформления включаются и выключаются с телефона', tab: 1),
