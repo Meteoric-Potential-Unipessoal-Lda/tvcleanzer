@@ -3475,8 +3475,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // after the first one («Bluetooth: Пульт · 8…»), so the remote's and the headphones'
         // percent were gone (Павел, a review: «раньше видел заряд, сейчас просто меню»).
         final int devs = names.size();
-        String[] acts = on ? new String[]{T.t("Выключить Bluetooth"), T.t("Настройки Bluetooth"),
-                T.t("Скрыть телевизор от чужих устройств")}
+        // 2.87: a pairing screen of its own where the TV has one (MECOOL KM6, Android 10: its «Пульты и
+        // аксессуары» is only a page inside the settings, no screen of its own to open — Sergey)
+        final Intent pair = on ? pairScreen() : null;
+        String[] acts = on ? (pair != null
+                ? new String[]{T.t("Выключить Bluetooth"), T.t("Настройки Bluetooth"), T.t("Скрыть телевизор от чужих устройств"), T.t("Подключить пульт или наушники")}
+                : new String[]{T.t("Выключить Bluetooth"), T.t("Настройки Bluetooth"), T.t("Скрыть телевизор от чужих устройств")})
                 : new String[]{T.t("Включить Bluetooth"), T.t("Настройки Bluetooth")};
         String[] items = new String[devs + acts.length];
         for (int i = 0; i < devs; i++) items[i] = "• " + names.get(i);
@@ -3487,7 +3491,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                         return;
                     }
                     int which = picked - devs;
-                    if (which == 2) {
+                    if (which == 3 && pair != null) {
+                        try { startActivity(pair); HomeKeyService.log("bt: pairing screen"); }
+                        catch (Throwable t) { openBluetoothSettings(); }
+                    } else if (which == 2) {
                         hideBluetooth(this);
                     } else if (which == 1) {
                         openBluetoothSettings();
@@ -3503,6 +3510,19 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                         switchBluetooth(!on);
                     }
                 });
+    }
+
+    /** 2.87: the TV settings' own «add an accessory» screen (it searches for remotes, headphones, gamepads). */
+    private Intent pairScreen() {
+        for (String cmp : new String[]{"com.android.tv.settings/.accessories.AddAccessoryActivity",
+                "com.google.android.tv.settings/.accessories.AddAccessoryActivity"}) {
+            try {
+                android.content.ComponentName cn = android.content.ComponentName.unflattenFromString(cmp);
+                android.content.pm.ActivityInfo ai = getPackageManager().getActivityInfo(cn, 0);
+                if (ai != null && ai.exported) return new Intent().setComponent(cn).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            } catch (Throwable ignored) {}
+        }
+        return null;
     }
 
     /** 2.16: the TV's own «Пульты и аксессуары» first — on Android TV the phone's Bluetooth action

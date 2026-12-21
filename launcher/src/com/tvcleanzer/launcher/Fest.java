@@ -189,7 +189,6 @@ final class Fest {
         "{'id':'aquarium','name':'Аквариум','greeting':'','sound':'fx_sea','volume':0.12,"
         + "'colors':{'top':'#0C3A4A','bottom':'#04202B','accent':'#8FE8D8','tile':'#0E3F4E'},'layers':["
         + "{'type':'photo','file':'fx_bg_aquarium','dim':0.1,'shade':0.4,'zoom':0.0},"
-        + "{'type':'rays','name':'Лучи света','count':6,'alpha':0.07},"
         + "{'type':'fish','name':'Рыбы','water':'#1E5A6E','area':[150,230,1770,800],'kinds':[['fx_aq_discus',2,210,20,0,'fx_aqt_discus'],['fx_aq_oscar',1,250,26,0,'fx_aqt_oscar'],['fx_aq_angel',2,170,16,0,'fx_aqt_angel'],['fx_aq_betta',1,200,14,0,'fx_aqt_betta'],['fx_aq_tang',1,170,32,0,'fx_aqt_tang'],['fx_aq_tetra',9,66,44,1,'fx_aqt_tetra'],['fx_aq_gourami',2,150,22,0,'fx_aqt_gourami'],['fx_aq_barb',5,88,38,1,'fx_aqt_barb']],'frames':12,'tframes':28,'tscale':0.65},"
         + "{'type':'particles','name':'Пузырьки','shape':'image','file':'fx_bubbles','cells':4,'upright':true,'wobble':6,'count':14,'size':[3,10],'speed':[-210,-120],'drift':7,'area':[250,150,320,935],'alpha':[0.5,0.9]},"
         + "{'type':'particles','shape':'dot','count':36,'size':[1,3],'speed':[-8,6],'drift':16,'colors':['#D8FFF8'],'alpha':[0.1,0.32]}]}",
@@ -198,11 +197,18 @@ final class Fest {
         // красные глаза, которые двигаются по мере переключения приложений, типа следят»). Its own character
         "{'id':'warrior','name':'Воин','greeting':'','sound':'','volume':0,"
         + "'colors':{'top':'#0B0B0E','bottom':'#1A0A0C','accent':'#FF3B3B','tile':'#221216'},'layers':["
-        + "{'type':'photo','file':'fx_bg_warrior','dim':0,'shade':0.35,'zoom':0},"
-        + "{'type':'eyes','iris':'fx_war_iris','lids':'fx_war_lids','at':[1230,340,310,90],'color':'#FF2A2A','glow':0.5,'far':520,"
+        + "{'type':'photo','file':'fx_bg_warrior','dim':0,'shade':0.35,'zoom':0.01},"
+        // 2.87: the night lives — mist drifting on the left and low, the blood moon breathing, a red light behind him
+        + "{'type':'mist','name':'Туман','area':[-200,240,1300,1080],'count':9,'size':[260,620],'speed':[7,20],'alpha':0.11,'colors':['#8C929C','#6E6A72']},"
+        + "{'type':'twinkle','mode':'breathe','pts':[417,207],'size':[300,300],'colors':['#FF3A2A'],'alpha':0.22,'speed':0.5},"
+        + "{'type':'twinkle','mode':'breathe','pts':[1640,620,1900,420],'size':[700,900],'colors':['#C81E1E'],'alpha':0.10,'speed':0.35},"
+        + "{'type':'eyes','iris':'fx_war_iris','lids':'fx_war_lids','at':[1230,340,310,90],'color':'#FF2A2A','glow':0.85,'farX':1300,'farY':520,"
         + "'eyes':[[1486.4,372.6,43,17,3,6],[1295,392.6,38,14,3,5]]},"
-        + "{'type':'particles','name':'Искры','shape':'image','file':'fx_embers','cells':4,'add':true,'pulse':3,'count':14,'size':[3,8],'speed':[-60,-22],'drift':26,'spin':0.6,"
-        + "'area':[0,300,1920,1080],'alpha':[0.4,0.9]}]}",
+        + "{'type':'particles','name':'Искры','shape':'image','file':'fx_embers','cells':4,'add':true,'pulse':3,'count':34,'size':[3,9],'speed':[-90,-25],'drift':34,'spin':0.6,"
+        + "'area':[0,180,1920,1080],'alpha':[0.5,1]},"
+        // ash: grey flakes falling slowly through the night
+        + "{'type':'particles','name':'Пепел','shape':'dot','count':40,'size':[2,4],'speed':[10,26],'drift':22,'colors':['#8A8A90','#5E5A60'],"
+        + "'area':[0,0,1920,1080],'alpha':[0.25,0.6]}]}",
 
         // 2.81: the lights over the whole sky and brighter, with the wind (Sergey)
         "{'id':'aurora','name':'Северное сияние','greeting':'','sound':'fx_wind','volume':0.3,"
@@ -276,15 +282,18 @@ final class Fest {
         + "{'type':'twinkle','box':[0,820,1900,1080],'count':40,'size':[4,8],'colors':['#FFFFFF','#CFE4FF'],'alpha':0.8,'speed':1.8},"
         + "{'type':'particles','name':'Снег','shape':'dot','count':80,'size':[2,5],'speed':[16,50],'drift':16,'colors':['#FFFFFF'],'alpha':[0.3,0.85]},"
         + "{'type':'particles','name':'Снег','shape':'image','file':'fx_flakes','cells':15,'count':8,'size':[10,20],'speed':[14,30],'drift':26,'spin':0.3,'alpha':[0.5,0.9]},"
-        + "{'type':'flyby','name':'Персонажи','file':'fx_imp','width':220,'every':55,'first':14,'speed':170,'y':[0.12,0.30],'bob':18},"
-        + "{'type':'flyby','name':'Персонажи','file':'fx_witch','width':230,'every':95,'first':48,'speed':210,'y':[0.10,0.26],'bob':14}]}",
+        // 2.87: a story instead of two flights at random (Andrey: «ведьма звёзды собирает, а чёрт крадёт месяц,
+        // и становится темно, только свет из избы»). Over everything: the dark covers the snow too
+        + "{'type':'tale','name':'Персонажи','period':80,'witch':'fx_witch','witchW':260,'imp':'fx_imp','impEmpty':'fx_imp_empty','impW':480,"
+        + "'impMoon':[0.151,0.450],'moon':[1221,205],'sky':'fx_dk_sky','skyAt':[959,0,503,456],'dark':0.72,'stars':26,"
+        + "'windows':[1562,678,1686,678,1276,691,1204,693,1428,675]}]}",
     };
 
     /** The built-in looks' words, named here so that the translations are made for them. */
     static String[] words() {
         return new String[]{T.t("Новый год"), T.t("Рождество"), T.t("Зима"), T.t("С Новым годом!"), T.t("Светлого Рождества"),
                 T.t("Салют"), T.t("Сердечки"), T.t("Хэллоуин"), T.t("Счастливого Хэллоуина"), T.t("Камин"), T.t("Звёздная ночь"),
-                T.t("Под водой"), T.t("Аквариум"), T.t("Воин"), T.t("Северное сияние"), T.t("Сакура"), T.t("Неоновый дождь"), T.t("Матрица"), T.t("Космос"), T.t("Осень"),
+                T.t("Под водой"), T.t("Аквариум"), T.t("Воин"), T.t("Туман"), T.t("Пепел"), T.t("Северное сияние"), T.t("Сакура"), T.t("Неоновый дождь"), T.t("Матрица"), T.t("Космос"), T.t("Осень"),
                 T.t("Пираты"), T.t("Лукоморье"), T.t("Диканька"),
                 // 2.85: the parts of a look that can be switched off one by one (Alexander, chat)
                 T.t("Снег"), T.t("Гирлянда"), T.t("Салют"), T.t("Блики"), T.t("Сердечки"), T.t("Летучие мыши"), T.t("Привидения"), T.t("Искры"),

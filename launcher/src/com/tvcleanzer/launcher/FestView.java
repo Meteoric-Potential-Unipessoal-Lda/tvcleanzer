@@ -301,6 +301,8 @@ final class FestView extends View {
             case "orbit": return orbit(o, rnd);
             case "fish": return fish(o, rnd, w, h);
             case "eyes": return eyes(o);
+            case "mist": return mist(o, rnd);
+            case "tale": return tale(o, rnd);
             default:
                 HomeKeyService.log("look " + fest.id + ": this launcher does not know the layer «" + type + "»");
                 return null;
@@ -875,6 +877,147 @@ final class FestView extends View {
         };
     }
 
+    /** 2.87: a little story that goes round («Диканька», Andrey's idea: «ведьма звёзды собирала, а чёрт в конце
+     *  прилетал, крал месяц, и становилось темно, только свет из избы»). The witch flies across the sky and the
+     *  stars on her way go out one by one; the imp comes for the moon, takes it and flies off with it; the night
+     *  goes dark but for the windows; then the moon and the stars come back. Without animation — the quiet
+     *  night at its start. Places are in the 1920×1080 picture. */
+    private Layer tale(JSONObject o, Random rnd) {
+        final Bitmap witch = picture(o.optString("witch"), Math.round(o.optInt("witchW", 260) * k));
+        final Bitmap imp = picture(o.optString("imp"), Math.round(o.optInt("impW", 480) * k));
+        final Bitmap impEmpty = picture(o.optString("impEmpty"), Math.round(o.optInt("impW", 480) * k));
+        final Bitmap sky = picture(o.optString("sky"), Math.round(600 * k));
+        JSONArray mo = o.optJSONArray("moon"), sa = o.optJSONArray("skyAt"), im = o.optJSONArray("impMoon"), wa = o.optJSONArray("windows");
+        if (witch == null || imp == null || impEmpty == null || sky == null || mo == null || sa == null || im == null) return null;
+        final float P = (float) o.optDouble("period", 80), dark = (float) o.optDouble("dark", 0.72);
+        final float moonX = (float) mo.optDouble(0), moonY = (float) mo.optDouble(1);
+        final float sx = (float) sa.optDouble(0), sy = (float) sa.optDouble(1), sw = (float) sa.optDouble(2), sh = (float) sa.optDouble(3);
+        final float imfx = (float) im.optDouble(0), imfy = (float) im.optDouble(1);
+        final float ww = o.optInt("witchW", 260), wh = ww * witch.getHeight() / witch.getWidth();
+        final float iw = o.optInt("impW", 480), ih = iw * imp.getHeight() / imp.getWidth();
+        final int nw = wa == null ? 0 : Math.min(40, wa.length() / 2);
+        final float[] wx = new float[nw], wy = new float[nw];
+        for (int i = 0; i < nw; i++) { wx[i] = (float) wa.optDouble(i * 2); wy[i] = (float) wa.optDouble(i * 2 + 1); }
+        // the witch's way: from the right edge to the left one, a low arc over the village
+        final float W0 = 12f, WD = 16f;
+        final int ns = Math.min(60, o.optInt("stars", 26));
+        final float[] su = new float[ns], stx = new float[ns], sty = new float[ns], sph = new float[ns], ssz = new float[ns];
+        for (int i = 0; i < ns; i++) {
+            su[i] = 0.06f + 0.88f * i / Math.max(1, ns - 1);
+            stx[i] = wayX(su[i]); sty[i] = wayY(su[i]) - 40f + (rnd.nextFloat() - 0.6f) * 150f;
+            sph[i] = rnd.nextFloat() * 6.28f; ssz[i] = 10f + rnd.nextFloat() * 12f;
+        }
+        final int starCol = 0xFFFFF4D8, winCol = 0xFFFFB45A;
+        final Paint q = new Paint(Paint.FILTER_BITMAP_FLAG), veil = new Paint();
+        return new Layer() {
+            @Override void draw(Canvas c, float tt) {
+                float t = animate ? tt % P : 3f, s = ms();
+                // the moon is gone from 41 to 70 s, the stars come back with it
+                float back = clamp01((t - 66f) / 5f);
+                float gone = t < 41f ? 0f : t < 42.2f ? (t - 41f) / 1.2f : 1f - back;
+                // the stars the witch will take
+                for (int i = 0; i < ns; i++) {
+                    float tk = W0 + WD * su[i];
+                    float a;
+                    if (t < tk) a = 1f;
+                    else if (t < tk + 0.6f) a = 1f - (t - tk) / 0.6f;
+                    else a = back;
+                    if (a <= 0.01f) continue;
+                    float tw = 0.65f + 0.35f * (float) Math.sin(tt * 2.1f + sph[i]);
+                    float burst = t >= tk && t < tk + 0.6f ? 1f + 2.2f * (t - tk) / 0.6f : 1f;
+                    glow(c, mx(stx[i]), my(sty[i]), ssz[i] * s * burst, starCol, 0.55f * a * tw);
+                    glow(c, mx(stx[i]), my(sty[i]), ssz[i] * s * 0.32f, 0xFFFFFFFF, 0.95f * a * tw);
+                }
+                // the sky without the moon over the painted moon
+                if (gone > 0.01f) {
+                    q.setAlpha(Math.round(255 * clamp01(gone)));
+                    dst.set(mx(sx), my(sy), mx(sx + sw), my(sy + sh));
+                    c.drawBitmap(sky, null, dst, q);
+                }
+                // the witch
+                if (t >= W0 && t < W0 + WD) {
+                    float u = (t - W0) / WD, x = wayX(u), y = wayY(u) + 12f * (float) Math.sin(tt * 2.2f);
+                    q.setAlpha(255);
+                    dst.set(mx(x - ww / 2f), my(y - wh / 2f), mx(x + ww / 2f), my(y + wh / 2f));
+                    c.drawBitmap(witch, null, dst, q);
+                }
+                // the night goes dark but for the windows
+                float d = t < 42.5f ? 0f : t < 46f ? (t - 42.5f) / 3.5f : 1f - back;
+                if (d > 0.01f) {
+                    veil.setColor(Color.argb(Math.round(255 * dark * d), 2, 4, 12));
+                    c.drawRect(0, 0, getWidth(), getHeight(), veil);
+                    for (int i = 0; i < nw; i++) {
+                        float f = 0.8f + 0.2f * (float) Math.sin(tt * 3.3f + i * 1.7f);
+                        glow(c, mx(wx[i]), my(wy[i]), 46f * s, winCol, 0.5f * d * f);
+                        glow(c, mx(wx[i]), my(wy[i]), 150f * s, winCol, 0.12f * d * f);
+                    }
+                }
+                // the imp: in from the right, the moon in his hands, off to the left — low enough to be seen under the
+                // clock and over the dark (the owner: «черта не будет видно, нужно чуть ниже»)
+                if (t >= 34f && t < 55f) {
+                    float mxp, myp; // where the moon in his hands is
+                    if (t < 41f) {
+                        float u = ease((t - 34f) / 7f);
+                        mxp = 2250f + (moonX - 2250f) * u; myp = 430f + (moonY - 430f) * u - 60f * (float) Math.sin(u * Math.PI);
+                    } else if (t < 42.2f) { mxp = moonX; myp = moonY + 4f * (float) Math.sin(tt * 3f); }
+                    else {
+                        float u = (t - 42.2f) / 12.8f; u = u * (0.4f + 0.6f * u);
+                        mxp = moonX + (-650f - moonX) * u; myp = moonY + (500f - moonY) * u + 70f * (float) Math.sin(u * Math.PI);
+                    }
+                    myp += 9f * (float) Math.sin(tt * 2.6f);
+                    float full = t < 41f ? 0f : t < 42.2f ? (t - 41f) / 1.2f : 1f;
+                    if (full > 0f) glow(c, mx(mxp), my(myp), 150f * s, 0xFFFFF1C8, 0.30f * full); // the stolen moon still shines
+                    float l = mxp - imfx * iw, tp = myp - imfy * ih;
+                    dst.set(mx(l), my(tp), mx(l + iw), my(tp + ih));
+                    if (full < 1f) { q.setAlpha(Math.round(255 * (1f - full))); c.drawBitmap(impEmpty, null, dst, q); }
+                    if (full > 0f) { q.setAlpha(Math.round(255 * full)); c.drawBitmap(imp, null, dst, q); }
+                }
+            }
+        };
+    }
+
+    private static float wayX(float u) { return 2150f - 2450f * u; }
+    private static float wayY(float u) { return 360f - 190f * (float) Math.sin(u * Math.PI); }
+    private static float clamp01(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+    private static float ease(float u) { u = clamp01(u); return u * u * (3f - 2f * u); }
+
+    /** 2.87: mist that drifts across a part of the picture — wide soft clouds, each at its own pace, coming
+     *  back from the other side («мне не хватает анимации фона», the owner about «Воин»). "area" is
+     *  x0, y0, x1, y1 in the 1920×1080 picture, "size" a cloud's height, "speed" px a second (− leftwards). */
+    private Layer mist(JSONObject o, Random rnd) {
+        JSONArray ar = o.optJSONArray("area");
+        if (ar == null || ar.length() < 4) return null;
+        final float x0 = (float) ar.optDouble(0), y0 = (float) ar.optDouble(1), x1 = (float) ar.optDouble(2), y1 = (float) ar.optDouble(3);
+        final int n = Math.min(30, o.optInt("count", 8));
+        final int[] cols = colors(o, 0xFF9AA0A8);
+        final float alpha = (float) o.optDouble("alpha", 0.06), stretch = (float) o.optDouble("stretch", 2.6f);
+        final float[] size = range(o, "size", 300, 700), speed = range(o, "speed", 8, 22);
+        final float[] x = new float[n], y = new float[n], r = new float[n], v = new float[n], ph = new float[n];
+        final int[] col = new int[n];
+        final float span = x1 - x0;
+        for (int i = 0; i < n; i++) {
+            r[i] = pick(rnd, size) / 2f; x[i] = x0 + rnd.nextFloat() * span; y[i] = y0 + rnd.nextFloat() * (y1 - y0);
+            v[i] = pick(rnd, speed) * (rnd.nextBoolean() ? 1 : -1); ph[i] = rnd.nextFloat() * 6.28f; col[i] = cols[rnd.nextInt(cols.length)];
+        }
+        return new Layer() {
+            @Override void draw(Canvas c, float t) {
+                float s = ms();
+                for (int i = 0; i < n; i++) {
+                    float w2 = r[i] * stretch, room = span + 2 * w2;
+                    float px = x0 - w2 + (((x[i] - x0 + w2 + v[i] * t) % room) + room) % room;
+                    float py = y[i] + 14f * (float) Math.sin(t * 0.07f + ph[i]);
+                    // thicker in the middle of its way, thin at the edges of the area
+                    float edge = Math.min(1f, Math.min(px - (x0 - w2), x1 + w2 - px) / w2);
+                    float a = alpha * edge * (0.75f + 0.25f * (float) Math.sin(t * 0.13f + ph[i]));
+                    c.save();
+                    c.scale(stretch, 1f, mx(px), my(py));
+                    glow(c, mx(px), my(py), r[i] * s, col[i], a);
+                    c.restore();
+                }
+            }
+        };
+    }
+
     /** 2.85: the eyes of the one in the photo follow the tile in focus. The photo has the whites of the
      *  eyes without irises; "iris" is drawn on them and "lids" — the same photo around the eyes with holes
      *  where they are open — over it, so lashes and hair stay in front. "eyes": for each one the place of
@@ -895,7 +1038,7 @@ final class FestView extends View {
             ex[i] = (float) e.optDouble(0); ey[i] = (float) e.optDouble(1); ed[i] = (float) e.optDouble(2);
             rx[i] = (float) e.optDouble(3); up[i] = (float) e.optDouble(4); down[i] = (float) e.optDouble(5);
         }
-        final float far = (float) o.optDouble("far", 520), glow = (float) o.optDouble("glow", 0.5);
+        final float farX = (float) o.optDouble("farX", 1300), farY = (float) o.optDouble("farY", 520), glow = (float) o.optDouble("glow", 0.5);
         int gc = 0xFFFF2A2A;
         try { gc = Color.parseColor(o.optString("color", "#FF2A2A")); } catch (Throwable ignored) {}
         final Paint q = new Paint(Paint.FILTER_BITMAP_FLAG), g = new Paint(Paint.FILTER_BITMAP_FLAG);
@@ -911,12 +1054,13 @@ final class FestView extends View {
                 for (int i = 0; i < n; i++) {
                     float tx = 0, ty = 0;
                     if (gazeX >= 0) {
-                        float vx = gazeX - mx(ex[i]), vy = gazeY - my(ey[i]), len = (float) Math.sqrt(vx * vx + vy * vy);
-                        if (len > 1f) {
-                            float f = Math.min(1f, len / (far * s));
-                            tx = vx / len * f * rx[i];
-                            ty = vy / len * f * (vy < 0 ? up[i] : down[i]);
-                        }
+                        // 2.87: by where the tile is, sideways and up-down apart. By the direction alone every
+                        // favourite lay «to the left» of the eyes and they stood still along the row (the owner:
+                        // «у анимэ не работают глаза на избранном»)
+                        float vx = (gazeX - mx(ex[i])) / (farX * s), vy = (gazeY - my(ey[i])) / (farY * s);
+                        vx = Math.max(-1f, Math.min(1f, vx)); vy = Math.max(-1f, Math.min(1f, vy));
+                        tx = vx * rx[i];
+                        ty = vy * (vy < 0 ? up[i] : down[i]);
                     }
                     // the eye goes there fast and settles softly; a living eye is never quite still
                     float kf = animate ? Math.min(1f, dt * 9f) : 1f;
@@ -928,11 +1072,19 @@ final class FestView extends View {
                 }
                 dst.set(mx(ax), my(ay), mx(ax + aw), my(ay + ah));
                 c.drawBitmap(lids, null, dst, q);
-                if (glow > 0 && blob != null) { // the eyes burn: a soft light over each, breathing
-                    float a = glow * (animate ? 0.8f + 0.2f * (float) Math.sin(t * 1.1f) : 0.9f);
-                    g.setAlpha(Math.max(0, Math.min(255, Math.round(255 * a))));
+                if (glow > 0 && blob != null) { // the eyes burn: a wide soft light, a bright core, now and then a flare
+                    // 2.87: stronger, the owner: «нужно чтобы у глаз было свечение»
+                    float flare = animate ? Math.max(0f, (float) Math.sin(t * 0.37f)) : 0f;
+                    flare = flare * flare * flare * flare;
+                    float a = glow * (animate ? 0.75f + 0.25f * (float) Math.sin(t * 1.1f) : 0.9f) * (1f + 0.6f * flare);
                     for (int i = 0; i < n; i++) {
-                        float px = mx(ex[i] + cx[i]), py = my(ey[i] + cy[i]), r = ed[i] * s * 1.9f;
+                        float px = mx(ex[i] + cx[i]), py = my(ey[i] + cy[i]);
+                        float r = ed[i] * s * (2.6f + 1.4f * flare);
+                        g.setAlpha(Math.max(0, Math.min(255, Math.round(255 * a * 0.7f))));
+                        dst.set(px - r * 1.35f, py - r * 0.75f, px + r * 1.35f, py + r * 0.75f);
+                        c.drawBitmap(blob, null, dst, g);
+                        r = ed[i] * s * 0.95f;
+                        g.setAlpha(Math.max(0, Math.min(255, Math.round(255 * a))));
                         dst.set(px - r, py - r * 0.8f, px + r, py + r * 0.8f);
                         c.drawBitmap(blob, null, dst, g);
                     }
