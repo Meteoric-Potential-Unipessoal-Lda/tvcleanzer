@@ -330,6 +330,20 @@ public class HomeKeyService extends AccessibilityService {
     }
 
     /** A window came up: in the kids mode the lock screen when the time is over, and no TV settings. */
+    /** 2.85: the kids' mode has just been switched on from the phone: the app on the screen is checked at
+     *  once, not when the child leaves it (Evgeny Markevich: «включаю детский режим, а ютуб продолжает
+     *  работать до тех пор, пока ребенок из него не выйдет»). */
+    static void kidsNow() {
+        final HomeKeyService s = running;
+        if (s == null) return;
+        try {
+            final String pkg = s.lastPkg, cls = s.lastCls;
+            if (pkg != null) s.kidsWindow(pkg, cls == null ? "" : cls);
+        } catch (Throwable t) {
+            log("kids: " + t);
+        }
+    }
+
     private void kidsWindow(String pkg, String cls) {
         try {
             if (pkg.equals(getPackageName()) || notAnApp(pkg, cls)) return;

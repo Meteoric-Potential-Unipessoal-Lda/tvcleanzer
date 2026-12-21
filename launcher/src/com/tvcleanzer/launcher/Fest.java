@@ -38,6 +38,9 @@ final class Fest {
     final File dir;
     /** 2.81: the look's sound that goes round (a res/raw name, "" — none), how loud, and whether its fireworks bang. */
     final String sound;
+    /** 2.85: a clip that goes round under the tiles (a res/raw name, "" — none);
+     *  the look's photo is its first frame. See {@link FestVideo}. */
+    final String video;
     final float volume;
     final boolean pops;
 
@@ -65,6 +68,7 @@ final class Fest {
         this.dir = dir;
         fps = o.optInt("fps", 30);
         sound = o.optString("sound", "");
+        video = o.optString("video", "");
         volume = (float) Math.max(0, Math.min(1, o.optDouble("volume", 0.35)));
         pops = o.optBoolean("pops");
     }
@@ -153,13 +157,14 @@ final class Fest {
         + "'speed':[0,0],'vx':[16,38],'drift':34,'area':[-200,120,2120,760],'alpha':[0.5,0.8]}]}",
 
         // 2.81: the hearth over the whole screen (Sergey: «камин на весь экран, и звук потрескивания»)
-        "{'id':'fireplace','name':'Камин','greeting':'','sound':'fx_fire','volume':0.4,"
+        "{'id':'fireplace','name':'Камин','greeting':'','sound':'fx_fire','volume':0.4,'video':'fx_hearth_v',"
         + "'colors':{'top':'#140806','bottom':'#3A1408','accent':'#FFB15A','tile':'#3A1C12'},'layers':["
-        + "{'type':'photo','file':'fx_bg_fireplace','dim':0.20,'shade':0.3,'zoom':0.012},"
-        + "{'type':'clip','file':'fx_fire','cells':24,'cols':6,'fps':10,'add':true,'at':[384,135,1257,876]},"
-        + "{'type':'twinkle','mode':'flicker','pts':[960,560,620,700,1300,700],'size':[420,520],'colors':['#FF7A1F'],'alpha':0.10,'speed':1},"
-        + "{'type':'particles','name':'Искры','shape':'image','file':'fx_embers','cells':4,'add':true,'pulse':3,'count':22,'size':[4,10],'speed':[-110,-45],'drift':16,'spin':0.6,"
-        + "'area':[520,160,1400,720],'alpha':[0.6,1]}]}",
+        // 2.85: the hearth close up, and its fire is a film («огонь ахуенный… крупным планом», the owner). The photo is
+        // the film's first frame; the glow and the sparks below are seen only where the film can't play
+        + "{'type':'photo','file':'fx_bg_fireplace','dim':0.22,'shade':0.35,'zoom':0},"
+        + "{'type':'twinkle','mode':'flicker','pts':[1050,480,860,640,1260,640],'size':[460,560],'colors':['#FF7A1F'],'alpha':0.10,'speed':1},"
+        + "{'type':'particles','name':'Искры','shape':'image','file':'fx_embers','cells':4,'add':true,'pulse':3,'count':18,'size':[4,10],'speed':[-120,-50],'drift':18,'spin':0.6,"
+        + "'area':[700,60,1400,700],'alpha':[0.6,1]}]}",
 
         "{'id':'starry','name':'Звёздная ночь','greeting':'',"
         + "'colors':{'top':'#05081A','bottom':'#101B45','accent':'#C9D6FF','tile':'#1B2650'},'layers':["
@@ -188,6 +193,16 @@ final class Fest {
         + "{'type':'fish','name':'Рыбы','water':'#1E5A6E','area':[150,230,1770,800],'kinds':[['fx_aq_discus',2,210,20,0,'fx_aqt_discus'],['fx_aq_oscar',1,250,26,0,'fx_aqt_oscar'],['fx_aq_angel',2,170,16,0,'fx_aqt_angel'],['fx_aq_betta',1,200,14,0,'fx_aqt_betta'],['fx_aq_tang',1,170,32,0,'fx_aqt_tang'],['fx_aq_tetra',9,66,44,1,'fx_aqt_tetra'],['fx_aq_gourami',2,150,22,0,'fx_aqt_gourami'],['fx_aq_barb',5,88,38,1,'fx_aqt_barb']],'frames':12,'tframes':28,'tscale':0.65},"
         + "{'type':'particles','name':'Пузырьки','shape':'image','file':'fx_bubbles','cells':4,'upright':true,'wobble':6,'count':14,'size':[3,10],'speed':[-210,-120],'drift':7,'area':[250,150,320,935],'alpha':[0.5,0.9]},"
         + "{'type':'particles','shape':'dot','count':36,'size':[1,3],'speed':[-8,6],'drift':16,'colors':['#D8FFF8'],'alpha':[0.1,0.32]}]}",
+
+        // 2.85: a dark anime warrior whose red eyes follow the tile in focus (the owner: «тёмный стиль аниме,
+        // красные глаза, которые двигаются по мере переключения приложений, типа следят»). Its own character
+        "{'id':'warrior','name':'Воин','greeting':'','sound':'','volume':0,"
+        + "'colors':{'top':'#0B0B0E','bottom':'#1A0A0C','accent':'#FF3B3B','tile':'#221216'},'layers':["
+        + "{'type':'photo','file':'fx_bg_warrior','dim':0,'shade':0.35,'zoom':0},"
+        + "{'type':'eyes','iris':'fx_war_iris','lids':'fx_war_lids','at':[1230,340,310,90],'color':'#FF2A2A','glow':0.5,'far':520,"
+        + "'eyes':[[1486.4,372.6,43,17,3,6],[1295,392.6,38,14,3,5]]},"
+        + "{'type':'particles','name':'Искры','shape':'image','file':'fx_embers','cells':4,'add':true,'pulse':3,'count':14,'size':[3,8],'speed':[-60,-22],'drift':26,'spin':0.6,"
+        + "'area':[0,300,1920,1080],'alpha':[0.4,0.9]}]}",
 
         // 2.81: the lights over the whole sky and brighter, with the wind (Sergey)
         "{'id':'aurora','name':'Северное сияние','greeting':'','sound':'fx_wind','volume':0.3,"
@@ -269,7 +284,7 @@ final class Fest {
     static String[] words() {
         return new String[]{T.t("Новый год"), T.t("Рождество"), T.t("Зима"), T.t("С Новым годом!"), T.t("Светлого Рождества"),
                 T.t("Салют"), T.t("Сердечки"), T.t("Хэллоуин"), T.t("Счастливого Хэллоуина"), T.t("Камин"), T.t("Звёздная ночь"),
-                T.t("Под водой"), T.t("Аквариум"), T.t("Северное сияние"), T.t("Сакура"), T.t("Неоновый дождь"), T.t("Матрица"), T.t("Космос"), T.t("Осень"),
+                T.t("Под водой"), T.t("Аквариум"), T.t("Воин"), T.t("Северное сияние"), T.t("Сакура"), T.t("Неоновый дождь"), T.t("Матрица"), T.t("Космос"), T.t("Осень"),
                 T.t("Пираты"), T.t("Лукоморье"), T.t("Диканька"),
                 // 2.85: the parts of a look that can be switched off one by one (Alexander, chat)
                 T.t("Снег"), T.t("Гирлянда"), T.t("Салют"), T.t("Блики"), T.t("Сердечки"), T.t("Летучие мыши"), T.t("Привидения"), T.t("Искры"),

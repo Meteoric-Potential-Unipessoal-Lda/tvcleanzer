@@ -265,7 +265,11 @@ final class Inputs {
     };
 
     /** 2.72: players the firmware starts by name, with no launch entry of their own (see [launch]). */
-    private static final Set<String> NO_ENTRY = new java.util.HashSet<>(java.util.Arrays.asList("com.cultraview.livetv"));
+    // 2.85: Salute TV's «Смотреть ТВ» too (january73, 4PDA #143–145: a Sber TV on a MediaTek board — the
+    // list «Что открывать по „ТВ“» offered tvcenter and ru.sberdevices.tv, and not starlivetv, the one
+    // that shows the broadcast there: it has no launch entry on that firmware)
+    private static final Set<String> NO_ENTRY = new java.util.HashSet<>(java.util.Arrays.asList(
+            "com.cultraview.livetv", "ru.sberdevices.starlivetv"));
     private static final Set<String> noEntrySaid = new java.util.HashSet<>();
 
     /** Package names that look like a live TV app on firmwares we don't know yet. */
@@ -525,6 +529,15 @@ final class Inputs {
                     }
                 } catch (Throwable ignored) {}
             }
+            // 2.85: KONKA / DEXP on MStar, Android 6 (F55D8100K, Artur Shikhov, 21.12.2026): the firmware
+            // has no TV input service at all («Can't find service: tv_input»), so no input and no tuner is
+            // seen, and the remote's Source key (178) does nothing over a home that is not KONKA's. The
+            // TV and its sources live in a screen of the stock home; opened by its name it shows the last
+            // source (terminal, tested by the owner: «включился hdmi»). The owner's own choice still wins.
+            if (own.isEmpty()) {
+                Intent k = konkaTv(pm);
+                if (k != null) return new Item("tv:" + KONKA_HOME, T.t("ТВ"), k);
+            }
             for (String p : cand) {
                 Intent i = launch(pm, p);
                 if (i != null) {
@@ -556,6 +569,20 @@ final class Inputs {
                     }
                     return item;
                 }
+            }
+        } catch (Throwable ignored) {}
+        return null;
+    }
+
+    private static final String KONKA_HOME = "com.konka.leanback.trunk";
+
+    /** KONKA's own TV screen, when this firmware has it and lets other apps open it. */
+    static Intent konkaTv(PackageManager pm) {
+        try {
+            android.content.pm.ActivityInfo ai = pm.getActivityInfo(
+                    new android.content.ComponentName(KONKA_HOME, KONKA_HOME + ".app.TvActivity"), 0);
+            if (ai != null && ai.exported && ai.enabled) {
+                return new Intent().setClassName(KONKA_HOME, ai.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             }
         } catch (Throwable ignored) {}
         return null;

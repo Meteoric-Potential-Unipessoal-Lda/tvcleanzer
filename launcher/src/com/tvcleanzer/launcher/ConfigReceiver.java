@@ -282,7 +282,9 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (kidsApps != null) p.setKidsApps(new HashSet<>(clean(kidsApps)));
         if (intent.hasExtra("kids")) {
             boolean on = intent.getBooleanExtra("kids", false);
+            final boolean was = p.kids();
             if (!on || p.hasPin()) p.setKids(on); // never lock without a PIN to get out
+            if (!was && p.kids()) HomeKeyService.kidsNow(); // 2.85: what is on the screen now is checked too
         }
         // HomeActivity listens to SharedPreferences and redraws itself.
     }

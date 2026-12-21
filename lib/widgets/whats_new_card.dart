@@ -35,6 +35,7 @@ class WhatsNewEntry {
 const whatsNewLog = [
   WhatsNewEntry(343, '1.3.319', '21.12.2026', [
     WhatsNewItem(Icons.set_meal_rounded, 'Новое оформление «Аквариум»: рыбы плавают и разворачиваются как живые', tab: 1),
+    WhatsNewItem(Icons.visibility_rounded, 'Новое оформление «Воин»: его красные глаза следят за выбранным приложением', tab: 1),
     WhatsNewItem(Icons.celebration_rounded, 'Оформление можно поставить поверх своих обоев, а снег, гирлянду и другие украшения отключать по одному', tab: 1),
   ], launcher: '2.85'),
   WhatsNewEntry(331, '1.3.307', '20.12.2026', [

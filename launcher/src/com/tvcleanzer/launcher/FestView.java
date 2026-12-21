@@ -98,6 +98,17 @@ final class FestView extends View {
     // 0 — there is no photo, and such pixels are simply ×k
     private float phS, phX, phY;
 
+    // 2.85: where on the screen the owner looks now — the middle of the tile in focus («красные глаза,
+    // которые двигаются по мере переключения приложений, типа следят за ним»). −1: nowhere yet
+    private volatile float gazeX = -1f, gazeY = -1f;
+    private boolean watches;
+
+    /** The tile in focus moved: a look with eyes turns them there. */
+    void gaze(float x, float y) {
+        gazeX = x; gazeY = y;
+        if (watches && !(running && animate)) postInvalidate();
+    }
+
     private float mx(float x) { return phS > 0 ? phX + x * phS : x * k; }
     private float my(float y) { return phS > 0 ? phY + y * phS : y * k; }
     private float ms() { return phS > 0 ? phS : k; }
@@ -153,7 +164,7 @@ final class FestView extends View {
                 // and what is tied to its places (lights, a fire) are left out
                 String part = o.optString("name"), ty = o.optString("type");
                 if (!part.isEmpty() && pr.festHidden(fest.id, part)) continue;
-                if (bare && ("photo".equals(ty) || ("twinkle".equals(ty) && !front) || "clip".equals(ty) || "orbit".equals(ty))) continue;
+                if (bare && ("photo".equals(ty) || ("twinkle".equals(ty) && !front) || "clip".equals(ty) || "orbit".equals(ty) || "eyes".equals(ty))) continue;
                 Layer l = make(o.optString("type"), o, new Random(31L * i + fest.id.hashCode()), w, h);
                 if (l != null) layers.add(l);
             }
@@ -289,6 +300,7 @@ final class FestView extends View {
             case "peek": return peek(o, rnd, w, h);
             case "orbit": return orbit(o, rnd);
             case "fish": return fish(o, rnd, w, h);
+            case "eyes": return eyes(o);
             default:
                 HomeKeyService.log("look " + fest.id + ": this launcher does not know the layer «" + type + "»");
                 return null;
@@ -863,6 +875,72 @@ final class FestView extends View {
         };
     }
 
+    /** 2.85: the eyes of the one in the photo follow the tile in focus. The photo has the whites of the
+     *  eyes without irises; "iris" is drawn on them and "lids" — the same photo around the eyes with holes
+     *  where they are open — over it, so lashes and hair stay in front. "eyes": for each one the place of
+     *  its iris looking straight (x, y in the 1920×1080 picture), the iris' width and how far it may go
+     *  sideways, up and down. Without animation the eyes still turn, at once. */
+    private Layer eyes(JSONObject o) {
+        JSONArray at = o.optJSONArray("at"), ea = o.optJSONArray("eyes");
+        if (at == null || at.length() < 4 || ea == null || ea.length() == 0) return null;
+        final float ax = (float) at.optDouble(0), ay = (float) at.optDouble(1), aw = (float) at.optDouble(2), ah = (float) at.optDouble(3);
+        final Bitmap lids = picture(o.optString("lids"), Math.round(aw * k)), iris = picture(o.optString("iris"), 256);
+        if (lids == null || iris == null) return null;
+        final int n = Math.min(4, ea.length());
+        final float[] ex = new float[n], ey = new float[n], ed = new float[n], rx = new float[n], up = new float[n], down = new float[n];
+        final float[] cx = new float[n], cy = new float[n];
+        for (int i = 0; i < n; i++) {
+            JSONArray e = ea.optJSONArray(i);
+            if (e == null || e.length() < 6) return null;
+            ex[i] = (float) e.optDouble(0); ey[i] = (float) e.optDouble(1); ed[i] = (float) e.optDouble(2);
+            rx[i] = (float) e.optDouble(3); up[i] = (float) e.optDouble(4); down[i] = (float) e.optDouble(5);
+        }
+        final float far = (float) o.optDouble("far", 520), glow = (float) o.optDouble("glow", 0.5);
+        int gc = 0xFFFF2A2A;
+        try { gc = Color.parseColor(o.optString("color", "#FF2A2A")); } catch (Throwable ignored) {}
+        final Paint q = new Paint(Paint.FILTER_BITMAP_FLAG), g = new Paint(Paint.FILTER_BITMAP_FLAG);
+        g.setColorFilter(new PorterDuffColorFilter(gc, PorterDuff.Mode.SRC_IN));
+        g.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.ADD));
+        watches = true;
+        return new Layer() {
+            float last = -1f;
+            @Override void draw(Canvas c, float t) {
+                float dt = last < 0 || !animate ? 1f : Math.max(0f, Math.min(0.1f, t - last));
+                last = t;
+                float s = ms();
+                for (int i = 0; i < n; i++) {
+                    float tx = 0, ty = 0;
+                    if (gazeX >= 0) {
+                        float vx = gazeX - mx(ex[i]), vy = gazeY - my(ey[i]), len = (float) Math.sqrt(vx * vx + vy * vy);
+                        if (len > 1f) {
+                            float f = Math.min(1f, len / (far * s));
+                            tx = vx / len * f * rx[i];
+                            ty = vy / len * f * (vy < 0 ? up[i] : down[i]);
+                        }
+                    }
+                    // the eye goes there fast and settles softly; a living eye is never quite still
+                    float kf = animate ? Math.min(1f, dt * 9f) : 1f;
+                    cx[i] += (tx - cx[i]) * kf; cy[i] += (ty - cy[i]) * kf;
+                    float jx = animate ? 0.35f * (float) Math.sin(t * 1.7f + i) : 0f, jy = animate ? 0.25f * (float) Math.sin(t * 2.3f + 1.3f) : 0f;
+                    float px = mx(ex[i] + cx[i] + jx), py = my(ey[i] + cy[i] + jy), r = ed[i] * s / 2f;
+                    dst.set(px - r, py - r, px + r, py + r);
+                    c.drawBitmap(iris, null, dst, q);
+                }
+                dst.set(mx(ax), my(ay), mx(ax + aw), my(ay + ah));
+                c.drawBitmap(lids, null, dst, q);
+                if (glow > 0 && blob != null) { // the eyes burn: a soft light over each, breathing
+                    float a = glow * (animate ? 0.8f + 0.2f * (float) Math.sin(t * 1.1f) : 0.9f);
+                    g.setAlpha(Math.max(0, Math.min(255, Math.round(255 * a))));
+                    for (int i = 0; i < n; i++) {
+                        float px = mx(ex[i] + cx[i]), py = my(ey[i] + cy[i]), r = ed[i] * s * 1.9f;
+                        dst.set(px - r, py - r * 0.8f, px + r, py + r * 0.8f);
+                        c.drawBitmap(blob, null, dst, g);
+                    }
+                }
+            }
+        };
+    }
+
     // ── 2.81: things that come and go ──────────────────────────────────────────────────────────
     /** Now and then something flies across the screen: a witch, a sleigh, a shoal of fish. */
     private Layer flyby(JSONObject o, final Random rnd, final int w, final int h) {
@@ -900,7 +978,7 @@ final class FestView extends View {
 
     /** 2.85: an aquarium. Every kind of fish is a strip of frames of it swimming in place (head to
      *  the left; mesh-bent stills looked dead — «рыбы имеют не натуральную анимацию», the owner). The
-     *  frames go there and back, two neighbours blended, faster when the fish hurries. Fish keep their
+     *  frames are a loop, two neighbours blended, faster when the fish hurries. Fish keep their
      *  depth (far ones are smaller and take the colour of the water), stop, dart, turn round and go
      *  about in loose shoals. "kinds": [file, how many, width, speed, shoal 0/1]. */
     private Layer fish(JSONObject o, final Random rnd, final int w, final int h) {
@@ -965,7 +1043,7 @@ final class FestView extends View {
                 onext[fi] = 2 + rnd.nextFloat() * 6;
                 fx[fi] = gx[gi] + ox[fi]; fy[fi] = gy[gi] + oy[fi]; face[fi] = gdir[gi];
                 tgt[fi] = gdir[gi]; prog[fi] = 1f; dur[fi] = (turn[i] != null ? 1.5f : 0.9f) + wd[fi] / 230f;
-                ph[fi] = rnd.nextFloat() * 6.28f; fp[fi] = rnd.nextFloat() * 2 * F; late[fi] = shoal ? rnd.nextFloat() * 0.7f : 0;
+                ph[fi] = rnd.nextFloat() * 6.28f; fp[fi] = rnd.nextFloat() * F; late[fi] = shoal ? rnd.nextFloat() * 0.7f : 0;
                 Paint q = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
                 float far = (1f - z[fi]) * 0.42f; // how much of the water's colour a far fish takes
                 int mul = Math.round(255 * (1f - far));
@@ -1028,10 +1106,10 @@ final class FestView extends View {
                         float want2 = (float) Math.toDegrees(Math.atan2(vy, Math.max(Math.abs(vx), wd[i] * 0.3f))) * 0.7f;
                         tilt[i] += (Math.max(-16f, Math.min(16f, want2)) - tilt[i]) * Math.min(1f, dt * 2f);
                     }
-                    // there and back through the frames, between two of them
-                    float per = 2f * (F - 1), pp = F > 1 ? fp[i] % per : 0f;
-                    if (pp > F - 1) pp = per - pp;
-                    int i0 = Math.max(0, Math.min(F - 1, (int) pp)), i1 = Math.min(F - 1, i0 + 1);
+                    // the strip is a loop — its last frame leads into the first («когда ролик заканчивается,
+                    // жестко видно как он загружается сначала», the owner: there-and-back showed where it turned)
+                    float pp = F > 1 ? fp[i] % F : 0f;
+                    int i0 = Math.max(0, Math.min(F - 1, (int) pp)), i1 = (i0 + 1) % F;
                     float mix = pp - i0;
                     float dw = wd[i] * ms(), dh = dw * bh / cw;
                     Paint q = paint[i];

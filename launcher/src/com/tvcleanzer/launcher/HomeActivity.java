@@ -187,6 +187,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (weatherFx != null) weatherFx.stop();
         if (festBack != null) festBack.stop();
         if (festFront != null) festFront.stop();
+        if (festFilm != null) festFilm.stop();
         CrashGuard.settled(this); // a normal close is no crash
         main.removeCallbacks(settle);
         prefs.sp.unregisterOnSharedPreferenceChangeListener(this);
@@ -219,6 +220,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (weatherFx != null) weatherFx.start();
         if (festBack != null) festBack.start();
         if (festFront != null) festFront.start();
+        if (festFilm != null) festFilm.start();
         if (nowPlaying != null) nowPlaying.resume();
         showBattery();
         HomeWatch.ensure(this); // 1.39: be311 / com.master.t972 — the box drops the Home-key service
@@ -1362,12 +1364,27 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         heroFront = 1 - heroFront;
     }
 
+    /** 2.85: a look with eyes («Воин») turns them to the tile in focus — after the row has scrolled to it. */
+    private void festGaze(final View now) {
+        final FestView fv = festBack;
+        if (fv == null || now == null) return;
+        now.postDelayed(() -> {
+            try {
+                if (!now.isAttachedToWindow()) return;
+                int[] p = new int[2];
+                now.getLocationOnScreen(p);
+                fv.gaze(p[0] + now.getWidth() / 2f, p[1] + now.getHeight() / 2f);
+            } catch (Throwable ignored) {}
+        }, 120);
+    }
+
     /** Back up to a favourite from the apps below: show the clock and the top bar too
      *  (owners had to press Up three more times to see them). Hooked once per window. */
     private void hookFavScroll() {
         if (focusHooked) return;
         focusHooked = true;
         getWindow().getDecorView().getViewTreeObserver().addOnGlobalFocusChangeListener((was, now) -> {
+            festGaze(now);
             final ScrollView sc = scroll;
             if (now != null && sc != null && favShelf != null && sc.getScrollY() > 0
                     && isInside(now, favShelf) && (was == null || !isInside(was, favShelf))) {
@@ -1468,6 +1485,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (weatherFx != null) weatherFx.stop();
         if (festBack != null) festBack.stop();
         if (festFront != null) festFront.stop();
+        if (festFilm != null) festFilm.stop();
         if (nowPlaying != null) nowPlaying.pause();
         main.removeCallbacks(frameTick);
         main.removeCallbacks(blockDateTick);
@@ -1568,6 +1586,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 return super.dispatchKeyEvent(e);
             }
             return true;
+        }
+        // 2.85: KONKA / DEXP: the Source key reaches the home and the firmware shows its sources only in
+        // its own TV screen — opened from here, as KONKA's home does
+        if (e.getKeyCode() == KeyEvent.KEYCODE_TV_INPUT && !prefs.kids()) {
+            Intent konka = Inputs.konkaTv(getPackageManager());
+            if (konka != null) {
+                if (e.getAction() == KeyEvent.ACTION_UP && !e.isCanceled()) {
+                    try { startActivity(konka); HomeKeyService.log("konka: Source on the home, its TV screen opened"); }
+                    catch (Throwable t) { HomeKeyService.log("konka: its TV screen refused — " + t.getClass().getSimpleName()); }
+                }
+                return true;
+            }
         }
         // a key while loading: skip the loading screen, the press only does that
         if (splash != null && !splash.leaving()) {
@@ -2050,6 +2080,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (festBack != null) festBack.stop();
         if (festFront != null) { festFront.stop(); frame.removeView(festFront); }
         festBack = festFront = null;
+        if (festFilm != null) { festFilm.release(); festFilm = null; }
         final Fest fest = prefs.fest();
         festShown = fest == null ? "" : fest.id + "|" + prefs.festKey();
         if (fest != null) {
@@ -2059,7 +2090,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 root.addView(festBack, new FrameLayout.LayoutParams(
                         FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
                 if (resumed) festBack.start();
+                // 2.85: a look that is a film («Камин»): the clip over the look's photo, under the tiles. Not over
+                // the owner's own wallpaper, and not with the animation off — then the photo alone
+                if (move && !(prefs.festOwn() && prefs.ownBackground())) {
+                    festFilm = FestVideo.of(this, fest);
+                    if (festFilm != null) {
+                        root.addView(festFilm, new FrameLayout.LayoutParams(
+                                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+                        if (resumed) festFilm.start();
+                    }
+                }
             }
+            festGaze(getCurrentFocus());
             if (FestView.has(fest, true)) {
                 festFront = new FestView(this, fest, true, move);
                 frame.addView(festFront, new FrameLayout.LayoutParams(
@@ -3173,6 +3215,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
     private WeatherFx weatherFx;
     private FestView festBack, festFront;
+    private FestVideo festFilm;
     /** The look the last build drew ("" — none): midnight may change it. */
     private String festShown = "";
     private NowPlaying nowPlaying;
