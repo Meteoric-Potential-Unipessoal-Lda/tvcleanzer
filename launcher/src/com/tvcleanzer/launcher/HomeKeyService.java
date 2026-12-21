@@ -367,10 +367,27 @@ public class HomeKeyService extends AccessibilityService {
                         android.widget.Toast.LENGTH_LONG).show();
                 return;
             }
-            if (KidsTime.state(this) != KidsTime.FREE && !KidsLockActivity.up) KidsLockActivity.show(this, pkg);
+            if (KidsTime.state(this) != KidsTime.FREE && !KidsLockActivity.up) {
+                KidsLockActivity.show(this, pkg);
+                return;
+            }
+            if (KidsTime.appLeftMs(this, p, pkg) <= 0) appTimeOver(pkg);
         } catch (Throwable t) {
             log("kids: " + t);
         }
+    }
+
+    /** 2.88: the app's own minutes for today are used up: home, and a word why. */
+    private void appTimeOver(String pkg) {
+        log("kids: " + pkg + ": its time for today is over, closed");
+        openHome();
+        String label = pkg;
+        try {
+            android.content.pm.PackageManager pm = getPackageManager();
+            label = String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)));
+        } catch (Throwable ignored) {}
+        android.widget.Toast.makeText(this, T.f("Время для «{0}» на сегодня закончилось", label),
+                android.widget.Toast.LENGTH_LONG).show();
     }
 
     private boolean startsAsApp(String pkg) {
@@ -400,8 +417,15 @@ public class HomeKeyService extends AccessibilityService {
                     boolean app = lit && !front.isEmpty() && !front.equals(getPackageName()) && !notAnApp(front, lastCls == null ? "" : lastCls);
                     int st = KidsTime.state(HomeKeyService.this);
                     if (app && st == KidsTime.FREE) KidsTime.addUsed(HomeKeyService.this, p, dt);
+                    long appLeft = Long.MAX_VALUE;
+                    if (app && st == KidsTime.FREE && KidsTime.appLimits(p).containsKey(front)) {
+                        KidsTime.addAppUsed(HomeKeyService.this, p, front, dt);
+                        appLeft = KidsTime.appLeftMs(HomeKeyService.this, p, front);
+                    }
                     st = KidsTime.state(HomeKeyService.this);
-                    if (st != KidsTime.FREE && lit && !KidsLockActivity.up) {
+                    if (st == KidsTime.FREE && app && appLeft <= 0) {
+                        appTimeOver(front);
+                    } else if (st != KidsTime.FREE && lit && !KidsLockActivity.up) {
                         KidsLockActivity.show(HomeKeyService.this, st == KidsTime.BEDTIME ? "bedtime" : "time is over");
                     } else if (app && KidsTime.warnNow(HomeKeyService.this, p)) {
                         kidsWarn(KidsTime.leftMs(HomeKeyService.this, p));

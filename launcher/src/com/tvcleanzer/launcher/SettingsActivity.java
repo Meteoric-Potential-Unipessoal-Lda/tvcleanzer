@@ -461,6 +461,14 @@ public class SettingsActivity extends Activity {
 
         addChoice(skin, T.t("Стекло"), new String[]{T.t("Светлое"), T.t("Прозрачное"), T.t("Тёмное"), T.t("Матовое")},
                 prefs.shelf(), prefs::setShelf);
+        if (prefs.shelf() != Prefs.SHELF_CLEAR) {
+            final int[] pv = {-1, 0, 25, 50, 75, 90, 100};
+            final String[] pcts = {T.t("Как в стиле"), "0 %", "25 %", "50 %", "75 %", "90 %", "100 %"};
+            int gp = prefs.glassPct(), gi = 0;
+            for (int i = 1; i < pv.length; i++) if (gp >= 0 && Math.abs(pv[i] - gp) < Math.abs(pv[gi] - gp)) gi = i;
+            if (gp >= 0 && gi == 0) gi = 1;
+            addChoice(skin, T.t("Прозрачность стекла"), pcts, gi, v -> prefs.setGlassPct(pv[v]));
+        }
         if (prefs.shelf() == Prefs.SHELF_FROST && prefs.style() == Prefs.STYLE_TILES) {
             addToggle(skin, T.t("Стекло под приложениями"), prefs.appsGlass(), T.t("Включено"), T.t("Выключено"), prefs::setAppsGlass);
         }
@@ -539,6 +547,7 @@ public class SettingsActivity extends Activity {
         addToggle(skin, T.t("Часы, дата и погода"), prefs.showClock(), T.t("Показывать"), T.t("Скрыто"), prefs::setShowClock);
         addToggle(skin, T.t("Часы"), prefs.clock24(), T.t("24 часа"), T.t("12 часов"), prefs::setClock24);
         addChoice(skin, T.t("Часы: шрифт"), Prefs.CLOCK_FONT_NAMES, prefs.clockFont(), prefs::setClockFont);
+        addToggle(skin, T.t("Часы: стеклянные цифры"), prefs.glassDigits(), T.t("Включены"), T.t("Выключены"), prefs::setGlassDigits);
         // 2.23: the phone's four sizes and names; on the tiles screen «Часы вверху» sizes the clock,
         // so this row shows there only for whoever changed it (a tester: sizes differ from the phone)
         final int[] sizes = {80, 100, 130, 160};

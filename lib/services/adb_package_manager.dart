@@ -363,6 +363,24 @@ class AdbPackageManager {
     'animator_duration_scale',
   ];
 
+  /// Global settings that drive a box's front light or LED strip, as `key -> value`.
+  /// Only plain keys and values without quotes are kept, so they can be put back safely.
+  static Map<String, String> _ledKeys(String out) {
+    final res = <String, String>{};
+    for (final line in out.split('\n')) {
+      final i = line.indexOf('=');
+      if (i <= 0) continue;
+      final k = line.substring(0, i).trim();
+      final v = line.substring(i + 1).trim();
+      if (!RegExp(r'^[A-Za-z0-9_.]+$').hasMatch(k)) continue;
+      if (!RegExp(r'(^|_)(led|lamp|light_strip|breath_light|ambient_light)(_|$)', caseSensitive: false)
+          .hasMatch(k)) continue;
+      if (v.contains("'") || v.length > 200) continue;
+      res[k] = v;
+    }
+    return res;
+  }
+
   /// Faster animations (0.5x), close background apps, trim app caches.
   /// Measures free RAM and /data before and after. Animation values are
   /// returned so History can put them back.
@@ -385,6 +403,10 @@ class AdbPackageManager {
           await adb.shell('settings put global $k 0.5');
         }
       }
+      // 1.3.320: a box's own light settings (Homatics Box R 4K Plus: key_led_lamp_state) were
+      // found false after a boost and the front light stayed off until put back by hand. Read
+      // every global light key before closing apps and put any that changed back afterwards.
+      final lights = _ledKeys(await adb.shell('settings list global 2>/dev/null'));
       await adb.shell('am kill-all');
       // 1.3.206: a slow TV (MiTV-MOOQ0, a film playing) did not finish in a minute and the whole
       // boost failed with «timed out» — the animations already changed, nothing shown, nothing in
@@ -395,6 +417,14 @@ class AdbPackageManager {
         AppLog.error('boost trim-caches', e);
       }
       await Future.delayed(const Duration(seconds: 2));
+      if (lights.isNotEmpty) {
+        final now = _ledKeys(await adb.shell('settings list global 2>/dev/null'));
+        for (final e in lights.entries) {
+          if (now[e.key] != e.value) {
+            await adb.shell("settings put global ${e.key} '${e.value}'");
+          }
+        }
+      }
 
       final after = await _mem(adb);
       final dataAfter = await _dataFreeKb(adb);
@@ -763,7 +793,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 287;
+  static const bundledLauncherVersion = 288;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -1724,6 +1754,7 @@ class AdbPackageManager {
     Set<String>? kidsApps,
     bool? kids,
     String? pin,
+    Map<String, int>? appLimits,
   }) async {
     String list(Iterable<String> v) {
       final ok = v.where((p) => RegExp(r'^[A-Za-z0-9_.]+$').hasMatch(p)).toList();
@@ -1735,6 +1766,14 @@ class AdbPackageManager {
     if (kidsApps != null) b.write(' --esa kidsApps ${list(kidsApps)}');
     if (pin != null && RegExp(r'^\d{4,8}$').hasMatch(pin)) b.write(' --es pin $pin');
     if (kids != null) b.write(' --ez kids $kids');
+    // launcher 2.88: minutes a day for single apps, «pkg=30,pkg=60»
+    if (appLimits != null) {
+      final v = appLimits.entries
+          .where((e) => e.value > 0 && RegExp(r'^[A-Za-z0-9_.]+$').hasMatch(e.key))
+          .map((e) => '${e.key}=${e.value}')
+          .join(',');
+      b.write(" --es appLimits '${v.isEmpty ? '' : v}'");
+    }
     final adb = AdbClient.open(host: device.ipAddress, port: device.port);
     try {
       await adb.connect();

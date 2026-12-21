@@ -35,6 +35,8 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
 
   List<String> _favs = [];
   Set<String> _kidsApps = {};
+  /// launcher 2.88: minutes a day for single apps (Евгений Маркевич)
+  Map<String, int> _appLimits = {};
   bool _kids = false;
   String _autostart = '';  // app opened when the TV is switched on ('' = home screen)
   final _pin = TextEditingController();
@@ -92,6 +94,11 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
         _state = st;
         _favs = favs.map((a) => a.pkg).toList();
         _kidsApps = st.apps.where((a) => a.kids).map((a) => a.pkg).toSet();
+        _appLimits = {
+          for (final part in (st.settings['appLimits'] ?? '').split(','))
+            if (part.contains('=') && (int.tryParse(part.split('=')[1]) ?? 0) > 0)
+              part.split('=')[0]: int.parse(part.split('=')[1]),
+        };
         _kids = st.kids;
         final a = st.settings['autostart'] ?? '-';
         _autostart = a == '-' ? '' : a;
@@ -340,6 +347,43 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
 
   // ── Kids mode ──────────────────────────────────────────────────────────
 
+  static String _minText(int m) =>
+      m <= 0 ? tr('Без лимита') : m % 60 == 0 ? tr('{0} ч', [m ~/ 60]) : m > 60 ? tr('{0} ч {1} мин', [m ~/ 60, m % 60]) : tr('{0} мин', [m]);
+
+  /// The app's own minutes a day: a tap picks from a short list.
+  Widget _limitChip(String pkg) {
+    final m = _appLimits[pkg] ?? 0;
+    return TextButton.icon(
+      style: TextButton.styleFrom(foregroundColor: m > 0 ? AppColors.accent : AppColors.fgMuted),
+      icon: const Icon(Icons.timer_outlined, size: 18),
+      label: Text(_minText(m), style: const TextStyle(fontSize: 13)),
+      onPressed: () async {
+        final picked = await showModalBottomSheet<int>(
+          context: context,
+          backgroundColor: AppColors.bgCard,
+          builder: (_) => SafeArea(
+            child: ListView(shrinkWrap: true, children: [
+              for (final v in const [0, 15, 30, 45, 60, 90, 120, 180])
+                ListTile(
+                  title: Text(_minText(v)),
+                  trailing: v == m ? Icon(Icons.check_rounded, color: AppColors.accent) : null,
+                  onTap: () => Navigator.pop(context, v),
+                ),
+            ]),
+          ),
+        );
+        if (picked == null) return;
+        setState(() {
+          if (picked == 0) {
+            _appLimits.remove(pkg);
+          } else {
+            _appLimits[pkg] = picked;
+          }
+        });
+      },
+    );
+  }
+
   Widget _kidsTab() {
     final st = _state!;
     return Column(children: [
@@ -380,12 +424,20 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
           Text(tr('ЧТО МОЖНО ДЕТЯМ'),
               style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: .8, color: AppColors.fgMuted)),
           const Gap(6),
+          if (st.version >= 288)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(tr('У отмеченного приложения можно задать своё время в день: нажмите на время справа.'),
+                  style: TextStyle(fontSize: 11, color: AppColors.fgMuted, height: 1.4)),
+            ),
           for (final a in st.apps)
             CheckboxListTile(
               value: _kidsApps.contains(a.pkg),
               activeColor: AppColors.accent,
               contentPadding: EdgeInsets.zero,
               title: Text(a.label),
+              secondary: st.version >= 288 && _kidsApps.contains(a.pkg) ? _limitChip(a.pkg) : null,
+              controlAffinity: ListTileControlAffinity.leading,
               onChanged: (v) => setState(() => v == true ? _kidsApps.add(a.pkg) : _kidsApps.remove(a.pkg)),
             ),
         ]),
@@ -398,7 +450,10 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
         }
         _run(_kids ? tr('Детский режим включён на телевизоре') : tr('Настройки детского режима сохранены'), () async {
           await ref.read(adbServiceProvider).applyLauncher(widget.tv,
-              kidsApps: _kidsApps, pin: pin.isEmpty ? null : pin, kids: _kids);
+              kidsApps: _kidsApps, pin: pin.isEmpty ? null : pin, kids: _kids,
+              appLimits: st.version >= 288
+                  ? {for (final e in _appLimits.entries) if (_kidsApps.contains(e.key)) e.key: e.value}
+                  : null);
           _pin.clear();
           await _load();
         });

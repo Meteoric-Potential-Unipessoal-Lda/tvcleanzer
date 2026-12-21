@@ -745,7 +745,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private TextClock bigClock(float sizeSp) {
-        TextClock clock = new TextClock(this);
+        TextClock clock = prefs.glassDigits() ? new GlassClock(this) : new TextClock(this);
         String fmt = prefs.clock24() ? "HH:mm" : "h:mm";
         clock.setFormat24Hour(fmt);
         clock.setFormat12Hour(fmt);
@@ -2214,6 +2214,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             shp.topMargin = Ui.dp(this, 12);
             int inset = Ui.dp(this, 22);
             favGridCols = fc;
+            int favRow = fc;
             if (fc > 0) {
                 // Several rows, fc per row: more favourites at a glance (owners asked for 6–8).
                 LinearLayout grid = new LinearLayout(this);
@@ -2229,22 +2230,34 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 // 1.65: «Размер плиток» in rows: a share of the full width, so «Обычные» and
                 // «Крупные» differ even with many per row (Sergey: «обычные и крупные одинаковые»)
                 if (favAlign != Prefs.FAV_FULL) fw = Math.min(Math.round(fw * new float[]{0.72f, 0.86f, 1f}[size]), tileW * (size + 3) / 3);
+                // 2.88: more favourites than a row of the grid holds, and the screen has room for
+                // all of them in one line at nearly the same size: one line, not a second row
+                // (Sergey, a big TV: the seventh icon went down to a row of its own)
+                final int nf = favorites.size();
+                if (nf > fc) {
+                    int one = (contentW - 2 * ginset - ggap * (nf - 1)) / nf;
+                    if (one >= fw * 0.8f) {
+                        fw = Math.min(fw, one);
+                        favRow = nf;
+                    }
+                }
+                favGridCols = favRow;
                 int fh = fw * 9 / 16;
                 if (roundFav) fw = fh = Math.min(fw, Math.round(fh * 1.2f)); // circles, see the one-row case
                 LinearLayout row = null;
                 for (int i = 0; i < favorites.size(); i++) {
-                    if (i % fc == 0) {
+                    if (i % favRow == 0) {
                         row = row();
                         row.setPadding(0, Ui.dp(this, 2), 0, 0); // 1.60: the tiles carry their own room
                         grid.addView(row);
                     }
-                    AppTile t = tile(favorites.get(i), fw, fh, skin, labelsAlways, fc >= 6 ? 12 : 13, roundFav ? 1.15f : 1.1f, anim, ringColor);
+                    AppTile t = tile(favorites.get(i), fw, fh, skin, labelsAlways, favRow >= 6 ? 12 : 13, roundFav ? 1.15f : 1.1f, anim, ringColor);
                     LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
                     // 1.60: the gap the eye sees is between the CARDS: each tile keeps room for its
                     // zoom on both sides, which the gap used to add to (Sergey: «расстояние не
                     // изменилось»). 12 dp card to card; the zoom (≈7 % of a card) still fits.
-                    if (i % fc > 0) lp.leftMargin = Ui.dp(this, 12) - 2 * t.getPaddingLeft();
+                    if (i % favRow > 0) lp.leftMargin = Ui.dp(this, 12) - 2 * t.getPaddingLeft();
                     row.addView(t, lp);
                     tiles.add(t);
                 }
@@ -2809,7 +2822,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** The glass under a block: «Матовое» (1.54) over a photo shows that photo blurred; its piece
      *  of the photo follows the page as it scrolls. */
     private android.graphics.drawable.Drawable glass(View host, float r) {
-        android.graphics.drawable.Drawable plain = Ui.shelf(r, prefs.shelf());
+        android.graphics.drawable.Drawable plain = Ui.shelf(r, prefs.shelf(), prefs.glassPct());
         if (prefs.shelf() != Prefs.SHELF_FROST || prefs.homePhotos()) return plain;
         // 2.80: a look with a photograph covers the wallpaper, so the glass blurs the look's photo
         // (Sergey, 20.12.2026: «стекло матовое не делается на этих живых обоях»)

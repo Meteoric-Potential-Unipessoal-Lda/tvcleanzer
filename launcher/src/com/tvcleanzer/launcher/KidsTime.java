@@ -39,7 +39,71 @@ final class KidsTime {
     private static int clamp(int v, int lo, int hi) { return Math.max(lo, Math.min(hi, v)); }
 
     /** Anything to watch over at all. */
-    static boolean active(Prefs p) { return p.kids() && (limit(p) > 0 || bedFrom(p) >= 0); }
+    static boolean active(Prefs p) { return p.kids() && (limit(p) > 0 || bedFrom(p) >= 0 || !appLimits(p).isEmpty()); }
+
+    // ── 2.88: minutes a day for single apps (Евгений Маркевич: «таймер на каждое приложение») ──
+
+    /** pkg -> minutes a day, from «pkg=30,pkg=60». */
+    static java.util.Map<String, Integer> appLimits(Prefs p) {
+        java.util.Map<String, Integer> res = new java.util.HashMap<>();
+        String raw = p.sp.getString("appLimits", "");
+        if (raw == null || raw.isEmpty()) return res;
+        for (String part : raw.split(",")) {
+            int i = part.indexOf('=');
+            if (i <= 0) continue;
+            try {
+                int m = Integer.parseInt(part.substring(i + 1).trim());
+                if (m > 0) res.put(part.substring(0, i).trim(), Math.min(m, 24 * 60));
+            } catch (NumberFormatException ignored) {}
+        }
+        return res;
+    }
+
+    static void setAppLimits(Prefs p, String raw) {
+        StringBuilder b = new StringBuilder();
+        if (raw != null) for (String part : raw.split(",")) {
+            int i = part.indexOf('=');
+            if (i <= 0) continue;
+            String pkg = part.substring(0, i).trim();
+            if (!pkg.matches("[A-Za-z0-9_.]+")) continue;
+            try {
+                int m = Integer.parseInt(part.substring(i + 1).trim());
+                if (m <= 0) continue;
+                if (b.length() > 0) b.append(',');
+                b.append(pkg).append('=').append(Math.min(m, 24 * 60));
+            } catch (NumberFormatException ignored) {}
+        }
+        p.sp.edit().putString("appLimits", b.toString()).apply();
+    }
+
+    static long appUsedMs(Context c, Prefs p, String pkg) { roll(c, p); return sp(c).getLong("u_" + pkg, 0); }
+
+    static synchronized void addAppUsed(Context c, Prefs p, String pkg, long ms) {
+        if (ms <= 0) return;
+        roll(c, p);
+        SharedPreferences s = sp(c);
+        s.edit().putLong("u_" + pkg, s.getLong("u_" + pkg, 0) + ms).apply();
+    }
+
+    /** Time left today for [pkg]; Long.MAX_VALUE when the app has no limit of its own. */
+    static long appLeftMs(Context c, Prefs p, String pkg) {
+        Integer lim = appLimits(p).get(pkg);
+        if (lim == null || lim <= 0) return Long.MAX_VALUE;
+        roll(c, p);
+        SharedPreferences s = sp(c);
+        if (s.getBoolean("allDay", false)) return Long.MAX_VALUE;
+        return lim * 60_000L + s.getLong("x_" + pkg, 0) - s.getLong("u_" + pkg, 0);
+    }
+
+    /** More time for one app today (from the phone). */
+    static void extendApp(Context c, Prefs p, String pkg, int min) {
+        roll(c, p);
+        SharedPreferences s = sp(c);
+        Integer lim = appLimits(p).get(pkg);
+        long over = lim == null ? 0 : Math.max(0, s.getLong("u_" + pkg, 0) - lim * 60_000L - s.getLong("x_" + pkg, 0));
+        s.edit().putLong("x_" + pkg, s.getLong("x_" + pkg, 0) + over + min * 60_000L).apply();
+        HomeKeyService.log("kids: more time for " + pkg + ": " + min + " min");
+    }
 
     // ── today's count ──
 
@@ -55,6 +119,9 @@ final class KidsTime {
         String k = dayKey(p, System.currentTimeMillis());
         SharedPreferences s = sp(c);
         if (!k.equals(s.getString("day", ""))) {
+            SharedPreferences.Editor e = s.edit();
+            for (String key : s.getAll().keySet()) if (key.startsWith("u_") || key.startsWith("x_")) e.remove(key);
+            e.apply();
             s.edit().putString("day", k).putLong("used", 0).putLong("extra", 0).putBoolean("warned", false)
                     .putBoolean("allDay", false).apply();
         }

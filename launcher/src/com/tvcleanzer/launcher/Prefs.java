@@ -523,6 +523,13 @@ final class Prefs {
     static final int SHELF_GLASS = 0, SHELF_CLEAR = 1, SHELF_DARK = 2, SHELF_FROST = 3; // 3: 1.54 «Матовое»
     int shelf()              { return clamp(sp.getInt(SHELF, SHELF_GLASS), 0, 3); }
     void setShelf(int v)     { sp.edit().putInt(SHELF, clamp(v, 0, 3)).apply(); }
+    /** 2.88: «Прозрачность стекла», 0–100 %, -1 as the glass style has it (NORD: the dock's
+     *  glass in per cent). 100 % is no glass at all, 0 % the thickest. */
+    int glassPct()           { return clamp(sp.getInt("glassPct", -1), -1, 100); }
+    void setGlassPct(int v)  { sp.edit().putInt("glassPct", clamp(v, -1, 100)).apply(); }
+    /** 2.88: «Часы: стеклянные цифры» (NORD): see-through digits with a light edge. */
+    boolean glassDigits()    { return sp.getBoolean("glassDigits", false); }
+    void setGlassDigits(boolean v) { sp.edit().putBoolean("glassDigits", v).apply(); }
     /** The TV's own home (Google TV) was switched off by TVCleanzer to keep this launcher. */
     boolean stockOff()       { return sp.getBoolean(STOCK_OFF, false); }
     void setStockOff(boolean v) { sp.edit().putBoolean(STOCK_OFF, v).apply(); }

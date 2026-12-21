@@ -134,6 +134,22 @@ final class Ui {
     }
 
     /** The favourites shelf in the owner's chosen look ([Prefs.shelf]). */
+    /** 2.88: [pct] — «Прозрачность стекла» in per cent, -1 as the style has it. */
+    static GradientDrawable shelf(float radiusPx, int look, int pct) {
+        GradientDrawable g = shelf(radiusPx, look);
+        if (pct < 0 || look == Prefs.SHELF_CLEAR) return g;
+        float k = (100 - pct) / 100f;
+        if (look == Prefs.SHELF_DARK) {
+            g.setColor(withAlpha(0xFF000000, Math.round(k * 230)));
+        } else if (look == Prefs.SHELF_FROST) {
+            g.setColor(withAlpha(0xFFFFFFFF, Math.round(k * 90)));
+        } else {
+            g.setColor(withAlpha(0xFFFFFFFF, Math.round(k * 150)));
+        }
+        if (pct >= 100) g.setStroke(0, 0);
+        return g;
+    }
+
     static GradientDrawable shelf(float radiusPx, int look) {
         GradientDrawable g = new GradientDrawable();
         g.setCornerRadius(radiusPx);

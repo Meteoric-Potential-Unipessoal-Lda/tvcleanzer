@@ -343,7 +343,35 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       if (_tv.containsKey('festOwn'))
         _sw(tr('Оформление поверх своих обоев'), tr('Украшения оформления идут поверх ваших обоев, видео или фото. Картинка оформления не показывается.'),
             _tb('festOwn', false), (v) => _tvOne('ez', 'festOwn', v)),
+      // 1.3.320 (launcher 2.88): the shown look's parts one by one, as on the TV
+      ..._festParts(),
     ];
+  }
+
+  /// «name~shown name~0/1|…» from the TV: a switch for every part of the look shown now.
+  List<Widget> _festParts() {
+    final raw = _tv['festParts'] ?? '';
+    if (raw.isEmpty) return const [];
+    final out = <Widget>[
+      Padding(
+        padding: const EdgeInsets.only(top: 8, bottom: 2),
+        child: Text(tr('ЧАСТИ ОФОРМЛЕНИЯ'),
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: .8, color: AppColors.fgMuted)),
+      ),
+    ];
+    final parts = raw.split('|');
+    for (var i = 0; i < parts.length; i++) {
+      final f = parts[i].split('~');
+      if (f.length < 3 || f[0].isEmpty || f[0].contains("'")) continue;
+      final name = f[0], label = f[1].isEmpty ? f[0] : f[1];
+      final off = f[2] == '1';
+      out.add(_sw(label, null, !off, (v) async {
+        parts[i] = '$name~$label~${v ? 0 : 1}';
+        await _tvOne('es', 'festPart', "'$name=${v ? 0 : 1}'");
+        if (mounted) setState(() => _tv = {..._tv, 'festParts': parts.join('|'), 'festPart': ''});
+      }));
+    }
+    return out;
   }
 
   bool _tb(String k, bool def) {
@@ -1131,6 +1159,8 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         if (showSize)
           _pills(tr('Размер часов'), sizeL, sizeI,
               (v) => _setLook(look.copyWith(clockSize: const [80, 100, 130, 160][v]))),
+        _sw(tr('Стеклянные цифры часов'), tr('Цифры прозрачные, как стекло, со светлой кромкой'),
+            _tb('glassDigits', false), (v) => _tvOne('ez', 'glassDigits', v), need: 288),
         _pills(tr('Шрифт часов'), fontL, look.clockFont, (v) => _setLook(look.copyWith(clockFont: v)),
             styles: const [
               TextStyle(fontWeight: FontWeight.w200),
@@ -1189,6 +1219,12 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             hint: tr('Под избранным, доком, часами и значками вверху'), need: 72),
         if (look.shelf == 3 && look.style == 0)
           _sw(tr('Стекло под приложениями'), null, _tb('appsGlass', true), (v) => _tvOne('ez', 'appsGlass', v), need: 253),
+        // 1.3.320 (launcher 2.88): the glass in per cent (NORD)
+        if (look.shelf != 1)
+          _pills(tr('Прозрачность стекла'), [tr('Как в стиле'), '0%', '25%', '50%', '75%', '90%'],
+              const [-1, 0, 25, 50, 75, 90].indexOf(_ti('glassPct', -1)).clamp(0, 5),
+              (v) => _tvOne('ei', 'glassPct', const [-1, 0, 25, 50, 75, 90][v]),
+              hint: tr('Чем больше процент, тем меньше видно стекло под доком и избранным'), need: 288),
         _pills(tr('Прозрачность панели настроек'),
             const ['90%', '70%', '50%', '30%', '10%'], look.panelDim,
             (v) => _setLook(look.copyWith(panelDim: v)),

@@ -137,6 +137,13 @@ public class ConfigReceiver extends BroadcastReceiver {
         // opened by PIN until the morning, and that outlived every new time he sent.
         final int oldLimit = KidsTime.limit(p), oldFrom = KidsTime.bedFrom(p), oldTo = KidsTime.bedTo(p);
         if (intent.hasExtra("kidsLimit")) KidsTime.setLimit(p, intent.getIntExtra("kidsLimit", 0));
+        if (intent.hasExtra("appLimits")) KidsTime.setAppLimits(p, intent.getStringExtra("appLimits"));
+        if (intent.hasExtra("appExtend")) {
+            // «pkg=15»: more minutes for one app today
+            String v = intent.getStringExtra("appExtend");
+            int i = v == null ? -1 : v.indexOf('=');
+            if (i > 0) try { KidsTime.extendApp(context, p, v.substring(0, i), Integer.parseInt(v.substring(i + 1))); } catch (NumberFormatException ignored) {}
+        }
         if (intent.hasExtra("kidsBedFrom")) KidsTime.setBedFrom(p, intent.getIntExtra("kidsBedFrom", -1));
         if (intent.hasExtra("kidsBedTo")) KidsTime.setBedTo(p, intent.getIntExtra("kidsBedTo", 7 * 60));
         KidsTime.rulesChanged(context, oldLimit != KidsTime.limit(p), oldFrom != KidsTime.bedFrom(p) || oldTo != KidsTime.bedTo(p));
@@ -177,6 +184,13 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("themeSel")) p.setThemeSel(intent.getIntExtra("themeSel", 0));
         if (intent.hasExtra("panelDim")) p.setPanelDim(intent.getIntExtra("panelDim", 2));
         if (intent.hasExtra("fest")) p.setFestChoice(intent.getStringExtra("fest")); // 2.75
+        // 2.88: one part of the look shown now, from the phone: «part=1» hides it, «part=0» shows it
+        if (intent.hasExtra("festPart")) {
+            String v = intent.getStringExtra("festPart");
+            Fest shownNow = p.fest();
+            int i = v == null ? -1 : v.lastIndexOf('=');
+            if (shownNow != null && i > 0) p.setFestHidden(shownNow.id, v.substring(0, i), "1".equals(v.substring(i + 1)));
+        }
         if (intent.hasExtra("festSound")) p.setFestSound(intent.getBooleanExtra("festSound", false)); // 2.81
         if (intent.hasExtra("festOwn")) p.setFestOwn(intent.getBooleanExtra("festOwn", false)); // 2.85
         if (intent.hasExtra("wallDim")) p.setWallDim(intent.getIntExtra("wallDim", 40));
@@ -233,6 +247,8 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("appsBelow")) p.setAppsBelow(intent.getBooleanExtra("appsBelow", false));
         if (intent.hasExtra("favBottom")) p.setFavBottom(intent.getBooleanExtra("favBottom", false));
         if (intent.hasExtra("shelf")) p.setShelf(intent.getIntExtra("shelf", Prefs.SHELF_GLASS));
+        if (intent.hasExtra("glassPct")) p.setGlassPct(intent.getIntExtra("glassPct", -1));
+        if (intent.hasExtra("glassDigits")) p.setGlassDigits(intent.getBooleanExtra("glassDigits", false));
         if (intent.hasExtra("stockOff")) {
             p.setStockOff(intent.getBooleanExtra("stockOff", false));
             // 1.77: pinned hard after the service started — ⚙ / Source / TV need the filter now

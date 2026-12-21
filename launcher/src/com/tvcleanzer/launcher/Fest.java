@@ -274,7 +274,7 @@ final class Fest {
         + "{'type':'particles','name':'Блики','shape':'image','file':'fx_bokeh','cells':4,'add':true,'pulse':1.6,'upright':true,'tint':'#E8FF7A','count':22,'size':[4,9],"
         + "'speed':[-12,10],'drift':36,'area':[1150,260,1900,960],'alpha':[0.5,1]}]}",
 
-        "{'id':'dikanka','name':'Диканька','greeting':'','sound':'fx_wind','volume':0.2,"
+        "{'id':'dikanka','name':'Диканька','greeting':'','sound':'fx_dikanka','volume':0.35,"
         + "'colors':{'top':'#0A1428','bottom':'#24406A','accent':'#FFD98A','tile':'#1C3052'},'layers':["
         + "{'type':'photo','file':'fx_bg_dikanka','dim':0.10},"
         + "{'type':'twinkle','box':[0,0,1920,520],'count':40,'size':[5,10],'colors':['#FFFFFF','#DDE6FF'],'alpha':0.8,'speed':0.8},"

@@ -98,9 +98,15 @@ final class Memory {
                 if (ri.serviceInfo != null) homes.add(ri.serviceInfo.packageName);
             }
         } catch (Throwable ignored) {}
+        // 2.88: the box's own front light. On a Homatics Box R 4K Plus the light was found off
+        // with key_led_lamp_state=false after optimising and came back only when put back by
+        // hand (21.12.2026). The light service is never closed, and the light keys are read now
+        // and put back below if closing apps changed them.
+        java.util.Map<String, String> lights = lightKeys(c);
         for (ApplicationInfo ai : all) {
             String p = ai.packageName;
             if (homes.contains(p)) continue;
+            if (lightPkg(p)) continue;
             if (p.equals(c.getPackageName()) || p.equals(ime) || p.equals("android") || p.equals(keep)
                     || (ai.flags & ApplicationInfo.FLAG_PERSISTENT) != 0
                     || p.contains("inputmethod") || p.contains("tvinput") || p.contains("tv.input")
@@ -108,7 +114,49 @@ final class Memory {
             try { am.killBackgroundProcesses(p); } catch (Throwable ignored) {}
         }
         try { Thread.sleep(900); } catch (InterruptedException ignored) {}
+        if (!lights.isEmpty()) {
+            java.util.Map<String, String> now = lightKeys(c);
+            for (java.util.Map.Entry<String, String> e : lights.entrySet()) {
+                if (e.getValue().equals(now.get(e.getKey()))) continue;
+                try {
+                    Settings.Global.putString(c.getContentResolver(), e.getKey(), e.getValue());
+                    HomeKeyService.log("memory: light " + e.getKey() + " put back to " + e.getValue());
+                } catch (Throwable ignored) {}
+            }
+        }
         long after = read(c)[0];
         return Math.max(0, (after - before) / (1024 * 1024));
+    }
+
+    private static final java.util.regex.Pattern LIGHT_KEY = java.util.regex.Pattern.compile(
+            "(^|_)(led|lamp|light_strip|breath_light|ambient_light)(_|$)",
+            java.util.regex.Pattern.CASE_INSENSITIVE);
+
+    /** A package that drives the box's front light or LED strip. */
+    static boolean lightPkg(String p) {
+        String l = p.toLowerCase(java.util.Locale.ROOT);
+        return l.contains(".led") || l.contains("led.") || l.contains("ledservice") || l.contains("lamp")
+                || l.contains("breathlight") || l.contains("lightstrip") || l.contains("ambilight")
+                || l.contains("droidlogic") || l.contains("systemcontrol");
+    }
+
+    /** Global settings that drive the front light, as key -> value. */
+    static java.util.Map<String, String> lightKeys(Context c) {
+        java.util.Map<String, String> res = new java.util.HashMap<>();
+        android.database.Cursor cur = null;
+        try {
+            cur = c.getContentResolver().query(Settings.Global.CONTENT_URI,
+                    new String[]{"name", "value"}, null, null, null);
+            if (cur == null) return res;
+            while (cur.moveToNext()) {
+                String k = cur.getString(0), v = cur.getString(1);
+                if (k == null || v == null || v.length() > 200) continue;
+                if (LIGHT_KEY.matcher(k).find()) res.put(k, v);
+            }
+        } catch (Throwable ignored) {
+        } finally {
+            if (cur != null) try { cur.close(); } catch (Throwable ignored) {}
+        }
+        return res;
     }
 }

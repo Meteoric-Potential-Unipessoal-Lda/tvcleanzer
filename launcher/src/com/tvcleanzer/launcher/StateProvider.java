@@ -58,6 +58,7 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"weatherFx", p.weatherFx() ? 1 : 0});
             c.addRow(new Object[]{"watchRow", p.watchRow() ? 1 : 0});
             c.addRow(new Object[]{"kidsLimit", KidsTime.limit(p)});
+            c.addRow(new Object[]{"appLimits", p.sp.getString("appLimits", "")});
             c.addRow(new Object[]{"kidsBedFrom", KidsTime.bedFrom(p)});
             c.addRow(new Object[]{"kidsBedTo", KidsTime.bedTo(p)});
             c.addRow(new Object[]{"kidsWarn", KidsTime.warn(p)});
@@ -89,6 +90,19 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"festOwn", p.festOwn() ? 1 : 0});
             Fest shown = p.fest();
             c.addRow(new Object[]{"festNow", shown == null ? "-" : shown.id});
+            // 2.88: the shown look's parts for the phone: «name~shown name~0/1|…» (1: switched off)
+            if (shown != null) {
+                StringBuilder ps = new StringBuilder();
+                java.util.LinkedHashSet<String> seen = new java.util.LinkedHashSet<>();
+                for (int i = 0; i < shown.layers.length(); i++) {
+                    org.json.JSONObject lo = shown.layers.optJSONObject(i);
+                    String n = lo == null ? "" : lo.optString("name");
+                    if (n.isEmpty() || !seen.add(n) || n.contains("|") || n.contains("~")) continue;
+                    ps.append(ps.length() > 0 ? "|" : "").append(n).append('~').append(T.t(n).replace('|', ' ').replace('~', ' '))
+                            .append('~').append(p.festHidden(shown.id, n) ? 1 : 0);
+                }
+                c.addRow(new Object[]{"festParts", ps.toString()});
+            }
             StringBuilder fl = new StringBuilder();
             for (Fest f : Fest.all(getContext())) fl.append(fl.length() > 0 ? "|" : "").append(f.id).append('=').append(f.name.replace('|', ' ').replace(',', ' '));
             c.addRow(new Object[]{"fests", fl.toString()});
@@ -147,6 +161,8 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"cleanBar", p.cleanBar() ? 1 : 0});
             c.addRow(new Object[]{"favBottom", p.favBottom() ? 1 : 0});
             c.addRow(new Object[]{"shelf", p.shelf()});
+            c.addRow(new Object[]{"glassPct", p.glassPct()});
+            c.addRow(new Object[]{"glassDigits", p.glassDigits() ? 1 : 0});
             c.addRow(new Object[]{"prevDream", p.prevDream().isEmpty() ? "-" : p.prevDream()});
             return c;
         }
