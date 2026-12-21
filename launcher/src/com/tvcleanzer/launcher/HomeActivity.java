@@ -3520,8 +3520,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 if (pi.activities != null) for (android.content.pm.ActivityInfo ai : pi.activities) {
                     String n = ai.name, l = n.toLowerCase(java.util.Locale.US);
                     if (!ai.exported || !(l.contains("accessor") || l.contains("remote"))) continue;
-                    if (l.contains("add") || l.contains("pair") || l.contains("rename") || l.contains("unpair")
-                            || l.contains("detail") || l.contains("dialog")) continue;
+                    // 2.86: the class's own name, not its package: every screen of the settings' «accessories»
+                    // package matched by its path, and on MECOOL KM6 a device picker came first («Choose device»,
+                    // Sergey's video: «не много не туда заходит»)
+                    String own = l.substring(l.lastIndexOf('.') + 1);
+                    if (own.contains("add") || own.contains("pair") || own.contains("rename") || own.contains("unpair")
+                            || own.contains("detail") || own.contains("dialog") || own.contains("picker") || own.contains("choose")
+                            || own.contains("scan") || own.contains("search") || own.contains("discover") || own.contains("select")) continue;
                     // 2.81: one accessory's own page — it wants to be told which one and closes at once
                     // without it (MECOOL KM6, Android 10: «в настройки блютуз не зайти», seven presses in the log)
                     if (l.endsWith(".bluetoothaccessoryactivity")) continue;
