@@ -208,7 +208,7 @@ final class NowPlaying extends LinearLayout {
         MediaController c = ctl;
         if (c == null) return;
         try {
-            if (c.getSessionActivity() != null) {
+            if (c.getSessionActivity() != null && !WatchHistory.badOpener(c.getPackageName())) {
                 HomeActivity.sendFromHome(getContext(), c.getSessionActivity());
                 return;
             }

@@ -52,7 +52,15 @@ final class WatchHistory {
      *  the title it belongs to, and used only for the card of that very item. */
     private static final java.util.Map<String, Object[]> OPEN = new java.util.HashMap<>();
 
+    /** 2.92: players whose own «open me» request leads somewhere else than the film: Vimu's opens its
+     *  settings (Haier FF Pro, Evgen, 22.12.2026) and gives no address of the file. Their app is opened
+     *  instead; Vimu keeps each film's place itself. */
+    static boolean badOpener(String pkg) {
+        return pkg != null && pkg.startsWith("net.gtvbox.");
+    }
+
     static synchronized android.app.PendingIntent opener(Item it) {
+        if (badOpener(it.pkg)) return null;
         Object[] o = OPEN.get(it.pkg);
         return o != null && it.title.equals(o[0]) ? (android.app.PendingIntent) o[1] : null;
     }
@@ -230,12 +238,39 @@ final class WatchHistory {
                 // 2.48: once per player without an id — what it does give (looking for a way to the
                 // very video: YouTube on a TCL gives no id)
                 untitledTold.add("keys:" + it.pkg);
-                StringBuilder k = new StringBuilder("watch: " + it.pkg + " gives keys " + m.keySet());
+                // 2.91: the keys themselves, not the set's name (Vimu on a Haier logged «MapCollections$KeySet@…»),
+                // and the value of any key that may carry the file or stream (Vimu reopened its own first
+                // screen instead of the film, 22.12.2026: looking for the film's address)
+                // 2.92: the phone cuts a report's line at 160 characters: the keys short, a few to a
+                // line, and each value that may carry the file on a line of its own
+                StringBuilder names = new StringBuilder();
+                for (String key : m.keySet()) {
+                    String sk = key.replace("android.media.metadata.", "");
+                    if (names.length() + sk.length() > 110) {
+                        HomeKeyService.log("watch: " + it.pkg + " keys " + names);
+                        names.setLength(0);
+                    }
+                    names.append(names.length() > 0 ? ", " : "").append(sk);
+                }
+                if (names.length() > 0) HomeKeyService.log("watch: " + it.pkg + " keys " + names);
+                for (String key : m.keySet()) {
+                    String lk = key.replace("android.media.metadata.", "").toLowerCase(java.util.Locale.ROOT);
+                    if (!(lk.contains("uri") || lk.contains("url") || lk.contains("path") || lk.contains("id"))) continue;
+                    try {
+                        CharSequence v = m.getText(key);
+                        if (v == null) v = m.getString(key);
+                        if (v == null) continue;
+                        String sv = v.toString();
+                        HomeKeyService.log("watch: " + key.replace("android.media.metadata.", "") + " = "
+                                + (sv.length() > 120 ? sv.substring(0, 60) + "…" + sv.substring(sv.length() - 59) : sv));
+                    } catch (Throwable ignored) {}
+                }
+                StringBuilder k = new StringBuilder("watch: " + it.pkg);
                 try {
                     android.os.Bundle ex = ctl.getExtras();
-                    if (ex != null) k.append(", extras ").append(ex.keySet());
+                    if (ex != null) k.append(", extras ").append(new ArrayList<>(ex.keySet()));
                     List<android.media.session.MediaSession.QueueItem> q = ctl.getQueue();
-                    if (q != null && !q.isEmpty()) k.append(", queue ").append(q.size()).append(" first ").append(q.get(0).getDescription().getMediaId());
+                    if (q != null && !q.isEmpty()) k.append(", queue ").append(q.size()).append(" first ").append(q.get(0).getDescription().getMediaId()).append(" ").append(q.get(0).getDescription().getMediaUri());
                     k.append(ctl.getSessionActivity() != null ? ", has an open intent" : ", no open intent");
                 } catch (Throwable ignored) {}
                 HomeKeyService.log(k.toString());

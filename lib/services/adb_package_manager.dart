@@ -43,6 +43,48 @@ class _Entry {
 ///
 /// Each method opens its own [AdbClient] connection, performs the work,
 /// then closes. This keeps the API stateless and avoids stale connections.
+/// 1.3.322: the TV has too little room on /data for what is being put there (Haier Android TV DVB,
+/// 3 MB free: the launcher's copy «closed early» and nobody could tell why).
+class LowStorageException extends AdbException {
+  final int freeMb;
+  final int needMb;
+  LowStorageException(super.message, {required this.freeMb, required this.needMb});
+}
+
+/// 1.3.322: one app's room on the TV, from `dumpsys diskstats` (bytes).
+class TvAppSpace {
+  final String pkg;
+  final String label;
+  final bool user;
+  final int app;
+  int data;
+  int cache;
+  TvAppSpace({required this.pkg, required this.label, required this.user,
+      required this.app, required this.data, required this.cache});
+  int get total => app + data + cache;
+  /// Its data may be wiped: not a part the TV needs to work, not Google's account services.
+  bool get clearable => !Protection.isProtected(pkg) && !Protection.isServiceTool(pkg) &&
+      !RegExp(r'^(com\.google\.android\.(gms|gsf)|com\.android\.(providers|systemui|settings|phone)|'
+          r'android$|com\.tvcleanzer\.)').hasMatch(pkg);
+}
+
+/// 1.3.322: the TV's /data and the apps on it.
+class TvSpace {
+  final int free;
+  final int total;
+  final List<TvAppSpace> apps;
+  TvSpace(this.free, this.total, this.apps);
+}
+
+/// 1.3.322: an entry of a folder in the TV's shared storage (/sdcard), size in bytes.
+class TvFile {
+  final String path;
+  final String name;
+  final bool dir;
+  final int size;
+  TvFile(this.path, this.name, this.dir, this.size);
+}
+
 class AdbPackageManager {
   static Map<String, _Entry>? _db;
 
@@ -793,7 +835,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 290;
+  static const bundledLauncherVersion = 293;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -829,6 +871,24 @@ class AdbPackageManager {
       if (sdk > 0 && sdk < 21) {
         throw AdbException(
             tr('Нужен Android 5 или новее на телевизоре (сейчас SDK {0}).', [sdk]));
+      }
+
+      // 1.3.322: room for the copy and the install first (Haier Android TV DVB: 3 MB free, the copy
+      // «closed early»). Caches go first, as the TV itself would; then the owner is told plainly.
+      final need = apk.length * 3 + 30 * 1024 * 1024;
+      var space = await _dataSpace(adb);
+      if (space != null && space.free < need) {
+        onStep?.call(tr('Мало места на телевизоре — чистим кэш приложений…'));
+        await adb.shell('pm trim-caches 1000000000000 2>&1', timeout: const Duration(seconds: 90));
+        space = await _dataSpace(adb);
+        if (space != null && space.free < need) {
+          final freeMb = space.free ~/ 1048576, needMb = (need + 1048575) ~/ 1048576;
+          AppLog.error('launcher install', 'not enough room: $freeMb MB free, $needMb MB needed');
+          throw LowStorageException(
+              tr('На телевизоре свободно {0} МБ, а для лаунчера нужно около {1} МБ. Посмотрите, кто занимает память: «Приложения» → «Память телевизора».',
+                  [freeMb, needMb]),
+              freeMb: freeMb, needMb: needMb);
+        }
       }
 
       onStep?.call(tr('Устанавливаем лаунчер…'));
@@ -2597,7 +2657,8 @@ class AdbPackageManager {
             final i = l.indexOf(RegExp(r' [IWE] '));
             final t = l.length > 18 ? l.substring(6, 14) : '';
             var m = i < 0 ? l : l.substring(i + 3).replaceFirst('TVCleanzerHome: ', '');
-            if (m.length > 160) m = '${m.substring(0, 160)}…';
+            // 1.3.322: 300, not 160 — a player's fields were cut off mid-line (Vimu, Haier, 22.12.2026)
+            if (m.length > 300) m = '${m.substring(0, 300)}…';
             return '$t $m';
           })
           .toList();
@@ -2612,7 +2673,7 @@ class AdbPackageManager {
           .split('\n')
           .map((l) => l.trim())
           .where((l) => l.isNotEmpty)
-          .map((l) => l.length > 160 ? '${l.substring(0, 160)}…' : l)
+          .map((l) => l.length > 300 ? '${l.substring(0, 300)}…' : l)
           .toList();
       // 1.3.101: wallpapers «gone» — has the launcher got them, and is it the screen the owner sees
       final st = await _launcherSettings(adb);
@@ -2714,6 +2775,159 @@ class AdbPackageManager {
   /// Apps the owner can open or uninstall: everything with an icon in the TV
   /// menu plus everything installed by the owner. Names come from our
   /// launcher when it is installed (real labels), otherwise from the database.
+  /// 1.3.322: free and total room on /data, bytes; null when the TV's `df` says nothing usable.
+  static Future<({int free, int total})?> _dataSpace(AdbClient adb) async {
+    try {
+      final out = await adb.shell('df -k /data 2>/dev/null');
+      final lines = out.trim().split('\n').where((l) => l.trim().isNotEmpty).toList();
+      if (lines.isEmpty) return null;
+      // a long device name can push the numbers onto a line of their own
+      final f = lines.last.trim().split(RegExp(r'\s+'));
+      final nums = f.map(int.tryParse).whereType<int>().toList();
+      if (nums.length < 3) return null;
+      return (free: nums[2] * 1024, total: nums[0] * 1024);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// 1.3.322: «Память телевизора» — /data and each app's room, the biggest first. `diskstats` is
+  /// the system's own count, refreshed by the TV about once a day.
+  Future<TvSpace> storageByApp(TvDevice device) async {
+    final db = await _loadDb();
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    try {
+      await adb.connect();
+      final space = await _dataSpace(adb);
+      final ds = await adb.shell('dumpsys diskstats 2>/dev/null', timeout: const Duration(seconds: 40));
+      List<String> list(String name) {
+        final m = RegExp('$name: \\[([^\\]]*)\\]').firstMatch(ds);
+        if (m == null) return const [];
+        return m.group(1)!.split(',').map((e) => e.trim().replaceAll('"', '')).toList();
+      }
+      final names = list('Package Names');
+      final appSz = list('App Sizes');
+      final dataSz = list('App Data Sizes');
+      final cacheSz = list('Cache Sizes');
+      final user = _parsePackageList(await adb.shell('pm list packages -3')).toSet();
+      final labels = <String, String>{};
+      final out = await adb.shell('content query --uri content://com.tvcleanzer.launcher.state/apps 2>/dev/null');
+      for (final m in RegExp(r'pkg=([^,]+),.*label=(.*)$', multiLine: true).allMatches(out)) {
+        labels[m.group(1)!] = m.group(2)!.trim();
+      }
+      int at(List<String> l, int i) => i < l.length ? (int.tryParse(l[i]) ?? 0) : 0;
+      final byPkg = <String, TvAppSpace>{};
+      for (var i = 0; i < names.length; i++) {
+        final p = names[i];
+        if (p.isEmpty) continue;
+        final a = TvAppSpace(
+            pkg: p, label: _appName(p, labels, db), user: user.contains(p),
+            app: at(appSz, i), data: at(dataSz, i), cache: at(cacheSz, i));
+        // a package shared by several users is listed once per user: the biggest stays
+        final had = byPkg[p];
+        if (had == null || had.total < a.total) byPkg[p] = a;
+      }
+      final apps = byPkg.values.where((a) => a.total >= 1024 * 1024).toList()
+        ..sort((a, b) => (b.data + b.cache).compareTo(a.data + a.cache));
+      AppLog.error('storage', 'free ${(space?.free ?? -1) ~/ 1048576} MB of ${(space?.total ?? -1) ~/ 1048576}, '
+          '${names.length} packages counted');
+      return TvSpace(space?.free ?? 0, space?.total ?? 0, apps);
+    } finally {
+      adb.close();
+    }
+  }
+
+  /// 1.3.322: an app's data wiped («Очистить данные»): it starts as if just installed.
+  Future<bool> clearAppData(TvDevice device, String pkg) async {
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    try {
+      await adb.connect();
+      final out = await adb.shell('pm clear ${_sq(pkg)} 2>&1', timeout: const Duration(seconds: 60));
+      AppLog.error('storage', 'pm clear $pkg: ${out.trim()}');
+      return out.contains('Success');
+    } finally {
+      adb.close();
+    }
+  }
+
+  /// 1.3.322: every app's cache, as the TV itself does when it runs short.
+  Future<int> trimCaches(TvDevice device) async {
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    try {
+      await adb.connect();
+      final before = await _dataSpace(adb);
+      await adb.shell('pm trim-caches 1000000000000 2>&1', timeout: const Duration(seconds: 90));
+      final after = await _dataSpace(adb);
+      if (before == null || after == null) return 0;
+      return max(0, after.free - before.free);
+    } finally {
+      adb.close();
+    }
+  }
+
+  static const sharedRoot = '/sdcard';
+
+  /// 1.3.322: a path that may be deleted from the phone: inside the shared storage, never the
+  /// storage itself nor its Android, Android/data and Android/obb folders as a whole.
+  static bool deletable(String path) {
+    if (!path.startsWith('$sharedRoot/') || path.contains('/../') || path.endsWith('/..')) return false;
+    const keep = {'$sharedRoot/Android', '$sharedRoot/Android/data', '$sharedRoot/Android/obb', '$sharedRoot/Android/media'};
+    final p = path.endsWith('/') ? path.substring(0, path.length - 1) : path;
+    return p.length > sharedRoot.length + 1 && !keep.contains(p);
+  }
+
+  /// 1.3.322: one folder of the shared storage, the biggest first. `du` counts each subfolder
+  /// whole, so a big one is found without opening it.
+  Future<List<TvFile>> listFolder(TvDevice device, String path) async {
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    try {
+      await adb.connect();
+      final q = _sq(path);
+      final dirs = (await adb.shell('ls -1Ap $q 2>/dev/null'))
+          .split('\n').map((l) => l.trimRight()).where((l) => l.endsWith('/'))
+          .map((l) => l.substring(0, l.length - 1)).toSet();
+      final out = await adb.shell('du -a -d 1 -k $q 2>/dev/null', timeout: const Duration(seconds: 90));
+      final base = path.endsWith('/') ? path.substring(0, path.length - 1) : path;
+      final files = <TvFile>[];
+      for (final l in out.split('\n')) {
+        final m = RegExp(r'^(\d+)\s+(.+)$').firstMatch(l.trimRight());
+        if (m == null) continue;
+        final full = m.group(2)!;
+        if (full == base || full == '$base/') continue;
+        final name = full.startsWith('$base/') ? full.substring(base.length + 1) : full.split('/').last;
+        if (name.isEmpty || name.contains('/')) continue;
+        files.add(TvFile('$base/$name', name, dirs.contains(name), int.parse(m.group(1)!) * 1024));
+      }
+      // a `du` without -a / -d (an old toybox): the names at least, sizes unknown
+      if (files.isEmpty) {
+        final names = (await adb.shell('ls -1A $q 2>/dev/null')).split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty);
+        for (final n in names) {
+          files.add(TvFile('$base/$n', n, dirs.contains(n), -1));
+        }
+      }
+      files.sort((a, b) => b.size.compareTo(a.size));
+      return files;
+    } finally {
+      adb.close();
+    }
+  }
+
+  /// 1.3.322: a file or folder of the shared storage removed; false when it is still there.
+  Future<bool> deletePath(TvDevice device, String path) async {
+    if (!deletable(path)) return false;
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    try {
+      await adb.connect();
+      final q = _sq(path);
+      await adb.shell('rm -rf -- $q 2>&1', timeout: const Duration(seconds: 120));
+      final left = await adb.shell('[ -e $q ] && echo LEFT || echo GONE');
+      AppLog.error('storage', 'rm $path: ${left.trim()}');
+      return left.contains('GONE');
+    } finally {
+      adb.close();
+    }
+  }
+
   Future<List<TvApp>> listApps(TvDevice device) async {
     final db  = await _loadDb();
     final adb = AdbClient.open(host: device.ipAddress, port: device.port);

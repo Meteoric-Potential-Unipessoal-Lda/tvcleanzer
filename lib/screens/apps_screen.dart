@@ -18,6 +18,7 @@ import '../theme/app_theme.dart';
 
 import '../l10n/l10n.dart';
 import '../widgets/tv_switcher.dart';
+import 'storage_screen.dart';
 import 'vpn_screen.dart';
 
 /// Apps on the TV: install an APK from the phone (Yandex TV, Sber and other
@@ -350,6 +351,8 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
                   _installCard(),
                   const Gap(14),
                   _sendCard(),
+                  const Gap(14),
+                  _storageCard(),
                   if (PartnerVpn.supported) ...[const Gap(14), _vpnCard()],
                   const Gap(20),
                   Text(tr('НА ТЕЛЕВИЗОРЕ'),
@@ -411,6 +414,34 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
         : tr('Не получилось включить Google Play: прошивка не даёт. Подробности — в отчёте «?».'));
     if (ok) await _load();
   }
+
+  /// 1.3.322: «Память телевизора», see [StorageScreen].
+  Widget _storageCard() => InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StorageScreen())),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.bgCard,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.cardBd),
+          ),
+          child: Row(children: [
+            Icon(Icons.sd_storage_outlined, color: AppColors.accent),
+            const Gap(14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(tr('Память телевизора'),
+                    style: AppFonts.syne(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.fg)),
+                const Gap(4),
+                Text(tr('Кто занимает место: приложения и папки с размерами. Очистка данных и удаление файлов.'),
+                    style: TextStyle(fontSize: 13, height: 1.4, color: AppColors.fgMid)),
+              ]),
+            ),
+            Icon(Icons.chevron_right_rounded, color: AppColors.fgMuted),
+          ]),
+        ),
+      );
 
   /// 1.3.216: the partner's «Защищённое соединение», see [VpnScreen].
   Widget _vpnCard() => InkWell(
