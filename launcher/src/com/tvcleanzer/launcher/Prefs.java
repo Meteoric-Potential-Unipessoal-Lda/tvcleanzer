@@ -73,7 +73,13 @@ final class Prefs {
     Skin skin() {
         Skin s = Skin.custom(Skin.byId(sp.getString(SKIN, "midnight")), themeBg(), themeAccent());
         Fest f = fest();
-        return f == null ? s : f.skin(s);
+        if (f == null) return s;
+        // 2.89: the owner's own accent and background stand over a look's colours («при
+        // использовании оформления не даёт сменить акцентный цвет»: the row changed, the screen not)
+        Skin fs = f.skin(s);
+        int ac = themeAccent(), bg = themeBg();
+        if (ac < 0 && bg < 0) return fs;
+        return Skin.custom(fs, bg, ac);
     }
     /** 2.75 «Оформление»: "auto" (by the dates), "off", or a look's id. */
     String festChoice()      { return sp.getString("fest", Fest.AUTO); }

@@ -3001,10 +3001,19 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final View bar = cornerTop >= 0 ? topBarView : null;
         if (bar != null) {
             row.addOnLayoutChangeListener((v, l, t, r2, b, ol, ot, or, ob) -> v.post(() -> {
+                // 2.89: measured from the edge of the room the bar is given, not from the bar's
+                // own right side. That side grows with this very padding when the bar is squeezed
+                // (FitRow lays it out at its natural width), so every change of the corner (the
+                // memory pill's words on «Освободить») added more padding and the clock, date and
+                // weather came out smaller each time (Alexey Boyko, Haier FF Pro)
+                View parent = bar.getParent() instanceof View ? (View) bar.getParent() : null;
+                if (parent == null) return;
                 int[] a = new int[2], c = new int[2];
                 v.getLocationOnScreen(a);
-                bar.getLocationOnScreen(c);
-                int need = Math.max(0, c[0] + bar.getWidth() - a[0] + Ui.dp(this, 12));
+                parent.getLocationOnScreen(c);
+                int rm = bar.getLayoutParams() instanceof ViewGroup.MarginLayoutParams
+                        ? ((ViewGroup.MarginLayoutParams) bar.getLayoutParams()).rightMargin : 0;
+                int need = Math.max(0, c[0] + parent.getWidth() - parent.getPaddingRight() - rm - a[0] + Ui.dp(this, 12));
                 if (Math.abs(bar.getPaddingRight() - need) > 2) {
                     bar.setPadding(bar.getPaddingLeft(), bar.getPaddingTop(), need, bar.getPaddingBottom());
                 }

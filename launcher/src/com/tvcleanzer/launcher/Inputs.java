@@ -2,6 +2,7 @@ package com.tvcleanzer.launcher;
 
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.media.tv.TvContract;
@@ -504,6 +505,8 @@ final class Inputs {
 
     /** The app that shows live TV: whoever handles "view a channel", else a known one when
      *  the TV has a tuner. Null on boxes without either. */
+    static final String SBER_LIVE = "ru.sberdevices.starlivetv";
+
     private static Item tv(Context c, boolean tuner, String tunerId) {
         try {
             PackageManager pm = c.getPackageManager();
@@ -537,6 +540,19 @@ final class Inputs {
             if (own.isEmpty()) {
                 Intent k = konkaTv(pm);
                 if (k != null) return new Item("tv:" + KONKA_HOME, T.t("ТВ"), k);
+            }
+            // 2.89: SaluteTV / Sber (at30a6, CVTE on Amlogic, Android 13; viper inc, 22.12.2026). The
+            // broadcast lives in Sber's own player, which has no launcher entry: «ТВ» fell through to
+            // the TV settings app and showed the last source («HDMI3»). Sber's own home opens it with
+            // VIEW livetv://playback/channel (caught on the owner's TV with dumpsys activity recents);
+            // the same request is made here. The owner's own choice still wins.
+            if (own.isEmpty()) {
+                Intent sber = new Intent(Intent.ACTION_VIEW, Uri.parse("livetv://playback/channel"))
+                        .setPackage(SBER_LIVE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                if (!pm.queryIntentActivities(sber, 0).isEmpty()) {
+                    HomeKeyService.log("tv: " + SBER_LIVE + " by livetv://playback/channel");
+                    return new Item("tv:" + SBER_LIVE, T.t("ТВ"), sber);
+                }
             }
             for (String p : cand) {
                 Intent i = launch(pm, p);

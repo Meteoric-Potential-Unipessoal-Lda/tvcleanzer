@@ -54,7 +54,10 @@ final class Policy {
         boolean stockOff = HomeKeyService.stockHomeOff(c);
         if (p.volSmoothSet()) {
             if (p.volSmooth()) return new Rule(false, "owner: as the TV does");
-            return new Rule(p.keyFilter() || stockOff, "owner: the launcher leads");
+            // 2.89: the owner's «Шагами» stands. The phone app turns the filter off after every
+            // install where Home already opens us (to keep the TV's own volume), and the choice
+            // read «Плавно» again after each update (Alexey Boyko, Haier FF Pro, 1.3.320)
+            return new Rule(true, "owner: the launcher leads");
         }
         String pf = platform(c);
         // 2.59: a rule written for this very TV (Quirks) before the platform's own
