@@ -209,7 +209,7 @@ final class NowPlaying extends LinearLayout {
         if (c == null) return;
         try {
             if (c.getSessionActivity() != null) {
-                c.getSessionActivity().send();
+                HomeActivity.sendFromHome(getContext(), c.getSessionActivity());
                 return;
             }
             android.content.pm.PackageManager pm = getContext().getPackageManager();

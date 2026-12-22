@@ -1128,7 +1128,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final int th = tw * 3 / 5;
 
         // The colour wash: two layers that cross-fade when the focus moves.
-        heroAlpha = wallBitmap != null ? 0.45f : 0.95f;
+        // 2.90: a look («Новый год» and the others) is a photograph too: the wash over it at 95 % hid it
+        // almost entirely (Haier Android TV DVB, Anton033, 22.12.2026). Over a look it is as light as over
+        // the owner's own wallpaper.
+        heroAlpha = wallBitmap != null || festBack != null ? 0.45f : 0.95f;
         for (int i = 0; i < 2; i++) {
             android.widget.ImageView iv = new android.widget.ImageView(this);
             iv.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
@@ -4261,6 +4264,20 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return box;
     }
 
+    /** 2.90: a player's own request (PendingIntent) sent from the home. On Android 14 the sender's
+     *  right to open a screen is no longer lent without asking: the player, sitting in the background,
+     *  had its own screen blocked without a word (Haier FF Pro, Vimu, «Продолжить просмотр» did
+     *  nothing, 22.12.2026). The home is in front, so it lends its right explicitly. */
+    static void sendFromHome(android.content.Context ctx, android.app.PendingIntent pi) throws android.app.PendingIntent.CanceledException {
+        if (android.os.Build.VERSION.SDK_INT >= 34) {
+            android.app.ActivityOptions o = android.app.ActivityOptions.makeBasic();
+            o.setPendingIntentBackgroundActivityStartMode(android.app.ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED);
+            pi.send(ctx, 0, null, null, null, null, o.toBundle());
+        } else {
+            pi.send();
+        }
+    }
+
     /** OK on a card: the player's own way back to that item if it gave one; YouTube by the
      *  video's id; else the app (Лайт, for one, opens on the film where it stopped). */
     private void openWatch(WatchHistory.Item it) {
@@ -4269,8 +4286,22 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         android.app.PendingIntent pi = WatchHistory.opener(it);
         if (pi != null) {
             try {
-                pi.send();
+                sendFromHome(this, pi);
                 HomeKeyService.log("watch: open " + it.pkg + " by the player's own intent");
+                // 2.90: if the player still stays behind the home (a player that refuses its own
+                // request), its app is brought to the front the usual way
+                main.postDelayed(() -> {
+                    if (!resumed) return;
+                    HomeKeyService.log("watch: " + it.pkg + " did not come up by its intent, opening the app");
+                    AppEntry la = appOf(it.pkg);
+                    Intent li = la != null ? la.launchIntent() : getPackageManager().getLeanbackLaunchIntentForPackage(it.pkg);
+                    if (li == null) li = getPackageManager().getLaunchIntentForPackage(it.pkg);
+                    if (li == null) return;
+                    try {
+                        HomeKeyService.allowedStockPkg = null;
+                        startActivity(li.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    } catch (Throwable ignored) {}
+                }, 1800);
                 return;
             } catch (Throwable t) {
                 HomeKeyService.log("watch: the player's intent failed " + t);

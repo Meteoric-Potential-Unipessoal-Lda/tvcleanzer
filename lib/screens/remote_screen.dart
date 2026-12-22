@@ -342,7 +342,8 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
       // without ADB: the text goes into the field in focus (the TV's own search, opened first)
       await ref.read(remoteProvider.notifier).text(tv.id, value).catchError((_) {});
     } else {
-      await _run(tr('Ищем на ТВ…'), () => ref.read(adbServiceProvider).tvSearch(tv, value));
+      await _run(tr('Ищем на ТВ…'), () => ref.read(adbServiceProvider).tvSearch(tv, value,
+          typeInto: () => ref.read(remoteProvider.notifier).text(tv.id, value)));
     }
     if (!keep) _text.clear();
   }

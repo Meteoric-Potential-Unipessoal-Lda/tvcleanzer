@@ -793,7 +793,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 289;
+  static const bundledLauncherVersion = 290;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -3025,7 +3025,11 @@ class AdbPackageManager {
   /// Кинопоиск… take a SEARCH intent with the words), else in the TV's own search. Typing
   /// Russian text into YouTube's search box can't work (it ignores Paste) — this does (tester, 22.11).
   /// Returns the package that got the search ('' = the TV's search).
-  Future<String> tvSearch(TvDevice device, String query) async {
+  /// [typeInto]: the remote's way to type [query] into the field in focus. Used when the app
+  /// in front takes neither its search link nor Android's SEARCH request (1.3.322: Lift and
+  /// Seena on an Android box — the owner had their search field open, and the query went to
+  /// YouTube instead).
+  Future<String> tvSearch(TvDevice device, String query, {Future<void> Function()? typeInto}) async {
     final adb = AdbClient.open(host: device.ipAddress, port: device.port);
     try {
       await adb.connect();
@@ -3043,6 +3047,13 @@ class AdbPackageManager {
         }
         final out = await adb.shell('am start -a android.intent.action.SEARCH -p $front --es query $q 2>&1');
         if (started(out)) return front;
+        // an app with no search request of its own: the words go where the owner is, not to YouTube
+        if (typeInto != null) {
+          try {
+            await typeInto();
+            return front;
+          } catch (_) {}
+        }
       }
       // 1.3.254: from a home screen — YouTube first. On Google TV the TV's own search is the
       // Assistant: «Один дома 2» got «извините, я не могу с этим помочь» (tester)
@@ -3277,7 +3288,15 @@ class AdbPackageManager {
     if (res.contains('Success') || _definite.hasMatch(res)) return res;
     const tmp = '/data/local/tmp/tvcleanzer_install.apk';
     try {
-      await adb.execIn('cat > $tmp', apk, timeout: t, onProgress: onProgress);
+      try {
+        await adb.execIn('cat > $tmp', apk, timeout: t, onProgress: onProgress);
+      } on AdbException catch (e) {
+        // 1.3.322: the first way's answer went with it (a Haier Android TV DVB, Android 11: twelve
+        // «closed the upload early» and not a word on why the package manager said no) — and
+        // how full the TV is, the usual reason a copy is cut off
+        final free = await adb.shell('df /data 2>/dev/null | tail -1').catchError((_) => '');
+        throw AdbException('${e.message}\nfirst way: ${res.trim()}\ndata: ${free.trim()}');
+      }
       // 1.3.211: Android 5 has no `wc` (nor `cmd`): the size came back as nothing, the copy was
       // taken for broken and the install gave up with «/system/bin/sh: cmd: not found» (a Philips
       // of 2017). Asked the other ways too; a size nobody can tell does not stop the install.
