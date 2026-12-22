@@ -66,6 +66,8 @@ PROTECTED += [
  r'^com\.example\.upgrad$',
  # TCL Google TV: Quick Panel (remote ⚙ / Source), shortcut menu, TCL TV player
  r'^com\.tcl\.(suspension|common\.shortcutmenu|tv|sourcemenu)$',
+ # Homatics/SEI (NES firmware): the vendor core service drives the front LED (22.12.2026)
+ r'^com\.nes\.coreservice$',
 ]
 PROT = [re.compile(p, re.I) for p in PROTECTED]
 # tvmanager is protected by the TV-service rule, but Xiaomi's "TV Manager" cleaner is safe; keep it protected anyway (safe side).

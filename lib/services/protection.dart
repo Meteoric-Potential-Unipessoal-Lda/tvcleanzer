@@ -89,6 +89,10 @@ class Protection {
     // framework; the distributor, config and MDS client run it. The Freeview players stay offered.
     r'^uk\.co\.freeview\.(tifbridge|systemdistributor|fvpconfigauth|mdsclient)$',
     r'tifbridge',
+    // Homatics Box R 4K Plus (SEI/NES firmware, Maks Makarov, 22.12.2026): the front light stayed off
+    // after a cleaning removed com.nes.coreservice; `install-existing` brought it back. The vendor's
+    // core service drives the LED and other hardware: never offered.
+    r'^com\.nes\.coreservice$',
   ].map((p) => RegExp(p, caseSensitive: false)).toList();
 
   static final _launcher = RegExp('launcher', caseSensitive: false);
