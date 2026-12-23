@@ -1513,5 +1513,8 @@
 "Poco espacio en el televisor: borrando la caché de las apps…",
 "El televisor tiene {0} MB libres y el launcher necesita unos {1} MB. Vea qué ocupa la memoria: «Apps» → «Memoria del televisor».",
 "Descripción del tiempo",
-"«Cubierto», «Despejado» junto a la temperatura"
+"«Cubierto», «Despejado» junto a la temperatura",
+"«Memoria del televisor»: qué ocupa espacio, con borrado de datos y de archivos",
+"«Seguir viendo» abre el catálogo desde el que se inició la película",
+"La descripción del tiempo junto al reloj se puede ocultar"
 ]

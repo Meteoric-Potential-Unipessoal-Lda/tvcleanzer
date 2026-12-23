@@ -1513,5 +1513,8 @@
 "Lite plats på tv:n — rensar apparnas cache…",
 "Tv:n har {0} MB ledigt och launchern behöver ungefär {1} MB. Se vad som tar minnet: ”Appar” → ”Tv:ns minne”.",
 "Väderbeskrivning",
-"”Mulet”, ”Klart” bredvid temperaturen"
+"”Mulet”, ”Klart” bredvid temperaturen",
+"”Tv:ns minne”: vad som tar plats, med rensning av data och borttagning av filer",
+"”Fortsätt titta” öppnar katalogen som filmen startades från",
+"Väderbeskrivningen vid klockan kan döljas"
 ]

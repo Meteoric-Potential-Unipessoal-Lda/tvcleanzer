@@ -1513,5 +1513,8 @@
 "Little space on the TV — clearing app caches…",
 "The TV has {0} MB free, and the launcher needs about {1} MB. See what takes the memory: «Apps» → «TV memory».",
 "Weather description",
-"“Overcast”, “Clear” next to the temperature"
+"“Overcast”, “Clear” next to the temperature",
+"«TV memory»: see what takes the space, clear data and delete files",
+"«Continue watching» opens the catalog the film was started from",
+"The weather description by the clock can be hidden"
 ]

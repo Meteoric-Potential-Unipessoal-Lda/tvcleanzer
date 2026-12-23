@@ -2886,17 +2886,18 @@ class AdbPackageManager {
       final dirs = (await adb.shell('ls -1Ap $q 2>/dev/null'))
           .split('\n').map((l) => l.trimRight()).where((l) => l.endsWith('/'))
           .map((l) => l.substring(0, l.length - 1)).toSet();
-      // 1.3.323: -H — /sdcard is a link to /storage/self/primary; without it `du` measured the link
-      // itself and every folder showed «—» (Xiaomi MiTV-AYFR0, Artёm, 23.12.2026)
-      final out = await adb.shell('du -H -a -d 1 -k $q 2>/dev/null', timeout: const Duration(seconds: 90));
+      // 1.3.323: counted from inside the folder. /sdcard is a link (to /storage/self/primary, itself
+      // a link): `du /sdcard` measured the link and every folder showed «—», and -H did not help on
+      // a Xiaomi MiTV-AYFR0 (Artёm, 23.12.2026). `cd` follows links; the names come back as «./x».
+      final out = await adb.shell('cd $q 2>/dev/null && du -a -d 1 -k . 2>/dev/null', timeout: const Duration(seconds: 90));
       final base = path.endsWith('/') ? path.substring(0, path.length - 1) : path;
       final files = <TvFile>[];
       for (final l in out.split('\n')) {
         final m = RegExp(r'^(\d+)\s+(.+)$').firstMatch(l.trimRight());
         if (m == null) continue;
         final full = m.group(2)!;
-        if (full == base || full == '$base/') continue;
-        final name = full.startsWith('$base/') ? full.substring(base.length + 1) : full.split('/').last;
+        if (full == '.' || full == './') continue;
+        final name = full.startsWith('./') ? full.substring(2) : full.split('/').last;
         if (name.isEmpty || name.contains('/')) continue;
         files.add(TvFile('$base/$name', name, dirs.contains(name), int.parse(m.group(1)!) * 1024));
       }

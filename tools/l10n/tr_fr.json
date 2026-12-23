@@ -1513,5 +1513,8 @@
 "Peu d’espace sur le téléviseur — vidage du cache des apps…",
 "Le téléviseur a {0} Mo libres et le launcher a besoin d’environ {1} Mo. Voyez ce qui occupe la mémoire : « Applis » → « Mémoire du téléviseur ».",
 "Description de la météo",
-"« Couvert », « Dégagé » à côté de la température"
+"« Couvert », « Dégagé » à côté de la température",
+"« Mémoire du téléviseur » : ce qui prend de la place, avec effacement des données et suppression de fichiers",
+"« Reprendre la lecture » ouvre le catalogue d’où le film a été lancé",
+"La description de la météo près de l’horloge peut être masquée"
 ]
