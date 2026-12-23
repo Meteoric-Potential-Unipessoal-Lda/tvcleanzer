@@ -81,7 +81,7 @@ class TvFile {
   final String path;
   final String name;
   final bool dir;
-  final int size;
+  int size;
   TvFile(this.path, this.name, this.dir, this.size);
 }
 
@@ -2876,40 +2876,65 @@ class AdbPackageManager {
     return p.length > sharedRoot.length + 1 && !keep.contains(p);
   }
 
-  /// 1.3.322: one folder of the shared storage, the biggest first. `du` counts each subfolder
-  /// whole, so a big one is found without opening it.
+  /// 1.3.322: one folder of the shared storage. 1.3.325: names and file sizes at once; the
+  /// folders' sizes come after, one by one, from [folderSizes] — a single `du` over the whole
+  /// storage gave nothing at its root on a Xiaomi MiTV-AYFR0 three versions running (Artёm,
+  /// 23.12.2026: «без изменений»), while inside a folder it counted.
   Future<List<TvFile>> listFolder(TvDevice device, String path) async {
     final adb = AdbClient.open(host: device.ipAddress, port: device.port);
     try {
       await adb.connect();
       final q = _sq(path);
-      final dirs = (await adb.shell('ls -1Ap $q 2>/dev/null'))
-          .split('\n').map((l) => l.trimRight()).where((l) => l.endsWith('/'))
-          .map((l) => l.substring(0, l.length - 1)).toSet();
-      // 1.3.323: counted from inside the folder. /sdcard is a link (to /storage/self/primary, itself
-      // a link): `du /sdcard` measured the link and every folder showed «—», and -H did not help on
-      // a Xiaomi MiTV-AYFR0 (Artёm, 23.12.2026). `cd` follows links; the names come back as «./x».
-      final out = await adb.shell('cd $q 2>/dev/null && du -a -d 1 -k . 2>/dev/null', timeout: const Duration(seconds: 90));
+      final out = await adb.shell('cd $q 2>/dev/null && for f in * .[!.]* ..?*; do [ -e "\$f" ] || continue; '
+          'if [ -d "\$f" ]; then printf \'d\\t-1\\t%s\\n\' "\$f"; '
+          'else printf \'f\\t%s\\t%s\\n\' "\$(stat -c %s "\$f" 2>/dev/null || echo -1)" "\$f"; fi; done');
       final base = path.endsWith('/') ? path.substring(0, path.length - 1) : path;
       final files = <TvFile>[];
       for (final l in out.split('\n')) {
-        final m = RegExp(r'^(\d+)\s+(.+)$').firstMatch(l.trimRight());
-        if (m == null) continue;
-        final full = m.group(2)!;
-        if (full == '.' || full == './') continue;
-        final name = full.startsWith('./') ? full.substring(2) : full.split('/').last;
-        if (name.isEmpty || name.contains('/')) continue;
-        files.add(TvFile('$base/$name', name, dirs.contains(name), int.parse(m.group(1)!) * 1024));
+        final parts = l.trimRight().split('\t');
+        if (parts.length < 3 || (parts[0] != 'd' && parts[0] != 'f')) continue;
+        final name = parts.sublist(2).join('\t');
+        if (name.isEmpty || name == '.' || name == '..') continue;
+        files.add(TvFile('$base/$name', name, parts[0] == 'd', int.tryParse(parts[1]) ?? -1));
       }
-      // a `du` without -a / -d (an old toybox): the names at least, sizes unknown
-      if (files.isEmpty) {
-        final names = (await adb.shell('ls -1A $q 2>/dev/null')).split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty);
-        for (final n in names) {
-          files.add(TvFile('$base/$n', n, dirs.contains(n), -1));
-        }
-      }
-      files.sort((a, b) => b.size.compareTo(a.size));
+      AppLog.error('storage', 'list $path: ${files.length} entries, ${files.where((f) => f.dir).length} folders');
+      files.sort((a, b) => a.dir == b.dir ? b.size.compareTo(a.size) : (a.dir ? -1 : 1));
       return files;
+    } finally {
+      adb.close();
+    }
+  }
+
+  /// 1.3.325: each folder's size, told as it is counted (bytes, -1 when the TV gave none). A folder
+  /// that takes long or gives nothing is written to the log with what the TV said.
+  Future<void> folderSizes(TvDevice device, List<String> paths, void Function(String path, int bytes) onEach) async {
+    var adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    try {
+      await adb.connect();
+      for (final p in paths) {
+        final sw = Stopwatch()..start();
+        var size = -1;
+        var said = '';
+        try {
+          said = await adb.shell('cd ${_sq(p)} 2>&1 && du -s -k . 2>/dev/null; echo rc=\$?',
+              timeout: const Duration(seconds: 60));
+          final m = RegExp(r'^(\d+)\s', multiLine: true).firstMatch(said);
+          if (m != null) size = int.parse(m.group(1)!) * 1024;
+        } catch (e) {
+          said = '$e';
+          // a command that timed out leaves the connection unusable: a new one for the next folder
+          adb.close();
+          adb = AdbClient.open(host: device.ipAddress, port: device.port);
+          try {
+            await adb.connect();
+          } catch (_) {}
+        }
+        if (size < 0 || sw.elapsedMilliseconds > 10000) {
+          final t = said.trim().replaceAll('\n', ' | ');
+          AppLog.error('storage', 'du $p: ${sw.elapsedMilliseconds} ms, ${t.length > 160 ? t.substring(0, 160) : t}');
+        }
+        onEach(p, size);
+      }
     } finally {
       adb.close();
     }

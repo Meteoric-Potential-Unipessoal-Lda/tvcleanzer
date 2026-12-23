@@ -44,6 +44,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> with SingleTicker
   String _path = AdbPackageManager.sharedRoot;
   List<TvFile>? _files;
   bool _filesLoading = false;
+  bool _counting = false;
   String? _filesError;
 
   @override
@@ -275,10 +276,33 @@ class _StorageScreenState extends ConsumerState<StorageScreen> with SingleTicker
   Future<void> _openFolder(String path) async {
     final tv = ref.read(currentTvProvider);
     if (tv == null) return;
-    setState(() { _path = path; _filesLoading = true; _filesError = null; _files = null; });
+    setState(() { _path = path; _filesLoading = true; _filesError = null; _files = null; _counting = false; });
     try {
       final f = await _api.listFolder(tv, path);
-      if (mounted && _path == path) setState(() => _files = f);
+      if (mounted && _path == path) setState(() { _files = f; _filesLoading = false; });
+      // 1.3.325: the folders' sizes one by one, the list re-sorted when all are in
+      final dirs = f.where((x) => x.dir).toList();
+      if (dirs.isNotEmpty && mounted && _path == path) {
+        setState(() => _counting = true);
+        try {
+          await _api.folderSizes(tv, [for (final d in dirs) d.path], (p, bytes) {
+            if (!mounted || _path != path) return;
+            setState(() {
+              for (final d in dirs) {
+                if (d.path == p) d.size = bytes;
+              }
+            });
+          });
+        } catch (e) {
+          AppLog.error('storage sizes $path', e);
+        }
+        if (mounted && _path == path) {
+          setState(() {
+            _counting = false;
+            _files?.sort((a, b) => b.size.compareTo(a.size));
+          });
+        }
+      }
     } catch (e) {
       AppLog.error('storage folder $path', e);
       if (mounted && _path == path) setState(() => _filesError = _err(e));
@@ -351,7 +375,8 @@ class _StorageScreenState extends ConsumerState<StorageScreen> with SingleTicker
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.fg)),
-                Text(_size(f.size), style: TextStyle(fontSize: 12, color: AppColors.fgMid)),
+                Text(f.dir && f.size < 0 && _counting ? '…' : _size(f.size),
+                    style: TextStyle(fontSize: 12, color: AppColors.fgMid)),
               ]),
             ),
             if (busy)
