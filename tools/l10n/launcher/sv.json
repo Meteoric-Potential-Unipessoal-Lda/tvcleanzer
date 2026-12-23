@@ -571,5 +571,10 @@
 "Прозрачность стекла": "Glasets genomskinlighet",
 "Как в стиле": "Som stilen har det",
 "Время для «{0}» на сегодня закончилось": "Tiden för «{0}» är slut för i dag",
-"На Яндекс ТВ прошивка сразу отключает службы сторонних приложений, поэтому назначить кнопки пульта нельзя. Кнопку «Домой» лаунчер ловит сам.": "På Yandex TV stänger firmwaren direkt av andra appars tjänster, så fjärrkontrollens knappar går inte att tilldela. Hem-knappen fångar launchern själv."
+"На Яндекс ТВ прошивка сразу отключает службы сторонних приложений, поэтому назначить кнопки пульта нельзя. Кнопку «Домой» лаунчер ловит сам.": "På Yandex TV stänger firmwaren direkt av andra appars tjänster, så fjärrkontrollens knappar går inte att tilldela. Hem-knappen fångar launchern själv.",
+"«Домой» открывает экран телевизора: в лаунчере выбрана плавная громкость. Чтобы открывался лаунчер: настройки лаунчера → «Громкость при зажатии» → «Шагами»": "”Hem” öppnar tv:ns egen skärm: i startprogrammet är steglös volym vald. För att öppna startprogrammet: startprogrammets inställningar → ”Volym när knappen hålls in” → ”Stegvis”",
+"«Домой» перестанет открывать лаунчер": "”Hem” slutar öppna startprogrammet",
+"На этом телевизоре «Домой» открывает лаунчер, только пока лаунчер ловит кнопки пульта. С плавной громкостью кнопка будет открывать экран телевизора.": "På den här tv:n öppnar ”Hem” startprogrammet bara medan startprogrammet fångar fjärrkontrollens knappar. Med steglös volym öppnar knappen tv:ns egen skärm.",
+"Оставить «Шагами»": "Behåll ”Stegvis”",
+"Всё равно плавно": "Steglöst ändå"
 }

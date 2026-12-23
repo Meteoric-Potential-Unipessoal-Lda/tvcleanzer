@@ -759,6 +759,21 @@ public class SettingsActivity extends Activity {
 
     /** «Громкость при зажатии» and, 2.71, «Двойное „Домой“…»: one choice under two names. */
     private void volSmoothChosen(boolean v) {
+        // 2.97: on a TV where Home opens us only while we catch it, ask first (TCL Smart TV Pro,
+        // Google TV: the smooth volume was picked, the toast went by, «не встаёт на кнопку home»)
+        if (v && HomeKeyService.volumeFiltered(this, prefs) && prefs.keyMap().isEmpty() && Policy.homeNeedsKeys(this)) {
+            new android.app.AlertDialog.Builder(this, Ui.dlg(this))
+                    .setTitle(T.t("«Домой» перестанет открывать лаунчер"))
+                    .setMessage(T.t("На этом телевизоре «Домой» открывает лаунчер, только пока лаунчер ловит кнопки пульта. С плавной громкостью кнопка будет открывать экран телевизора."))
+                    .setPositiveButton(T.t("Оставить «Шагами»"), null)
+                    .setNegativeButton(T.t("Всё равно плавно"), (d, w) -> { applyVolSmooth(true); build(); })
+                    .show();
+            return;
+        }
+        applyVolSmooth(v);
+    }
+
+    private void applyVolSmooth(boolean v) {
         prefs.setVolSmooth(v);
         if (!v) prefs.setKeyFilter(true);
         else prefs.setKeyFilter(false);

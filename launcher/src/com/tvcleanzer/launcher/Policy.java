@@ -86,6 +86,19 @@ final class Policy {
         }
     }
 
+    /** 2.97: Home opens the launcher here only while the launcher catches it: Google TV, Yandex
+     *  and Sber with their own home on (the same platforms {@link #keys} catches keys for). */
+    static boolean homeNeedsKeys(Context c) {
+        if (HomeKeyService.stockHomeOff(c)) return false;
+        String q = Quirks.get(c, Quirks.KEYS_CAUGHT);
+        if (q != null) return "on".equals(q);
+        switch (platform(c)) {
+            case YANDEX: case SBER: return HomeKeyService.featureHomeOn(c);
+            case GOOGLE_TV: return HomeKeyService.googleTvHomeOn(c);
+            default: return false;
+        }
+    }
+
     /** True where 1.85 changed the default from «the launcher leads» to the TV's own volume. */
     static boolean volumeBackToTv(Context c, Prefs p) {
         if (p.volSmoothSet() || !HomeKeyService.stockHomeOff(c)) return false;

@@ -232,6 +232,7 @@ public class HomeKeyService extends AccessibilityService {
         schedulePrayer();
         refreshStockHomes();
         if (SystemClock.elapsedRealtime() < BOOT_WINDOW_MS) { arm(90_000); checkFrontSoon(); }
+        if (SystemClock.elapsedRealtime() < BOOT_WINDOW_MS) bootAudioWatch();
         screenOn = new BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) {
                 refreshStockHomes();
@@ -292,6 +293,7 @@ public class HomeKeyService extends AccessibilityService {
         stopPrayer();
         if (voicePlate != null) voicePlate.hide();
         if (screenOn != null) try { unregisterReceiver(screenOn); } catch (Throwable ignored) {}
+        bootAudioStop();
         super.onDestroy();
     }
 
@@ -1010,6 +1012,9 @@ public class HomeKeyService extends AccessibilityService {
     @Override
     protected boolean onKeyEvent(KeyEvent e) {
         int code = e.getKeyCode();
+        if (bootAudioUntil > 0 && e.getAction() == KeyEvent.ACTION_DOWN && (code == KeyEvent.KEYCODE_VOLUME_UP
+                || code == KeyEvent.KEYCODE_VOLUME_DOWN || code == KeyEvent.KEYCODE_VOLUME_MUTE || code == KeyEvent.KEYCODE_MUTE))
+            bootAudioLog("key " + KeyEvent.keyCodeToString(code) + " from device " + e.getDeviceId());
         // 2.08: Back closes the prayer plate and stops its sound
         if (prayerView != null && code == KeyEvent.KEYCODE_BACK) {
             if (e.getAction() == KeyEvent.ACTION_UP) stopPrayer();
@@ -1469,6 +1474,7 @@ public class HomeKeyService extends AccessibilityService {
         String pkg = cs.toString();
         CharSequence ecls = event.getClassName();
         String cls = ecls == null ? "" : ecls.toString();
+        bootAudioWindow(pkg, cls);
         // «The owner is still in it»: Google TV draws its panels from the home package, so there
         // it means the same screen, not the same package (TCL Smart TV Pro, 0.65: a launcherx
         // screen came first and its home screen was then never replaced — «same true»)
@@ -1586,9 +1592,104 @@ public class HomeKeyService extends AccessibilityService {
         if (++fights > 4) {
             fightPauseUntil = now + 120000;
             log(pkg + ": came back " + fights + " times in 20 s, left for 2 min");
+            smoothHomeHint();
             return true;
         }
         return false;
+    }
+
+
+    private long smoothHintAt;
+
+    /** 2.97: the stock home keeps winning because the owner chose the smooth volume, and with it
+     *  the launcher stopped catching Home (TCL Smart TV Pro, Google TV, 2.89: «не встаёт на кнопку
+     *  home», the log said «owner: as the TV does»). Say where to change it, at most every 6 hours. */
+    private void smoothHomeHint() {
+        try {
+            Prefs p = new Prefs(this);
+            if (!p.volSmoothSet() || !p.volSmooth() || !p.keyMap().isEmpty() || !Policy.homeNeedsKeys(this)) return;
+            long now = SystemClock.elapsedRealtime();
+            if (smoothHintAt != 0 && now - smoothHintAt < 6 * 3600_000L) return;
+            smoothHintAt = now;
+            log("home: lost to the stock home because the owner chose the smooth volume, hint shown");
+            android.widget.Toast.makeText(this, T.t("«Домой» открывает экран телевизора: в лаунчере выбрана плавная громкость. Чтобы открывался лаунчер: настройки лаунчера → «Громкость при зажатии» → «Шагами»"),
+                    android.widget.Toast.LENGTH_LONG).show();
+        } catch (Throwable t) {
+            log("home hint: " + t);
+        }
+    }
+
+    // ── 2.97: what happens to the sound right after boot ────────────────────────────────────
+    // MrakoBes (Xiaomi MZTU1, 1.3.327): the volume plate with «mute» comes up at every power-on.
+    // For the first 90 s after boot the report says who changed the volume or the mute, which
+    // windows came up and which volume keys came, and what was playing.
+
+    private BroadcastReceiver bootAudio;
+    private long bootAudioUntil;
+    private int bootAudioLines;
+    private final Runnable bootAudioEnd = () -> { bootAudioLog("watch over"); bootAudioStop(); };
+
+    private void bootAudioWatch() {
+        try {
+            bootAudioUntil = SystemClock.uptimeMillis() + 90_000;
+            bootAudioLines = 0;
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            if (am != null) {
+                int s = AudioManager.STREAM_MUSIC;
+                boolean muted = android.os.Build.VERSION.SDK_INT >= 23 && am.isStreamMute(s);
+                bootAudioLog("start: music " + am.getStreamVolume(s) + " of " + am.getStreamMaxVolume(s)
+                        + (muted ? ", muted" : "") + ", ringer " + am.getRingerMode()
+                        + ", playing " + am.isMusicActive() + ", look sound " + new Prefs(this).festSound()
+                        + ", video wall " + new Prefs(this).liveWallOn() + " (sound " + new Prefs(this).liveSound() + ")");
+            }
+            bootAudio = new BroadcastReceiver() {
+                @Override public void onReceive(Context c, Intent i) {
+                    String a = String.valueOf(i.getAction());
+                    int type = i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1);
+                    String what;
+                    if (a.endsWith("STREAM_MUTE_CHANGED_ACTION")) {
+                        what = "mute " + i.getBooleanExtra("android.media.EXTRA_STREAM_VOLUME_MUTED", false);
+                    } else if (a.endsWith("VOLUME_CHANGED_ACTION")) {
+                        what = "volume " + i.getIntExtra("android.media.EXTRA_PREV_VOLUME_STREAM_VALUE", -1)
+                                + "→" + i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_VALUE", -1);
+                    } else {
+                        what = a.substring(a.lastIndexOf('.') + 1);
+                    }
+                    AudioManager am2 = (AudioManager) getSystemService(AUDIO_SERVICE);
+                    bootAudioLog(what + (type >= 0 ? " (stream " + type + ")" : "") + ", front " + lastPkg
+                            + (am2 != null ? ", playing " + am2.isMusicActive() : ""));
+                }
+            };
+            IntentFilter f = new IntentFilter();
+            f.addAction("android.media.VOLUME_CHANGED_ACTION");
+            f.addAction("android.media.STREAM_MUTE_CHANGED_ACTION");
+            f.addAction("android.media.MASTER_MUTE_CHANGED_ACTION");
+            f.addAction(AudioManager.ACTION_HDMI_AUDIO_PLUG);
+            f.addAction(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
+            registerReceiver(bootAudio, f);
+            handler.postDelayed(bootAudioEnd, 90_000);
+        } catch (Throwable t) {
+            log("boot sound: " + t);
+            bootAudioStop();
+        }
+    }
+
+    private void bootAudioStop() {
+        bootAudioUntil = 0;
+        handler.removeCallbacks(bootAudioEnd);
+        if (bootAudio != null) try { unregisterReceiver(bootAudio); } catch (Throwable ignored) {}
+        bootAudio = null;
+    }
+
+    private void bootAudioWindow(String pkg, String cls) {
+        if (bootAudioUntil == 0) return;
+        if (SystemClock.uptimeMillis() > bootAudioUntil) { bootAudioStop(); return; }
+        bootAudioLog("window " + pkg + "/" + cls);
+    }
+
+    private void bootAudioLog(String s) {
+        if (bootAudioLines++ > 40) return;
+        log("boot sound " + SystemClock.elapsedRealtime() / 1000 + " s: " + s);
     }
 
     private void openHome() {

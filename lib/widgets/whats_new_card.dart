@@ -33,6 +33,9 @@ class WhatsNewEntry {
 
 /// Newest first. At most three lines an entry: the card must not push the TV search down.
 const whatsNewLog = [
+  WhatsNewEntry(360, '1.3.329', '23.12.2026', [
+    WhatsNewItem(Icons.home_rounded, 'Лаунчер предупредит, если «Домой» перестанет его открывать', tab: 1),
+  ], launcher: '2.97'),
   WhatsNewEntry(359, '1.3.328', '23.12.2026', [
     WhatsNewItem(Icons.system_update_rounded, 'Обновление скачивается и ставится прямо из приложения'),
     WhatsNewItem(Icons.settings_remote_rounded, 'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом', tab: 1),

@@ -1543,6 +1543,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': 'Updates download and install right in the app',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': 'The launcher no longer gets in the way of Xiaomi pairing the remote; HDMI inputs with a signal are lit',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '“Decorations only”: snow and garland without a look; the live background is easier to see',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': 'The launcher warns if “Home” would stop opening it',
   },
   'uk': {
     'Полночь': 'Північ',
@@ -2943,6 +2944,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': 'Оновлення завантажується і встановлюється прямо із застосунку',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': 'Лаунчер не заважає Xiaomi прив’язувати пульт, підсвітка HDMI із сигналом',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '«Лише прикраси»: сніг і гірлянда без оформлення, живий фон помітніший',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': 'Лаунчер попередить, якщо «Додому» перестане його відкривати',
   },
   'es': {
     'Полночь': 'Medianoche',
@@ -4232,6 +4234,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': 'La actualización se descarga e instala desde la propia app',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': 'El launcher ya no impide que Xiaomi empareje el mando; las HDMI con señal se iluminan',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '«Solo adornos»: nieve y guirnalda sin diseño; el fondo vivo se nota más',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': 'El launcher avisa si «Inicio» va a dejar de abrirlo',
   },
   'pt': {
     'Полночь': 'Meia-noite',
@@ -5521,6 +5524,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': 'A atualização transfere-se e instala-se na própria app',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': 'O launcher já não impede a Xiaomi de emparelhar o comando; HDMI com sinal ficam acesos',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '«Só decorações»: neve e grinalda sem visual; o fundo vivo nota-se mais',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': 'O launcher avisa se «Início» deixar de o abrir',
   },
   'de': {
     'Полночь': 'Mitternacht',
@@ -6810,6 +6814,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': 'Updates werden direkt in der App geladen und installiert',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': 'Der Launcher stört Xiaomi nicht mehr beim Koppeln der Fernbedienung; HDMI mit Signal leuchtet',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '„Nur Dekorationen“: Schnee und Girlande ohne Design; der lebendige Hintergrund ist besser zu sehen',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': 'Der Launcher warnt, wenn „Home“ ihn nicht mehr öffnen würde',
   },
   'fr': {
     'Полночь': 'Minuit',
@@ -8099,6 +8104,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': 'La mise à jour se télécharge et s’installe dans l’app',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': 'Le launcher ne gêne plus Xiaomi pour appairer la télécommande ; les HDMI avec signal s’allument',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '« Décorations seules » : neige et guirlande sans habillage ; le fond animé se voit mieux',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': 'Le launcher prévient si « Accueil » ne l\'ouvrirait plus',
   },
   'it': {
     'Полночь': 'Mezzanotte',
@@ -9388,6 +9394,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': 'L’aggiornamento si scarica e si installa direttamente nell’app',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': 'Il launcher non ostacola più Xiaomi nell’abbinare il telecomando; le HDMI con segnale si illuminano',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '«Solo decorazioni»: neve e ghirlanda senza stile; lo sfondo animato si nota di più',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': 'Il launcher avvisa se «Home» smetterebbe di aprirlo',
   },
   'be': {
     'Полночь': 'Поўнач',
@@ -10677,6 +10684,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': 'Абнаўленне спампоўваецца і ставіцца проста з праграмы',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': 'Лаўнчар не перашкаджае Xiaomi прывязваць пульт, падсвятленне HDMI з сігналам',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '«Толькі ўпрыгажэнні»: снег і гірлянда без афармлення, жывы фон больш прыкметны',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': 'Лаўнчар папярэдзіць, калі «Дадому» перастане яго адкрываць',
   },
   'kk': {
     'Полночь': 'Түн ортасы',
@@ -11966,6 +11974,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': 'Жаңарту тікелей қолданбадан жүктеліп, орнатылады',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': 'Лаунчер Xiaomi-ге пультті байланыстыруға кедергі жасамайды, сигналы бар HDMI жарықталады',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '«Тек әшекейлер»: безендірусіз қар мен гирлянда, тірі фон анығырақ',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': '«Үйге» лаунчерді ашпайтын болса, лаунчер ескертеді',
   },
   'uz': {
     'Полночь': 'Yarim tun',
@@ -13255,6 +13264,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': 'Yangilanish toʻgʻridan-toʻgʻri ilovada yuklanadi va oʻrnatiladi',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': 'Launcher Xiaomi’ga pultni ulashga xalaqit bermaydi, signalli HDMI yoritiladi',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '«Faqat bezaklar»: bezaksiz qor va gulchambar, jonli fon yaqqolroq',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': '«Uy» launcherni ochmay qo\'ysa, launcher ogohlantiradi',
   },
   'hy': {
     'Полночь': 'Կեսգիշեր',
@@ -14544,6 +14554,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': 'Թարմացումը ներբեռնվում և տեղադրվում է հենց հավելվածից',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': 'Լաունչերը չի խանգարում Xiaomi-ին կապել հեռակառավարիչը, ազդանշանով HDMI-ն լուսավորվում է',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '«Միայն զարդեր»՝ ձյուն և լույսերի շարան առանց ձևավորման, կենդանի ֆոնն ավելի նկատելի է',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': 'Լաունչերը կզգուշացնի, եթե «Տուն»-ն այլևս չբացի այն',
   },
   'az': {
     'Полночь': 'Gecəyarısı',
@@ -15833,6 +15844,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': 'Yeniləmə birbaşa tətbiqdə yüklənir və quraşdırılır',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': 'Launcher Xiaomi-yə pultu qoşmağa mane olmur, siqnallı HDMI işıqlanır',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '«Yalnız bəzəklər»: tərtibatsız qar və girlənd, canlı fon daha aydın',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': '«Ev» launcheri açmayacaqsa, launcher xəbərdarlıq edir',
   },
   'ka': {
     'Полночь': 'შუაღამე',
@@ -17122,6 +17134,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': 'განახლება ჩამოიტვირთება და დაყენდება პირდაპირ აპიდან',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': 'ლაუნჩერი აღარ უშლის Xiaomi-ს პულტის დაკავშირებას, სიგნალიანი HDMI ნათდება',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '„მხოლოდ მორთულობა“: თოვლი და გირლიანდა გაფორმების გარეშე, ცოცხალი ფონი უფრო შესამჩნევია',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': 'ლაუნჩერი გაგაფრთხილებთ, თუ «მთავარი» მას აღარ გახსნის',
   },
   'ky': {
     'Полночь': 'Түн ортосу',
@@ -18411,6 +18424,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': 'Жаңыртуу түз эле колдонмодо жүктөлүп, орнотулат',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': 'Лаунчер Xiaomi’ге пультту туташтырууга тоскоол болбойт, сигналы бар HDMI жарыктанат',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '«Кооздуктар гана»: жасалгасыз кар жана гирлянда, тирүү фон байкалаарлык',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': '«Үйгө» лаунчерди ачпай калса, лаунчер эскертет',
   },
   'tr': {
     'Полночь': 'Gece yarısı',
@@ -19700,6 +19714,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': 'Güncelleme doğrudan uygulamada iner ve kurulur',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': 'Başlatıcı artık Xiaomi’nin kumandayı eşleştirmesine engel olmuyor; sinyalli HDMI yanıyor',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '“Yalnızca süsler”: görünüm olmadan kar ve girland; canlı arka plan daha belirgin',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': '«Ana sayfa» başlatıcıyı açmayacaksa başlatıcı uyarır',
   },
   'pl': {
     'Полночь': 'Północ',
@@ -20989,6 +21004,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': 'Aktualizacja pobiera się i instaluje w samej aplikacji',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': 'Launcher nie przeszkadza już Xiaomi w parowaniu pilota; HDMI z sygnałem są podświetlone',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '„Tylko ozdoby”: śnieg i girlanda bez wystroju; żywe tło jest lepiej widoczne',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': 'Launcher ostrzeże, jeśli „Ekran główny” przestanie go otwierać',
   },
   'ro': {
     'Полночь': 'Miezul nopții',
@@ -22278,6 +22294,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': 'Actualizarea se descarcă și se instalează direct din aplicație',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': 'Launcherul nu mai împiedică Xiaomi să asocieze telecomanda; HDMI cu semnal se aprind',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '„Doar decorațiuni”: zăpadă și ghirlandă fără aspect; fundalul viu se vede mai bine',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': 'Launcherul avertizează dacă „Acasă” n-ar mai deschide launcherul',
   },
   'zh': {
     'Полночь': '午夜',
@@ -23567,6 +23584,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': '更新直接在应用内下载并安装',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': '启动器不再妨碍小米配对遥控器；有信号的 HDMI 会亮起',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '“仅装饰”：无需主题也有雪和彩灯；动态背景更明显',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': '若“主页”将不再打开启动器，启动器会提醒',
   },
   'ja': {
     'Полночь': 'ミッドナイト',
@@ -24856,6 +24874,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': 'アップデートをアプリ内でダウンロード・インストール',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': 'ランチャーが Xiaomi のリモコンペアリングを邪魔しなくなり、信号のある HDMI が点灯',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '「飾りのみ」：デザインなしで雪とガーランド、ライブ背景がより見やすく',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': '「ホーム」でランチャーが開かなくなる場合は警告します',
   },
   'ko': {
     'Полночь': '미드나잇',
@@ -26145,6 +26164,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': '업데이트를 앱에서 바로 다운로드하고 설치',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': '런처가 Xiaomi 리모컨 페어링을 방해하지 않고, 신호가 있는 HDMI가 켜집니다',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '‘장식만’: 테마 없이 눈과 가랜드, 라이브 배경이 더 잘 보입니다',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': '\'홈\'이 런처를 열지 않게 되면 런처가 알려 줍니다',
   },
   'hi': {
     'Полночь': 'मिडनाइट',
@@ -27434,6 +27454,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': 'अपडेट सीधे ऐप में डाउनलोड और इंस्टॉल होता है',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': 'लॉन्चर अब Xiaomi को रिमोट जोड़ने से नहीं रोकता, सिग्नल वाले HDMI चमकते हैं',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '“सिर्फ़ सजावट”: लुक के बिना बर्फ़ और झालर, लाइव बैकग्राउंड ज़्यादा दिखता है',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': 'अगर “होम” लॉन्चर खोलना बंद कर देगा तो लॉन्चर चेतावनी देता है',
   },
   'id': {
     'Полночь': 'Tengah Malam',
@@ -28723,6 +28744,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': 'Pembaruan diunduh dan dipasang langsung di aplikasi',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': 'Launcher tidak lagi mengganggu Xiaomi memasangkan remote; HDMI yang ada sinyal menyala',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '“Hiasan saja”: salju dan untaian lampu tanpa tampilan; latar hidup lebih terlihat',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': 'Launcher memperingatkan jika “Beranda” tidak lagi membukanya',
   },
   'vi': {
     'Полночь': 'Nửa đêm',
@@ -30012,6 +30034,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': 'Bản cập nhật tải và cài ngay trong ứng dụng',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': 'Launcher không còn cản Xiaomi ghép đôi điều khiển; HDMI có tín hiệu sáng lên',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '“Chỉ trang trí”: tuyết và dây đèn không cần giao diện; nền động dễ thấy hơn',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': 'Launcher cảnh báo nếu “Trang chủ” sẽ không mở nó nữa',
   },
   'th': {
     'Полночь': 'เที่ยงคืน',
@@ -31301,6 +31324,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': 'อัปเดตดาวน์โหลดและติดตั้งในแอปได้เลย',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': 'ลอนเชอร์ไม่ขวาง Xiaomi จับคู่รีโมตอีกต่อไป HDMI ที่มีสัญญาณจะสว่าง',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '“ของตกแต่งเท่านั้น”: หิมะและไฟประดับโดยไม่ต้องใช้ธีม พื้นหลังมีชีวิตเห็นชัดขึ้น',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': 'ลอนเชอร์จะเตือนหาก “หน้าแรก” จะไม่เปิดลอนเชอร์อีก',
   },
   'nl': {
     'Полночь': 'Middernacht',
@@ -32590,6 +32614,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': 'Updates downloaden en installeren direct in de app',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': 'De launcher staat Xiaomi niet meer in de weg bij het koppelen van de afstandsbediening; HDMI met signaal licht op',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '‘Alleen versiering’: sneeuw en slinger zonder look; de levende achtergrond valt meer op',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': 'De launcher waarschuwt als „Home” hem niet meer zou openen',
   },
   'cs': {
     'Полночь': 'Půlnoc',
@@ -33879,6 +33904,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': 'Aktualizace se stahuje a instaluje přímo v aplikaci',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': 'Launcher už nebrání Xiaomi spárovat ovladač, HDMI se signálem svítí',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '„Jen ozdoby“: sníh a girlanda bez vzhledu, živé pozadí je výraznější',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': 'Launcher upozorní, pokud by ho „Domů“ přestalo otevírat',
   },
   'el': {
     'Полночь': 'Μεσάνυχτα',
@@ -35168,6 +35194,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': 'Η ενημέρωση κατεβαίνει και εγκαθίσταται μέσα από την εφαρμογή',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': 'Ο launcher δεν εμποδίζει πια τη Xiaomi να συνδέσει το τηλεχειριστήριο· τα HDMI με σήμα φωτίζονται',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '«Μόνο στολίδια»: χιόνι και γιρλάντα χωρίς εμφάνιση· το ζωντανό φόντο φαίνεται καλύτερα',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': 'Ο launcher προειδοποιεί αν το «Αρχική» θα σταματούσε να τον ανοίγει',
   },
   'hu': {
     'Полночь': 'Éjfél',
@@ -36457,6 +36484,7 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': 'A frissítés közvetlenül az alkalmazásban töltődik le és települ',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': 'A launcher már nem zavarja a Xiaomit a távirányító párosításában; a jellel rendelkező HDMI világít',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '„Csak díszek”: hó és füzér megjelenés nélkül; az élő háttér jobban látszik',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': 'A launcher figyelmeztet, ha a „Kezdőlap” többé nem nyitná meg',
   },
   'sv': {
     'Полночь': 'Midnatt',
@@ -37746,5 +37774,6 @@ const Map<String, Map<String, String>> translations = {
     'Обновление скачивается и ставится прямо из приложения': 'Uppdateringen laddas ner och installeras direkt i appen',
     'Лаунчер не мешает Xiaomi привязывать пульт, подсветка HDMI с сигналом': 'Launchern hindrar inte längre Xiaomi från att parkoppla fjärrkontrollen; HDMI med signal lyser',
     '«Только украшения»: снег и гирлянда без оформления, живой фон заметнее': '”Bara dekorationer”: snö och girlang utan utseende; den levande bakgrunden syns bättre',
+    'Лаунчер предупредит, если «Домой» перестанет его открывать': 'Startprogrammet varnar om ”Hem” skulle sluta öppna det',
   },
 };

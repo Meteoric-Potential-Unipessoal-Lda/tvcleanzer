@@ -571,5 +571,10 @@
 "Прозрачность стекла": "Transparantie van het glas",
 "Как в стиле": "Zoals de stijl het heeft",
 "Время для «{0}» на сегодня закончилось": "De tijd voor «{0}» is voor vandaag op",
-"На Яндекс ТВ прошивка сразу отключает службы сторонних приложений, поэтому назначить кнопки пульта нельзя. Кнопку «Домой» лаунчер ловит сам.": "Op Yandex TV schakelt de firmware diensten van andere apps meteen uit, dus knoppen van de afstandsbediening toewijzen kan niet. De Home-knop vangt de launcher zelf op."
+"На Яндекс ТВ прошивка сразу отключает службы сторонних приложений, поэтому назначить кнопки пульта нельзя. Кнопку «Домой» лаунчер ловит сам.": "Op Yandex TV schakelt de firmware diensten van andere apps meteen uit, dus knoppen van de afstandsbediening toewijzen kan niet. De Home-knop vangt de launcher zelf op.",
+"«Домой» открывает экран телевизора: в лаунчере выбрана плавная громкость. Чтобы открывался лаунчер: настройки лаунчера → «Громкость при зажатии» → «Шагами»": "„Home” opent het eigen scherm van de tv: in de launcher is vloeiend volume gekozen. Om de launcher te openen: launcherinstellingen → „Volume bij ingedrukt houden” → „In stappen”",
+"«Домой» перестанет открывать лаунчер": "„Home” opent de launcher niet meer",
+"На этом телевизоре «Домой» открывает лаунчер, только пока лаунчер ловит кнопки пульта. С плавной громкостью кнопка будет открывать экран телевизора.": "Op deze tv opent „Home” de launcher alleen zolang de launcher de knoppen van de afstandsbediening opvangt. Met vloeiend volume opent de knop het eigen scherm van de tv.",
+"Оставить «Шагами»": "„In stappen” houden",
+"Всё равно плавно": "Toch vloeiend"
 }

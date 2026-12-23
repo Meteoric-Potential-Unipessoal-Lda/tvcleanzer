@@ -571,5 +571,10 @@
 "Прозрачность стекла": "Transparencia del cristal",
 "Как в стиле": "Como en el estilo",
 "Время для «{0}» на сегодня закончилось": "El tiempo para «{0}» se acabó por hoy",
-"На Яндекс ТВ прошивка сразу отключает службы сторонних приложений, поэтому назначить кнопки пульта нельзя. Кнопку «Домой» лаунчер ловит сам.": "En Yandex TV el firmware desactiva al instante los servicios de otras apps, así que no se pueden asignar botones del mando. El launcher capta el botón Inicio por sí mismo."
+"На Яндекс ТВ прошивка сразу отключает службы сторонних приложений, поэтому назначить кнопки пульта нельзя. Кнопку «Домой» лаунчер ловит сам.": "En Yandex TV el firmware desactiva al instante los servicios de otras apps, así que no se pueden asignar botones del mando. El launcher capta el botón Inicio por sí mismo.",
+"«Домой» открывает экран телевизора: в лаунчере выбрана плавная громкость. Чтобы открывался лаунчер: настройки лаунчера → «Громкость при зажатии» → «Шагами»": "«Inicio» abre la pantalla del televisor: el launcher tiene el volumen continuo. Para que se abra el launcher: ajustes del launcher → «Volumen al mantener pulsado» → «Por pasos»",
+"«Домой» перестанет открывать лаунчер": "«Inicio» dejará de abrir el launcher",
+"На этом телевизоре «Домой» открывает лаунчер, только пока лаунчер ловит кнопки пульта. С плавной громкостью кнопка будет открывать экран телевизора.": "En este televisor «Inicio» abre el launcher solo mientras el launcher captura los botones del mando. Con el volumen continuo el botón abrirá la pantalla del televisor.",
+"Оставить «Шагами»": "Dejar «Por pasos»",
+"Всё равно плавно": "Continuo de todos modos"
 }

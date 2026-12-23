@@ -571,5 +571,10 @@
 "Прозрачность стекла": "Độ trong của kính",
 "Как в стиле": "Theo phong cách",
 "Время для «{0}» на сегодня закончилось": "Thời gian cho «{0}» hôm nay đã hết",
-"На Яндекс ТВ прошивка сразу отключает службы сторонних приложений, поэтому назначить кнопки пульта нельзя. Кнопку «Домой» лаунчер ловит сам.": "Trên Yandex TV, firmware tắt ngay dịch vụ của ứng dụng khác nên không thể gán nút điều khiển. Nút Màn hình chính do launcher tự bắt."
+"На Яндекс ТВ прошивка сразу отключает службы сторонних приложений, поэтому назначить кнопки пульта нельзя. Кнопку «Домой» лаунчер ловит сам.": "Trên Yandex TV, firmware tắt ngay dịch vụ của ứng dụng khác nên không thể gán nút điều khiển. Nút Màn hình chính do launcher tự bắt.",
+"«Домой» открывает экран телевизора: в лаунчере выбрана плавная громкость. Чтобы открывался лаунчер: настройки лаунчера → «Громкость при зажатии» → «Шагами»": "“Trang chủ” mở màn hình riêng của TV: launcher đang chọn âm lượng liên tục. Để mở launcher: cài đặt launcher → “Âm lượng khi giữ nút” → “Từng nấc”",
+"«Домой» перестанет открывать лаунчер": "“Trang chủ” sẽ không mở launcher nữa",
+"На этом телевизоре «Домой» открывает лаунчер, только пока лаунчер ловит кнопки пульта. С плавной громкостью кнопка будет открывать экран телевизора.": "Trên TV này “Trang chủ” chỉ mở launcher khi launcher bắt các nút của điều khiển. Với âm lượng liên tục, nút sẽ mở màn hình riêng của TV.",
+"Оставить «Шагами»": "Giữ “Từng nấc”",
+"Всё равно плавно": "Vẫn liên tục"
 }

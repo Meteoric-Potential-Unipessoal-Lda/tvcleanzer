@@ -571,5 +571,10 @@
 "Прозрачность стекла": "Cam saydamlığı",
 "Как в стиле": "Stildeki gibi",
 "Время для «{0}» на сегодня закончилось": "«{0}» için bugünkü süre doldu",
-"На Яндекс ТВ прошивка сразу отключает службы сторонних приложений, поэтому назначить кнопки пульта нельзя. Кнопку «Домой» лаунчер ловит сам.": "Yandex TV’de yazılım diğer uygulamaların hizmetlerini hemen kapatıyor, bu yüzden kumanda tuşları atanamıyor. Ana ekran tuşunu başlatıcı kendisi yakalıyor."
+"На Яндекс ТВ прошивка сразу отключает службы сторонних приложений, поэтому назначить кнопки пульта нельзя. Кнопку «Домой» лаунчер ловит сам.": "Yandex TV’de yazılım diğer uygulamaların hizmetlerini hemen kapatıyor, bu yüzden kumanda tuşları atanamıyor. Ana ekran tuşunu başlatıcı kendisi yakalıyor.",
+"«Домой» открывает экран телевизора: в лаунчере выбрана плавная громкость. Чтобы открывался лаунчер: настройки лаунчера → «Громкость при зажатии» → «Шагами»": "«Ana sayfa» televizyonun kendi ekranını açıyor: başlatıcıda kesintisiz ses seçili. Başlatıcının açılması için: başlatıcı ayarları → «Basılı tutunca ses» → «Adım adım»",
+"«Домой» перестанет открывать лаунчер": "«Ana sayfa» başlatıcıyı açmayacak",
+"На этом телевизоре «Домой» открывает лаунчер, только пока лаунчер ловит кнопки пульта. С плавной громкостью кнопка будет открывать экран телевизора.": "Bu televizyonda «Ana sayfa», başlatıcıyı yalnızca başlatıcı kumanda tuşlarını yakalarken açar. Kesintisiz seste tuş televizyonun kendi ekranını açar.",
+"Оставить «Шагами»": "«Adım adım» kalsın",
+"Всё равно плавно": "Yine de kesintisiz"
 }
