@@ -92,6 +92,7 @@ class MainActivity : FlutterActivity() {
         }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "tvcleanzer/files")
             .setMethodCallHandler { call, result ->
+                if (call.method == "installApk") return@setMethodCallHandler installApk(call.argument<String>("path"), result)
                 if (call.method != "pick") return@setMethodCallHandler result.notImplemented()
                 pickResult?.error("replaced", "a new pick started", null)
                 pickResult = result
@@ -206,6 +207,83 @@ class MainActivity : FlutterActivity() {
         r?.success(started)
     }
 
+    /** 1.3.328: the downloaded update put over this one by Android's own installer
+     *  (january73: «чтобы программа не только проверяла, но и скачивала новую версию, а не
+     *  перекидывала в браузер»). Telegram / GitHub builds only: the store builds do not declare
+     *  REQUEST_INSTALL_PACKAGES (android/app/src/side/), and then answer «no_permission» so the
+     *  Dart side falls back to the browser. «allow»: the owner was sent to allow installs from
+     *  this app, and the call is repeated when they come back. */
+    private fun installApk(path: String?, result: MethodChannel.Result) {
+        val f = java.io.File(path ?: "")
+        if (!f.isFile) return result.error("no_file", path, null)
+        val declared = try {
+            packageManager.getPackageInfo(packageName, PackageManager.GET_PERMISSIONS)
+                .requestedPermissions?.contains("android.permission.REQUEST_INSTALL_PACKAGES") == true
+        } catch (_: Exception) { false }
+        if (!declared) return result.success("no_permission")
+        if (Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
+            try {
+                startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    android.net.Uri.parse("package:$packageName")))
+                return result.success("allow")
+            } catch (_: Exception) {
+                return result.success("no_permission")
+            }
+        }
+        io.execute {
+            try {
+                val pi = packageManager.packageInstaller
+                val params = android.content.pm.PackageInstaller.SessionParams(
+                    android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+                params.setAppPackageName(packageName)
+                val id = pi.createSession(params)
+                pi.openSession(id).use { session ->
+                    session.openWrite("update.apk", 0, f.length()).use { out ->
+                        f.inputStream().use { it.copyTo(out, 1 shl 16) }
+                        session.fsync(out)
+                    }
+                    val action = "$packageName.UPDATE_STATUS"
+                    registerUpdateReceiver(action)
+                    val flags = if (Build.VERSION.SDK_INT >= 31)
+                        android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_MUTABLE
+                    else android.app.PendingIntent.FLAG_UPDATE_CURRENT
+                    val sender = android.app.PendingIntent.getBroadcast(this, id,
+                        Intent(action).setPackage(packageName), flags)
+                    session.commit(sender.intentSender)
+                }
+                main.post { result.success("started") }
+            } catch (e: Exception) {
+                main.post { result.error("install", e.toString(), null) }
+            }
+        }
+    }
+
+    private var updateReceiver: android.content.BroadcastReceiver? = null
+
+    /** The installer asks the owner to confirm: its screen is opened from here. */
+    private fun registerUpdateReceiver(action: String) {
+        if (updateReceiver != null) return
+        val r = object : android.content.BroadcastReceiver() {
+            override fun onReceive(c: android.content.Context, i: Intent) {
+                val st = i.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS, -999)
+                if (st == android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION) {
+                    @Suppress("DEPRECATION")
+                    val confirm = if (Build.VERSION.SDK_INT >= 33)
+                        i.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+                    else i.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
+                    if (confirm != null) {
+                        confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        runCatching { startActivity(confirm) }
+                    }
+                }
+            }
+        }
+        val filter = android.content.IntentFilter(action)
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(r, filter, android.content.Context.RECEIVER_NOT_EXPORTED)
+        else registerReceiver(r, filter)
+        updateReceiver = r
+    }
+
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQ_PERMS && mirrorResult != null) askCapture() // without sound if refused
@@ -259,6 +337,8 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        updateReceiver?.let { runCatching { unregisterReceiver(it) } }
+        updateReceiver = null
         if (MirrorService.onStopped != null) MirrorService.onStopped = null
         sockets.values.forEach { runCatching { it.close() } }
         sockets.clear()

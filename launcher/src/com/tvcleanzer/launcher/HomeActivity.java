@@ -182,6 +182,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     @Override
     protected void onDestroy() {
+        if (inputCallback != null && android.os.Build.VERSION.SDK_INT >= 24) {
+            try {
+                ((android.media.tv.TvInputManager) getSystemService(TV_INPUT_SERVICE))
+                        .unregisterCallback((android.media.tv.TvInputManager.TvInputCallback) inputCallback);
+            } catch (Throwable ignored) {}
+            inputCallback = null;
+        }
         if (aside) { super.onDestroy(); return; }
         if (nowPlaying != null) nowPlaying.pause();
         if (weatherFx != null) weatherFx.stop();
@@ -273,7 +280,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             dirty = true;
         }
         // 2.75: the day changed while the home was away: a look's dates may have begun or ended
-        { Fest nowFest = prefs.fest(); if (!(nowFest == null ? "" : nowFest.id + "|" + prefs.festKey()).equals(festShown)) dirty = true; }
+        { if (!festSay(prefs.fest()).equals(festShown)) dirty = true; }
         if (dirty) { dirty = false; build(); } else startAmbient();
         main.removeCallbacks(liveStop);
         if (liveWall != null) liveWall.play();
@@ -2098,7 +2105,24 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         festBack = festFront = null;
         if (festFilm != null) { festFilm.release(); festFilm = null; }
         final Fest fest = prefs.fest();
-        festShown = fest == null ? "" : fest.id + "|" + prefs.festKey();
+        // 2.96 «Только украшения»: the season's look, its decorations alone, colours untouched
+        final Fest decor = fest == null && !kids && prefs.festDecor() ? Fest.active(this, Fest.AUTO) : null;
+        festShown = festSay(fest);
+        if (decor != null) {
+            final boolean move = prefs.anim() != Prefs.ANIM_OFF;
+            if (FestView.has(decor, false)) {
+                festBack = new FestView(this, decor, false, move, true);
+                root.addView(festBack, new FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+                if (resumed) festBack.start();
+            }
+            if (FestView.has(decor, true)) {
+                festFront = new FestView(this, decor, true, move, true);
+                frame.addView(festFront, new FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+                if (resumed) festFront.start();
+            }
+        }
         if (fest != null) {
             final boolean move = prefs.anim() != Prefs.ANIM_OFF;
             if (FestView.has(fest, false)) {
@@ -2129,7 +2153,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (weatherFx != null) weatherFx.stop();
         weatherFx = null;
         // 2.75: not together with a look — its own snow is enough
-        int fxKind = kids || fest != null ? WeatherFx.NONE : fxKindFor();
+        int fxKind = kids || fest != null || decor != null ? WeatherFx.NONE : fxKindFor();
         fxShown = fxKind;
         if (fxKind != WeatherFx.NONE) {
             weatherFx = new WeatherFx(this, fxKind);
@@ -3274,6 +3298,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private FestVideo festFilm;
     /** The look the last build drew ("" — none): midnight may change it. */
     private String festShown = "";
+
+    /** What the look on screen depends on; a change redraws the home. 2.96: «Только украшения» too. */
+    private String festSay(Fest fest) {
+        if (fest != null) return fest.id + "|" + prefs.festKey();
+        if (!prefs.festDecor()) return "";
+        Fest d = Fest.active(this, Fest.AUTO);
+        return d == null ? "decor:none" : "decor:" + d.id + "|" + prefs.festKey();
+    }
     private NowPlaying nowPlaying;
 
     /** «80%» beside the Bluetooth icon, orange at 20 % and below; hidden when nothing tells. */
@@ -3922,8 +3954,31 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return T.t("Добрый вечер");
     }
 
+    /** 2.96: the sources' pills on screen, to light the ones with a signal as it comes and goes. */
+    private final List<Pill> inputPills = new ArrayList<>();
+    private Object inputCallback;
+
+    private void watchInputs() {
+        if (android.os.Build.VERSION.SDK_INT < 24 || inputCallback != null) return;
+        try {
+            android.media.tv.TvInputManager tim = (android.media.tv.TvInputManager) getSystemService(TV_INPUT_SERVICE);
+            if (tim == null) return;
+            android.media.tv.TvInputManager.TvInputCallback cb = new android.media.tv.TvInputManager.TvInputCallback() {
+                @Override public void onInputStateChanged(String inputId, int state) {
+                    for (Pill p : inputPills) {
+                        if (inputId.equals(p.getTag())) p.live(state == android.media.tv.TvInputManager.INPUT_STATE_CONNECTED);
+                    }
+                }
+            };
+            tim.registerCallback(cb, new android.os.Handler(android.os.Looper.getMainLooper()));
+            inputCallback = cb;
+        } catch (Throwable ignored) {}
+    }
+
     private void addInputs(LinearLayout page) {
+        inputPills.clear();
         if (inputs.isEmpty()) return;
+        watchInputs();
         {
             page.addView(sectionTitle(T.t("Источники"), Ui.dp(this, 26)));
             HorizontalScrollView ins = new HorizontalScrollView(this);
@@ -3938,6 +3993,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 pill.rest(() -> glass(pill, Ui.dp(this, 30))); // 2.15: the home's glass (a tester: «у источников не меняется стекло»)
                 pill.setOnClickListener(v -> openInput(it));
                 if (it.id.startsWith("tv:")) pill.setOnLongClickListener(v -> { chooseTvApp(); return true; });
+                pill.setTag(it.id);
+                pill.live(Inputs.connected(this, it.id)); // 2.96: a signal on this HDMI
+                inputPills.add(pill);
                 LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
                 if (i > 0) ip.leftMargin = Ui.dp(this, 12);
@@ -4038,7 +4096,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (ambientAnim != null || ambientGlows.size() < 2 || !prefs.ambient()
                 || prefs.anim() == Prefs.ANIM_OFF || wallBitmap != null) return;
         final View a = ambientGlows.get(0), b = ambientGlows.get(1);
-        final float dx = getResources().getDisplayMetrics().widthPixels * 0.06f;
+        // 2.96: three times the way it went (january73: «как ни пытался увидеть, не могу»)
+        final float dx = getResources().getDisplayMetrics().widthPixels * 0.18f;
         ambientAnim = android.animation.ValueAnimator.ofFloat(0f, 1f);
         int sec = prefs.ambientSec();
         ambientAnim.setDuration(sec > 0 ? sec * 1000L : (prefs.anim() == Prefs.ANIM_SOFT ? 22000 : 14000));
@@ -4049,10 +4108,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             float f = (float) v.getAnimatedValue();
             a.setTranslationX(-dx * f);
             a.setTranslationY(dx * 0.5f * f);
-            a.setAlpha(0.75f + 0.25f * f);
+            a.setAlpha(0.6f + 0.4f * f);
+            a.setScaleX(1f + 0.15f * f);
+            a.setScaleY(1f + 0.15f * f);
             b.setTranslationX(dx * (1f - f));
             b.setTranslationY(-dx * 0.4f * (1f - f));
-            b.setAlpha(0.45f + 0.35f * (1f - f));
+            b.setAlpha(0.35f + 0.5f * (1f - f));
+            b.setScaleX(1.15f - 0.15f * f);
+            b.setScaleY(1.15f - 0.15f * f);
         });
         ambientAnim.start();
     }

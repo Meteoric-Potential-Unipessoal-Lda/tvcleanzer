@@ -197,6 +197,7 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("heroGlow")) p.setHeroGlow(intent.getIntExtra("heroGlow", 1));
         if (intent.hasExtra("gridFav")) p.setGridFav(intent.getIntExtra("gridFav", 0));
         if (intent.hasExtra("festOwn")) p.setFestOwn(intent.getBooleanExtra("festOwn", false)); // 2.85
+        if (intent.hasExtra("festDecor")) p.setFestDecor(intent.getBooleanExtra("festDecor", false)); // 2.96
         if (intent.hasExtra("wallDim")) p.setWallDim(intent.getIntExtra("wallDim", 40));
         if (intent.hasExtra("ambient")) p.setAmbient(intent.getBooleanExtra("ambient", true));
         if (intent.hasExtra("inputs")) p.setInputsPos(intent.getIntExtra("inputs", Prefs.INPUTS_TOP));

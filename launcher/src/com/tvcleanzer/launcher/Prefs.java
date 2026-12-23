@@ -101,6 +101,12 @@ final class Prefs {
      *  «новогоднее оформление применить со своей картинкой»). */
     boolean festOwn()        { return sp.getBoolean("festOwn", false); }
     void setFestOwn(boolean v) { sp.edit().putBoolean("festOwn", v).apply(); }
+    /** 2.96 «Только украшения»: with the look off (or «Авто» kept off by the owner's wallpaper),
+     *  the season's snow and garland still go over the plain theme or the wallpaper, without the
+     *  look's picture and colours (january73: «гирлянда и снег не появляются ни на стандартной
+     *  теме, ни на своей картинке»). */
+    boolean festDecor()      { return sp.getBoolean("festDecor", false); }
+    void setFestDecor(boolean v) { sp.edit().putBoolean("festDecor", v).apply(); }
     /** 2.85: parts of a look switched off one by one («отключать снег… или летучих мышек»): "look:part|…". */
     boolean festHidden(String look, String part) { return ("|" + sp.getString("festOff", "") + "|").contains("|" + look + ":" + part + "|"); }
     void setFestHidden(String look, String part, boolean hide) {

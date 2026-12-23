@@ -1,5 +1,15 @@
 import java.io.FileInputStream
+import java.util.Base64
 import java.util.Properties
+
+// 1.3.328: a store build (--dart-define=STORE=true); Flutter hands the defines to Gradle in base64
+val dartDefineList: List<String> = (project.findProperty("dart-defines") as String?)
+    ?.split(",")
+    ?.mapNotNull { d: String ->
+        try { String(Base64.getDecoder().decode(d), Charsets.UTF_8) } catch (e: Exception) { null }
+    }
+    ?: emptyList<String>()
+val storeBuild: Boolean = dartDefineList.contains("STORE=true")
 
 // Release signing: android/key.properties (not in git), made by tools/make_release_key.sh.
 // Without it, release builds fall back to the debug key.
@@ -48,6 +58,13 @@ android {
                 storePassword = keystoreProperties["storePassword"] as String
             }
         }
+    }
+
+    // 1.3.328: only the Telegram / GitHub APK may install its own update (REQUEST_INSTALL_PACKAGES,
+    // src/side). The store builds (--dart-define=STORE=true) never declare it: Google Play allows
+    // it only with a declaration, and the stores update the app themselves.
+    if (!storeBuild) {
+        sourceSets.getByName("release").manifest.srcFile("src/side/AndroidManifest.xml")
     }
 
     buildTypes {

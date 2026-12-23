@@ -423,6 +423,8 @@ public class SettingsActivity extends Activity {
             // 2.85 (Alexander, chat: «новогоднее оформление… со своей картинкой», «отключать снег или летучих мышек»)
             pendingHint = T.t("Украшения оформления идут поверх ваших обоев, видео или фото. Картинка оформления не показывается.");
             addToggle(skin, T.t("Оформление поверх своих обоев"), prefs.festOwn(), T.t("Включено"), T.t("Выключено"), prefs::setFestOwn);
+            pendingHint = T.t("Когда оформление выключено: снег и гирлянда сезона поверх обычной темы или своих обоев, без картинки и цветов оформления.");
+            addToggle(skin, T.t("Только украшения"), prefs.festDecor(), T.t("Включено"), T.t("Выключено"), prefs::setFestDecor);
             final Fest now = prefs.fest();
             if (now != null) {
                 java.util.LinkedHashSet<String> parts = new java.util.LinkedHashSet<>();

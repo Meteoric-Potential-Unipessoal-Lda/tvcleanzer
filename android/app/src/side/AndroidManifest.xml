@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 1.3.328: the Telegram / GitHub APK updates itself (MainActivity.installApk). Never in
+         the store builds (build.gradle.kts adds this file only without STORE=true). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+</manifest>

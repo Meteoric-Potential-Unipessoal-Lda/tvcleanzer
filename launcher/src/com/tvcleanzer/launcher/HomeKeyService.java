@@ -563,9 +563,16 @@ public class HomeKeyService extends AccessibilityService {
         // 2.29: the stock home's own video / music player is not its home screen (Homatics Box R
         // 4K Plus: a file opened in Dune's player showed for a second, then ours covered it)
         if (cls != null && mediaClasses.contains(cls)) return false;
+        // 2.96: the stock home's guides are not its home screen: remote pairing, first setup,
+        // update notes. On a Xiaomi China TV (MiTV-MFFU0, Ruslan, 23.12.2026) we kept covering
+        // com.mitv.tvhome's UpdateGuideActivity in a loop, and the remote kept coming off.
+        if (cls != null && GUIDE.matcher(cls).find()) return false;
         if (!CLASS_STRICT.contains(pkg)) return true;
         return cls != null && homeClasses.contains(cls) && !tvPlayerClasses.contains(cls);
     }
+
+    private static final java.util.regex.Pattern GUIDE = java.util.regex.Pattern.compile(
+            "(?i)(guide|pair|remote|bluetooth|\\bbt|rcu|wizard|oobe|setup|upgrade|updat|tutorial)");
 
     /** The HOME activities of the stock launchers. Google TV draws its Inputs and Settings
      *  panels from the same package: only its home screen itself is replaced. */

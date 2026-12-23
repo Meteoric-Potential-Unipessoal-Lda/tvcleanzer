@@ -16,6 +16,19 @@ final class Pill extends TextView {
         if (!hasFocus()) setBackground(r.get());
     }
 
+    /** 2.96: a green dot before the name: a signal on this HDMI (january73: «Входы hdmi с
+     *  сигналом пока не подсвечиваются»). */
+    void live(boolean on) {
+        if (!on) { setCompoundDrawables(null, null, null, null); return; }
+        android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
+        d.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        d.setColor(0xFF34D399);
+        int s = Ui.dp(getContext(), 9);
+        d.setBounds(0, 0, s, s);
+        setCompoundDrawables(d, null, null, null);
+        setCompoundDrawablePadding(Ui.dp(getContext(), 8));
+    }
+
     /** 2.01: the top line's size, smaller than the sources' pills (Alexander: «уменьши кнопки»). */
     Pill small() {
         setTextSize(14);

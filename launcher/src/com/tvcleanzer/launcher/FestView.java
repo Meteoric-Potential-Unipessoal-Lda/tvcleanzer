@@ -113,6 +113,14 @@ final class FestView extends View {
     private float my(float y) { return phS > 0 ? phY + y * phS : y * k; }
     private float ms() { return phS > 0 ? phS : k; }
 
+    /** 2.96 «Только украшения»: the decorations alone, as over the owner's wallpaper. */
+    private boolean decorOnly;
+
+    FestView(Context c, Fest fest, boolean front, boolean animate, boolean decorOnly) {
+        this(c, fest, front, animate);
+        this.decorOnly = decorOnly;
+    }
+
     FestView(Context c, Fest fest, boolean front, boolean animate) {
         super(c);
         this.fest = fest;
@@ -156,7 +164,7 @@ final class FestView extends View {
         try {
             if (blob == null) blob = makeBlob();
             final Prefs pr = new Prefs(getContext());
-            final boolean bare = pr.festOwn() && pr.ownBackground();
+            final boolean bare = decorOnly || (pr.festOwn() && pr.ownBackground());
             for (int i = 0; i < fest.layers.length(); i++) {
                 JSONObject o = fest.layers.optJSONObject(i);
                 if (o == null || "front".equals(o.optString("z", "back")) != front) continue;

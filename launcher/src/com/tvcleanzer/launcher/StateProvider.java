@@ -92,6 +92,7 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"heroGlow", p.heroGlow()});
             c.addRow(new Object[]{"gridFav", p.gridFav()});
             c.addRow(new Object[]{"festOwn", p.festOwn() ? 1 : 0});
+            c.addRow(new Object[]{"festDecor", p.festDecor() ? 1 : 0});
             Fest shown = p.fest();
             c.addRow(new Object[]{"festNow", shown == null ? "-" : shown.id});
             // 2.88: the shown look's parts for the phone: «name~shown name~0/1|…» (1: switched off)

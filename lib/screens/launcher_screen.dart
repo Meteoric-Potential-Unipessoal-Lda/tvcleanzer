@@ -348,6 +348,10 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       if (_tv.containsKey('festOwn'))
         _sw(tr('Оформление поверх своих обоев'), tr('Украшения оформления идут поверх ваших обоев, видео или фото. Картинка оформления не показывается.'),
             _tb('festOwn', false), (v) => _tvOne('ez', 'festOwn', v)),
+      // 1.3.328 (launcher 2.96, january73: «гирлянда и снег не появляются ни на стандартной теме, ни на своей картинке»)
+      if (_tv.containsKey('festDecor'))
+        _sw(tr('Только украшения'), tr('Когда оформление выключено: снег и гирлянда сезона поверх обычной темы или своих обоев, без картинки и цветов оформления.'),
+            _tb('festDecor', false), (v) => _tvOne('ez', 'festDecor', v)),
       // 1.3.320 (launcher 2.88): the shown look's parts one by one, as on the TV
       ..._festParts(),
     ];
@@ -1250,7 +1254,8 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             (v) => _setLook(look.copyWith(panelDim: v)),
             hint: tr('Насколько виден главный экран под настройками лаунчера'), need: 197),
         ..._festRow(),
-        _sw(tr('Живой фон'), tr('Свечение медленно плывёт по экрану'), look.ambient,
+        // 1.3.328: where it is seen (january73: «как ни пытался увидеть, не могу»)
+        _sw(tr('Живой фон'), tr('Свечение медленно плывёт по экрану. Видно только на обычном фоне темы: под своими обоями, видеообоями и картинкой оформления его нет, а с выключенными анимациями и в «Лёгком режиме» оно стоит.'), look.ambient,
             (v) => _setLook(look.copyWith(ambient: v))),
         if (look.ambient)
           _pills(tr('Скорость живого фона'), speedL, const [0, 8, 30, 90].indexOf(look.ambientSec).clamp(0, 3),
@@ -1429,7 +1434,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       // умолчанию на ТВ ничего не меняет» — those were the ones he had changed)
       const defs = <String, Object>{
         'sectionTitles': true, 'gearTop': true, 'glassDigits': false, 'light': false, 'appsGlass': true,
-        'festSound': false, 'festOwn': false, 'glassPct': -1, 'heroGlow': 1, 'gridFav': 0, 'festVol': 100,
+        'festSound': false, 'festOwn': false, 'festDecor': false, 'glassPct': -1, 'heroGlow': 1, 'gridFav': 0, 'festVol': 100,
       };
       for (final e in defs.entries) {
         if (!_tv.containsKey(e.key)) continue;

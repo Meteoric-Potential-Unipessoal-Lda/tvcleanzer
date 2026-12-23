@@ -1,6 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
+
 import 'app_log.dart';
 import 'support.dart';
 
@@ -48,6 +51,54 @@ class AppUpdate {
       if (m != null && url.startsWith('https://') && newer(m.group(1)!, current)) return (m.group(1)!, url);
     }
     return null;
+  }
+
+  static const _files = MethodChannel('tvcleanzer/files');
+
+  /// 1.3.328: the APK downloaded by the app itself and handed to Android's installer
+  /// (january73, 4PDA: «чтобы программа не только проверяла, но и скачивала новую версию, а не
+  /// перекидывала в браузер»). [onProgress] gets 0..1. Answers: «started» (the installer is up),
+  /// «allow» (the owner was sent to allow installs from TVCleanzer: tap «Обновить» again after),
+  /// «browser» (this build cannot install: the browser got the link), «error».
+  static Future<String> install(String url, void Function(double) onProgress) async {
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
+    File? f;
+    try {
+      final dir = await getTemporaryDirectory();
+      f = File('${dir.path}/update/TVCleanzer-update.apk');
+      await f.parent.create(recursive: true);
+      final req = await client.getUrl(Uri.parse(url));
+      req.headers.set('User-Agent', 'TVCleanzer/$appVersion');
+      final res = await req.close().timeout(const Duration(seconds: 30));
+      if (res.statusCode != 200) throw HttpException('HTTP ${res.statusCode}');
+      final total = res.contentLength;
+      var got = 0;
+      final sink = f.openWrite();
+      try {
+        await for (final chunk in res.timeout(const Duration(seconds: 60))) {
+          sink.add(chunk);
+          got += chunk.length;
+          if (total > 0) onProgress(got / total);
+        }
+      } finally {
+        await sink.close();
+      }
+      if (total > 0 && got != total) throw const HttpException('cut off');
+      AppLog.error('update', 'downloaded ${(got / 1048576).toStringAsFixed(1)} MB');
+      final r = await _files.invokeMethod<String>('installApk', {'path': f.path});
+      AppLog.error('update', 'installer $r');
+      if (r == 'no_permission') {
+        await Support.open(url);
+        return 'browser';
+      }
+      return r ?? 'error';
+    } catch (e) {
+      AppLog.error('update', e);
+      await Support.open(url); // the old way still works
+      return 'browser';
+    } finally {
+      client.close(force: true);
+    }
   }
 
   /// [a] is a later version than [b] (1.3.188 > 1.3.99).

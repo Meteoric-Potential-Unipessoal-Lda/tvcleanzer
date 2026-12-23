@@ -43,6 +43,17 @@ final class Memory {
 
     /** On the way home, off the main thread: everything in the background but [keep] (the app
      *  just left, so a film goes on where it was). At most once in 30 s. */
+    /** 2.96: whatever may keep the remote paired or its keys working is never closed: a Xiaomi
+     *  China TV (MiTV-MFFU0, Ruslan, 23.12.2026) kept losing its remote. Not proven to be this
+     *  kill; a remote is not something to risk for memory. */
+    static boolean remotePkg(String p) {
+        return p.contains("remote") || p.contains("rcu") || p.contains(".rc.") || p.endsWith(".rc")
+                || p.contains("controller") || p.contains("peripheral") || p.contains("airkan")
+                || p.contains("keyhandler") || p.contains("hid") || p.contains("ble")
+                || p.contains("voicecontrol") || p.contains("pairing")
+                || p.startsWith("com.xiaomi.mitv.") || p.startsWith("com.mitv.") && p.contains("service");
+    }
+
     static void freeSoon(final Context c, final String keep) {
         long now = android.os.SystemClock.uptimeMillis();
         if (now - freedAt < 30_000) return;
@@ -110,7 +121,7 @@ final class Memory {
             if (p.equals(c.getPackageName()) || p.equals(ime) || p.equals("android") || p.equals(keep)
                     || (ai.flags & ApplicationInfo.FLAG_PERSISTENT) != 0
                     || p.contains("inputmethod") || p.contains("tvinput") || p.contains("tv.input")
-                    || p.contains("systemui") || p.contains("bluetooth")) continue;
+                    || p.contains("systemui") || p.contains("bluetooth") || remotePkg(p)) continue;
             try { am.killBackgroundProcesses(p); } catch (Throwable ignored) {}
         }
         try { Thread.sleep(900); } catch (InterruptedException ignored) {}

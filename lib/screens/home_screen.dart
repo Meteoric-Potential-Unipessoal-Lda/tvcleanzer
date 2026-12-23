@@ -8,7 +8,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/tv_device.dart';
 import '../services/adb_package_manager.dart';
 import '../services/app_update.dart';
-import '../services/support.dart';
 import '../services/demo_tv.dart';
 import '../services/manual_tvs.dart';
 import '../services/tv_discovery.dart';
@@ -19,6 +18,7 @@ import '../widgets/whats_new_card.dart';
 import '../widgets/launcher_update_banner.dart';
 import '../widgets/manual_connect.dart';
 import '../widgets/tv_card.dart';
+import '../widgets/update_dialog.dart';
 import 'help_screen.dart';
 import 'pair_screen.dart';
 import 'scan_screen.dart';
@@ -308,11 +308,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           style: TextStyle(color: AppColors.fg, fontWeight: FontWeight.w600, fontSize: 15))),
       ]),
       const Gap(6),
-      Text(tr('Телефон скачает новую версию браузером: откройте файл и нажмите «Установить».'),
+      Text(tr('Приложение скачает новую версию и откроет установку.'),
         style: TextStyle(color: AppColors.fgMid, fontSize: 12, height: 1.4)),
       Row(mainAxisAlignment: MainAxisAlignment.end, children: [
         TextButton(onPressed: () => setState(() => _update = null), child: Text(tr('Позже'))),
-        FilledButton(onPressed: () => Support.open(u.$2), child: Text(tr('Обновить'))),
+        FilledButton(onPressed: () => runAppUpdate(context, u), child: Text(tr('Обновить'))),
       ]),
     ]),
   ).animate().fadeIn(duration: 300.ms);

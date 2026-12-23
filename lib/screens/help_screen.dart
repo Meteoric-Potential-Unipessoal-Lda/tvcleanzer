@@ -1,3 +1,4 @@
+import '../widgets/update_dialog.dart';
 import '../widgets/whats_new_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -339,9 +340,8 @@ Future<void> showHelpSheet(BuildContext context, WidgetRef ref) {
                 final u = await AppUpdate.check();
                 if (u == null) {
                   messenger.showSnackBar(SnackBar(content: Text(tr('У вас последняя версия'))));
-                } else {
-                  messenger.showSnackBar(SnackBar(content: Text(tr('Вышла TVCleanzer {0}', [u.$1]))));
-                  await Support.open(u.$2);
+                } else if (context.mounted) {
+                  await runAppUpdate(context, u); // 1.3.328: downloads and installs in the app
                 }
               },
             ),

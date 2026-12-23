@@ -29,6 +29,18 @@ final class Inputs {
         Item(String id, String label, Intent open) { this.id = id; this.label = label; this.open = open; }
     }
 
+    /** 2.96: something is plugged in and on at this input (HDMI with a signal). The TV says it
+     *  through the Input Framework; not every firmware does: then nothing is lit, as before. */
+    static boolean connected(Context c, String id) {
+        if (Build.VERSION.SDK_INT < 24 || id == null || id.startsWith("tv:") || id.startsWith("vendor:")) return false;
+        try {
+            android.media.tv.TvInputManager tim = (android.media.tv.TvInputManager) c.getSystemService(Context.TV_INPUT_SERVICE);
+            return tim != null && tim.getInputState(id) == android.media.tv.TvInputManager.INPUT_STATE_CONNECTED;
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
     /** Apps that may say they view a TV address and are not the TV's player. */
     private static final java.util.regex.Pattern NOT_PLAYERS = java.util.regex.Pattern.compile(
             "kinopoisk|\\.ivi\\.|okko|more\\.play|wink|rt\\.video|youtube|ytplayer|netflix|rutube|vkvideo|com\\.vk\\.|kion|mtstv|premier|ru\\.start|megogo|browser|chrome|explorer|filemanager");
