@@ -17,11 +17,13 @@ final class FestSound {
     private static SoundPool pool;
     private static final int[] pops = new int[3];
     private static boolean on;
+    private static float vol = 1f;
 
     static synchronized void start(Context c, Fest f, boolean enabled) {
         stop();
         if (!enabled || f == null || c == null) return;
         Context app = c.getApplicationContext();
+        vol = new Prefs(app).festVol() / 100f;
         try {
             if (!f.sound.isEmpty()) {
                 int id = app.getResources().getIdentifier(f.sound, "raw", app.getPackageName());
@@ -29,7 +31,8 @@ final class FestSound {
                     loop = MediaPlayer.create(app, id);
                     if (loop != null) {
                         loop.setLooping(true);
-                        loop.setVolume(f.volume, f.volume);
+                        float v = Math.min(1f, f.volume * vol);
+                        loop.setVolume(v, v);
                         loop.start();
                     }
                 }
@@ -59,7 +62,7 @@ final class FestSound {
     /** A shell burst: 0 a small one, 1 a middle one, 2 a giant. A far one sounds a little lower. */
     static synchronized void pop(int kind, float rate) {
         if (!on || pool == null || kind < 0 || kind > 2 || pops[kind] == 0) return;
-        float v = kind == 0 ? 0.35f : kind == 1 ? 0.6f : 0.9f;
+        float v = Math.min(1f, (kind == 0 ? 0.35f : kind == 1 ? 0.6f : 0.9f) * vol);
         try { pool.play(pops[kind], v, v, 1, 0, Math.max(0.7f, Math.min(1.4f, rate))); } catch (Throwable ignored) {}
     }
 }

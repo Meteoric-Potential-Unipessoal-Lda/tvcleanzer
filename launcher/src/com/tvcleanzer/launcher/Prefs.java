@@ -87,6 +87,15 @@ final class Prefs {
     /** The look shown now, null — none. */
     /** 2.81: the looks' sounds (a fire crackling, fireworks banging) — off until the owner wants them. */
     boolean festSound()      { return sp.getBoolean("festSound", false); }
+    /** 2.95: the look's sound, % of its own level (FoxEye: «можно только отключить, но нельзя убавить»). */
+    int festVol()            { return clamp(sp.getInt("festVol", 100), 10, 200); }
+    void setFestVol(int v)   { sp.edit().putInt("festVol", clamp(v, 10, 200)).apply(); }
+    /** 2.95 «Подсветка витрины»: 0 off, 1 soft (default), 2 strong (as before 2.95). */
+    int heroGlow()           { return clamp(sp.getInt("heroGlow", 1), 0, 2); }
+    void setHeroGlow(int v)  { sp.edit().putInt("heroGlow", clamp(v, 0, 2)).apply(); }
+    /** 2.95 favourites on «Все приложения»: 0 on top (as before), 1 none (in the list with the rest), 2 below all. */
+    int gridFav()            { return clamp(sp.getInt("gridFav", 0), 0, 2); }
+    void setGridFav(int v)   { sp.edit().putInt("gridFav", clamp(v, 0, 2)).apply(); }
     void setFestSound(boolean v) { sp.edit().putBoolean("festSound", v).apply(); }
     /** 2.85: a look's decorations over the owner's own wallpaper, its photograph left out (Alexander:
      *  «новогоднее оформление применить со своей картинкой»). */

@@ -26,16 +26,33 @@ final class Prayer {
     // 2.63: {16, 15} — the Spiritual Administration of Muslims of Russia. An owner in Nazran: the times
     // were «неправильно»; his app's computed table («Назрань 2», December 2026) is this pair within
     // 1–2 minutes, while the default 18/17 gave Fajr 10 min early and Isha 12 min late.
-    static final double[][] METHODS = {{18, 17}, {19.5, 17.5}, {18.5, -90}, {15, 15}, {18, 18}, {16, 15}};
+    // 2.95: the last one is the printed table of Chechnya (PrayerTable), the angles only keep its place
+    static final double[][] METHODS = {{18, 17}, {19.5, 17.5}, {18.5, -90}, {15, 15}, {18, 18}, {16, 15}, {14.3, 16}};
+    static final int TABLE_CHECHNYA = 6;
 
     static String[] methodNames() {
         return new String[]{T.t("Всемирная исламская лига"), T.t("Египет"), T.t("Умм аль-Кура (Мекка)"),
-                T.t("ISNA (Северная Америка)"), T.t("Карачи"), T.t("Россия (ДУМ РФ)")};
+                T.t("ISNA (Северная Америка)"), T.t("Карачи"), T.t("Россия (ДУМ РФ)"),
+                T.t("Чечня (таблица ДУМ ЧР)")};
     }
 
     /** Minutes from the day's midnight (local time of tz), for the six times; -1 if none. */
     static int[] times(double lat, double lon, Calendar day, TimeZone tz, int method, boolean hanafi, int fixMin) {
         int y = day.get(Calendar.YEAR), m = day.get(Calendar.MONTH) + 1, d = day.get(Calendar.DAY_OF_MONTH);
+        if (method == TABLE_CHECHNYA) {
+            Calendar noonT = Calendar.getInstance(tz);
+            noonT.clear();
+            noonT.set(y, m - 1, d, 12, 0, 0);
+            // the table is in Moscow time (UTC+3); a TV on another zone moves it
+            int shift = Math.round(tz.getOffset(noonT.getTimeInMillis()) / 60000f) - 180;
+            int[] t = PrayerTable.grozny(m, d);
+            int[] out = new int[6];
+            for (int i = 0; i < 6; i++) {
+                int min = t[i] + shift + (i == SUNRISE ? 0 : fixMin);
+                out[i] = ((min % 1440) + 1440) % 1440;
+            }
+            return out;
+        }
         Calendar noon = Calendar.getInstance(tz);
         noon.clear();
         noon.set(y, m - 1, d, 12, 0, 0);

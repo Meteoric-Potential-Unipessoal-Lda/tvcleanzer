@@ -340,9 +340,14 @@ class RemoteController extends StateNotifier<RemoteState> {
   /// Runs in its own session and returns at once: a TV going to sleep may drop the connection.
   static String get powerCmd {
     const p = Keys.power;
+    // 1.3.327: «on» = awake AND the screen lit. TCL/iFFalcon (seregali, 4PDA) stay «Awake» with
+    // the screen off after SLEEP, and the POWER sent after it woke them again: «Выкл» did nothing.
+    // Still on after POWER: TV_POWER (177), which some TVs take instead.
+    const on = '{ dumpsys power 2>/dev/null | grep -q "mWakefulness=Awake" && '
+        '! dumpsys display 2>/dev/null | grep -m1 -q "mScreenState=OFF"; }';
     const job = 'w=\$(dumpsys power 2>/dev/null | grep -m1 -o "mWakefulness=[A-Za-z]*"); '
         'case "\$w" in *Awake*|*Dreaming*) input keyevent 223; sleep 2; '
-        'dumpsys power 2>/dev/null | grep -q "mWakefulness=Awake" && input keyevent $p;; '
+        'if $on; then input keyevent $p; sleep 2; $on && input keyevent 177; fi;; '
         '*) input keyevent 224; sleep 1; '
         'dumpsys power 2>/dev/null | grep -q "mWakefulness=Awake" || input keyevent $p;; esac';
     return "if command -v setsid >/dev/null 2>&1; then setsid sh -c '$job' >/dev/null 2>&1 < /dev/null & "

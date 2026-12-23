@@ -339,6 +339,11 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       if (_tv.containsKey('festSound'))
         _sw(tr('Звук оформления'), tr('Камин потрескивает, салют хлопает, ветер и море шумят. Только на главном экране, тихо.'),
             _tb('festSound', false), (v) => _tvOne('ez', 'festSound', v)),
+      // 1.3.327 (launcher 2.95, FoxEye: «можно только отключить, но нельзя убавить»)
+      if (_tv.containsKey('festVol') && _tb('festSound', false))
+        _pills(tr('Громкость оформления'), const ['25%', '50%', '100%', '150%', '200%'],
+            switch (const [25, 50, 100, 150, 200].indexOf(_ti('festVol', 100))) { -1 => 2, final i => i },
+            (v) => _tvOne('ei', 'festVol', const [25, 50, 100, 150, 200][v])),
       // 1.3.319 (launcher 2.85): the decorations over the owner's own wallpaper (Alexander, chat)
       if (_tv.containsKey('festOwn'))
         _sw(tr('Оформление поверх своих обоев'), tr('Украшения оформления идут поверх ваших обоев, видео или фото. Картинка оформления не показывается.'),
@@ -880,7 +885,9 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
   /// 2.08: «Время намаза» — the same settings as on the TV, plus the owner's azan and a test.
   Widget _prayerGroup(LauncherLook look) {
     const fixes = [-10, -5, -3, -2, -1, 0, 1, 2, 3, 5, 10];
-    final methodL = [tr('Мусульманская всемирная лига'), tr('Египет'), tr('Умм аль-Кура (Мекка)'), tr('Северная Америка (ISNA)'), tr('Карачи'), tr('Россия (ДУМ РФ)')];
+    final methodL = [tr('Мусульманская всемирная лига'), tr('Египет'), tr('Умм аль-Кура (Мекка)'), tr('Северная Америка (ISNA)'), tr('Карачи'), tr('Россия (ДУМ РФ)'),
+      // 1.3.327 (launcher 2.95): the printed table of Chechnya (АДИ, Грозный)
+      if ((_version ?? 0) >= 295 || look.prayerMethod == 6) tr('Чечня (таблица ДУМ ЧР)')];
     final soundL = [tr('Без звука'), tr('Короткий сигнал'), tr('Своя запись азана')];
     const bellIdx = [0, 2, 3, 4, 5];
     final bellL = [tr('Фаджр'), tr('Зухр'), tr('Аср'), tr('Магриб'), tr('Иша')];
@@ -890,7 +897,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             ? tr('Выключено')
             : look.weatherCity.isEmpty
                 ? tr('Нужен город — выберите его для погоды')
-                : '${look.weatherCity} · ${methodL[look.prayerMethod]}', [
+                : '${look.weatherCity} · ${methodL[look.prayerMethod.clamp(0, methodL.length - 1)]}', [
       _sw(tr('Время намаза на главном экране'), tr('Пять намазов у часов, плашка и звук в начале каждого'), look.prayerOn,
           (v) => _setLook(look.copyWith(prayerOn: v)), need: 208),
       if (look.prayerOn) ...[
@@ -900,8 +907,10 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             child: Text(tr('Время считается по городу из «Погода на главном экране» (группа «Верхняя панель»).'),
                 style: TextStyle(fontSize: 12, height: 1.4, color: AppColors.warn)),
           ),
-        _pills(tr('Способ расчёта'), methodL, look.prayerMethod, (v) => _setLook(look.copyWith(prayerMethod: v)),
-            hint: tr('Как считает ваша мечеть. Сравните первые дни с её расписанием.')),
+        _pills(tr('Способ расчёта'), methodL, look.prayerMethod.clamp(0, methodL.length - 1), (v) => _setLook(look.copyWith(prayerMethod: v)),
+            hint: look.prayerMethod == 6
+                ? tr('Время из таблицы ДУМ ЧР для Грозного, как в мечетях Чечни. Город и время Асра здесь не меняют время.')
+                : tr('Как считает ваша мечеть. Сравните первые дни с её расписанием.')),
         _pills(tr('Время Асра'), [tr('Обычное'), tr('Ханафитское')], look.prayerHanafi ? 1 : 0,
             (v) => _setLook(look.copyWith(prayerHanafi: v == 1))),
         _sw(tr('Показывать восход'), null, look.prayerSunrise, (v) => _setLook(look.copyWith(prayerSunrise: v))),
@@ -1075,6 +1084,14 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         if (s2)
           _sw(tr('Название приложения над плитками'), null, look.heroTitle,
               (v) => _setLook(look.copyWith(heroTitle: v))),
+        // 1.3.327 (launcher 2.95): the colour of the app in focus over the wallpaper (FoxEye: «закрывает свечением фон»)
+        if (s2 && _tv.containsKey('heroGlow'))
+          _pills(tr('Подсветка витрины'), [tr('Выключена'), tr('Слабая'), tr('Сильная')], _ti('heroGlow', 1).clamp(0, 2),
+              (v) => _tvOne('ei', 'heroGlow', v)),
+        // 1.3.327: favourites on «Все приложения» of «Часы и док» (Artyom: «Избранное и так на рабочем столе»)
+        if (s1 && _tv.containsKey('gridFav'))
+          _pills(tr('Избранное во «Все приложения»'), [tr('Сверху'), tr('Не показывать'), tr('Внизу')],
+              _ti('gridFav', 0).clamp(0, 2), (v) => _tvOne('ei', 'gridFav', v)),
         _sw(tr('Названия разделов'), tr('Подписи «Избранное» и «Приложения» на главном экране'), _tb('sectionTitles', true),
             (v) => _tvOne('ez', 'sectionTitles', v), need: 253),
         if (look.style == 1)
@@ -1408,6 +1425,20 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     if (yes == true && mounted) {
       _setLook(const LauncherLook()
           .copyWith(weatherCity: look.weatherCity, lat: look.lat, lon: look.lon, wallDim: look.wallDim));
+      // 1.3.327: the look's settings kept only on the TV go back too (FoxEye: «Вернуть вид по
+      // умолчанию на ТВ ничего не меняет» — those were the ones he had changed)
+      const defs = <String, Object>{
+        'sectionTitles': true, 'gearTop': true, 'glassDigits': false, 'light': false, 'appsGlass': true,
+        'festSound': false, 'festOwn': false, 'glassPct': -1, 'heroGlow': 1, 'gridFav': 0, 'festVol': 100,
+      };
+      for (final e in defs.entries) {
+        if (!_tv.containsKey(e.key)) continue;
+        final v = e.value;
+        final now = v is bool ? _tb(e.key, v) : _ti(e.key, v as int);
+        if (now == v) continue;
+        await _tvOne(v is bool ? 'ez' : 'ei', e.key, v);
+      }
+      if (_tv.containsKey('fest') && (_tv['fest'] ?? 'auto') != 'auto') await _tvOne('es', 'fest', 'auto');
     }
   }
 

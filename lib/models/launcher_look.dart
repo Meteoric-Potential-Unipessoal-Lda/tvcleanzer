@@ -458,7 +458,7 @@ class LauncherLook {
         dockButtons: _b(m['dockButtons'], true),
         favBottom: _b(m['favBottom'], false),
         prayerOn: _b(m['prayerOn'], false),
-        prayerMethod: _i(m['prayerMethod'], 0, 0, 5),
+        prayerMethod: _i(m['prayerMethod'], 0, 0, 6),
         prayerHanafi: _b(m['prayerHanafi'], false),
         prayerSunrise: _b(m['prayerSunrise'], true),
         prayerSound: _i(m['prayerSound'], 1, 0, 2),

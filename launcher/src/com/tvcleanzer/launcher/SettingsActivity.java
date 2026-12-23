@@ -415,6 +415,11 @@ public class SettingsActivity extends Activity {
             // 2.81 (Sergey: «камин… и звук потрескивания», «салют со звуком»)
             pendingHint = T.t("Камин потрескивает, салют хлопает, ветер и море шумят. Только на главном экране, тихо.");
             addToggle(skin, T.t("Звук оформления"), prefs.festSound(), T.t("Включён"), T.t("Выключен"), prefs::setFestSound);
+            if (prefs.festSound()) {
+                final int[] vols = {25, 50, 100, 150, 200};
+                addChoice(skin, T.t("Громкость оформления"), new String[]{"25%", "50%", "100%", "150%", "200%"},
+                        indexOf(vols, prefs.festVol()) < 0 ? 2 : indexOf(vols, prefs.festVol()), i -> prefs.setFestVol(vols[i]));
+            }
             // 2.85 (Alexander, chat: «новогоднее оформление… со своей картинкой», «отключать снег или летучих мышек»)
             pendingHint = T.t("Украшения оформления идут поверх ваших обоев, видео или фото. Картинка оформления не показывается.");
             addToggle(skin, T.t("Оформление поверх своих обоев"), prefs.festOwn(), T.t("Включено"), T.t("Выключено"), prefs::setFestOwn);
@@ -501,6 +506,12 @@ public class SettingsActivity extends Activity {
         if (prefs.style() == Prefs.STYLE_SHOWCASE) {
             addToggle(skin, T.t("Название приложения над плитками"), prefs.heroTitle(), T.t("Показывать"), T.t("Скрыто"),
                     prefs::setHeroTitle);
+            addChoice(skin, T.t("Подсветка витрины"), new String[]{T.t("Выключена"), T.t("Слабая"), T.t("Сильная")},
+                    prefs.heroGlow(), prefs::setHeroGlow);
+        }
+        if (prefs.style() == Prefs.STYLE_CLOCK) {
+            addChoice(skin, T.t("Избранное во «Все приложения»"), new String[]{T.t("Сверху"), T.t("Не показывать"), T.t("Внизу")},
+                    prefs.gridFav(), prefs::setGridFav);
         }
         final int[] favSteps = {0, 4, 5, 6};
         addChoice(skin, T.t("Избранное"),
@@ -1000,12 +1011,13 @@ public class SettingsActivity extends Activity {
                 T.f("{0} ч {1} мин", 1, 30), T.f("{0} ч", 2), T.f("{0} ч", 3)},
                 indexOf(lims, KidsTime.limit(prefs)), i -> KidsTime.setLimit(prefs, lims[i]));
         pendingHint = T.t("В это время телевизор в детском режиме показывает «Пора спать».");
-        final int[] froms = {-1, 19 * 60, 20 * 60, 21 * 60, 22 * 60, 23 * 60};
-        addChoice(skin, T.t("Отбой"), new String[]{T.t("Нет"), "19:00", "20:00", "21:00", "22:00", "23:00"},
-                indexOf(froms, KidsTime.bedFrom(prefs)), i -> KidsTime.setBedFrom(prefs, froms[i]));
-        final int[] tos = {6 * 60, 7 * 60, 8 * 60, 9 * 60};
-        addChoice(skin, T.t("Отбой до"), new String[]{"06:00", "07:00", "08:00", "09:00"},
-                indexOf(tos, KidsTime.bedTo(prefs)), i -> KidsTime.setBedTo(prefs, tos[i]));
+        // 2.95: every half hour, as on the phone (buremgloid, 4PDA: only 19–23 on the TV)
+        final int[] froms = halfHours(KidsTime.bedFrom(prefs), true, 17 * 60, 24 * 60 + 30);
+        addChoice(skin, T.t("Отбой"), hhmmLabels(froms), indexOf(froms, KidsTime.bedFrom(prefs)),
+                i -> KidsTime.setBedFrom(prefs, froms[i]));
+        final int[] tos = halfHours(KidsTime.bedTo(prefs), false, 5 * 60, 11 * 60);
+        addChoice(skin, T.t("Отбой до"), hhmmLabels(tos), indexOf(tos, KidsTime.bedTo(prefs)),
+                i -> KidsTime.setBedTo(prefs, tos[i]));
         final int[] warns = {0, 5, 10};
         addChoice(skin, T.t("Предупреждать"), new String[]{T.t("Нет"), T.f("за {0} мин", 5), T.f("за {0} мин", 10)},
                 indexOf(warns, KidsTime.warn(prefs)), i -> KidsTime.setWarn(prefs, warns[i]));
@@ -1337,6 +1349,28 @@ public class SettingsActivity extends Activity {
     }
 
     /** OK: the list of values; ◀ ▶: previous / next value right on the row. */
+    /** Half-hour steps [from, to) (minutes, past midnight wraps), «Нет» first when [none]; the
+     *  current value is kept in the list even when it is off the steps (set from the phone). */
+    private static int[] halfHours(int cur, boolean none, int from, int to) {
+        java.util.ArrayList<Integer> l = new java.util.ArrayList<>();
+        if (none) l.add(-1);
+        for (int m = from; m < to; m += 30) l.add(m % 1440);
+        if (cur >= 0 && !l.contains(cur)) {
+            int at = none ? 1 : 0;
+            while (at < l.size() && (l.get(at) < from % 1440 ? l.get(at) + 1440 : l.get(at)) < (cur < from % 1440 ? cur + 1440 : cur)) at++;
+            l.add(at, cur);
+        }
+        int[] out = new int[l.size()];
+        for (int i = 0; i < out.length; i++) out[i] = l.get(i);
+        return out;
+    }
+
+    private static String[] hhmmLabels(int[] mins) {
+        String[] out = new String[mins.length];
+        for (int i = 0; i < mins.length; i++) out[i] = mins[i] < 0 ? T.t("Нет") : KidsTime.hhmm(mins[i]);
+        return out;
+    }
+
     private void addChoice(Skin skin, String name, String[] labels, int cur, Pick pick) {
         // 2.00: OK opens the list of values in the panel, two values too; no ‹ › and no ◀ ▶
         // (Alexander: «чтобы менюшка выезжала, и ты выбирал, без этих значков»)

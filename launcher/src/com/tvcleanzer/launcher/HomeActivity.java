@@ -813,19 +813,21 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         row.setGravity(Gravity.CENTER_VERTICAL);
         // 1.65: the corner's size (28 + 2×4 dp since 1.59) — Sergey: «панель погоды в один размер
         // с панелью иконок справа»
-        final int h = Ui.dp(this, 28), pv = Ui.dp(this, 4);
-        row.setBackground(glass(row, glassR()));
+        // 2.95: the line follows «Размер часов», 1.3× by default (FoxEye: «делают строку малюсенькой»)
+        final float k = Math.max(1f, Math.min(2.2f, prefs.clockSize() / 100f * 1.3f));
+        final int h = Ui.dp(this, 28 * k), pv = Ui.dp(this, 4 * k);
+        row.setBackground(prefs.clockGlass() ? clockGlass(row) : glass(row, glassR()));
         row.setPadding(Ui.dp(this, 16), pv, Ui.dp(this, 14), pv);
         // 0.85: exactly as tall as the icons' plate on the other side (an owner: the two plates
         // did not look alike), whatever the clock size setting
 
-        TextClock big = bigClock(20);
-        big.setTextSize(20);
+        TextClock big = bigClock(Math.round(20 * k));
+        big.setTextSize(20 * k);
         big.setIncludeFontPadding(false);
         big.setShadowLayer(0, 0, 0, 0);
         big.setLetterSpacing(0f);
         big.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
-        fitClock(big, Math.round(screenW * 0.12f), Ui.dp(this, 20)); // 2.14: digits' height now
+        fitClock(big, Math.round(screenW * 0.12f * k), Ui.dp(this, 20 * k)); // 2.14: digits' height now
         liftGlyphs(big);
         row.addView(big, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -835,7 +837,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         TextClock date = new TextClock(this);
         date.setFormat12Hour(fmt);
         date.setFormat24Hour(fmt);
-        date.setTextSize(16);
+        date.setTextSize(16 * k);
         date.setTextColor(0xE6FFFFFF);
         date.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
         date.setSingleLine(true);
@@ -856,7 +858,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         TextView sep = dot();
         weatherSep = sep;
         row.addView(sep, dotLp());
-        weatherView = Ui.text(this, 16, 0xE6FFFFFF, "sans-serif-medium");
+        weatherView = Ui.text(this, Math.round(16 * k), 0xE6FFFFFF, "sans-serif-medium");
         weatherView.setSingleLine(true);
         weatherView.setIncludeFontPadding(false);
         liftGlyphs(weatherView);
@@ -1131,7 +1133,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // 2.90: a look («Новый год» and the others) is a photograph too: the wash over it at 95 % hid it
         // almost entirely (Haier Android TV DVB, Anton033, 22.12.2026). Over a look it is as light as over
         // the owner's own wallpaper.
-        heroAlpha = wallBitmap != null || festBack != null ? 0.45f : 0.95f;
+        heroAlpha = heroAlpha(wallBitmap != null || festBack != null);
         for (int i = 0; i < 2; i++) {
             android.widget.ImageView iv = new android.widget.ImageView(this);
             iv.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
@@ -1314,6 +1316,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         loadArt(tiles, true);
         if (resumed) startAmbient();
+    }
+
+    /** 2.95 «Подсветка витрины»: off, soft (the default now: FoxEye, «закрывает свечением фон») or strong as before. */
+    private float heroAlpha(boolean overPicture) {
+        int g = prefs.heroGlow();
+        if (g == 0) return 0f;
+        if (g == 1) return overPicture ? 0.22f : 0.6f;
+        return overPicture ? 0.45f : 0.95f;
     }
 
     /** Title at once; the background a moment later (fast scrolling does not flash colours). */
@@ -1967,6 +1977,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final Set<String> hidden = prefs.hidden();
         final boolean kids = prefs.kids();
         favorites = kids ? new ArrayList<AppEntry>() : resolveFavorites(hidden);
+        // 2.95: «Все приложения» without the favourites shelf, they are in the list with the rest
+        // (Artyom: «Избранное и так на рабочем столе»)
+        if (showGrid && prefs.gridFav() == 1) favorites = new ArrayList<AppEntry>();
         final int size = prefs.tileSize();
         final int anim = prefs.anim();
         // «Без рамки» (0.89): the selected app only grows; with animations off it keeps its frame,
@@ -2428,6 +2441,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     favShelf, null, true);
         }
 
+        // 2.95: «Все приложения» with the favourites below all the apps
+        if (!kids && showGrid && prefs.gridFav() == 2 && favShelf != null && favShelf.getParent() == page) {
+            if (favTitle != null && favTitle.getParent() == page) { page.removeView(favTitle); page.addView(favTitle); }
+            page.removeView(favShelf);
+            page.addView(favShelf);
+        }
+
         if (!kids && inputsPos == Prefs.INPUTS_BOTTOM) addInputs(page);
 
         if (apps.isEmpty()) {
@@ -2481,7 +2501,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // 1.60: one line with the small clock — the time in the line's own size, bold (Sergey: «шрифт
         // часов как у погоды, но жирный»): the glass is no taller than the corner's
         final boolean tinyClock = oneLine && prefs.barClock() == 2;
-        final int clockSp = tinyClock ? 22 : new int[]{64, 46, 32}[prefs.barClock()];
+        final int clockSp = tinyClock ? 26 : new int[]{64, 46, 32}[prefs.barClock()];
         LinearLayout timeRow = new LinearLayout(this);
         timeRow.setOrientation(LinearLayout.HORIZONTAL);
         timeRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -2519,6 +2539,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // 1.69: one line: no room kept for the week's longest date — the TV shows it in small
         // letters, the room was measured in capitals (Sergey: «много пустого места»)
         if (oneLine) {
+            dayLine.setTextSize(18); // 2.95 (FoxEye: «малюсенькой»)
             dayLine.setMinWidth(0);
             liftGlyphs(dayLine);
             liftGlyphs(tc);
@@ -2531,7 +2552,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             dml.topMargin = Ui.dp(this, 3);
             dateCol.addView(dayMonth, dml);
         }
-        weatherView = Ui.text(this, 15, 0xB3FFFFFF, "sans-serif-medium");
+        weatherView = Ui.text(this, oneLine ? 18 : 15, 0xB3FFFFFF, "sans-serif-medium");
         if (oneLine) {
             LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -2623,7 +2644,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         clockGlassView = null;
         if (prefs.clockGlass() && prefs.showClock()) {
             clockGlassView = left;
-            left.setBackground(glass(left, glassR()));
+            left.setBackground(clockGlass(left));
             // 1.56: a thinner glass under the clock (Sergey: «рамки стекла огромные везде»)
             // 1.60: one line — as thin as the corner's glass (Sergey: «рамка часов толще кнопок»)
             // 1.69: 5 dp, the picked weather's plate sits inside the glass (Alexander: «выезжает за границы»)
@@ -2824,6 +2845,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** The glass under a block: «Матовое» (1.54) over a photo shows that photo blurred; its piece
      *  of the photo follows the page as it scrolls. */
+    /** 2.95: the glass under the clock is seen on any wallpaper: with the clear or the default thin
+     *  glass it is a dark plate (FoxEye: «Стекло под часами только чуть сдвигает часы, ничего не меняет»). */
+    private android.graphics.drawable.Drawable clockGlass(View host) {
+        int sh = prefs.shelf();
+        if (sh == Prefs.SHELF_CLEAR || (sh == Prefs.SHELF_GLASS && prefs.glassPct() < 0)) {
+            return Ui.shelf(glassR(), Prefs.SHELF_DARK, 50);
+        }
+        return glass(host, glassR());
+    }
+
     private android.graphics.drawable.Drawable glass(View host, float r) {
         android.graphics.drawable.Drawable plain = Ui.shelf(r, prefs.shelf(), prefs.glassPct());
         if (prefs.shelf() != Prefs.SHELF_FROST || prefs.homePhotos()) return plain;
@@ -3094,7 +3125,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** Glass under the big clock, date and weather (clock home): as wide as the longest line. */
     private void glassBehind(final LinearLayout mid, final boolean center, final int padH) {
         final View glass = new View(this);
-        glass.setBackground(glass(glass, glassR()));
+        glass.setBackground(clockGlass(glass));
         root.addView(glass, new FrameLayout.LayoutParams(0, 0, Gravity.TOP | Gravity.START));
         final int gp = Ui.dp(this, 30);
         mid.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
@@ -4118,6 +4149,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // focus stayed out of sight below (hakxer, TCL 50C725: «курсора нет, он остаётся внизу»).
         java.util.ArrayList<View> all = new java.util.ArrayList<>();
         scroll.addFocusables(all, View.FOCUS_DOWN);
+        // 2.95: the first favourite before anything above it: with the top panel's icons (not
+        // «мини в углу») Home put the focus on the first icon (january73, 4PDA)
+        if (favShelf != null && favShelf.isShown()) {
+            for (View v : all) {
+                if (v != scroll && !notFirst.contains(v) && v.isShown() && isInside(v, favShelf) && v.requestFocus()) return;
+            }
+        }
         for (View v : all) {
             // 2.74: not the weather — Home on the home screen sent the focus there, not to the
             // first favourite (hakxer: «курсор улетает на погоду»)

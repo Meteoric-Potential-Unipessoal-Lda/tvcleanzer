@@ -33,6 +33,11 @@ class WhatsNewEntry {
 
 /// Newest first. At most three lines an entry: the card must not push the TV search down.
 const whatsNewLog = [
+  WhatsNewEntry(358, '1.3.327', '23.12.2026', [
+    WhatsNewItem(Icons.mosque_outlined, 'Время намаза: таблица Чечни, как в мечетях Грозного', tab: 1),
+    WhatsNewItem(Icons.tune_rounded, 'Громкость звука оформления, подсветка витрины, избранное во «Все приложения»', tab: 1),
+    WhatsNewItem(Icons.power_settings_new_rounded, 'Кнопка «Выкл» пульта с телефона выключает и TCL'),
+  ], launcher: '2.95'),
   WhatsNewEntry(357, '1.3.326', '23.12.2026', [
     WhatsNewItem(Icons.sd_storage_outlined, '«Память телевизора»: кто занимает место, с очисткой данных и удалением файлов'),
     WhatsNewItem(Icons.play_circle_outline_rounded, '«Продолжить просмотр» открывает каталог, из которого запущен фильм', tab: 1),

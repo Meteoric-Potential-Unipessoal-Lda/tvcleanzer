@@ -193,6 +193,9 @@ public class ConfigReceiver extends BroadcastReceiver {
             if (shownNow != null && i > 0) p.setFestHidden(shownNow.id, v.substring(0, i), "1".equals(v.substring(i + 1)));
         }
         if (intent.hasExtra("festSound")) p.setFestSound(intent.getBooleanExtra("festSound", false)); // 2.81
+        if (intent.hasExtra("festVol")) p.setFestVol(intent.getIntExtra("festVol", 100)); // 2.95
+        if (intent.hasExtra("heroGlow")) p.setHeroGlow(intent.getIntExtra("heroGlow", 1));
+        if (intent.hasExtra("gridFav")) p.setGridFav(intent.getIntExtra("gridFav", 0));
         if (intent.hasExtra("festOwn")) p.setFestOwn(intent.getBooleanExtra("festOwn", false)); // 2.85
         if (intent.hasExtra("wallDim")) p.setWallDim(intent.getIntExtra("wallDim", 40));
         if (intent.hasExtra("ambient")) p.setAmbient(intent.getBooleanExtra("ambient", true));
