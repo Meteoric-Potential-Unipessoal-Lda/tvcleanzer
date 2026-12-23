@@ -570,5 +570,6 @@
 "Часы: стеклянные цифры": "Klocka: glassiffror",
 "Прозрачность стекла": "Glasets genomskinlighet",
 "Как в стиле": "Som stilen har det",
-"Время для «{0}» на сегодня закончилось": "Tiden för «{0}» är slut för i dag"
+"Время для «{0}» на сегодня закончилось": "Tiden för «{0}» är slut för i dag",
+"На Яндекс ТВ прошивка сразу отключает службы сторонних приложений, поэтому назначить кнопки пульта нельзя. Кнопку «Домой» лаунчер ловит сам.": "På Yandex TV stänger firmwaren direkt av andra appars tjänster, så fjärrkontrollens knappar går inte att tilldela. Hem-knappen fångar launchern själv."
 }

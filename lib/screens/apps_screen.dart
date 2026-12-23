@@ -74,6 +74,10 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
       picked = await FilePicker.pickFile(type: FileType.any);
     } catch (e) {
       AppLog.error('pick apk', e);
+      // 1.3.323: the picker could not copy the file in (Philips TA1 owner: «нажимаешь и ничего не
+      // происходит» — unknown_path, the phone short of room or the file in a cloud). Said, not silent.
+      if (mounted) setState(() { _installOk = false; _installMsg = tr('Не удалось прочитать файл. Сохраните его в «Файлы» и попробуйте снова.'); });
+      return;
     }
     if (picked == null) return;
     final f = picked;
@@ -128,6 +132,8 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
       f = await FilePicker.pickFile(type: FileType.any);
     } catch (e) {
       AppLog.error('pick file', e);
+      if (mounted) setState(() { _sendOk = false; _sendMsg = tr('Не удалось прочитать файл. Сохраните его в «Файлы» и попробуйте снова.'); });
+      return;
     }
     if (f == null) return;
     final picked = f;

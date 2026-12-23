@@ -577,6 +577,7 @@ public class SettingsActivity extends Activity {
         addToggle(skin, T.t("Дата и погода"), prefs.oneLine(), T.t("В одну строку"), T.t("Столбиком"), prefs::setOneLine);
         if (prefs.hasWeather()) {
             addToggle(skin, T.t("Название города"), prefs.showCity(), T.t("Показывать"), T.t("Скрыто"), prefs::setShowCity);
+            addToggle(skin, T.t("Описание погоды"), prefs.showSky(), T.t("Показывать"), T.t("Скрыто"), prefs::setShowSky);
         }
         if (!prefs.oneLine()) {
             addToggle(skin, T.t("Шрифт даты"), prefs.dateBold(), T.t("Жирный"), T.t("Тонкий"), prefs::setDateBold);

@@ -1511,5 +1511,7 @@
 "Folders",
 "What takes the space: apps and folders with their sizes. Clear data and delete files.",
 "Little space on the TV — clearing app caches…",
-"The TV has {0} MB free, and the launcher needs about {1} MB. See what takes the memory: «Apps» → «TV memory»."
+"The TV has {0} MB free, and the launcher needs about {1} MB. See what takes the memory: «Apps» → «TV memory».",
+"Weather description",
+"“Overcast”, “Clear” next to the temperature"
 ]

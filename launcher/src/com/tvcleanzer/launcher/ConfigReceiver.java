@@ -157,6 +157,7 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("topLevel")) p.setTopLevel(intent.getBooleanExtra("topLevel", false));
         if (intent.hasExtra("powerIcon")) p.setPowerIcon(intent.getBooleanExtra("powerIcon", false));
         if (intent.hasExtra("showCity")) p.setShowCity(intent.getBooleanExtra("showCity", true));
+        if (intent.hasExtra("showSky")) p.setShowSky(intent.getBooleanExtra("showSky", true));
         if (intent.hasExtra("tiles")) p.setTileSize(intent.getIntExtra("tiles", Prefs.TILES_NORMAL));
         if (intent.hasExtra("prayerOn")) p.setPrayerOn(intent.getBooleanExtra("prayerOn", false));
         if (intent.hasExtra("prayerMethod")) p.setPrayerMethod(intent.getIntExtra("prayerMethod", 0));

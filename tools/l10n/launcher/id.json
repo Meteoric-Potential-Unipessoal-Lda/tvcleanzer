@@ -570,5 +570,6 @@
 "Часы: стеклянные цифры": "Jam: angka kaca",
 "Прозрачность стекла": "Transparansi kaca",
 "Как в стиле": "Sesuai gaya",
-"Время для «{0}» на сегодня закончилось": "Waktu untuk «{0}» hari ini sudah habis"
+"Время для «{0}» на сегодня закончилось": "Waktu untuk «{0}» hari ini sudah habis",
+"На Яндекс ТВ прошивка сразу отключает службы сторонних приложений, поэтому назначить кнопки пульта нельзя. Кнопку «Домой» лаунчер ловит сам.": "Di Yandex TV, firmware langsung mematikan layanan aplikasi lain, jadi tombol remote tidak bisa ditetapkan. Tombol Beranda ditangkap launcher sendiri."
 }

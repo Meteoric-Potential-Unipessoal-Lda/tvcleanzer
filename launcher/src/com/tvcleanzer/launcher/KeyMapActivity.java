@@ -75,6 +75,13 @@ public class KeyMapActivity extends Activity {
         learned = -1;
         HomeKeyService.learn = null;
         list.removeAllViews();
+        // 2.94: Yandex TV throws every outside accessibility service out at once, and has no list of
+        // services to switch it on in (DEXP 24HEY1-W: «Включить» found no screen, «назначить не
+        // даёт, пишет что лаунчер не главный», 23.12.2026). Said as it is; Home is caught by the watch.
+        if (HomeKeyService.running == null && Policy.YANDEX.equals(Policy.platform(this))) {
+            status.setText(T.t("На Яндекс ТВ прошивка сразу отключает службы сторонних приложений, поэтому назначить кнопки пульта нельзя. Кнопку «Домой» лаунчер ловит сам."));
+            return;
+        }
         status.setText(HomeKeyService.running == null
                 // 2.72: says where on the phone, and the row below opens the TV's own list of
                 // services. It said «на вкладке „Лаунчер“», where nothing has that name: an owner

@@ -570,5 +570,6 @@
 "Часы: стеклянные цифры": "Saat: cam rakamlar",
 "Прозрачность стекла": "Cam saydamlığı",
 "Как в стиле": "Stildeki gibi",
-"Время для «{0}» на сегодня закончилось": "«{0}» için bugünkü süre doldu"
+"Время для «{0}» на сегодня закончилось": "«{0}» için bugünkü süre doldu",
+"На Яндекс ТВ прошивка сразу отключает службы сторонних приложений, поэтому назначить кнопки пульта нельзя. Кнопку «Домой» лаунчер ловит сам.": "Yandex TV’de yazılım diğer uygulamaların hizmetlerini hemen kapatıyor, bu yüzden kumanda tuşları atanamıyor. Ana ekran tuşunu başlatıcı kendisi yakalıyor."
 }

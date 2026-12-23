@@ -570,5 +570,6 @@
 "Часы: стеклянные цифры": "Ceas: cifre de sticlă",
 "Прозрачность стекла": "Transparența sticlei",
 "Как в стиле": "Ca în stil",
-"Время для «{0}» на сегодня закончилось": "Timpul pentru «{0}» s-a terminat pe azi"
+"Время для «{0}» на сегодня закончилось": "Timpul pentru «{0}» s-a terminat pe azi",
+"На Яндекс ТВ прошивка сразу отключает службы сторонних приложений, поэтому назначить кнопки пульта нельзя. Кнопку «Домой» лаунчер ловит сам.": "Pe Yandex TV firmware-ul oprește imediat serviciile altor aplicații, așa că nu se pot atribui butoane ale telecomenzii. Butonul Acasă îl prinde launcherul singur."
 }

@@ -570,5 +570,6 @@
 "Часы: стеклянные цифры": "Óra: üveg számjegyek",
 "Прозрачность стекла": "Üveg átlátszósága",
 "Как в стиле": "Ahogy a stílusban",
-"Время для «{0}» на сегодня закончилось": "A(z) «{0}» mai ideje lejárt"
+"Время для «{0}» на сегодня закончилось": "A(z) «{0}» mai ideje lejárt",
+"На Яндекс ТВ прошивка сразу отключает службы сторонних приложений, поэтому назначить кнопки пульта нельзя. Кнопку «Домой» лаунчер ловит сам.": "A Yandex TV-n a firmware azonnal kikapcsolja más alkalmazások szolgáltatásait, ezért a távirányító gombjai nem rendelhetők hozzá. A Kezdőlap gombot a launcher maga kapja el."
 }

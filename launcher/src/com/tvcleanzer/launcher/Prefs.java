@@ -258,6 +258,9 @@ final class Prefs {
     /** 1.41: the city's name beside the weather (a chat wish: the weather without it). */
     boolean showCity()       { return sp.getBoolean("showCity", true); }
     void setShowCity(boolean v) { sp.edit().putBoolean("showCity", v).apply(); }
+    /** 2.94: «пасмурно» beside the temperature; off leaves «+6°» alone (АДИ: «слишком длинно»). */
+    boolean showSky()        { return sp.getBoolean("showSky", true); }
+    void setShowSky(boolean v) { sp.edit().putBoolean("showSky", v).apply(); }
     /** 1.41: the app the corner's VPN icon opens, chosen by the owner ("" = not chosen). */
     String vpnApp()          { return sp.getString("vpnApp", ""); }
     void setVpnApp(String p) { sp.edit().putString("vpnApp", p == null ? "" : p).apply(); }

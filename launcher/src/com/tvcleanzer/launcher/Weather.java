@@ -262,7 +262,8 @@ final class Weather {
         if (p.weatherTs() == 0) return p.weatherError().isEmpty() ? null : city(p) + T.t("погода недоступна");
         if (System.currentTimeMillis() - p.weatherTs() > 6 * 60 * 60 * 1000L) return null; // too old
         int t = p.weatherTemp();
-        return (t > 0 ? "+" : "") + t + "° · " + describe(p.weatherCode()) + (p.showCity() ? " · " + p.cityName() : "");
+        return (t > 0 ? "+" : "") + t + "°" + (p.showSky() ? " · " + describe(p.weatherCode()) : "")
+                + (p.showCity() ? " · " + p.cityName() : "");
     }
 
     /** «+16°» for the top bar's weather block (1.31), or null with no fresh answer. */
@@ -276,6 +277,8 @@ final class Weather {
     static String detail(Prefs p) {
         if (!p.hasWeather()) return null;
         if (p.weatherTs() == 0) return city(p) + T.t("погода недоступна");
+        // 2.94: the sky's word may be hidden; with the city hidden too there is nothing to show
+        if (!p.showSky()) return p.showCity() ? p.cityName() : null;
         return city(p) + describe(p.weatherCode());
     }
 

@@ -570,5 +570,6 @@
 "Часы: стеклянные цифры": "Saat: şüşə rəqəmlər",
 "Прозрачность стекла": "Şüşənin şəffaflığı",
 "Как в стиле": "Üslubdakı kimi",
-"Время для «{0}» на сегодня закончилось": "«{0}» üçün bugünkü vaxt bitdi"
+"Время для «{0}» на сегодня закончилось": "«{0}» üçün bugünkü vaxt bitdi",
+"На Яндекс ТВ прошивка сразу отключает службы сторонних приложений, поэтому назначить кнопки пульта нельзя. Кнопку «Домой» лаунчер ловит сам.": "Yandex TV-də proqram təminatı digər tətbiqlərin xidmətlərini dərhal söndürür, ona görə pult düymələrini təyin etmək olmur. «Ev» düyməsini launcher özü tutur."
 }

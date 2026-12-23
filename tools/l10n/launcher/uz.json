@@ -570,5 +570,6 @@
 "Часы: стеклянные цифры": "Soat: shisha raqamlar",
 "Прозрачность стекла": "Shisha shaffofligi",
 "Как в стиле": "Uslubdagidek",
-"Время для «{0}» на сегодня закончилось": "«{0}» uchun bugungi vaqt tugadi"
+"Время для «{0}» на сегодня закончилось": "«{0}» uchun bugungi vaqt tugadi",
+"На Яндекс ТВ прошивка сразу отключает службы сторонних приложений, поэтому назначить кнопки пульта нельзя. Кнопку «Домой» лаунчер ловит сам.": "Yandex TV’da proshivka boshqa ilovalar xizmatlarini darhol o‘chiradi, shuning uchun pult tugmalarini tayinlab bo‘lmaydi. «Uy» tugmasini launcher o‘zi ushlaydi."
 }

@@ -137,6 +137,13 @@ public class HomeKeyService extends AccessibilityService {
     private final Set<String> stockHomes = new HashSet<>();
     private long lastRedirect;
     private String lastPkg = "";
+    /** 2.94: package → the app on screen right before it (see onWindow). */
+    private static final java.util.Map<String, String> CAME_FROM = new java.util.HashMap<>();
+
+    /** 2.94: the app [pkg] was opened from, if another app (not a home) handed over to it. */
+    static String cameFrom(String pkg) {
+        synchronized (CAME_FROM) { return CAME_FROM.get(pkg); }
+    }
     private final Handler handler = new Handler(Looper.getMainLooper());
     private BroadcastReceiver screenOn;
 
@@ -1465,6 +1472,16 @@ public class HomeKeyService extends AccessibilityService {
             voiceAsked(this);
         }
         boolean wasSame = pkg.equals(lastPkg) && (!CLASS_STRICT.contains(pkg) || cls.equals(lastCls));
+        // 2.94: which app each one was opened from — a catalog that hands its film to an outside
+        // player (МирКино → Vimu, Just Player, DDD: «открывает главный экран плеера», Evgen)
+        if (!pkg.equals(lastPkg) && lastPkg != null && !lastPkg.isEmpty() && !lastPkg.equals(getPackageName())
+                && !lastPkg.equals("com.android.systemui") && !lastPkg.equals("android")
+                && !stockHomes.contains(lastPkg) && !HIJACKERS.contains(lastPkg)) {
+            synchronized (CAME_FROM) { CAME_FROM.put(pkg, lastPkg); }
+        } else if (!pkg.equals(lastPkg) && getPackageName().equals(lastPkg)) {
+            // opened from our home: by itself, not handed over
+            synchronized (CAME_FROM) { CAME_FROM.remove(pkg); }
+        }
         lastPkg = pkg;
         lastCls = cls;
         boolean watch = HIJACKERS.contains(pkg) || stockHomes.contains(pkg);

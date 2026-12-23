@@ -570,5 +570,6 @@
 "Часы: стеклянные цифры": "Klok: glazen cijfers",
 "Прозрачность стекла": "Transparantie van het glas",
 "Как в стиле": "Zoals de stijl het heeft",
-"Время для «{0}» на сегодня закончилось": "De tijd voor «{0}» is voor vandaag op"
+"Время для «{0}» на сегодня закончилось": "De tijd voor «{0}» is voor vandaag op",
+"На Яндекс ТВ прошивка сразу отключает службы сторонних приложений, поэтому назначить кнопки пульта нельзя. Кнопку «Домой» лаунчер ловит сам.": "Op Yandex TV schakelt de firmware diensten van andere apps meteen uit, dus knoppen van de afstandsbediening toewijzen kan niet. De Home-knop vangt de launcher zelf op."
 }

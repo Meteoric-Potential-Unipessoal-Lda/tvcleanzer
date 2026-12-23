@@ -570,5 +570,6 @@
 "Часы: стеклянные цифры": "Zegar: szklane cyfry",
 "Прозрачность стекла": "Przezroczystość szkła",
 "Как в стиле": "Jak w stylu",
-"Время для «{0}» на сегодня закончилось": "Czas dla «{0}» na dziś się skończył"
+"Время для «{0}» на сегодня закончилось": "Czas dla «{0}» na dziś się skończył",
+"На Яндекс ТВ прошивка сразу отключает службы сторонних приложений, поэтому назначить кнопки пульта нельзя. Кнопку «Домой» лаунчер ловит сам.": "Na Yandex TV oprogramowanie od razu wyłącza usługi innych aplikacji, więc nie da się przypisać przycisków pilota. Przycisk Home launcher przechwytuje sam."
 }

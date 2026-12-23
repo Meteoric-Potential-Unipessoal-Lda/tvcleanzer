@@ -4283,6 +4283,24 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void openWatch(WatchHistory.Item it) {
         // 2.42: whatever opens it, the player is moved to the card's place when it shows this title
         WatchHistory.wantPlace(it);
+        // 2.94: a film handed to an outside player by a catalog (МирКино → Vimu, Just Player, DDD):
+        // the player closes its film screen on Home and knows no way back, the catalog keeps the
+        // place. The catalog is opened (Evgen, Haier FF Pro: «на всех плеерах главный экран»)
+        if (it.via != null && !it.via.isEmpty() && !it.via.equals(it.pkg)) {
+            AppEntry va = appOf(it.via);
+            Intent vi = va != null ? va.launchIntent() : getPackageManager().getLeanbackLaunchIntentForPackage(it.via);
+            if (vi == null) vi = getPackageManager().getLaunchIntentForPackage(it.via);
+            if (vi != null) {
+                try {
+                    HomeKeyService.allowedStockPkg = null;
+                    startActivity(vi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    HomeKeyService.log("watch: open " + it.via + ", the app " + it.pkg + " was opened from");
+                    return;
+                } catch (Throwable t) {
+                    HomeKeyService.log("watch: open " + it.via + " failed " + t);
+                }
+            }
+        }
         android.app.PendingIntent pi = WatchHistory.opener(it);
         if (pi != null) {
             try {

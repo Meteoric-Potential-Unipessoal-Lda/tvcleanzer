@@ -835,7 +835,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 293;
+  static const bundledLauncherVersion = 294;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -2886,7 +2886,9 @@ class AdbPackageManager {
       final dirs = (await adb.shell('ls -1Ap $q 2>/dev/null'))
           .split('\n').map((l) => l.trimRight()).where((l) => l.endsWith('/'))
           .map((l) => l.substring(0, l.length - 1)).toSet();
-      final out = await adb.shell('du -a -d 1 -k $q 2>/dev/null', timeout: const Duration(seconds: 90));
+      // 1.3.323: -H — /sdcard is a link to /storage/self/primary; without it `du` measured the link
+      // itself and every folder showed «—» (Xiaomi MiTV-AYFR0, Artёm, 23.12.2026)
+      final out = await adb.shell('du -H -a -d 1 -k $q 2>/dev/null', timeout: const Duration(seconds: 90));
       final base = path.endsWith('/') ? path.substring(0, path.length - 1) : path;
       final files = <TvFile>[];
       for (final l in out.split('\n')) {

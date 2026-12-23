@@ -529,5 +529,6 @@
 "Часы: стеклянные цифры": "Clock: glass digits",
 "Прозрачность стекла": "Glass transparency",
 "Как в стиле": "As the style has it",
-"Время для «{0}» на сегодня закончилось": "Time for «{0}» is over for today"
+"Время для «{0}» на сегодня закончилось": "Time for «{0}» is over for today",
+"На Яндекс ТВ прошивка сразу отключает службы сторонних приложений, поэтому назначить кнопки пульта нельзя. Кнопку «Домой» лаунчер ловит сам.": "On Yandex TV the firmware switches off other apps' services at once, so remote buttons can't be assigned. The launcher catches the Home button by itself."
 }

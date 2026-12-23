@@ -38,6 +38,8 @@ final class WatchHistory {
 
     static final class Item {
         String pkg, title, sub, art, mid, uri;
+        /** 2.94: the app that handed the film to this player (a catalog → an outside player). */
+        String via;
         long pos, dur, at, sig;
         /** 2.43: the player gave no title; [title] is the app's name. */
         boolean nt;
@@ -84,6 +86,7 @@ final class WatchHistory {
                 it.uri = o.optString("uri");
                 it.sig = o.optLong("sig");
                 it.nt = o.optBoolean("nt");
+                it.via = o.optString("via");
                 it.pos = o.optLong("pos");
                 it.dur = o.optLong("dur");
                 it.at = o.optLong("at");
@@ -106,6 +109,7 @@ final class WatchHistory {
                 o.put("uri", it.uri == null ? "" : it.uri);
                 o.put("sig", it.sig);
                 o.put("nt", it.nt);
+                o.put("via", it.via == null ? "" : it.via);
                 o.put("pos", it.pos);
                 o.put("dur", it.dur);
                 o.put("at", it.at);
@@ -217,6 +221,7 @@ final class WatchHistory {
             it.pkg = ctl.getPackageName();
             it.title = t.toString();
             it.nt = untitled;
+            it.via = HomeKeyService.cameFrom(it.pkg);
             {
                 java.util.Set<String> g = gone(c);
                 String key = it.pkg + "|" + it.title;
@@ -303,6 +308,8 @@ final class WatchHistory {
                     // Лайт sends its length a moment after the title: a 0 keeps the known one
                     if (it.dur <= 0) it.dur = o.dur;
                     if (TextUtils.isEmpty(it.mid)) it.mid = o.mid;
+                    // 2.94: the launcher restarted and forgot who opened the player: the card keeps it
+                    if (TextUtils.isEmpty(it.via)) it.via = o.via;
                     if (!TextUtils.isEmpty(o.art)) { oldArt = o.art; oldSig = o.sig; oldUri = o.uri == null ? "" : o.uri; }
                     all.remove(i);
                 } else if (o.pkg.equals(it.pkg)) {
