@@ -1,6 +1,6 @@
 import 'dart:io';
+import 'dart:typed_data';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -18,6 +18,7 @@ import '../theme/app_theme.dart';
 
 import '../l10n/l10n.dart';
 import '../widgets/tv_switcher.dart';
+import '../services/file_pick.dart';
 import 'storage_screen.dart';
 import 'vpn_screen.dart';
 
@@ -69,9 +70,9 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
   Future<void> _pickAndInstall() async {
     final tv = ref.read(currentTvProvider);
     if (tv == null) return;
-    PlatformFile? picked;
+    PickedFile? picked;
     try {
-      picked = await FilePicker.pickFile(type: FileType.any);
+      picked = await FilePick.pick();
     } catch (e) {
       AppLog.error('pick apk', e);
       // 1.3.323: the picker could not copy the file in (Philips TA1 owner: «нажимаешь и ничего не
@@ -127,9 +128,9 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
   Future<void> _pickAndSend() async {
     final tv = ref.read(currentTvProvider);
     if (tv == null) return;
-    PlatformFile? f;
+    PickedFile? f;
     try {
-      f = await FilePicker.pickFile(type: FileType.any);
+      f = await FilePick.pick();
     } catch (e) {
       AppLog.error('pick file', e);
       if (mounted) setState(() { _sendOk = false; _sendMsg = tr('Не удалось прочитать файл. Сохраните его в «Файлы» и попробуйте снова.'); });

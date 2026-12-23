@@ -42,7 +42,15 @@ class MainActivity : FlutterActivity() {
     companion object {
         private const val REQ_PERMS = 7301
         private const val REQ_CAPTURE = 7302
+        private const val REQ_PICK = 7303
     }
+
+    // 1.3.325: our own file pick for «Установить из файла» / «Отправить файл на ТВ». The picker
+    // plugin could not read a file chosen in «Загрузки» of the system Files app (Philips TA1
+    // owner, a Xiaomi M2101K6G: «по умолчанию открыта папка Загрузки — не отправляется, зашёл
+    // вручную в Телефон/Download — работает»; the plugin said only «unknown_path»). Here the
+    // document is opened as a stream (OPENABLE: no virtual files) and copied into the cache.
+    private var pickResult: MethodChannel.Result? = null
 
     private class Unsupported(msg: String) : Exception(msg)
 
@@ -82,6 +90,23 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "tvcleanzer/files")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "pick") return@setMethodCallHandler result.notImplemented()
+                pickResult?.error("replaced", "a new pick started", null)
+                pickResult = result
+                try {
+                    startActivityForResult(
+                        Intent(Intent.ACTION_OPEN_DOCUMENT)
+                            .addCategory(Intent.CATEGORY_OPENABLE)
+                            .setType("*/*"),
+                        REQ_PICK
+                    )
+                } catch (e: Exception) {
+                    pickResult = null
+                    result.error("no_picker", e.toString(), null)
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "tvcleanzer/tls")
             .setMethodCallHandler { call, result ->
                 io.execute {
@@ -121,6 +146,38 @@ class MainActivity : FlutterActivity() {
             }
     }
 
+    private fun picked(resultCode: Int, data: Intent?) {
+        val r = pickResult ?: return
+        pickResult = null
+        val uri = data?.data
+        if (resultCode != Activity.RESULT_OK || uri == null) return r.success(null)
+        io.execute {
+            try {
+                var name: String? = null
+                var size = -1L
+                contentResolver.query(uri, null, null, null, null)?.use { c ->
+                    if (c.moveToFirst()) {
+                        val n = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                        val s = c.getColumnIndex(android.provider.OpenableColumns.SIZE)
+                        if (n >= 0 && !c.isNull(n)) name = c.getString(n)
+                        if (s >= 0 && !c.isNull(s)) size = c.getLong(s)
+                    }
+                }
+                val safe = (name ?: uri.lastPathSegment ?: "file").substringAfterLast('/')
+                    .replace(Regex("[\\\\/:*?\"<>|]"), "_").ifBlank { "file" }
+                val dir = java.io.File(cacheDir, "picked").apply { deleteRecursively(); mkdirs() }
+                val out = java.io.File(dir, safe)
+                val input = contentResolver.openInputStream(uri)
+                    ?: throw java.io.IOException("the document cannot be opened: $uri")
+                input.use { src -> java.io.FileOutputStream(out).use { dst -> src.copyTo(dst, 256 * 1024) } }
+                val res = mapOf("path" to out.path, "name" to safe, "size" to out.length(), "declared" to size)
+                main.post { r.success(res) }
+            } catch (e: Throwable) {
+                main.post { r.error("read", "$e (${uri.authority})", null) }
+            }
+        }
+    }
+
     private fun askMirrorPermissions() {
         val want = mutableListOf<String>()
         if (Build.VERSION.SDK_INT >= 29 && mirrorArgs?.get("audio") == true &&
@@ -156,6 +213,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_PICK) return picked(resultCode, data)
         if (requestCode != REQ_CAPTURE) return
         val a = mirrorArgs
         if (resultCode != Activity.RESULT_OK || data == null || a == null) return mirrorDone(false)
