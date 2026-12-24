@@ -33,6 +33,9 @@ class WhatsNewEntry {
 
 /// Newest first. At most three lines an entry: the card must not push the TV search down.
 const whatsNewLog = [
+  WhatsNewEntry(364, '1.3.333', '24.12.2026', [
+    WhatsNewItem(Icons.wallpaper_rounded, 'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора', tab: 1),
+  ], launcher: '3.00'),
   WhatsNewEntry(363, '1.3.332', '24.12.2026', [
     WhatsNewItem(Icons.schedule_rounded, 'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке', tab: 1),
     WhatsNewItem(Icons.restore_rounded, 'История: любое приложение можно вернуть отдельно'),

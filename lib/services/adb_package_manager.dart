@@ -839,7 +839,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 299;
+  static const bundledLauncherVersion = 300;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -2716,6 +2716,30 @@ class AdbPackageManager {
       // (Android 8) read «running false» in every report while Home was caught by the service:
       // their «bound services» line names it some other way.
       final running = bound || '${st['passport']}'.contains('; service true');
+      // 1.3.333: the TV's own list of inputs, as the system holds it (Xiaomi Mi TV 4S: only
+      // «HDMI 2» shown of three, and HDMI 3 opened after power-on instead of HDMI 1)
+      final tvIn = (await sh('dumpsys tv_input 2>/dev/null | grep -o -E "TvInputInfo\\{[^}]*\\}|hardwareInfo=[^,]*,[^,]*,[^,]*" | sort -u | head -16', 6))
+          .trim()
+          .split('\n')
+          .where((l) => l.trim().isNotEmpty)
+          .toList();
+      // 1.3.333: what is switched off on the TV, by anyone (a Haier FF Pro: HDMI and AV opened
+      // nothing, «0 other app(s)» — its input player was off and the report could not say which)
+      final off = (await sh('pm list packages -d 2>/dev/null', 8))
+          .split('\n')
+          .map((l) => l.trim().replaceFirst('package:', ''))
+          .where((l) => l.isNotEmpty)
+          .toList()
+        ..sort();
+      // removed for this user (cleaning does pm uninstall -k --user 0): listed by -u, not without it
+      final have = (await sh('pm list packages 2>/dev/null', 8)).split('\n').map((l) => l.trim()).toSet();
+      final gone = (await sh('pm list packages -u 2>/dev/null', 8))
+          .split('\n')
+          .map((l) => l.trim())
+          .where((l) => l.startsWith('package:') && !have.contains(l))
+          .map((l) => l.replaceFirst('package:', ''))
+          .toList()
+        ..sort();
       return '--- launcher $v ---\nservice: on $acc, running $running, boot ${up ~/ 60} min ago, keeper ${grant == '0' ? 'no' : 'yes'}, '
           'accessibility $accOn, stopped $stopped\n'
           'wall: photo ${st['wallpaper'] ?? '?'}, video ${st['liveWall'] ?? '?'} (on ${st['liveWallOn'] ?? '?'}), '
@@ -2723,6 +2747,9 @@ class AdbPackageManager {
           'home: ${home.isEmpty ? '?' : home}; on screen: $front$winNote\n'
           // 1.3.206: what this TV is and what the launcher decided for it (launcher 1.85+)
           '${st['passport'] == null ? '' : 'passport: ${st['passport']}\n'}'
+          '${tvIn.isEmpty ? '' : 'tv inputs:\n  ${tvIn.join('\n  ')}\n'}'
+          '${off.isEmpty ? '' : 'switched off (${off.length}): ${off.join(', ')}\n'}'
+          '${gone.isEmpty ? '' : 'removed (${gone.length}): ${gone.join(', ')}\n'}'
           '${lines.join('\n')}\n'
           '${crash.isEmpty ? '' : '--- system ---\n${crash.join('\n')}\n'}';
     } catch (e) {

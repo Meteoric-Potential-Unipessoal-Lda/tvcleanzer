@@ -1575,5 +1575,6 @@
 "Der Fernseher meldet keine App-Größen (so ist es bei Android 7 und älter). Schau in den Tab «Ordner».",
 "Launcher: Uhr und Wetter als Zeile über Apps, Uhrfarbe, USB-Stick-Symbol, «Deinstallieren» auf der Kachel",
 "Verlauf: jede App lässt sich einzeln zurückholen",
-"«Speicher des Fernsehers»: nur den Cache leeren, Anmeldung und Einstellungen bleiben"
+"«Speicher des Fernsehers»: nur den Cache leeren, Anmeldung und Einstellungen bleiben",
+"Launcher: bei 0% Hintergrundabdunklung haben Video- und Fotohintergründe keinen Schatten, der Bericht zeigt die Eingänge des Fernsehers"
 ]

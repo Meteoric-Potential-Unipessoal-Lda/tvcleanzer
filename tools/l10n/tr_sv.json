@@ -1575,5 +1575,6 @@
 "Tv:n rapporterar inte appstorlekar (så är det på Android 7 och äldre). Titta på fliken «Mappar».",
 "Launcher: klocka och väder som en rad ovanpå appar, klockfärg, USB-ikon, «Avinstallera» på en ruta",
 "Historik: varje app kan återställas för sig",
-"«Tv-lagring»: rensa bara cachen, inloggning och inställningar finns kvar"
+"«Tv-lagring»: rensa bara cachen, inloggning och inställningar finns kvar",
+"Launcher: med bakgrundsdämpning på 0% får video- och fotobakgrunder ingen skugga, rapporten visar tv:ns ingångar"
 ]

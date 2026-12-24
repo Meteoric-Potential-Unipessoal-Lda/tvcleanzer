@@ -46,6 +46,26 @@ final class Inputs {
             "kinopoisk|\\.ivi\\.|okko|more\\.play|wink|rt\\.video|youtube|ytplayer|netflix|rutube|vkvideo|com\\.vk\\.|kion|mtstv|premier|ru\\.start|megogo|browser|chrome|explorer|filemanager");
 
     /** Opens [i]: the tuner channel / tuner input first, the TV app as the last resort. */
+    /** 3.00: players of this request that are switched off or removed for this user
+     *  (MATCH_DISABLED_COMPONENTS 0x200 also matches a whole app turned off with pm disable-user,
+     *  MATCH_UNINSTALLED_PACKAGES 0x2000 one taken away with pm uninstall --user 0, as cleaning does). A Haier FF Pro (Android 14, MediaTek):
+     *  every HDMI and AV gave «nobody answers; 0 other app(s)» — the TV's player was off. */
+    private static String switchedOffPlayers(PackageManager pm, Intent std) {
+        try {
+            StringBuilder b = new StringBuilder();
+            for (android.content.pm.ResolveInfo ri : pm.queryIntentActivities(std, 0x200 | 0x2000)) {
+                if (ri.activityInfo == null) continue;
+                String p = ri.activityInfo.packageName;
+                boolean on = true;
+                try { on = pm.getApplicationInfo(p, 0).enabled; } catch (Throwable t) { on = false; }
+                if (!on && b.indexOf(p) < 0) b.append(b.length() == 0 ? "" : ", ").append(p);
+            }
+            return b.length() == 0 ? "" : "; switched off: " + b;
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
     /** 2.71: an intent in a few words, for the report. */
     private static String say(Intent t) {
         if (t == null) return "?";
@@ -143,7 +163,8 @@ final class Inputs {
                         HomeKeyService.log("input " + i.id + ": " + who + " refused — " + t.getClass().getSimpleName());
                     }
                 }
-                HomeKeyService.log("input " + i.id + ": nobody of the TV's own answers; " + all.size() + " other app(s)");
+                HomeKeyService.log("input " + i.id + ": nobody of the TV's own answers; " + all.size() + " other app(s)"
+                        + switchedOffPlayers(pm, std));
             }
         }
         try {
@@ -368,6 +389,8 @@ final class Inputs {
         }
     }
 
+    private static String lastSaid;
+
     static List<Item> load(Context c) {
         List<Item> out = new ArrayList<>();
         boolean tuner = false;
@@ -380,6 +403,23 @@ final class Inputs {
                 // stays, the child is left out when its parent is listed too.
                 java.util.Set<String> ids = new java.util.HashSet<>();
                 for (TvInputInfo info : tim.getTvInputList()) ids.add(info.getId());
+                // 3.00: the whole list into the report, once per change — a Xiaomi MiTV4-ANSM0
+                // (Android 6) showed only «HDMI 2» of its three ports, and nothing said why
+                StringBuilder said = new StringBuilder();
+                for (TvInputInfo info : tim.getTvInputList()) {
+                    CharSequence sl = null;
+                    try { sl = info.loadLabel(c); } catch (Throwable ignored) {}
+                    boolean hid = false;
+                    try { hid = Build.VERSION.SDK_INT >= 24 && info.isHidden(c); } catch (Throwable ignored) {}
+                    said.append(said.length() == 0 ? "" : " | ").append(info.getId()).append(" «").append(sl)
+                            .append("» type ").append(info.getType()).append(info.isPassthroughInput() ? " pass" : "")
+                            .append(info.getParentId() != null ? " parent " + info.getParentId() : "")
+                            .append(hid ? " hidden" : "");
+                }
+                if (!said.toString().equals(lastSaid)) {
+                    lastSaid = said.toString();
+                    HomeKeyService.log("tv inputs: " + (said.length() == 0 ? "none" : said));
+                }
                 for (TvInputInfo info : tim.getTvInputList()) {
                     if (ours(c, info)) continue; // 1.43: TclInput
                     if (info.getParentId() != null && ids.contains(info.getParentId())) continue;

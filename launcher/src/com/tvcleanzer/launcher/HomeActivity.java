@@ -2163,10 +2163,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 ambientGlows.add(glow2);
             }
         }
-        View vig = new View(this);
-        vig.setBackground(Ui.vignette());
-        root.addView(vig, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        // 3.00: over the owner's own picture (video or photo) the bottom shade follows «Затемнение
+        // обоев» — at 0 % it was still there and the video looked 15–25 % darker than the same file
+        // in the screensaver (Xiaomi MiTV-AFKR0: «все настройки перепробовал»). Full at 40 % and up.
+        final float vigK = (live || wallBitmap != null) ? Math.min(1f, prefs.wallDim() / 40f) : 1f;
+        if (vigK > 0f) {
+            View vig = new View(this);
+            vig.setBackground(Ui.vignette());
+            vig.setAlpha(vigK);
+            root.addView(vig, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        }
         // 2.75 «Оформление»: the look's decorations — one layer here, under the tiles and the clock,
         // and one over the whole screen (the garland), which takes no focus and no presses
         if (festBack != null) festBack.stop();

@@ -1575,5 +1575,6 @@
 "The TV doesn't report app sizes (this happens on Android 7 and older). Look in the «Folders» tab.",
 "Launcher: clock and weather as a line over apps, clock colour, USB stick icon, «Uninstall» on a tile",
 "History: any app can be brought back on its own",
-"«TV storage»: clear only the cache, sign-in and settings stay"
+"«TV storage»: clear only the cache, sign-in and settings stay",
+"Launcher: with wallpaper dimming at 0% video and photo wallpapers have no shade, the report shows the TV's inputs"
 ]

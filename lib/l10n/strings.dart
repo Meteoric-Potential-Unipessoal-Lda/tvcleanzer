@@ -1579,6 +1579,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': 'Launcher: clock and weather as a line over apps, clock colour, USB stick icon, «Uninstall» on a tile',
     'История: любое приложение можно вернуть отдельно': 'History: any app can be brought back on its own',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '«TV storage»: clear only the cache, sign-in and settings stay',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': 'Launcher: with wallpaper dimming at 0% video and photo wallpapers have no shade, the report shows the TV\'s inputs',
   },
   'uk': {
     'Полночь': 'Північ',
@@ -3015,6 +3016,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': 'Лаунчер: годинник і погода рядком поверх застосунків, колір годинника, значок флешки, «Видалити» на плитці',
     'История: любое приложение можно вернуть отдельно': 'Історія: будь-який застосунок можна повернути окремо',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '«Пам\'ять телевізора»: можна очистити лише кеш, вхід і налаштування залишаться',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': 'Лаунчер: при затемненні шпалер 0% відеошпалери й фото без тіні, звіт показує входи телевізора',
   },
   'es': {
     'Полночь': 'Medianoche',
@@ -4340,6 +4342,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': 'Launcher: reloj y tiempo en una línea sobre las apps, color del reloj, icono de USB, «Desinstalar» en un mosaico',
     'История: любое приложение можно вернуть отдельно': 'Historial: cualquier app se puede recuperar por separado',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '«Almacenamiento del TV»: borra solo la caché, sesión y ajustes se mantienen',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': 'Launcher: con el oscurecimiento del fondo al 0% los fondos de vídeo y foto no tienen sombra, el informe muestra las entradas del TV',
   },
   'pt': {
     'Полночь': 'Meia-noite',
@@ -5665,6 +5668,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': 'Launcher: relógio e tempo numa linha sobre as apps, cor do relógio, ícone da pen USB, «Desinstalar» no mosaico',
     'История: любое приложение можно вернуть отдельно': 'Histórico: qualquer app pode ser recuperada à parte',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '«Memória do televisor»: limpe só a cache, sessão e definições mantêm-se',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': 'Launcher: com o escurecimento do fundo a 0% os fundos de vídeo e foto ficam sem sombra, o relatório mostra as entradas do televisor',
   },
   'de': {
     'Полночь': 'Mitternacht',
@@ -6990,6 +6994,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': 'Launcher: Uhr und Wetter als Zeile über Apps, Uhrfarbe, USB-Stick-Symbol, «Deinstallieren» auf der Kachel',
     'История: любое приложение можно вернуть отдельно': 'Verlauf: jede App lässt sich einzeln zurückholen',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '«Speicher des Fernsehers»: nur den Cache leeren, Anmeldung und Einstellungen bleiben',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': 'Launcher: bei 0% Hintergrundabdunklung haben Video- und Fotohintergründe keinen Schatten, der Bericht zeigt die Eingänge des Fernsehers',
   },
   'fr': {
     'Полночь': 'Minuit',
@@ -8315,6 +8320,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': 'Launcher : heure et météo en une ligne par-dessus les apps, couleur de l\'heure, icône de clé USB, «Désinstaller» sur une tuile',
     'История: любое приложение можно вернуть отдельно': 'Historique : chaque app peut être rétablie séparément',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '«Stockage du téléviseur» : vider seulement le cache, connexion et réglages restent',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': 'Launcher : avec un assombrissement du fond à 0 %, les fonds vidéo et photo n\'ont plus d\'ombre, le rapport montre les entrées du téléviseur',
   },
   'it': {
     'Полночь': 'Mezzanotte',
@@ -9640,6 +9646,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': 'Launcher: ora e meteo in una riga sopra le app, colore dell\'ora, icona della chiavetta USB, «Disinstalla» sul riquadro',
     'История: любое приложение можно вернуть отдельно': 'Cronologia: ogni app si può ripristinare da sola',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '«Memoria del TV»: svuota solo la cache, accesso e impostazioni restano',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': 'Launcher: con l\'oscuramento dello sfondo allo 0% gli sfondi video e foto non hanno ombra, il rapporto mostra gli ingressi del televisore',
   },
   'be': {
     'Полночь': 'Поўнач',
@@ -10965,6 +10972,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': 'Лаўнчар: гадзіннік і надвор\'е радком па-над праграмамі, колер гадзінніка, значок флэшкі, «Выдаліць» на плітцы',
     'История: любое приложение можно вернуть отдельно': 'Гісторыя: любую праграму можна вярнуць асобна',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '«Памяць тэлевізара»: можна ачысціць толькі кэш, уваход і налады застануцца',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': 'Лаўнчар: пры зацямненні шпалер 0% відэашпалеры і фота без цені, справаздача паказвае ўваходы тэлевізара',
   },
   'kk': {
     'Полночь': 'Түн ортасы',
@@ -12290,6 +12298,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': 'Лаунчер: сағат пен ауа райы қолданбалар үстінде бір жолмен, сағат түсі, флешка белгішесі, тақтада «Жою»',
     'История: любое приложение можно вернуть отдельно': 'Тарих: кез келген қолданбаны бөлек қайтаруға болады',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '«Теледидар жады»: тек кэшті тазалауға болады, кіру мен баптаулар қалады',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': 'Лаунчер: тұсқағаз күңгірттігі 0% болғанда бейне және фото тұсқағаздар көлеңкесіз, есеп теледидар кірістерін көрсетеді',
   },
   'uz': {
     'Полночь': 'Yarim tun',
@@ -13615,6 +13624,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': 'Launcher: soat va ob-havo ilovalar ustida bir qatorda, soat rangi, fleshka belgisi, plitkada «O‘chirish»',
     'История: любое приложение можно вернуть отдельно': 'Tarix: istalgan ilovani alohida qaytarish mumkin',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '«Televizor xotirasi»: faqat keshni tozalash mumkin, kirish va sozlamalar qoladi',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': 'Launcher: fon qorayishi 0% bo‘lganda video va foto fonlar soyasiz, hisobot televizor kirishlarini ko‘rsatadi',
   },
   'hy': {
     'Полночь': 'Կեսգիշեր',
@@ -14940,6 +14950,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': 'Լաունչեր․ ժամ և եղանակ մեկ տողով հավելվածների վրա, ժամի գույն, ֆլեշ կրիչի պատկերակ, «Ջնջել» սալիկի վրա',
     'История: любое приложение можно вернуть отдельно': 'Պատմություն․ ցանկացած հավելված կարելի է վերադարձնել առանձին',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '«Հեռուստացույցի հիշողություն»․ կարելի է մաքրել միայն քեշը, մուտքը և կարգավորումները կմնան',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': 'Լաունչեր․ պաստառի մգեցումը 0% լինելիս տեսա- և լուսանկար-պաստառները առանց ստվերի են, հաշվետվությունը ցույց է տալիս հեռուստացույցի մուտքերը',
   },
   'az': {
     'Полночь': 'Gecəyarısı',
@@ -16265,6 +16276,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': 'Launçer: saat və hava tətbiqlərin üstündə bir sətirdə, saat rəngi, fləş kart nişanı, plitədə «Sil»',
     'История: любое приложение можно вернуть отдельно': 'Tarixçə: istənilən tətbiqi ayrıca qaytarmaq olar',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '«Televizor yaddaşı»: yalnız keşi təmizləmək olar, giriş və ayarlar qalır',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': 'Launçer: fon qaraldılması 0% olanda video və foto fonlar kölgəsizdir, hesabat televizorun girişlərini göstərir',
   },
   'ka': {
     'Полночь': 'შუაღამე',
@@ -17590,6 +17602,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': 'ლაუნჩერი: საათი და ამინდი ერთ ხაზად აპების ზემოთ, საათის ფერი, ფლეშკის ხატულა, „წაშლა“ ფილაზე',
     'История: любое приложение можно вернуть отдельно': 'ისტორია: ნებისმიერი აპის დაბრუნება ცალკე შეიძლება',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '„ტელევიზორის მეხსიერება“: შეგიძლიათ მხოლოდ ქეში გაასუფთაოთ, შესვლა და პარამეტრები დარჩება',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': 'ლაუნჩერი: ფონის დაბნელება 0%-ზე ვიდეო და ფოტო ფონები ჩრდილის გარეშეა, ანგარიში ტელევიზორის შესასვლელებს აჩვენებს',
   },
   'ky': {
     'Полночь': 'Түн ортосу',
@@ -18915,6 +18928,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': 'Лаунчер: саат жана аба ырайы колдонмолордун үстүндө бир сапта, сааттын түсү, флешка белгиси, плиткада «Өчүрүү»',
     'История: любое приложение можно вернуть отдельно': 'Тарых: каалаган колдонмону өзүнчө кайтарса болот',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '«Сыналгынын эси»: кэшти гана тазалоого болот, кирүү жана жөндөөлөр калат',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': 'Лаунчер: тушкагаз караңгылыгы 0% болгондо видео жана сүрөт тушкагаздар көлөкөсүз, отчёт сыналгынын киргизүүлөрүн көрсөтөт',
   },
   'tr': {
     'Полночь': 'Gece yarısı',
@@ -20240,6 +20254,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': 'Başlatıcı: uygulamaların üstünde tek satır saat ve hava, saat rengi, USB bellek simgesi, kutucukta «Kaldır»',
     'История: любое приложение можно вернуть отдельно': 'Geçmiş: her uygulama ayrı ayrı geri getirilebilir',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '«TV belleği»: yalnızca önbelleği temizleyin, oturum ve ayarlar kalır',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': 'Başlatıcı: duvar kâğıdı karartması %0 iken video ve fotoğraf duvar kâğıtları gölgesiz, rapor TV\'nin girişlerini gösteriyor',
   },
   'pl': {
     'Полночь': 'Północ',
@@ -21565,6 +21580,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': 'Launcher: zegar i pogoda w jednej linii nad aplikacjami, kolor zegara, ikona pendrive\'a, «Odinstaluj» na kafelku',
     'История: любое приложение можно вернуть отдельно': 'Historia: każdą aplikację można przywrócić osobno',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '«Pamięć telewizora»: wyczyść tylko pamięć podręczną, logowanie i ustawienia zostaną',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': 'Launcher: przy przyciemnieniu tapety 0% tapety wideo i zdjęcia są bez cienia, raport pokazuje wejścia telewizora',
   },
   'ro': {
     'Полночь': 'Miezul nopții',
@@ -22890,6 +22906,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': 'Launcher: ora și vremea pe un rând peste aplicații, culoarea ceasului, pictograma stick-ului USB, «Dezinstalează» pe o placă',
     'История: любое приложение можно вернуть отдельно': 'Istoric: orice aplicație poate fi readusă separat',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '«Memoria televizorului»: golește doar cache-ul, conectarea și setările rămân',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': 'Launcher: cu întunecarea fundalului la 0% fundalurile video și foto nu mai au umbră, raportul arată intrările televizorului',
   },
   'zh': {
     'Полночь': '午夜',
@@ -24215,6 +24232,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': '启动器：时钟和天气以一行显示在应用上方，时钟颜色，U 盘图标，磁贴上的“卸载”',
     'История: любое приложение можно вернуть отдельно': '历史：任何应用都可以单独恢复',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '“电视存储”：可以只清除缓存，登录和设置会保留',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': '启动器：壁纸变暗为 0% 时视频和照片壁纸不再有阴影，报告会显示电视的输入源',
   },
   'ja': {
     'Полночь': 'ミッドナイト',
@@ -25540,6 +25558,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': 'ランチャー：アプリの上に時計と天気を1行で表示、時計の色、USBメモリのアイコン、タイルに「アンインストール」',
     'История: любое приложение можно вернуть отдельно': '履歴：どのアプリも個別に戻せます',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '「テレビのストレージ」：キャッシュだけ消去でき、ログインと設定は残ります',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': 'ランチャー：壁紙の暗さが0%なら動画・写真の壁紙に影がかからず、レポートにテレビの入力が表示されます',
   },
   'ko': {
     'Полночь': '미드나잇',
@@ -26865,6 +26884,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': '런처: 앱 위에 시계와 날씨 한 줄, 시계 색, USB 메모리 아이콘, 타일의 \'제거\'',
     'История: любое приложение можно вернуть отдельно': '기록: 어떤 앱이든 따로 되돌릴 수 있습니다',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '\'TV 저장공간\': 캐시만 지울 수 있고 로그인과 설정은 유지됩니다',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': '런처: 배경 어둡게 0%에서 동영상·사진 배경에 그림자가 없고, 보고서에 TV 입력이 표시됩니다',
   },
   'hi': {
     'Полночь': 'मिडनाइट',
@@ -28190,6 +28210,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': 'लॉन्चर: ऐप्स के ऊपर एक पंक्ति में घड़ी और मौसम, घड़ी का रंग, USB आइकन, टाइल पर «अनइंस्टॉल»',
     'История: любое приложение можно вернуть отдельно': 'इतिहास: कोई भी ऐप अलग से वापस लाया जा सकता है',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '«टीवी स्टोरेज»: सिर्फ़ कैश साफ़ करें, साइन-इन और सेटिंग्स बनी रहेंगी',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': 'लॉन्चर: वॉलपेपर धुंधलापन 0% पर वीडियो और फ़ोटो वॉलपेपर पर छाया नहीं, रिपोर्ट टीवी के इनपुट दिखाती है',
   },
   'id': {
     'Полночь': 'Tengah Malam',
@@ -29515,6 +29536,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': 'Launcher: jam dan cuaca satu baris di atas aplikasi, warna jam, ikon flashdisk, «Copot» di ubin',
     'История: любое приложение можно вернуть отдельно': 'Riwayat: aplikasi apa pun bisa dikembalikan satu per satu',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '«Penyimpanan TV»: bersihkan hanya cache, login dan pengaturan tetap',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': 'Launcher: dengan peredupan wallpaper 0% wallpaper video dan foto tanpa bayangan, laporan menampilkan input TV',
   },
   'vi': {
     'Полночь': 'Nửa đêm',
@@ -30840,6 +30862,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': 'Launcher: đồng hồ và thời tiết một dòng trên ứng dụng, màu đồng hồ, biểu tượng USB, «Gỡ cài đặt» trên ô',
     'История: любое приложение можно вернуть отдельно': 'Lịch sử: có thể khôi phục riêng từng ứng dụng',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '«Bộ nhớ TV»: chỉ xóa bộ nhớ đệm, đăng nhập và cài đặt được giữ',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': 'Launcher: khi làm tối hình nền 0% hình nền video và ảnh không còn bóng mờ, báo cáo hiển thị các đầu vào của TV',
   },
   'th': {
     'Полночь': 'เที่ยงคืน',
@@ -32165,6 +32188,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': 'ลอนเชอร์: นาฬิกาและอากาศแถวเดียวบนแอป สีนาฬิกา ไอคอนแฟลชไดรฟ์ «ถอนการติดตั้ง» บนไทล์',
     'История: любое приложение можно вернуть отдельно': 'ประวัติ: คืนแอปใดก็ได้ทีละแอป',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '«พื้นที่ทีวี»: ล้างเฉพาะแคชได้ การเข้าสู่ระบบและการตั้งค่ายังอยู่',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': 'ลอนเชอร์: เมื่อลดความสว่างวอลเปเปอร์ 0% วอลเปเปอร์วิดีโอและภาพไม่มีเงา รายงานแสดงช่องสัญญาณเข้าของทีวี',
   },
   'nl': {
     'Полночь': 'Middernacht',
@@ -33490,6 +33514,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': 'Launcher: klok en weer als regel boven apps, klokkleur, USB-stickpictogram, «Verwijderen» op een tegel',
     'История: любое приложение можно вернуть отдельно': 'Geschiedenis: elke app is apart terug te zetten',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '«Tv-opslag»: wis alleen de cache, aanmelding en instellingen blijven',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': 'Launcher: met achtergrondverduistering op 0% hebben video- en fotoachtergronden geen schaduw, het rapport toont de ingangen van de tv',
   },
   'cs': {
     'Полночь': 'Půlnoc',
@@ -34815,6 +34840,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': 'Launcher: hodiny a počasí na řádku nad aplikacemi, barva hodin, ikona flash disku, «Odinstalovat» na dlaždici',
     'История: любое приложение можно вернуть отдельно': 'Historie: každou aplikaci lze vrátit zvlášť',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '«Paměť televizoru»: vymažte jen mezipaměť, přihlášení a nastavení zůstanou',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': 'Launcher: při ztmavení tapety 0 % jsou video a foto tapety bez stínu, hlášení ukazuje vstupy televizoru',
   },
   'el': {
     'Полночь': 'Μεσάνυχτα',
@@ -36140,6 +36166,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': 'Launcher: ώρα και καιρός σε μία γραμμή πάνω από τις εφαρμογές, χρώμα ρολογιού, εικονίδιο USB, «Απεγκατάσταση» στο πλακίδιο',
     'История: любое приложение можно вернуть отдельно': 'Ιστορικό: κάθε εφαρμογή επαναφέρεται χωριστά',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '«Χώρος τηλεόρασης»: καθαρίστε μόνο την προσωρινή μνήμη, η σύνδεση και οι ρυθμίσεις μένουν',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': 'Launcher: με σκίαση φόντου 0% τα φόντα βίντεο και φωτογραφίας δεν έχουν σκιά, η αναφορά δείχνει τις εισόδους της τηλεόρασης',
   },
   'hu': {
     'Полночь': 'Éjfél',
@@ -37465,6 +37492,7 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': 'Launcher: óra és időjárás egy sorban az alkalmazások fölött, óraszín, pendrive ikon, «Eltávolítás» a csempén',
     'История: любое приложение можно вернуть отдельно': 'Előzmények: bármelyik alkalmazás külön visszaállítható',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '«Tévé tárhelye»: törölheti csak a gyorsítótárat, a bejelentkezés és a beállítások maradnak',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': 'Launcher: 0% háttérsötétítésnél a videó- és fotóháttér árnyék nélküli, a jelentés mutatja a tévé bemeneteit',
   },
   'sv': {
     'Полночь': 'Midnatt',
@@ -38790,5 +38818,6 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер: часы и погода строкой поверх приложений, цвет часов, значок флешки, «Удалить» на плитке': 'Launcher: klocka och väder som en rad ovanpå appar, klockfärg, USB-ikon, «Avinstallera» på en ruta',
     'История: любое приложение можно вернуть отдельно': 'Historik: varje app kan återställas för sig',
     '«Память телевизора»: можно очистить только кэш, вход и настройки останутся': '«Tv-lagring»: rensa bara cachen, inloggning och inställningar finns kvar',
+    'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора': 'Launcher: med bakgrundsdämpning på 0% får video- och fotobakgrunder ingen skugga, rapporten visar tv:ns ingångar',
   },
 };

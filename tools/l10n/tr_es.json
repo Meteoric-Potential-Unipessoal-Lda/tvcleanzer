@@ -1575,5 +1575,6 @@
 "El televisor no informa del tamaño de las apps (pasa en Android 7 y anteriores). Mira la pestaña «Carpetas».",
 "Launcher: reloj y tiempo en una línea sobre las apps, color del reloj, icono de USB, «Desinstalar» en un mosaico",
 "Historial: cualquier app se puede recuperar por separado",
-"«Almacenamiento del TV»: borra solo la caché, sesión y ajustes se mantienen"
+"«Almacenamiento del TV»: borra solo la caché, sesión y ajustes se mantienen",
+"Launcher: con el oscurecimiento del fondo al 0% los fondos de vídeo y foto no tienen sombra, el informe muestra las entradas del TV"
 ]

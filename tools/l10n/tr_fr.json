@@ -1575,5 +1575,6 @@
 "Le téléviseur n'indique pas la taille des apps (c'est le cas sous Android 7 et avant). Regardez l'onglet «Dossiers».",
 "Launcher : heure et météo en une ligne par-dessus les apps, couleur de l'heure, icône de clé USB, «Désinstaller» sur une tuile",
 "Historique : chaque app peut être rétablie séparément",
-"«Stockage du téléviseur» : vider seulement le cache, connexion et réglages restent"
+"«Stockage du téléviseur» : vider seulement le cache, connexion et réglages restent",
+"Launcher : avec un assombrissement du fond à 0 %, les fonds vidéo et photo n'ont plus d'ombre, le rapport montre les entrées du téléviseur"
 ]
