@@ -121,11 +121,15 @@ final class ClockOver {
         v.setTextColor(ink);
         int pad = Ui.dp(c, sp * 0.55f);
         v.setPadding(pad + Ui.dp(c, 4), pad, pad + Ui.dp(c, 4), pad);
+        // 3.00: «Прозрачность строки» is the plate's, the digits stay solid. «Без прозрачности» was a
+        // 60 % plate under a fully drawn line: the picture showed through and the digits went darker
+        // and lighter with every scene (a tester: «то темнее, то светлее… хочу на чёрном фоне»).
+        int a = p.clockOverAlpha();
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0x99000000);
+        bg.setColor(new int[]{0x66000000, 0xB3000000, 0xFF000000}[a]);
         bg.setCornerRadius(Ui.dp(c, sp));
         v.setBackground(bg);
-        v.setAlpha(new float[]{0.55f, 0.8f, 1f}[p.clockOverAlpha()]);
+        v.setAlpha(a == 0 ? 0.85f : 1f);
         v.setCompoundDrawablePadding(Ui.dp(c, 6));
     }
 
