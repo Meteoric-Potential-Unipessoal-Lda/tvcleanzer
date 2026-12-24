@@ -295,6 +295,30 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
   /// 2.53: settings the look does not carry, read from the TV and sent one at a time.
   int _ti(String k, int def) => int.tryParse(_tv[k] ?? '') ?? def;
 
+  /// 1.3.330: why a theme seems to change nothing — a look (in December «Авто» puts the New Year
+  /// one on by itself) or the owner's own wallpaper / video covers the theme's background
+  /// (Сергей: «что бы не выбрал, изменений нигде не увидел»).
+  List<Widget> _themeCovered() {
+    final shown = _tv['festNow'] ?? '';
+    String? text;
+    if (shown.isNotEmpty && shown != '-') {
+      var name = shown;
+      for (final part in (_tv['fests'] ?? '').split('|')) {
+        final i = part.indexOf('=');
+        if (i > 0 && part.substring(0, i) == shown) name = part.substring(i + 1);
+      }
+      text = tr('Сейчас фон закрывает оформление «{0}»: тема видна, когда оформление выключено. Акцентный цвет и цвет выделения видны на рамке выбора.', [name]);
+    } else if (_tv['wallpaper'] == '1' || (_tv['liveWall'] == '1' && _tv['liveWallOn'] != '0')
+        || (_tv['homePhotos'] == '1' && (int.tryParse(_tv['photos'] ?? '') ?? 0) > 0)) {
+      text = tr('Сейчас фон — ваши обои или видео: тема видна, когда их убрать. Акцентный цвет и цвет выделения видны на рамке выбора.');
+    }
+    if (text == null) return const [];
+    return [
+      const Gap(6),
+      Text(text, style: TextStyle(color: AppColors.fgMuted, fontSize: 12, height: 1.35)),
+    ];
+  }
+
   /// 1.3.309 «Оформление» (launcher 2.75+): festive and themed looks of the TV's home screen.
   /// The list comes from the TV itself («id=name|…»), so a look added there as a pack shows here
   /// without a new version of this app.
@@ -581,6 +605,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           _SkinPreview(skin: skin, look: look),
           const Gap(20),
           _label(tr('Тема')),
+          ..._themeCovered(),
           const Gap(10),
           SizedBox(
             height: 108,

@@ -576,5 +576,10 @@
 "«Домой» перестанет открывать лаунчер": "A „Kezdőlap” nem nyitja meg többé a launchert",
 "На этом телевизоре «Домой» открывает лаунчер, только пока лаунчер ловит кнопки пульта. С плавной громкостью кнопка будет открывать экран телевизора.": "Ezen a tévén a „Kezdőlap” csak addig nyitja meg a launchert, amíg a launcher elkapja a távirányító gombjait. Folyamatos hangerőnél a gomb a tévé saját képernyőjét nyitja meg.",
 "Оставить «Шагами»": "Maradjon „Lépésenként”",
-"Всё равно плавно": "Mégis folyamatos"
+"Всё равно плавно": "Mégis folyamatos",
+"По кругу": "Felváltva",
+"Одно видео": "Egy videó",
+"Смена живых обоев": "Élő háttér váltása",
+"Убрать дополнительные живые обои": "További élő hátterek eltávolítása",
+"Дополнительные живые обои убраны": "A további élő hátterek eltávolítva"
 }

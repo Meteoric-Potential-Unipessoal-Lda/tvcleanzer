@@ -835,7 +835,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 297;
+  static const bundledLauncherVersion = 298;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -1937,9 +1937,12 @@ class AdbPackageManager {
 
   /// A short video looping without sound behind the TV's home screen: streamed into the
   /// launcher (content write …/wallvideo; Android 10+, the launcher's external dir before).
+  /// 1.3.330: [more] adds one more video for the turns (…/wallvideomore, launcher 2.98) instead of
+  /// replacing the first one.
   Future<void> setLiveWall(TvDevice device, Stream<List<int>> data, int length,
-      {void Function(int sent)? onProgress}) async {
+      {void Function(int sent)? onProgress, bool more = false}) async {
     const tmp = '/data/local/tmp/tvcleanzer_wallvideo';
+    final seg = more ? 'wallvideomore' : 'wallvideo';
     final adb = AdbClient.open(host: device.ipAddress, port: device.port);
     try {
       await adb.connect();
@@ -1969,7 +1972,7 @@ class AdbPackageManager {
       final sdk = int.tryParse((await adb.shell('getprop ro.build.version.sdk')).trim()) ?? 0;
       var ok = false;
       if (sdk >= 29) {
-        ok = (await adb.shell('content write --uri content://$launcherPkg.state/wallvideo < $tmp && echo TVC_OK',
+        ok = (await adb.shell('content write --uri content://$launcherPkg.state/$seg < $tmp && echo TVC_OK',
                 timeout: Duration(seconds: max(60, length ~/ (10 * 1024 * 1024)))))
             .contains('TVC_OK');
       }
@@ -1977,15 +1980,17 @@ class AdbPackageManager {
         // 1.3.103: older launchers' content provider may take it on Android 7–9 too.
         // 1.3.169: Android 7's «content» has no «write»: it prints an error and still exits 0
         // (a Hyundai, SDK 25: «Файл дошёл, но лаунчер его не видит») — only a clean answer counts
-        final out = await adb.shell('content write --uri content://$launcherPkg.state/wallvideo < $tmp 2>&1 && echo TVC_OK',
+        final out = await adb.shell('content write --uri content://$launcherPkg.state/$seg < $tmp 2>&1 && echo TVC_OK',
             timeout: Duration(seconds: max(120, length ~/ (2 * 1024 * 1024))));
         ok = out.contains('TVC_OK') && !RegExp(r'error|unsupported|usage|exception', caseSensitive: false).hasMatch(out);
       }
       if (!ok) {
         // the old video goes first (a Hyundai on Android 7 refused to overwrite it); slow flash
         // gets ~2 MB/s worth of time
-        final out = await adb.shell('mkdir -p $_launcherFiles; rm -f $_launcherFiles/wallvideo.mp4; '
-            'cp $tmp $_launcherFiles/wallvideo.mp4 2>&1 && chmod 666 $_launcherFiles/wallvideo.mp4 && echo TVC_OK; '
+        final destDir = more ? '$_launcherFiles/walls' : _launcherFiles;
+        final dest = more ? '$destDir/w${DateTime.now().millisecondsSinceEpoch}.mp4' : '$_launcherFiles/wallvideo.mp4';
+        final out = await adb.shell('mkdir -p $destDir; rm -f $dest; '
+            'cp $tmp $dest 2>&1 && chmod 666 $dest && echo TVC_OK; '
             'df $_launcherFiles 2>&1 | tail -1',
             timeout: Duration(seconds: max(120, length ~/ (2 * 1024 * 1024))));
         ok = out.contains('TVC_OK');
@@ -1996,14 +2001,14 @@ class AdbPackageManager {
         throw AdbException(tr('Телевизор не дал сохранить видео. Обновите лаунчер на ТВ и попробуйте снова.'));
       }
       final before = await _liveLine(adb);
-      await _broadcast(adb, '--es liveWall set --ez liveWallOn true');
+      await _broadcast(adb, more ? '--es liveWall more --ez liveWallOn true' : '--es liveWall set --ez liveWallOn true');
       final st = await _launcherSettings(adb);
       AppLog.error('live wallpaper', 'sent ${length ~/ (1024 * 1024)} MB, SDK $sdk, launcher has it: ${st['liveWall'] ?? '?'}, on ${st['liveWallOn'] ?? '?'}');
       if (st['liveWall'] == '0') throw AdbException(tr('Файл дошёл, но лаунчер его не видит. Обновите лаунчер на ТВ и попробуйте снова.'));
       // 1.3.102: a clip the TV's decoder can't play (a TCL owner: «большие по размеру не ставятся»,
       // a small one did). Launcher 0.86 says so in its log and shows the photo instead; when the
       // home screen is in front we wait for its word.
-      if (await _frontPackage(adb) == launcherPkg) {
+      if (!more && await _frontPackage(adb) == launcherPkg) {
         for (var i = 0; i < 18; i++) {
           await Future<void>.delayed(const Duration(seconds: 1));
           final now = await _liveLine(adb);
@@ -2033,6 +2038,14 @@ class AdbPackageManager {
   Future<void> setLiveSound(TvDevice device, bool on) => _apply(device, '--ez liveSound $on');
   /// 2.53: how loud the live wallpaper plays (the TV's «Звук живых обоев», 0–100 %).
   Future<void> setLiveVol(TvDevice device, int v) => _apply(device, '--ei liveVol $v');
+
+  /// 1.3.330: several live wallpapers taking turns (launcher 2.98+). «Добавить ещё» is
+  /// [setLiveWall] with more: true; the turns stay off until the owner switches them on.
+  static const liveRotateLauncher = 298;
+  static const liveWallsMax = 10;
+  Future<void> setLiveRotate(TvDevice device, bool on) => _apply(device, '--ez liveRotate $on');
+  Future<void> setLiveRotateMin(TvDevice device, int min) => _apply(device, '--ei liveRotateMin $min');
+  Future<void> removeExtraLiveWalls(TvDevice device) => _apply(device, '--es liveWall extrasnone');
   static const liveSoundLauncher = 105;
 
   Future<void> removeWallpaper(TvDevice device) async {

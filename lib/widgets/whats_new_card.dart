@@ -33,6 +33,11 @@ class WhatsNewEntry {
 
 /// Newest first. At most three lines an entry: the card must not push the TV search down.
 const whatsNewLog = [
+  WhatsNewEntry(361, '1.3.330', '24.12.2026', [
+    WhatsNewItem(Icons.video_library_rounded, 'Живые обои по кругу: добавьте несколько видео в «Лаунчер» → «Обои»', tab: 1),
+    WhatsNewItem(Icons.history_rounded, 'История по телевизорам: фильтр сверху, если телевизоров несколько'),
+    WhatsNewItem(Icons.power_settings_new_rounded, 'Лаунчер: в меню питания сразу выбрано «Выключить», заряд пульта у Bluetooth, в «Значках» видны Wi-Fi и VPN', tab: 1),
+  ], launcher: '2.98'),
   WhatsNewEntry(360, '1.3.329', '23.12.2026', [
     WhatsNewItem(Icons.home_rounded, 'Лаунчер предупредит, если «Домой» перестанет его открывать', tab: 1),
   ], launcher: '2.97'),

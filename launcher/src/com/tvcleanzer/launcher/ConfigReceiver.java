@@ -290,9 +290,18 @@ public class ConfigReceiver extends BroadcastReceiver {
             p.bumpWallpaper(); // the phone wrote a new file (or removed it)
         }
         if (intent.hasExtra("liveWall")) {
-            if ("none".equals(intent.getStringExtra("liveWall"))) LiveWall.delete(context);
+            String lw = intent.getStringExtra("liveWall");
+            if ("none".equals(lw)) LiveWall.delete(context);
+            // 2.98: «more» — an extra video came (keep the newest), «extrasnone» — only the extra ones go
+            if ("more".equals(lw)) LiveWall.trimExtras(context);
+            if ("extrasnone".equals(lw)) LiveWall.clearExtras(context);
             p.bumpWallpaper(); // a new video (or none): the home screen picks it up
         }
+        if (intent.hasExtra("liveRotate")) {
+            p.setLiveRotate(intent.getBooleanExtra("liveRotate", false));
+            p.bumpWallpaper();
+        }
+        if (intent.hasExtra("liveRotateMin")) p.setLiveRotateMin(intent.getIntExtra("liveRotateMin", 10));
         if (intent.hasExtra("liveWallOn")) p.setLiveWallOn(intent.getBooleanExtra("liveWallOn", true));
         if (intent.hasExtra("liveSound")) p.setLiveSound(intent.getBooleanExtra("liveSound", false));
         if (intent.hasExtra("liveVol")) p.setLiveVol(Math.max(0, Math.min(100, intent.getIntExtra("liveVol", 25))));

@@ -576,5 +576,10 @@
 "«Домой» перестанет открывать лаунчер": "«Inicio» dejará de abrir el launcher",
 "На этом телевизоре «Домой» открывает лаунчер, только пока лаунчер ловит кнопки пульта. С плавной громкостью кнопка будет открывать экран телевизора.": "En este televisor «Inicio» abre el launcher solo mientras el launcher captura los botones del mando. Con el volumen continuo el botón abrirá la pantalla del televisor.",
 "Оставить «Шагами»": "Dejar «Por pasos»",
-"Всё равно плавно": "Continuo de todos modos"
+"Всё равно плавно": "Continuo de todos modos",
+"По кругу": "En rotación",
+"Одно видео": "Un vídeo",
+"Смена живых обоев": "Cambio de fondo animado",
+"Убрать дополнительные живые обои": "Quitar fondos animados adicionales",
+"Дополнительные живые обои убраны": "Fondos animados adicionales quitados"
 }

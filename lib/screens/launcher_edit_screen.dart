@@ -625,6 +625,8 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
             ),
           ],
         ]),
+        // 1.3.330: several videos taking turns (launcher 2.98) — only for who adds a second one
+        if (has && st.version >= AdbPackageManager.liveRotateLauncher) ..._liveTurns(st, busy),
         if (has)
           Material(
             type: MaterialType.transparency,
@@ -695,7 +697,72 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
     ];
   }
 
-  Future<void> _pickLiveWall() async {
+  /// 1.3.330: «Добавить ещё видео», «Менять по кругу» and how often — the turns stay off until switched on.
+  List<Widget> _liveTurns(LauncherState st, bool busy) {
+    final n = int.tryParse(st.settings['liveWalls'] ?? '') ?? 1;
+    final rotate = st.settings['liveRotate'] == '1';
+    final mins = int.tryParse(st.settings['liveRotateMin'] ?? '') ?? 10;
+    return [
+      const Gap(8),
+      Row(children: [
+        Expanded(
+          child: OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(foregroundColor: AppColors.fg, side: BorderSide(color: AppColors.cardBd)),
+            icon: const Icon(Icons.add_rounded),
+            label: Text(n > 1 ? tr('Добавить ещё видео ({0} из {1})', [n, AdbPackageManager.liveWallsMax]) : tr('Добавить ещё видео')),
+            onPressed: busy || n >= AdbPackageManager.liveWallsMax ? null : () => _pickLiveWall(more: true),
+          ),
+        ),
+        if (n > 1) ...[
+          const Gap(10),
+          OutlinedButton(
+            style: OutlinedButton.styleFrom(foregroundColor: AppColors.fg, side: BorderSide(color: AppColors.cardBd)),
+            onPressed: busy ? null : () => _run(tr('Дополнительные видео убраны'), () async {
+              await ref.read(adbServiceProvider).removeExtraLiveWalls(widget.tv);
+              await _load();
+            }),
+            child: Text(tr('Оставить одно')),
+          ),
+        ],
+      ]),
+      if (n > 1) ...[
+        Material(
+          type: MaterialType.transparency,
+          child: SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: rotate,
+            activeThumbColor: AppColors.accent,
+            title: Text(tr('Менять живые обои по кругу'), style: TextStyle(color: AppColors.fg, fontSize: 14)),
+            subtitle: Text(tr('Видео: {0}. Сменяют друг друга на главном экране и в заставке.', [n]),
+                style: TextStyle(color: AppColors.fgMid, fontSize: 12)),
+            onChanged: busy ? null : (v) => _run(tr('Сохранено'), () async {
+              await ref.read(adbServiceProvider).setLiveRotate(widget.tv, v);
+              await _load();
+            }),
+          ),
+        ),
+        if (rotate)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final m in const [1, 5, 10, 30, 60])
+                ChoiceChip(
+                  label: Text(tr('{0} мин', [m])),
+                  selected: mins == m,
+                  onSelected: busy
+                      ? null
+                      : (_) => _run(tr('Сохранено'), () async {
+                            await ref.read(adbServiceProvider).setLiveRotateMin(widget.tv, m);
+                            await _load();
+                          }),
+                ),
+            ]),
+          ),
+      ],
+    ];
+  }
+
+  Future<void> _pickLiveWall({bool more = false}) async {
     // 1.3.203: a 1 GB TV (MiTV-MSSP0, 907 MB) lost ~200 MB to the video and lagged: asked first
     final ram = widget.tv.ramMb;
     // 1.3.207: up to 2 GB — a MiTV-MOOQ0 (1798 MB) with a 4K clip froze whole, ADB included
@@ -727,13 +794,13 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
     }
     setState(() => _liveStep = tr('Отправляем видео: {0}%', [0]));
     try {
-      await ref.read(adbServiceProvider).setLiveWall(widget.tv, v.openRead(), len, onProgress: (sent) {
+      await ref.read(adbServiceProvider).setLiveWall(widget.tv, v.openRead(), len, more: more, onProgress: (sent) {
         if (mounted) {
           setState(() => _liveStep = tr('Отправляем видео: {0}%', [len == 0 ? 100 : (sent * 100 / len).floor().clamp(0, 100)]));
         }
       });
       HapticFeedback.mediumImpact();
-      _snack(tr('Живые обои стоят: откройте главный экран телевизора'));
+      _snack(more ? tr('Видео добавлено. Включите «Менять живые обои по кругу».') : tr('Живые обои стоят: откройте главный экран телевизора'));
     } on AdbException catch (e) {
       AppLog.error('live wall', e);
       _snack(e.message);

@@ -37,6 +37,10 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"wallpaper", Wallpaper.exists(getContext()) ? 1 : 0});
             c.addRow(new Object[]{"liveWall", LiveWall.exists(getContext()) ? 1 : 0});
             c.addRow(new Object[]{"liveWallOn", p.liveWallOn() ? 1 : 0});
+            // 2.98: how many live wallpapers there are and whether they take turns
+            c.addRow(new Object[]{"liveWalls", LiveWall.count(getContext())});
+            c.addRow(new Object[]{"liveRotate", p.liveRotate() ? 1 : 0});
+            c.addRow(new Object[]{"liveRotateMin", p.liveRotateMin()});
             c.addRow(new Object[]{"liveSound", p.liveSound() ? 1 : 0});
             c.addRow(new Object[]{"version", version()});
             c.addRow(new Object[]{"passport", Policy.passport(getContext(), p)}); // 1.85
@@ -211,6 +215,11 @@ public class StateProvider extends ContentProvider {
         if (getContext() != null && mode.contains("w") && "wallvideo".equals(seg)) {
             // «Живые обои» (0.61+); ConfigReceiver --es liveWall set redraws the home screen
             return ParcelFileDescriptor.open(LiveWall.internal(getContext()), ParcelFileDescriptor.MODE_WRITE_ONLY
+                    | ParcelFileDescriptor.MODE_CREATE | ParcelFileDescriptor.MODE_TRUNCATE);
+        }
+        if (getContext() != null && mode.contains("w") && "wallvideomore".equals(seg)) {
+            // 2.98: one more live wallpaper; ConfigReceiver --es liveWall more trims and redraws
+            return ParcelFileDescriptor.open(LiveWall.newExtra(getContext()), ParcelFileDescriptor.MODE_WRITE_ONLY
                     | ParcelFileDescriptor.MODE_CREATE | ParcelFileDescriptor.MODE_TRUNCATE);
         }
         if (getContext() != null && mode.contains("w") && !parts.isEmpty() && "music".equals(parts.get(0))) {

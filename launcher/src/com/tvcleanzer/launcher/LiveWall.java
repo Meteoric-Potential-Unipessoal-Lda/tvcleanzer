@@ -41,14 +41,102 @@ final class LiveWall extends FrameLayout {
         return a;
     }
 
-    static boolean exists(Context c) { File f = file(c); return f.isFile() && f.length() > 0; }
+    /** The first video (the phone's «Живые обои»); the extra ones live in walls/ (2.98). */
+    static boolean primaryExists(Context c) { File f = file(c); return f.isFile() && f.length() > 0; }
 
+    static boolean exists(Context c) { return primaryExists(c) || !extras(c).isEmpty(); }
+
+    /** «Убрать живые обои»: the first video and every extra one. */
     static void delete(Context c) {
         //noinspection ResultOfMethodCallIgnored
         internal(c).delete();
         File b = legacy(c);
         //noinspection ResultOfMethodCallIgnored
         if (b != null) b.delete();
+        clearExtras(c);
+    }
+
+    // ── 2.98: several live wallpapers taking turns (a chat wish: «много живых обоев и ротация»).
+    // The phone's «Добавить ещё» writes …/wallvideomore; they turn only when the owner switches
+    // «Менять по кругу» on (Prefs.liveRotate, off by default), so nobody else sees a change. ──
+
+    /** At most this many extra videos besides the first one (each up to 150 MB). */
+    static final int MAX_EXTRA = 9;
+
+    static File wallsDir(Context c) {
+        File d = new File(c.getFilesDir(), "walls");
+        //noinspection ResultOfMethodCallIgnored
+        d.mkdirs();
+        return d;
+    }
+
+    /** Older Android: the phone copies the extra videos into the external files dir, walls/. */
+    static File legacyWallsDir(Context c) {
+        File e = c.getExternalFilesDir(null);
+        return e == null ? null : new File(e, "walls");
+    }
+
+    /** A new file for the next extra video (StateProvider). */
+    static synchronized File newExtra(Context c) {
+        File d = wallsDir(c);
+        long t = System.currentTimeMillis();
+        File f;
+        do { f = new File(d, "w" + (t++) + ".mp4"); } while (f.exists());
+        return f;
+    }
+
+    static java.util.List<File> extras(Context c) {
+        java.util.List<File> out = new java.util.ArrayList<>();
+        addVideos(out, wallsDir(c));
+        addVideos(out, legacyWallsDir(c));
+        java.util.Collections.sort(out, (a, b) -> a.getName().compareTo(b.getName()));
+        return out;
+    }
+
+    private static void addVideos(java.util.List<File> out, File d) {
+        if (d == null) return;
+        File[] fs = d.listFiles();
+        if (fs == null) return;
+        for (File f : fs) {
+            String n = f.getName().toLowerCase();
+            if (f.isFile() && f.length() > 0 && (n.endsWith(".mp4") || n.endsWith(".mkv") || n.endsWith(".webm"))) out.add(f);
+        }
+    }
+
+    /** Every video in turn order: the first one, then the extra ones. */
+    static java.util.List<File> all(Context c) {
+        java.util.List<File> out = new java.util.ArrayList<>();
+        if (primaryExists(c)) out.add(file(c));
+        out.addAll(extras(c));
+        return out;
+    }
+
+    static int count(Context c) { return all(c).size(); }
+
+    /** Keeps the newest [MAX_EXTRA] extra videos. */
+    static void trimExtras(Context c) {
+        java.util.List<File> ex = extras(c);
+        for (int i = 0; i < ex.size() - MAX_EXTRA; i++) {
+            //noinspection ResultOfMethodCallIgnored
+            ex.get(i).delete();
+        }
+    }
+
+    static void clearExtras(Context c) {
+        for (File f : extras(c)) {
+            //noinspection ResultOfMethodCallIgnored
+            f.delete();
+        }
+    }
+
+    /** The video to play now: the turn's one when they take turns, else the first one. */
+    static File current(Context c) {
+        java.util.List<File> a = all(c);
+        if (a.isEmpty()) return file(c);
+        Prefs p = new Prefs(c);
+        if (!p.liveRotate() || a.size() < 2) return a.get(0);
+        int i = ((p.liveIndex() % a.size()) + a.size()) % a.size();
+        return a.get(i);
     }
 
     private static final String PREFS = "live_wall";
@@ -161,6 +249,26 @@ final class LiveWall extends FrameLayout {
         if (!gotFrame && this.player != null && this.prepared) fail("no picture in 8 s");
     };
 
+    /** 2.98: the next video's turn (only with «Менять по кругу» on and two videos or more). */
+    private final Runnable rotateTick = new Runnable() {
+        @Override public void run() {
+            if (!wanted) return;
+            Prefs p = new Prefs(getContext());
+            if (!p.liveRotate() || count(getContext()) < 2) return;
+            p.setLiveIndex(p.liveIndex() + 1);
+            HomeKeyService.log("live wallpaper: next in turn (" + (p.liveIndex() % count(getContext()) + 1)
+                    + " of " + count(getContext()) + ")");
+            reload();
+        }
+    };
+
+    private void scheduleRotate() {
+        removeCallbacks(rotateTick);
+        Prefs p = new Prefs(getContext());
+        if (!wanted || !p.liveRotate() || count(getContext()) < 2) return;
+        postDelayed(rotateTick, p.liveRotateMin() * 60_000L);
+    }
+
     /** The home screen is in front: play (opens the file again if it was let go). */
     void play() {
         wanted = true;
@@ -183,6 +291,7 @@ final class LiveWall extends FrameLayout {
         removeCallbacks(stuck);
         removeCallbacks(noPicture);
         removeCallbacks(frostTick);
+        removeCallbacks(rotateTick);
         release();
     }
 
@@ -197,7 +306,7 @@ final class LiveWall extends FrameLayout {
         release();
         MediaPlayer m = new MediaPlayer();
         try {
-            m.setDataSource(file(getContext()).getPath());
+            m.setDataSource(current(getContext()).getPath());
             if (useSurface) m.setDisplay(sv.getHolder());
             else m.setSurface(surface);
             m.setLooping(true);
@@ -213,6 +322,7 @@ final class LiveWall extends FrameLayout {
                 fit();
                 if (wanted) {
                     mp.start();
+                    scheduleRotate();
                     gotFrame = false;
                     removeCallbacks(noPicture);
                     // a SurfaceView can't tell whether it drew: no check there

@@ -21,6 +21,8 @@ class HistoryScreen extends ConsumerStatefulWidget {
 class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   final Set<String> _busy = {};
   bool _restoringAll = false;
+  /// 1.3.329: only this TV's records (Alexey Boyko: «сейчас они просто все вперемешку»); null = all.
+  String? _tvFilter;
 
   @override
   void initState() {
@@ -39,7 +41,13 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     ref.listen<TvDevice?>(currentTvProvider, (prev, next) {
       if (next != null && prev?.id != next.id) _syncCurrent();
     });
-    final records = ref.watch(historyProvider);
+    final all = ref.watch(historyProvider);
+    final tvs = <String, String>{};
+    for (final r in all) {
+      tvs.putIfAbsent(r.tvIp, () => r.tvName.isEmpty ? r.tvIp : r.tvName);
+    }
+    if (_tvFilter != null && !tvs.containsKey(_tvFilter)) _tvFilter = null;
+    final records = _tvFilter == null ? all : all.where((r) => r.tvIp == _tvFilter).toList();
     return Scaffold(
       appBar: AppBar(title: Text(tr('История')), actions: const [HelpButton(), Gap(8)]),
       body: ListView(
@@ -47,6 +55,31 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
         children: [
           _restoreAllCard(),
           const Gap(12),
+          if (tvs.length > 1) ...[
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(tr('Все телевизоры')),
+                    selected: _tvFilter == null,
+                    onSelected: (_) => setState(() => _tvFilter = null),
+                  ),
+                ),
+                for (final e in tvs.entries)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: Text(e.value),
+                      selected: _tvFilter == e.key,
+                      onSelected: (_) => setState(() => _tvFilter = e.key),
+                    ),
+                  ),
+              ]),
+            ),
+            const Gap(12),
+          ],
           if (records.isEmpty)
             _empty()
           else

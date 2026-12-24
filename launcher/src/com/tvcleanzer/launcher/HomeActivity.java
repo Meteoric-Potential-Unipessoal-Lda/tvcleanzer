@@ -542,16 +542,45 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
         } else {
             android.widget.Toast.makeText(this, T.t("Открываю меню питания…"), android.widget.Toast.LENGTH_SHORT).show();
+            // 2.98: on some TVs and the Android TV emulator the system power dialog opens with
+            // nothing highlighted, so the remote can't reach «Выключить»/«Перезагрузить» (a tester:
+            // «нет фокуса на плашку с выключением»). On Android 13+ we nudge focus into it with the
+            // service's own D-pad once it actually shows — which can be ~10 s later on a TCL 55C745,
+            // so we wait for the focus to leave us rather than a fixed delay.
+            powerNudge = android.os.Build.VERSION.SDK_INT >= 33;
         }
     }
 
     /** When the power menu was last asked for (uptime ms); cleared once it shows. */
     private long powerAsked;
+    /** The system power dialog was opened and still needs a D-pad nudge to show its focus. */
+    private boolean powerNudge;
 
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (!hasFocus) powerAsked = 0; // a menu (the power one too) took the focus
+        if (!hasFocus) {
+            powerAsked = 0; // a menu (the power one too) took the focus
+            if (powerNudge) { powerNudge = false; main.postDelayed(this::nudgePowerFocus, 450); }
+        }
+    }
+
+    /** Move focus onto the system power dialog's first tile: one D-pad down to make a tile light up,
+     *  then up so the top one («Выключить») is the selected one — never «центр», which would fire it. */
+    private void nudgePowerFocus() {
+        HomeKeyService s = HomeKeyService.running;
+        if (s == null || android.os.Build.VERSION.SDK_INT < 33) return;
+        try {
+            s.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_DPAD_DOWN);
+            main.postDelayed(() -> {
+                HomeKeyService s2 = HomeKeyService.running;
+                if (s2 != null) try {
+                    s2.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_DPAD_UP);
+                } catch (Throwable ignored) {}
+            }, 160);
+        } catch (Throwable t) {
+            HomeKeyService.log("power focus: " + t);
+        }
     }
 
     /** 1.43: standing aside after crashes (CrashGuard): nothing else runs in this instance. */
@@ -2733,6 +2762,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // Bluetooth (0.63, asked in the chat): on / off / what is connected; OK switches it
         btPill = null;
         btIcon = null;
+        btBatteryView = null;
         int bts = prefs.btPill() && !prefs.cleanBar() ? Bt.state(this) : Bt.NONE;
         if (bts != Bt.NONE) {
             int is = Ui.dp(this, prefs.topBig() ? 46 : 38);
@@ -2752,23 +2782,46 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 bt.setOnClickListener(v -> bluetoothMenu());
                 iconRow.addView(bt, bp);
             }
+            // 2.98: the remote's charge beside the Bluetooth icon in the top bar too — a refactor had
+            // left it only in «Мини в углу» (zambaa, Sony Bravia: «после обновления заряд пропал»)
+            if (prefs.btBattery()) {
+                TextView bl = Ui.text(this, 13, 0xF2FFFFFF, "sans-serif-medium");
+                bl.setSingleLine(true);
+                bl.setGravity(Gravity.CENTER_VERTICAL);
+                LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                blp.gravity = Gravity.CENTER_VERTICAL;
+                blp.rightMargin = Ui.dp(this, 14);
+                btBatteryView = bl;
+                iconRow.addView(bl, blp);
+                showBattery();
+            }
             btShown = bts;
         }
 
         netPill = null;
         netIcon = null;
+        vpnIconBar = null;
         if (!prefs.cleanBar() && prefs.barStyle() == Prefs.BAR_ICONS) {
             // round icons instead of words; the network one in a status colour
             int[] ns = netState();
-            TopIcon net = new TopIcon(this, ns[0], ns[1]);
+            int is = Ui.dp(this, prefs.topBig() ? 46 : 38);
+            // 2.98: the Wi-Fi/Ethernet icon always, plus a SEPARATE VPN icon when a VPN is up — as
+            // «Мини в углу» already did (yutal1907: «в „значки“ при VPN не видно иконки Wi-Fi»)
+            TopIcon net = new TopIcon(this, baseNetGlyph(ns), baseNetColour(ns));
             net.setBackground(glass(net, Ui.dp(this, 200))); // 2.20: a circle at any size (UMID: «более квадратные»); 2.01: the home's «Стекло» (Alexander)
             netIcon = net;
-            // 1.92: while it shows the VPN sign it opens the VPN app, like the corner's VPN icon
-            // (МракоБес, MiTV-MZTU1: «при нажатии на значок впн открывает настройки вай фай»)
             net.setOnClickListener(v -> netClick());
-            net.setOnLongClickListener(v -> { if (netState()[3] != 1) return false; Vpn.choose(this, null); return true; });
-            int is = Ui.dp(this, prefs.topBig() ? 46 : 38);
             iconRow.addView(net, new LinearLayout.LayoutParams(is, is));
+            TopIcon vpnBar = new TopIcon(this, TopIcon.VPN_PLATE, vpnBarColour(ns));
+            vpnBar.setBackground(glass(vpnBar, Ui.dp(this, 200)));
+            vpnIconBar = vpnBar;
+            vpnBar.setOnClickListener(v -> Vpn.open(this)); // the VPN app itself, like the corner's VPN icon
+            vpnBar.setOnLongClickListener(v -> { Vpn.choose(this, null); return true; });
+            LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(is, is);
+            vlp.leftMargin = Ui.dp(this, 14);
+            iconRow.addView(vpnBar, vlp);
+            vpnBar.setVisibility(ns[3] == 1 ? View.VISIBLE : View.GONE);
             TopIcon tv = new TopIcon(this, TopIcon.TV, 0);
             tv.setBackground(glass(tv, Ui.dp(this, 200))); // 2.20: a circle at any size (UMID: «более квадратные»); 2.01: the home's «Стекло» (Alexander)
             tv.setOnClickListener(v -> openSettings(Settings.ACTION_SETTINGS));
@@ -3225,6 +3278,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private Pill netPill;
     private TopIcon netIcon;
+    /** 2.98: the separate VPN icon shown beside the network one in «Значки» (GONE when no VPN). */
+    private TopIcon vpnIconBar;
+    private int baseNetGlyph(int[] ns) {
+        return ns[2] == NET_OFF ? TopIcon.OFFLINE : ns[4] == 2 ? TopIcon.ETHERNET : TopIcon.WIFI;
+    }
+    private int baseNetColour(int[] ns) { return ns[3] == 1 ? TopIcon.OK : ns[1]; }
+    private int vpnBarColour(int[] ns) { return ns[2] == NET_NO_INTERNET ? TopIcon.BAD : TopIcon.VPN_COLOR; }
     private TextView memPill;
     private TopIcon netMini, vpnMini, memIcon;
 
@@ -3267,7 +3327,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         if (netIcon != null) {
             int[] ns = netState();
-            netIcon.set(ns[0], ns[1]);
+            netIcon.set(baseNetGlyph(ns), baseNetColour(ns));
+            if (vpnIconBar != null) {
+                vpnIconBar.setVisibility(ns[3] == 1 ? View.VISIBLE : View.GONE);
+                if (ns[3] == 1) vpnIconBar.set(TopIcon.VPN_PLATE, vpnBarColour(ns));
+            }
         }
         if (netMini != null) miniNet(netMini);
         if (memPill != null && !freeing) memPill.setText(Memory.label(this));

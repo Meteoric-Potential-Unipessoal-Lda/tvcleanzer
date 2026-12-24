@@ -691,6 +691,25 @@ public class SettingsActivity extends Activity {
                 if (Math.abs(vols[i] - prefs.liveVol()) < Math.abs(vols[curVol] - prefs.liveVol())) curVol = i;
             }
             addChoice(skin, T.t("Звук живых обоев"), volNames, curVol, which -> prefs.setLiveVol(vols[which]));
+            // 2.98: several videos from the phone («Добавить ещё») can take turns — off by default
+            int nLive = LiveWall.count(this);
+            if (nLive > 1) {
+                pendingHint = T.f("Видео: {0}. Сменяют друг друга на главном экране и в заставке.", nLive);
+                addToggle(skin, T.t("Менять живые обои по кругу"), prefs.liveRotate(), T.t("По кругу"), T.t("Одно видео"), v -> {
+                    prefs.setLiveRotate(v);
+                    prefs.bumpWallpaper();
+                });
+                final int[] mins = {1, 5, 10, 30, 60};
+                String[] minNames = new String[mins.length];
+                for (int i = 0; i < mins.length; i++) minNames[i] = T.f("{0} мин", mins[i]);
+                addChoice(skin, T.t("Смена живых обоев"), minNames, indexOf(mins, prefs.liveRotateMin()),
+                        i -> prefs.setLiveRotateMin(mins[i]));
+                addRow(skin, T.t("Убрать дополнительные живые обои"), "", () -> {
+                    LiveWall.clearExtras(this);
+                    prefs.bumpWallpaper();
+                    Toast.makeText(this, T.t("Дополнительные живые обои убраны"), Toast.LENGTH_SHORT).show();
+                });
+            }
             addRow(skin, T.t("Убрать живые обои"), "", () -> {
                 LiveWall.delete(this);
                 prefs.bumpWallpaper();

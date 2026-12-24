@@ -1540,5 +1540,19 @@
 "Updates download and install right in the app",
 "The launcher no longer gets in the way of Xiaomi pairing the remote; HDMI inputs with a signal are lit",
 "“Decorations only”: snow and garland without a look; the live background is easier to see",
-"The launcher warns if “Home” would stop opening it"
+"The launcher warns if “Home” would stop opening it",
+"All TVs",
+"History by TV: pick a TV at the top to see only its records",
+"Add another video ({0} of {1})",
+"Add another video",
+"Extra videos removed",
+"Keep one",
+"Rotate live wallpapers",
+"Videos: {0}. They take turns on the home screen and in the screensaver.",
+"Video added. Turn on “Rotate live wallpapers”.",
+"Rotating live wallpapers: add several videos in “Launcher” → “Wallpaper”",
+"History by TV: a filter at the top when you have several TVs",
+"Launcher: “Power off” is selected in the power menu, the remote’s charge is back by Bluetooth, “Icons” show both Wi-Fi and VPN",
+"The look «{0}» covers the background now: the theme shows when the look is off. The accent and highlight colours show on the selection frame.",
+"Your own wallpaper or video is the background now: the theme shows once you remove them. The accent and highlight colours show on the selection frame."
 ]

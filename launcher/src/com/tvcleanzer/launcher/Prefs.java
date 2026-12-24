@@ -426,6 +426,15 @@ final class Prefs {
     boolean liveWallOn()     { return !light() && sp.getBoolean("liveWallOn", true); }
     void setLiveWallOn(boolean v) { sp.edit().putBoolean("liveWallOn", v).apply(); }
     /** 1.05: the clip's own sound on the home screen (an owner: a fireplace without its crackle). */
+    /** 2.98: several live wallpapers take turns (off by default: only who wants it). */
+    boolean liveRotate()     { return sp.getBoolean("liveRotate", false); }
+    void setLiveRotate(boolean v) { sp.edit().putBoolean("liveRotate", v).apply(); }
+    /** Minutes each live wallpaper stays before the next one (1…240, 10 by default). */
+    int liveRotateMin()      { return clamp(sp.getInt("liveRotateMin", 10), 1, 240); }
+    void setLiveRotateMin(int v) { sp.edit().putInt("liveRotateMin", clamp(v, 1, 240)).apply(); }
+    /** Whose turn it is now (taken modulo the number of videos). */
+    int liveIndex()          { return Math.max(0, sp.getInt("liveIndex", 0)); }
+    void setLiveIndex(int v) { sp.edit().putInt("liveIndex", Math.max(0, v) % 100000).apply(); }
     boolean liveSound()      { return sp.getBoolean("liveSound", false); }
     void setLiveSound(boolean v) {
         // the phone's switch (on/off): on keeps the level picked on the TV, or 25 %
