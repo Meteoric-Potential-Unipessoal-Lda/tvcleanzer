@@ -191,7 +191,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     @Override
     protected void onDestroy() {
-        if (inputCallback != null && android.os.Build.VERSION.SDK_INT >= 24) {
+        if (inputCallback != null && android.os.Build.VERSION.SDK_INT >= 21) {
             try {
                 ((android.media.tv.TvInputManager) getSystemService(TV_INPUT_SERVICE))
                         .unregisterCallback((android.media.tv.TvInputManager.TvInputCallback) inputCallback);
@@ -291,6 +291,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         // 2.75: the day changed while the home was away: a look's dates may have begun or ended
         { if (!festSay(prefs.fest()).equals(festShown)) dirty = true; }
+        if (inputsStale) { inputsStale = false; reloadApps(); }
         if (dirty) { dirty = false; build(); } else startAmbient();
         main.removeCallbacks(liveStop);
         if (liveWall != null) liveWall.play();
@@ -4130,7 +4131,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private Object inputCallback;
 
     private void watchInputs() {
-        if (android.os.Build.VERSION.SDK_INT < 24 || inputCallback != null) return;
+        if (android.os.Build.VERSION.SDK_INT < 21 || inputCallback != null) return;
         try {
             android.media.tv.TvInputManager tim = (android.media.tv.TvInputManager) getSystemService(TV_INPUT_SERVICE);
             if (tim == null) return;
@@ -4140,11 +4141,27 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                         if (inputId.equals(p.getTag())) p.live(state == android.media.tv.TvInputManager.INPUT_STATE_CONNECTED);
                     }
                 }
+                // 3.00: a port the TV lists only while a box on it is on (Xiaomi MiTV4-ANSM0, Amlogic,
+                // Android 6: «HDMI3» came only after Home was pressed) — the sources follow at once
+                @Override public void onInputAdded(String inputId) { inputsChanged("added " + inputId); }
+                @Override public void onInputRemoved(String inputId) { inputsChanged("removed " + inputId); }
             };
             tim.registerCallback(cb, new android.os.Handler(android.os.Looper.getMainLooper()));
             inputCallback = cb;
         } catch (Throwable ignored) {}
     }
+
+    private void inputsChanged(String what) {
+        HomeKeyService.log("tv input " + what);
+        main.removeCallbacks(inputsReload);
+        main.postDelayed(inputsReload, 1500); // a box often registers a port and its CEC child together
+    }
+
+    private boolean inputsStale;
+    private final Runnable inputsReload = () -> {
+        if (isFinishing()) return;
+        if (resumed) reloadApps(); else inputsStale = true; // not rebuilt behind another app
+    };
 
     private void addInputs(LinearLayout page) {
         inputPills.clear();

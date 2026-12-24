@@ -104,6 +104,13 @@ public class BootReceiver extends BroadcastReceiver {
 
     private static void on(ContentResolver cr, String others) {
         try {
+            // 3.01: services listed while accessibility as a whole was off were not running; turning
+            // it on for ours woke them too — a screen reader then spoke the volume («иногда идёт
+            // озвучка регулировки громкости»). They stay off, as they were.
+            if (!others.isEmpty() && Settings.Secure.getInt(cr, "accessibility_enabled", 0) != 1) {
+                HomeKeyService.log("boot: accessibility was off, left out " + others);
+                others = "";
+            }
             Settings.Secure.putString(cr, KEY, others.isEmpty() ? SERVICE : others + ":" + SERVICE);
             Settings.Secure.putInt(cr, "accessibility_enabled", 1);
         } catch (Throwable t) {

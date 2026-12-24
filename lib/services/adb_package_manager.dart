@@ -839,7 +839,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 300;
+  static const bundledLauncherVersion = 301;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -879,8 +879,12 @@ class AdbPackageManager {
 
       // 1.3.322: room for the copy and the install first (Haier Android TV DVB: 3 MB free, the copy
       // «closed early»). Caches go first, as the TV itself would; then the owner is told plainly.
-      final need = apk.length * 3 + 30 * 1024 * 1024;
+      // 1.3.334: plus the reserve Android keeps from apps (sys_storage_threshold_*: 5 % of /data up
+      // to 500 MB by default, more on some TVs). A Realme AI PONT (Android 11, MediaTek): 633 MB free
+      // of 4.3 GB, our check passed, and the TV itself answered INSUFFICIENT_STORAGE every time.
       var space = await _dataSpace(adb);
+      final reserve = space == null ? 0 : await _storageReserve(adb, space.total);
+      final need = apk.length * 3 + 30 * 1024 * 1024 + reserve;
       if (space != null && space.free < need) {
         onStep?.call(tr('Мало места на телевизоре — чистим кэш приложений…'));
         await adb.shell('pm trim-caches 1000000000000 2>&1', timeout: const Duration(seconds: 90));
@@ -1228,6 +1232,13 @@ class AdbPackageManager {
     // sleep (report: «stopped true», the Home-key service off) and woke on PatchWall
     await adb.shell('dumpsys deviceidle whitelist +$launcherPkg >/dev/null 2>&1; '
         'cmd appops set $launcherPkg RUN_ANY_IN_BACKGROUND allow 2>&1');
+    // 1.3.334: MIUI / HyperOS keep their own «autostart» switch (app op 10008) and «start in the
+    // background» (10021): without them the TV's cleaner stops the launcher at standby and it stays
+    // stopped across reboots (MiTV-MFFU0, Xiaomi S Pro 2025, China HyperOS: «stopped true», the
+    // service crashed, the Chinese home after every standby). Unknown ops elsewhere: ignored.
+    final miOps = await adb.shell('cmd appops set $launcherPkg 10008 allow 2>&1; '
+        'cmd appops set $launcherPkg 10021 allow 2>&1');
+    if (miOps.trim().isNotEmpty && !miOps.contains('Unknown')) AppLog.error('pin', 'miui ops: ${miOps.trim()}');
     // Bluetooth pill (0.63): what is connected needs BLUETOOTH_CONNECT on Android 12+
     if (sdk >= 31) {
       await adb.shell('pm grant $launcherPkg android.permission.BLUETOOTH_CONNECT 2>&1; '
@@ -2553,6 +2564,12 @@ class AdbPackageManager {
     final list = (raw.isEmpty || raw == 'null' ? <String>[] : raw.split(':'))
         .where((s) => s.isNotEmpty && !_isHomeKeyService(s))
         .toList();
+    // 1.3.334: services listed while accessibility as a whole was off were not running; turning it
+    // on for ours woke them too (a screen reader spoke the volume). They stay off, as they were.
+    if (enabled && list.isNotEmpty && (await adb.shell('settings get secure accessibility_enabled')).trim() != '1') {
+      AppLog.error('home key service', 'accessibility was off, left out: ${list.join(':')}');
+      list.clear();
+    }
     if (enabled) list.add(_homeKeyService);
     if (list.isEmpty) {
       await adb.shell('settings delete secure enabled_accessibility_services');
@@ -2820,6 +2837,24 @@ class AdbPackageManager {
   /// menu plus everything installed by the owner. Names come from our
   /// launcher when it is installed (real labels), otherwise from the database.
   /// 1.3.322: free and total room on /data, bytes; null when the TV's `df` says nothing usable.
+  /// What Android keeps free of apps on /data: [total] × sys_storage_threshold_percentage (5 by
+  /// default), at most sys_storage_threshold_max_bytes (500 MB by default).
+  static Future<int> _storageReserve(AdbClient adb, int total) async {
+    try {
+      final out = await adb.shell('settings get global sys_storage_threshold_percentage; '
+          'settings get global sys_storage_threshold_max_bytes');
+      final v = out.trim().split('\n').map((l) => int.tryParse(l.trim())).toList();
+      final pct = (v.isNotEmpty ? v[0] : null) ?? 5;
+      final max = (v.length > 1 ? v[1] : null) ?? 500 * 1024 * 1024;
+      final r = total * pct ~/ 100;
+      final res = r < max ? r : max;
+      AppLog.error('storage', 'reserve ${res ~/ 1048576} MB ($pct % of ${total ~/ 1048576} MB, cap ${max ~/ 1048576} MB)');
+      return res;
+    } catch (_) {
+      return 0;
+    }
+  }
+
   static Future<({int free, int total})?> _dataSpace(AdbClient adb) async {
     try {
       final out = await adb.shell('df -k /data 2>/dev/null');
@@ -3657,7 +3692,10 @@ class AdbPackageManager {
       return tr('На телевизоре уже стоит более новая версия. Удалите её в списке ниже, если нужна именно эта.');
     }
     // 1.3.260: «Requested internal only, but not enough space» (KIVI, Android 11) is the same
-    if (o.contains('INSUFFICIENT_STORAGE') || o.contains('not enough space')) return tr('На телевизоре не хватает места. Сначала сделайте очистку.');
+    if (o.contains('INSUFFICIENT_STORAGE') || o.contains('not enough space')) {
+      AppLog.error('install', 'the TV said: ${_installReason(o)}'); // 1.3.334: its own words in the report
+      return tr('На телевизоре не хватает места. Сначала сделайте очистку.');
+    }
     if (o.contains('INVALID_APK') || o.contains('PARSE_FAILED')) return tr('Файл повреждён или это не приложение Android.');
     return tr('Установка не удалась: {0}', [_installReason(o)]);
   }
