@@ -1560,5 +1560,20 @@
 "Dieses Telefon hat kein Gyroskop",
 "Finger auf dem Feld lassen und das Telefon bewegen — der Zeiger folgt. Tippen zum Klicken.",
 "Air-Maus: Finger auf dem Mausfeld lassen und das Telefon bewegen, der Zeiger folgt",
-"Launcher: «Ausschalten» ist im Ausschaltmenü sofort gewählt, Akku der Fernbedienung neben Bluetooth, beide Netzwerksymbole in «Symbole»"
+"Launcher: «Ausschalten» ist im Ausschaltmenü sofort gewählt, Akku der Fernbedienung neben Bluetooth, beide Netzwerksymbole in «Symbole»",
+"«{0}» ist nach einem Neustart des Fernsehers wieder da.",
+"«{0}» ist wieder auf dem Fernseher.",
+"«{0}» ließ sich nicht zurückholen. Versuch es noch einmal.",
+"Nur Cache · {0}",
+"Anmeldung und Einstellungen bleiben",
+"Alle Daten · {0}",
+"Die App startet wie frisch installiert",
+"Fertig: Cache geleert, etwa {0} frei.",
+"Dieser Fernseher kann den Cache einer einzelnen App nicht leeren. Tippe auf «Cache aller Apps leeren»: Daten und Anmeldungen bleiben.",
+"Der Fernseher hat das Leeren des Caches dieser App nicht zugelassen.",
+"Daten {0} · Cache {1} · App selbst {2}",
+"Der Fernseher meldet keine App-Größen (so ist es bei Android 7 und älter). Schau in den Tab «Ordner».",
+"Launcher: Uhr und Wetter als Zeile über Apps, Uhrfarbe, USB-Stick-Symbol, «Deinstallieren» auf der Kachel",
+"Verlauf: jede App lässt sich einzeln zurückholen",
+"«Speicher des Fernsehers»: nur den Cache leeren, Anmeldung und Einstellungen bleiben"
 ]

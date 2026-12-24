@@ -1560,5 +1560,20 @@
 "Tento telefon nemá gyroskop",
 "Držte prst na panelu a pohybujte telefonem — kurzor ho sleduje. Klepnutím kliknete.",
 "Vzdušná myš: držte prst na panelu myši a pohybujte telefonem, kurzor ho sleduje",
-"Launcher: v nabídce napájení je hned vybráno «Vypnout», baterie ovladače u Bluetooth, obě ikony sítě v «Ikonách»"
+"Launcher: v nabídce napájení je hned vybráno «Vypnout», baterie ovladače u Bluetooth, obě ikony sítě v «Ikonách»",
+"«{0}» se vrátí po restartu televizoru.",
+"«{0}» je zpět na televizoru.",
+"«{0}» se nepodařilo vrátit. Zkuste to znovu.",
+"Jen mezipaměť · {0}",
+"Přihlášení a nastavení zůstanou",
+"Všechna data · {0}",
+"Aplikace se otevře jako čerstvě nainstalovaná",
+"Hotovo: mezipaměť vymazána, uvolněno asi {0}.",
+"Tento televizor neumí vymazat mezipaměť jedné aplikace. Klepněte na «Vymazat mezipaměť všech aplikací»: data ani přihlášení nemění.",
+"Televizor nedovolil vymazat mezipaměť této aplikace.",
+"Data {0} · mezipaměť {1} · samotná aplikace {2}",
+"Televizor neuvádí velikosti aplikací (tak je to na Androidu 7 a starším). Podívejte se na kartu «Složky».",
+"Launcher: hodiny a počasí na řádku nad aplikacemi, barva hodin, ikona flash disku, «Odinstalovat» na dlaždici",
+"Historie: každou aplikaci lze vrátit zvlášť",
+"«Paměť televizoru»: vymažte jen mezipaměť, přihlášení a nastavení zůstanou"
 ]

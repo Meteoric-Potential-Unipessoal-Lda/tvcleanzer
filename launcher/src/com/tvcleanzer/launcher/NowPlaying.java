@@ -113,6 +113,16 @@ final class NowPlaying extends LinearLayout {
         playBtn = button(Btn.PLAY, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE);
         addView(playBtn);
         addView(button(Btn.NEXT, KeyEvent.KEYCODE_MEDIA_NEXT));
+        // 2.99: back to the player itself, full screen (U.N.Owen: «тумблер/кнопочку в плашку…
+        // чтоб это окно вернуть в полноэкранный режим»); the words did it, unseen
+        Btn full = new Btn(c, Btn.FULL);
+        int fs = Ui.dp(c, 48);
+        LayoutParams fl = new LayoutParams(fs, fs);
+        fl.leftMargin = Ui.dp(c, 10);
+        full.setLayoutParams(fl);
+        full.setContentDescription(T.t("На весь экран"));
+        full.setOnClickListener(v -> openApp());
+        addView(full);
     }
 
     /** 2.12: drawn buttons — the ⏯ characters came out as the TV's orange emoji (a tester's video). */
@@ -128,7 +138,7 @@ final class NowPlaying extends LinearLayout {
 
     /** A round media button: a white sign; picked, a disc in the selection colour with a dark sign. */
     static final class Btn extends View {
-        static final int PREV = 0, PLAY = 1, PAUSE = 2, NEXT = 3;
+        static final int PREV = 0, PLAY = 1, PAUSE = 2, NEXT = 3, FULL = 4;
         int kind;
         private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         private final android.graphics.Path path = new android.graphics.Path();
@@ -171,6 +181,19 @@ final class NowPlaying extends LinearLayout {
                 float bw = u * 0.6f, bh = u * 1.25f;
                 c.drawRoundRect(new android.graphics.RectF(cx - u * 0.95f, cy - bh, cx - u * 0.95f + bw, cy + bh), bw / 3, bw / 3, p);
                 c.drawRoundRect(new android.graphics.RectF(cx + u * 0.95f - bw, cy - bh, cx + u * 0.95f, cy + bh), bw / 3, bw / 3, p);
+            } else if (kind == FULL) {
+                // four corners, the usual «full screen» sign
+                p.setStyle(android.graphics.Paint.Style.STROKE);
+                p.setStrokeWidth(u * 0.42f);
+                p.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+                float a = u * 1.25f, l = u * 0.75f;
+                for (int sx = -1; sx <= 1; sx += 2)
+                    for (int sy = -1; sy <= 1; sy += 2) {
+                        float x = cx + sx * a, y = cy + sy * a;
+                        c.drawLine(x, y, x - sx * l, y, p);
+                        c.drawLine(x, y, x, y - sy * l, p);
+                    }
+                p.setStyle(android.graphics.Paint.Style.FILL);
             } else {
                 float d = kind == NEXT ? 1 : -1;
                 for (int k = 0; k < 2; k++) {

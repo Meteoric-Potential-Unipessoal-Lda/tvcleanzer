@@ -641,7 +641,11 @@ class AdbPackageManager {
   /// Set by [rollback]: the apps are back, the TV shows them after a restart (Android 8).
   static bool rollbackNeedsRestart = false;
 
-  Future<bool> rollback(TvDevice device, String backupId) async {
+  /// 1.3.332: one app of a cleaning back (DravenHeLL: «в истории отключённых пакетах включать их
+  /// каждый по отдельности»). The screen timeout the cleaning changed stays as it is.
+  Future<bool> restoreOne(TvDevice device, String pkg) => rollback(device, jsonEncode([pkg]), screenTimeout: false);
+
+  Future<bool> rollback(TvDevice device, String backupId, {bool screenTimeout = true}) async {
     if (backupId.isEmpty) return false;
 
     List<String> pkgs;
@@ -678,7 +682,7 @@ class AdbPackageManager {
           AppLog.error('rollback $name', e);
         }
       }
-      final old = int.tryParse((await adb.shell('cat $_screenOffFile 2>/dev/null')).trim());
+      final old = screenTimeout ? int.tryParse((await adb.shell('cat $_screenOffFile 2>/dev/null')).trim()) : null;
       if (old != null && old > 0) {
         await adb.shell('settings put system screen_off_timeout $old; rm -f $_screenOffFile');
       }
@@ -835,7 +839,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 298;
+  static const bundledLauncherVersion = 299;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -2858,6 +2862,24 @@ class AdbPackageManager {
       final out = await adb.shell('pm clear ${_sq(pkg)} 2>&1', timeout: const Duration(seconds: 60));
       AppLog.error('storage', 'pm clear $pkg: ${out.trim()}');
       return out.contains('Success');
+    } finally {
+      adb.close();
+    }
+  }
+
+  /// 1.3.332: only an app's cache, its sign-in and settings kept (Славка: «можно ли разделить очистку
+  /// данных и кэш? надо почистить кэш приложения, но данные удалять не хочется»). `pm clear
+  /// --cache-only` came with Android 14; null where the TV does not know it.
+  Future<bool?> clearAppCache(TvDevice device, String pkg) async {
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    try {
+      await adb.connect();
+      final out = await adb.shell('pm clear --cache-only ${_sq(pkg)} 2>&1', timeout: const Duration(seconds: 60));
+      AppLog.error('storage', 'pm clear --cache-only $pkg: ${out.trim()}');
+      if (out.contains('Success')) return true;
+      final l = out.toLowerCase();
+      if (l.contains('unknown') || l.contains('usage') || l.contains('illegal') || l.contains('error: invalid')) return null;
+      return false;
     } finally {
       adb.close();
     }

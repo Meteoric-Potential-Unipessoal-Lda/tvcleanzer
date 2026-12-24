@@ -18,7 +18,7 @@ final class Glyphs {
     private Glyphs() {}
 
     static final int WIFI = 0, ETHERNET = 1, VPN = 2, OFFLINE = 3, TV = 4, BT = 5, BT_OFF = 6,
-            GEAR = 7, MORE = 8, INPUT = 9, VPN_PLATE = 10, MEM = 11, POWER = 12;
+            GEAR = 7, MORE = 8, INPUT = 9, VPN_PLATE = 10, MEM = 11, POWER = 12, USB = 13;
 
     private static final android.graphics.Bitmap[] PACK = new android.graphics.Bitmap[12];
     private static boolean loaded;
@@ -111,6 +111,16 @@ final class Glyphs {
                 p.lineTo(l, cy + s * 0.5f);
                 c.drawPath(p, ink);
                 if (glyph == BT_OFF) c.drawLine(cx - s, cy - s, cx + s, cy + s, ink);
+                break;
+            }
+            case USB: {
+                // 2.99: a USB stick — the body, its metal cap and two holes
+                RectF body = new RectF(cx - s * 0.5f, cy - s * 0.15f, cx + s * 0.5f, cy + s * 0.95f);
+                c.drawRoundRect(body, w * 0.05f, w * 0.05f, ink);
+                RectF cap = new RectF(cx - s * 0.32f, cy - s * 0.9f, cx + s * 0.32f, cy - s * 0.15f);
+                c.drawRect(cap, ink);
+                c.drawLine(cx - s * 0.13f, cy - s * 0.6f, cx - s * 0.13f, cy - s * 0.42f, ink);
+                c.drawLine(cx + s * 0.13f, cy - s * 0.6f, cx + s * 0.13f, cy - s * 0.42f, ink);
                 break;
             }
             case POWER: {

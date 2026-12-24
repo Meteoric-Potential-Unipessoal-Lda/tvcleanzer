@@ -1560,5 +1560,20 @@
 "Telefonda giroskop yo‘q",
 "Barmoqni panelda ushlab, telefonni harakatlantiring — kursor unga ergashadi. Bosing — klik.",
 "Havo sichqonchasi: barmoqni sichqoncha panelida ushlab, telefonni harakatlantiring, kursor unga ergashadi",
-"Launcher: quvvat menyusida darhol «O‘chirish» tanlanadi, pult quvvati Bluetooth yonida, «Belgilar»da ikkala tarmoq belgisi ko‘rinadi"
+"Launcher: quvvat menyusida darhol «O‘chirish» tanlanadi, pult quvvati Bluetooth yonida, «Belgilar»da ikkala tarmoq belgisi ko‘rinadi",
+"«{0}» televizor qayta yoqilgandan keyin qaytadi.",
+"«{0}» yana televizorda.",
+"«{0}» ni qaytarib bo‘lmadi. Qayta urinib ko‘ring.",
+"Faqat kesh · {0}",
+"Akkauntga kirish va sozlamalar qoladi",
+"Barcha ma’lumotlar · {0}",
+"Ilova yangi o‘rnatilgandek ochiladi",
+"Tayyor: kesh tozalandi, taxminan {0} bo‘shadi.",
+"Bu televizor bitta ilova keshini tozalay olmaydi. «Barcha ilovalar keshini tozalash» tugmasini bosing: u ma’lumotlar va akkauntlarga tegmaydi.",
+"Televizor bu ilova keshini tozalashga ruxsat bermadi.",
+"Ma’lumotlar {0} · kesh {1} · ilovaning o‘zi {2}",
+"Televizor ilovalar hajmini ko‘rsatmaydi (Android 7 va undan eskilarida shunday). «Papkalar» bo‘limiga qarang.",
+"Launcher: soat va ob-havo ilovalar ustida bir qatorda, soat rangi, fleshka belgisi, plitkada «O‘chirish»",
+"Tarix: istalgan ilovani alohida qaytarish mumkin",
+"«Televizor xotirasi»: faqat keshni tozalash mumkin, kirish va sozlamalar qoladi"
 ]

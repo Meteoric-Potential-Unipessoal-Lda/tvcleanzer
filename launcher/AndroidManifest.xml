@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.tvcleanzer.launcher"
-    android:versionCode="298"
-    android:versionName="2.98">
+    android:versionCode="299"
+    android:versionName="2.99">
 
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
 
@@ -13,6 +13,8 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- 2.01: «Защищённое соединение» puts the partner's Happ on the TV -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- 2.99: «Удалить» in a tile's menu opens the TV's uninstall dialog -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
     <!-- «Запущенные»: recently used apps; the phone app turns the access on over ADB (appops) -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />

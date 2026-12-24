@@ -1560,5 +1560,20 @@
 "Questo telefono non ha il giroscopio",
 "Tieni un dito sul pannello e muovi il telefono: il puntatore lo segue. Tocca per cliccare.",
 "Air mouse: tieni un dito sul pannello del mouse e muovi il telefono, il puntatore lo segue",
-"Launcher: «Spegni» è subito scelto nel menu di accensione, batteria del telecomando accanto al Bluetooth, entrambe le icone di rete in «Icone»"
+"Launcher: «Spegni» è subito scelto nel menu di accensione, batteria del telecomando accanto al Bluetooth, entrambe le icone di rete in «Icone»",
+"«{0}» tornerà dopo il riavvio del televisore.",
+"«{0}» è di nuovo sul televisore.",
+"Impossibile ripristinare «{0}». Riprova.",
+"Solo cache · {0}",
+"Accesso e impostazioni restano",
+"Tutti i dati · {0}",
+"L'app si aprirà come appena installata",
+"Fatto: cache svuotata, liberati circa {0}.",
+"Questo televisore non sa svuotare la cache di una sola app. Tocca «Svuota la cache di tutte le app»: non tocca dati né accessi.",
+"Il televisore non ha permesso di svuotare la cache di questa app.",
+"Dati {0} · cache {1} · l'app stessa {2}",
+"Il televisore non indica le dimensioni delle app (succede con Android 7 e precedenti). Guarda la scheda «Cartelle».",
+"Launcher: ora e meteo in una riga sopra le app, colore dell'ora, icona della chiavetta USB, «Disinstalla» sul riquadro",
+"Cronologia: ogni app si può ripristinare da sola",
+"«Memoria del TV»: svuota solo la cache, accesso e impostazioni restano"
 ]

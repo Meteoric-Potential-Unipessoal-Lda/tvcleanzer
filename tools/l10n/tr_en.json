@@ -1560,5 +1560,20 @@
 "This phone has no gyroscope",
 "Keep a finger on the pad and move the phone — the pointer follows it. Tap to click.",
 "Air mouse: keep a finger on the mouse pad and move the phone, the pointer follows it",
-"Launcher: «Power off» is picked at once in the power menu, remote charge beside Bluetooth, both network icons in «Icons»"
+"Launcher: «Power off» is picked at once in the power menu, remote charge beside Bluetooth, both network icons in «Icons»",
+"«{0}» will be back after the TV restarts.",
+"«{0}» is back on the TV.",
+"Could not bring «{0}» back. Try again.",
+"Cache only · {0}",
+"Sign-in and settings stay",
+"All data · {0}",
+"The app will open as if just installed",
+"Done: cache cleared, about {0} freed.",
+"This TV can't clear one app's cache. Tap «Clear the cache of all apps»: it doesn't touch data or sign-ins.",
+"The TV did not let us clear this app's cache.",
+"Data {0} · cache {1} · the app itself {2}",
+"The TV doesn't report app sizes (this happens on Android 7 and older). Look in the «Folders» tab.",
+"Launcher: clock and weather as a line over apps, clock colour, USB stick icon, «Uninstall» on a tile",
+"History: any app can be brought back on its own",
+"«TV storage»: clear only the cache, sign-in and settings stay"
 ]

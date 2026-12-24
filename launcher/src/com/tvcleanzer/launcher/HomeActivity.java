@@ -174,6 +174,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         registerReceiver(packages, f);
         // after a reboot Wi-Fi comes up after the home screen: keep the pill (and weather) current
         try { registerReceiver(netChanged, new IntentFilter("android.net.conn.CONNECTIVITY_CHANGE")); } catch (Exception ignored) {}
+        // 2.99: the USB icon comes and goes with the stick
+        try {
+            IntentFilter mf = new IntentFilter(Intent.ACTION_MEDIA_MOUNTED);
+            mf.addAction(Intent.ACTION_MEDIA_UNMOUNTED);
+            mf.addAction(Intent.ACTION_MEDIA_REMOVED);
+            mf.addAction(Intent.ACTION_MEDIA_EJECT);
+            mf.addDataScheme("file");
+            registerReceiver(mediaChanged, mf);
+        } catch (Exception ignored) {}
         watchNetwork();
         watchBluetooth();
         reloadApps();
@@ -200,6 +209,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         prefs.sp.unregisterOnSharedPreferenceChangeListener(this);
         try { unregisterReceiver(packages); } catch (Exception ignored) {}
         try { unregisterReceiver(netChanged); } catch (Exception ignored) {}
+        try { unregisterReceiver(mediaChanged); } catch (Exception ignored) {}
         unwatchNetwork();
         if (btReceiver != null) {
             try { unregisterReceiver(btReceiver); } catch (Exception ignored) {}
@@ -451,6 +461,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private void updateWeatherView() {
+        if (root != null) root.post(this::inkClock);
         if (weatherView == null) return;
         if (weatherTemp != null) {
             updateWeatherBlock();
@@ -778,6 +789,34 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         String detail = any ? Weather.detail(prefs) : null;
         weatherView.setText(detail == null ? "" : WeatherIcons.withPin(detail, weatherView));
         weatherView.setVisibility(detail == null ? View.GONE : View.VISIBLE);
+    }
+
+    /** 2.99 «Цвет часов»: the clock, the date and the weather in the owner's colour, each keeping its
+     *  own brightness; on a dark colour a light halo instead of the dark shadow. White: nothing to do. */
+    private void inkClock() {
+        try {
+            int ink = prefs.clockInk();
+            if ((ink & 0xFFFFFF) == 0xFFFFFF || root == null) return;
+            boolean dark = Ui.ink(ink) == 0xFFFFFFFF;
+            java.util.ArrayList<TextView> list = new java.util.ArrayList<>();
+            collectClocks(root, list);
+            for (TextView v : new TextView[]{weatherView, weatherTemp, blockDay, blockDate}) if (v != null && !list.contains(v)) list.add(v);
+            for (TextView v : list) {
+                int a = v.getCurrentTextColor() >>> 24;
+                v.setTextColor((Math.max(a, 0xCC) << 24) | (ink & 0xFFFFFF));
+                if (dark) v.setShadowLayer(Ui.dp(this, 10), 0, 0, 0x99FFFFFF);
+            }
+        } catch (Throwable t) {
+            HomeKeyService.log("clock ink: " + t);
+        }
+    }
+
+    private static void collectClocks(View v, java.util.List<TextView> out) {
+        if (v instanceof TextClock) { out.add((TextView) v); return; }
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) collectClocks(g.getChildAt(i), out);
+        }
     }
 
     private TextClock bigClock(float sizeSp) {
@@ -1975,6 +2014,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private int buildsTold;
 
     private void build() {
+        if (root != null) root.post(this::inkClock); // 2.99 «Цвет часов», once the layout is made
         // 1.86: who rebuilt the home, in the report (the first is the start; the rest are what a
         // lost press or a «мерцание раз в 5–10 секунд» would come from)
         // 1.88: always — the ten were spent in the first minutes and the rebuilds that mattered
@@ -2719,6 +2759,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         netMini = null;
         vpnMini = null;
         memIcon = null;
+        usbIcon = null;
         if (prefs.barStyle() == Prefs.BAR_MINI) {
             corner(skin, true);
             return bar;
@@ -2740,6 +2781,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             llp.rightMargin = Ui.dp(this, 10);
             iconRow.addView(label, llp);
             label.setGravity(Gravity.CENTER_VERTICAL);
+            // 2.99: a USB stick is in (Артём: «оставить значок USB если флешка подключена»)
+            TopIcon usb = new TopIcon(this, TopIcon.USB, TopIcon.IDLE);
+            usb.setBackground(glass(usb, Ui.dp(this, 200)));
+            usb.setOnClickListener(v -> openUsb());
+            usb.setVisibility(usbIn() ? View.VISIBLE : View.GONE);
+            usbIcon = usb;
+            {
+                int us = Ui.dp(this, prefs.topBig() ? 46 : 38);
+                LinearLayout.LayoutParams up = new LinearLayout.LayoutParams(us, us);
+                up.rightMargin = Ui.dp(this, 14);
+                iconRow.addView(usb, up);
+            }
             TopIcon mem = new TopIcon(this, TopIcon.MEM, memStatus());
             mem.setBackground(glass(mem, Ui.dp(this, 200))); // 2.20: a circle at any size (UMID: «более квадратные»); 2.01: the home's «Стекло» (Alexander)
             memIcon = mem;
@@ -3028,6 +3081,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             label.setPadding(Ui.dp(this, 6), 0, Ui.dp(this, 2), 0);
             label.setVisibility(View.GONE);
             memPill = label;
+            TopIcon usb = new TopIcon(this, TopIcon.USB, TopIcon.IDLE, true);
+            usb.setOnClickListener(v -> openUsb());
+            usb.setVisibility(usbIn() ? View.VISIBLE : View.GONE);
+            usbIcon = usb;
+            items.add(usb);
             TopIcon mem = new TopIcon(this, TopIcon.MEM, memStatus(), true);
             memIcon = mem;
             mem.hook = has -> label.setVisibility(prefs.memLabel() && (has || freeing) ? View.VISIBLE : View.GONE);
@@ -3286,7 +3344,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private int baseNetColour(int[] ns) { return ns[3] == 1 ? TopIcon.OK : ns[1]; }
     private int vpnBarColour(int[] ns) { return ns[2] == NET_NO_INTERNET ? TopIcon.BAD : TopIcon.VPN_COLOR; }
     private TextView memPill;
-    private TopIcon netMini, vpnMini, memIcon;
+    private TopIcon netMini, vpnMini, memIcon, usbIcon;
 
     /** Orange when the TV is nearly out of memory. */
     private int memStatus() {
@@ -3336,6 +3394,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (netMini != null) miniNet(netMini);
         if (memPill != null && !freeing) memPill.setText(Memory.label(this));
         if (memIcon != null) memIcon.set(TopIcon.MEM, memStatus());
+        if (usbIcon != null) {
+            int want = usbIn() ? View.VISIBLE : View.GONE;
+            if (usbIcon.getVisibility() != want) usbIcon.setVisibility(want);
+        }
         if (btPill != null || btIcon != null) {
             int st = Bt.state(this);
             if (btPill != null) {
@@ -3862,6 +3924,44 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (resumed) main.postDelayed(this, 10 * 1000L);
         }
     };
+
+    private final BroadcastReceiver mediaChanged = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) {
+            main.postDelayed(HomeActivity.this::refreshStatus, 800);
+        }
+    };
+
+    /** 2.99: a USB stick or card is mounted (not the TV's own memory). */
+    private boolean usbIn() {
+        for (String base : new String[]{"/storage", "/mnt/usb", "/mnt/media_rw"}) {
+            java.io.File[] fs = new java.io.File(base).listFiles();
+            if (fs == null) continue;
+            for (java.io.File f : fs) {
+                String n = f.getName();
+                if (n.equals("emulated") || n.equals("self") || n.startsWith(".") || n.startsWith("sdcard")
+                        || n.equals("legacy") || n.equals("obb") || !f.isDirectory()) continue;
+                // the TV's own memory under another name (a link to emulated) is not a stick
+                try { if (f.getCanonicalPath().contains("/emulated")) continue; } catch (Throwable ignored) {}
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The TV's own file browser if there is one (Xiaomi's, Google's), else our photo picker over the stick. */
+    private void openUsb() {
+        android.content.pm.PackageManager pm = getPackageManager();
+        for (String pkg : new String[]{"com.xiaomi.mitv.mediaexplorer", "com.mitv.mediaexplorer", "com.android.tv.mediaexplorer",
+                "com.lonelycatgames.Xplore", "com.alphainventor.filemanager", "com.google.android.documentsui",
+                "com.android.documentsui", "com.tcl.MultiScreenInteraction_TV", "com.cvte.tv.media"}) {
+            try {
+                Intent i = pm.getLeanbackLaunchIntentForPackage(pkg);
+                if (i == null) i = pm.getLaunchIntentForPackage(pkg);
+                if (i != null) { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return; }
+            } catch (Throwable ignored) {}
+        }
+        try { startActivity(new Intent(this, FilesActivity.class)); } catch (Throwable ignored) {}
+    }
 
     private final BroadcastReceiver netChanged = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
@@ -4666,6 +4766,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         items.add(auto ? T.t("Не открывать при включении ТВ") : T.t("Открывать при включении ТВ"));
         items.add(T.t("Скрыть с главного экрана"));
         items.add(T.t("О приложении"));
+        // 2.99 «Удалить» on the tile (a tester: «при зажатии кнопки на значке приложения пункт удалить»):
+        // only for apps the owner installed — the firmware's own apps the TV's dialog refuses anyway
+        if (!userApp(a.pkg).isEmpty()) {
+            acts.add("uninstall");
+            items.add(T.t("Удалить"));
+        }
 
         // 2.15: rows like the settings panel's — the picked one in the selection colour, larger words
         // (a tester: «сделай как во всём интерфейсе, плохо видно, а кнопки совсем не видно»)
@@ -4678,17 +4784,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final float mr = Ui.dp(this, 14);
         for (int k = 0; k < items.size(); k++) {
             final int which = k;
-            final TextView row = Ui.text(this, 17, 0xFFFFFFFF, "sans-serif-medium");
+            // 2.99: the settings panel's rows (15 → 17.5 picked, the faint plate), as Ui.menu since 2.98
+            final TextView row = Ui.text(this, 15, 0xFFFFFFFF, "sans-serif-medium");
             row.setText(items.get(k));
             row.setPadding(Ui.dp(this, 18), Ui.dp(this, 12), Ui.dp(this, 18), Ui.dp(this, 12));
-            row.setBackground(Ui.round(0x1AFFFFFF, mr));
+            row.setBackground(Ui.round(0x14FFFFFF, mr));
             row.setFocusable(true);
             row.setClickable(true);
             if (android.os.Build.VERSION.SDK_INT >= 26) row.setDefaultFocusHighlightEnabled(false);
             row.setOnFocusChangeListener((x, has) -> {
-                x.setBackground(Ui.round(has ? msel : 0x1AFFFFFF, mr));
+                x.setBackground(Ui.round(has ? msel : 0x14FFFFFF, mr));
                 row.setTextColor(has ? mink : 0xFFFFFFFF);
-                Ui.size(row, has ? 19 : 17);
+                Ui.size(row, has ? 17.5f : 15);
             });
             row.setOnClickListener(x -> {
                 if (dlg[0] != null) dlg[0].dismiss();
@@ -4729,6 +4836,19 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                                         Uri.fromParts("package", a.pkg, null)));
                             } catch (Exception ignored) {}
                             break;
+                        case "uninstall":
+                            // the TV's own dialog asks and removes it; the list refreshes on PACKAGE_REMOVED
+                            try {
+                                Intent del = new Intent(Intent.ACTION_DELETE, Uri.fromParts("package", a.pkg, null));
+                                del.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                startActivity(del);
+                            } catch (Exception e) {
+                                try {
+                                    startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                            Uri.fromParts("package", a.pkg, null)));
+                                } catch (Exception ignored) {}
+                            }
+                            break;
                     }
                 };
         dlg[0] = new AlertDialog.Builder(this, Ui.dlg(this))
@@ -4750,6 +4870,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     return false;
                 })
                 .show();
+        Ui.panelGround(dlg[0]);
         Ui.fit(dlg[0], Math.min(Ui.dp(this, 440), Math.round(getResources().getDisplayMetrics().widthPixels * 0.6f)));
+    }
+
+    /** The package if the owner installed it (not part of the firmware, not an update of a firmware app), else "". */
+    private String userApp(String pkg) {
+        try {
+            android.content.pm.ApplicationInfo ai = getPackageManager().getApplicationInfo(pkg, 0);
+            return (ai.flags & (android.content.pm.ApplicationInfo.FLAG_SYSTEM | android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) == 0
+                    && !pkg.equals(getPackageName()) ? pkg : "";
+        } catch (Throwable t) {
+            return "";
+        }
     }
 }

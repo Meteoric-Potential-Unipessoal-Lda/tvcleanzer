@@ -596,6 +596,38 @@ public class SettingsActivity extends Activity {
             addToggle(skin, T.t("Шрифт даты"), prefs.dateBold(), T.t("Жирный"), T.t("Тонкий"), prefs::setDateBold);
         }
         addToggle(skin, T.t("Стекло под часами"), prefs.clockGlass(), T.t("Включено"), T.t("Выключено"), prefs::setClockGlass);
+        // 2.99 «Цвет часов» (Forest666: on light live wallpapers the weather was hard to read)
+        {
+            final String inkTitle = T.t("Цвет часов");
+            final String[] inkNames = {T.t("Белый"), T.t("Цвет акцента"), T.t("Светло-жёлтый"), T.t("Голубой"),
+                    T.t("Мятный"), T.t("Светло-розовый"), T.t("Персиковый"), T.t("Тёмно-серый"), T.t("Чёрный")};
+            final int[][] inkDots = new int[inkNames.length][];
+            for (int i = 0; i < inkDots.length; i++)
+                inkDots[i] = new int[]{0x40FFFFFF, i == 1 ? skin.accent : Prefs.CLOCK_INKS[i]};
+            pendingDot = new int[]{0x40FFFFFF, prefs.clockInk()};
+            addRow(skin, inkTitle, inkNames[prefs.clockInkIdx()], () -> {
+                openPicker(inkTitle, inkNames, prefs.clockInkIdx(), prefs::setClockInkIdx);
+                pickDots = inkDots;
+            });
+        }
+        // 2.99 «Часы поверх приложений» (a subscriber's idea: the clock folds into a line in a corner
+        // over IPTV, YouTube and the inputs, and opens up again at home)
+        pendingHint = T.t("Время и погода одной строкой в углу поверх всех приложений: IPTV, YouTube, эфир, HDMI. На главном экране строки нет. Пульту не мешает.");
+        addToggle(skin, T.t("Часы поверх приложений"), prefs.clockOver(), T.t("Включено"), T.t("Выключено"), prefs::setClockOver);
+        if (prefs.clockOver()) {
+            if (HomeKeyService.running == null || android.os.Build.VERSION.SDK_INT < 22) {
+                addRow(skin, T.t("Часам поверх приложений нужна служба «Домой»"), T.t("Включить"),
+                        () -> openSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+            }
+            addChoice(skin, T.t("Угол"), new String[]{T.t("Справа вверху"), T.t("Слева вверху"), T.t("Справа внизу"), T.t("Слева внизу")},
+                    prefs.clockOverCorner(), prefs::setClockOverCorner);
+            addChoice(skin, T.t("Размер строки"), new String[]{T.t("Мелкая"), T.t("Средняя"), T.t("Крупная")},
+                    prefs.clockOverSize(), prefs::setClockOverSize);
+            addChoice(skin, T.t("Прозрачность строки"), new String[]{T.t("Сильная"), T.t("Средняя"), T.t("Без прозрачности")},
+                    prefs.clockOverAlpha(), prefs::setClockOverAlpha);
+            final int skipN = prefs.clockOverSkipSet().size();
+            addRow(skin, T.t("Не показывать в приложениях"), skipN == 0 ? T.t("Нет") : String.valueOf(skipN), this::clockOverSkip);
+        }
         pendingHint = T.t("Убирает значки сети и «Настройки ТВ», остаётся одна шестерёнка.");
         addToggle(skin, T.t("Только шестерёнка вверху"), prefs.cleanBar(), T.t("Включено"), T.t("Выключено"), prefs::setCleanBar);
         // 1.69: the gear can go (Alexander: «только настройки ТВ»); the launcher's settings are
@@ -1405,6 +1437,43 @@ public class SettingsActivity extends Activity {
         String[] out = new String[mins.length];
         for (int i = 0; i < mins.length; i++) out[i] = mins[i] < 0 ? T.t("Нет") : KidsTime.hhmm(mins[i]);
         return out;
+    }
+
+    /** 2.99: the apps where «Часы поверх приложений» stays away — games, cinemas. */
+    private void clockOverSkip() {
+        try {
+            android.content.pm.PackageManager pm = getPackageManager();
+            java.util.TreeMap<String, String> apps = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+            for (String cat : new String[]{Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER}) {
+                Intent q = new Intent(Intent.ACTION_MAIN).addCategory(cat);
+                for (android.content.pm.ResolveInfo ri : pm.queryIntentActivities(q, 0)) {
+                    String pkg = ri.activityInfo.packageName;
+                    if (pkg.equals(getPackageName())) continue;
+                    String label = String.valueOf(ri.loadLabel(pm));
+                    if (!apps.containsValue(pkg)) apps.put(label + "\u0000" + pkg, pkg);
+                }
+            }
+            final String[] pkgs = apps.values().toArray(new String[0]);
+            final String[] names = new String[pkgs.length];
+            int i = 0;
+            for (String k : apps.keySet()) names[i++] = k.substring(0, k.indexOf('\u0000'));
+            final java.util.Set<String> skip = prefs.clockOverSkipSet();
+            final boolean[] on = new boolean[pkgs.length];
+            for (int k = 0; k < pkgs.length; k++) on[k] = skip.contains(pkgs[k]);
+            android.app.AlertDialog d = new android.app.AlertDialog.Builder(this, Ui.dlg(this))
+                    .setTitle(T.t("Не показывать в приложениях"))
+                    .setMultiChoiceItems(names, on, (dlg, which, checked) -> on[which] = checked)
+                    .setPositiveButton(T.t("Готово"), (dlg, w) -> {
+                        java.util.LinkedHashSet<String> s = new java.util.LinkedHashSet<>();
+                        for (int k = 0; k < pkgs.length; k++) if (on[k]) s.add(pkgs[k]);
+                        prefs.setClockOverSkipSet(s);
+                    })
+                    .setNegativeButton(T.t("Отмена"), null)
+                    .show();
+            Ui.panelGround(d);
+        } catch (Throwable t) {
+            HomeKeyService.log("clock over skip: " + t);
+        }
     }
 
     private void addChoice(Skin skin, String name, String[] labels, int cur, Pick pick) {

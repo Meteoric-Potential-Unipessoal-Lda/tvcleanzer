@@ -1560,5 +1560,20 @@
 "Ebben a telefonban nincs giroszkóp",
 "Tartsa az ujját a panelen és mozgassa a telefont — a mutató követi. Koppintson a kattintáshoz.",
 "Légegér: tartsa az ujját az egérpanelen és mozgassa a telefont, a mutató követi",
-"Launcher: a főkapcsoló menüben azonnal a «Kikapcsolás» van kiválasztva, távirányító töltöttsége a Bluetooth mellett, mindkét hálózati ikon az «Ikonok» módban"
+"Launcher: a főkapcsoló menüben azonnal a «Kikapcsolás» van kiválasztva, távirányító töltöttsége a Bluetooth mellett, mindkét hálózati ikon az «Ikonok» módban",
+"A(z) «{0}» a tévé újraindítása után visszatér.",
+"A(z) «{0}» újra a tévén van.",
+"A(z) «{0}» visszaállítása nem sikerült. Próbálja újra.",
+"Csak gyorsítótár · {0}",
+"A bejelentkezés és a beállítások maradnak",
+"Minden adat · {0}",
+"Az alkalmazás frissen telepítettként nyílik meg",
+"Kész: gyorsítótár törölve, kb. {0} szabadult fel.",
+"Ez a tévé nem tudja egyetlen alkalmazás gyorsítótárát törölni. Koppintson a «Minden alkalmazás gyorsítótárának törlése» gombra: az adatokhoz és bejelentkezésekhez nem nyúl.",
+"A tévé nem engedte törölni az alkalmazás gyorsítótárát.",
+"Adatok {0} · gyorsítótár {1} · maga az alkalmazás {2}",
+"A tévé nem jelzi az alkalmazások méretét (Android 7 és régebbi esetén így van). Nézze meg a «Mappák» lapot.",
+"Launcher: óra és időjárás egy sorban az alkalmazások fölött, óraszín, pendrive ikon, «Eltávolítás» a csempén",
+"Előzmények: bármelyik alkalmazás külön visszaállítható",
+"«Tévé tárhelye»: törölheti csak a gyorsítótárat, a bejelentkezés és a beállítások maradnak"
 ]

@@ -1560,5 +1560,20 @@
 "Este telemóvel não tem giroscópio",
 "Mantenha um dedo no painel e mova o telemóvel — o cursor segue-o. Toque para clicar.",
 "Rato aéreo: mantenha um dedo no painel do rato e mova o telemóvel, o cursor segue-o",
-"Launcher: «Desligar» fica logo escolhido no menu de energia, bateria do comando junto ao Bluetooth, os dois ícones de rede em «Ícones»"
+"Launcher: «Desligar» fica logo escolhido no menu de energia, bateria do comando junto ao Bluetooth, os dois ícones de rede em «Ícones»",
+"«{0}» volta depois de reiniciar o televisor.",
+"«{0}» está de novo no televisor.",
+"Não foi possível recuperar «{0}». Tente novamente.",
+"Só cache · {0}",
+"A sessão e as definições mantêm-se",
+"Todos os dados · {0}",
+"A app vai abrir como acabada de instalar",
+"Feito: cache limpa, libertados cerca de {0}.",
+"Este televisor não consegue limpar a cache de uma só app. Toque em «Limpar a cache de todas as apps»: não mexe em dados nem sessões.",
+"O televisor não deixou limpar a cache desta app.",
+"Dados {0} · cache {1} · a própria app {2}",
+"O televisor não indica o tamanho das apps (acontece no Android 7 e anteriores). Veja o separador «Pastas».",
+"Launcher: relógio e tempo numa linha sobre as apps, cor do relógio, ícone da pen USB, «Desinstalar» no mosaico",
+"Histórico: qualquer app pode ser recuperada à parte",
+"«Memória do televisor»: limpe só a cache, sessão e definições mantêm-se"
 ]

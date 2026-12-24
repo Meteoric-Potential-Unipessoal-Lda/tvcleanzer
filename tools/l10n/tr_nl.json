@@ -1560,5 +1560,20 @@
 "Deze telefoon heeft geen gyroscoop",
 "Houd een vinger op het paneel en beweeg de telefoon — de aanwijzer volgt. Tik om te klikken.",
 "Air mouse: houd een vinger op het muispaneel en beweeg de telefoon, de aanwijzer volgt",
-"Launcher: «Uitschakelen» staat meteen gekozen in het aan/uit-menu, batterij van de afstandsbediening naast Bluetooth, beide netwerkpictogrammen in «Pictogrammen»"
+"Launcher: «Uitschakelen» staat meteen gekozen in het aan/uit-menu, batterij van de afstandsbediening naast Bluetooth, beide netwerkpictogrammen in «Pictogrammen»",
+"«{0}» komt terug na een herstart van de tv.",
+"«{0}» staat weer op de tv.",
+"«{0}» kon niet worden teruggezet. Probeer het opnieuw.",
+"Alleen cache · {0}",
+"Aanmelding en instellingen blijven",
+"Alle gegevens · {0}",
+"De app opent alsof hij net is geïnstalleerd",
+"Klaar: cache gewist, ongeveer {0} vrij.",
+"Deze tv kan de cache van één app niet wissen. Tik op «Cache van alle apps wissen»: die laat gegevens en aanmeldingen staan.",
+"De tv stond het wissen van de cache van deze app niet toe.",
+"Gegevens {0} · cache {1} · de app zelf {2}",
+"De tv meldt geen app-groottes (zo gaat het op Android 7 en ouder). Kijk op het tabblad «Mappen».",
+"Launcher: klok en weer als regel boven apps, klokkleur, USB-stickpictogram, «Verwijderen» op een tegel",
+"Geschiedenis: elke app is apart terug te zetten",
+"«Tv-opslag»: wis alleen de cache, aanmelding en instellingen blijven"
 ]

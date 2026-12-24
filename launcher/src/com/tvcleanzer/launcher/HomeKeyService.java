@@ -286,6 +286,7 @@ public class HomeKeyService extends AccessibilityService {
 
     @Override
     public void onDestroy() {
+        ClockOver.hide();
         if (mouse != null) mouse.stop();
         if (running == this) running = null;
         handler.removeCallbacksAndMessages(null);
@@ -1497,6 +1498,7 @@ public class HomeKeyService extends AccessibilityService {
         }
         lastPkg = pkg;
         lastCls = cls;
+        ClockOver.follow(this, pkg, stockHomes); // 2.99 «Часы поверх приложений»
         boolean watch = HIJACKERS.contains(pkg) || stockHomes.contains(pkg);
 
         // The input opened from us is up: the quiet time has done its job. Whatever comes after

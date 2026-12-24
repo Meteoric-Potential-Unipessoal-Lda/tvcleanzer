@@ -110,6 +110,59 @@ class _StorageScreenState extends ConsumerState<StorageScreen> with SingleTicker
     }
   }
 
+  /// 1.3.332: «Очистить» asks what: the cache only (sign-in and settings stay) or all the data.
+  Future<void> _clearMenu(TvAppSpace a) async {
+    final pick = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: AppColors.bgCard,
+      builder: (c) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(
+            leading: Icon(Icons.cleaning_services_rounded, color: AppColors.accent),
+            title: Text(tr('Только кэш · {0}', [_size(a.cache)]), style: TextStyle(color: AppColors.fg)),
+            subtitle: Text(tr('Вход в аккаунт и настройки останутся'), style: TextStyle(color: AppColors.fgMid)),
+            enabled: a.cache > 0,
+            onTap: () => Navigator.pop(c, 'cache'),
+          ),
+          ListTile(
+            leading: Icon(Icons.delete_sweep_rounded, color: AppColors.danger),
+            title: Text(tr('Все данные · {0}', [_size(a.data + a.cache)]), style: TextStyle(color: AppColors.fg)),
+            subtitle: Text(tr('Приложение откроется как только что установленное'), style: TextStyle(color: AppColors.fgMid)),
+            onTap: () => Navigator.pop(c, 'data'),
+          ),
+          const Gap(8),
+        ]),
+      ),
+    );
+    if (pick == 'cache') await _clearCache(a);
+    if (pick == 'data') await _clear(a);
+  }
+
+  Future<void> _clearCache(TvAppSpace a) async {
+    final tv = ref.read(currentTvProvider);
+    if (tv == null) return;
+    HapticFeedback.mediumImpact();
+    setState(() => _busy.add(a.pkg));
+    try {
+      final done = await _api.clearAppCache(tv, a.pkg);
+      if (!mounted) return;
+      if (done == true) {
+        final freed = a.cache;
+        setState(() => a.cache = 0);
+        _snack(tr('Готово: кэш очищен, освобождено около {0}.', [_size(freed)]));
+      } else if (done == null) {
+        _snack(tr('Этот телевизор не умеет чистить кэш одного приложения. Нажмите «Очистить кэш всех приложений»: данные и вход в аккаунты она не трогает.'));
+      } else {
+        _snack(tr('Телевизор не дал очистить кэш этого приложения.'));
+      }
+    } catch (e) {
+      AppLog.error('storage cache ${a.pkg}', e);
+      _snack(_err(e));
+    } finally {
+      if (mounted) setState(() => _busy.remove(a.pkg));
+    }
+  }
+
   Future<void> _clear(TvAppSpace a) async {
     final tv = ref.read(currentTvProvider);
     if (tv == null) return;
@@ -222,7 +275,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> with SingleTicker
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.fg)),
             const Gap(2),
-            Text(tr('Данные и кэш {0} · само приложение {1}', [_size(room), _size(a.app)]),
+            Text(tr('Данные {0} · кэш {1} · само приложение {2}', [_size(a.data), _size(a.cache), _size(a.app)]),
                 maxLines: 2,
                 style: TextStyle(fontSize: 12, color: AppColors.fgMid)),
             Text(a.pkg, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.fgMuted)),
@@ -234,7 +287,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> with SingleTicker
             child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
           )
         else if (a.clearable && room >= 1024 * 1024)
-          TextButton(onPressed: () => _clear(a), child: Text(tr('Очистить')))
+          TextButton(onPressed: () => _clearMenu(a), child: Text(tr('Очистить')))
         else
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10),

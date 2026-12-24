@@ -1560,5 +1560,20 @@
 "Ponsel ini tidak punya giroskop",
 "Tahan jari di panel dan gerakkan ponsel — kursor mengikutinya. Ketuk untuk klik.",
 "Mouse udara: tahan jari di panel mouse dan gerakkan ponsel, kursor mengikutinya",
-"Launcher: «Matikan» langsung terpilih di menu daya, baterai remote di samping Bluetooth, kedua ikon jaringan di «Ikon»"
+"Launcher: «Matikan» langsung terpilih di menu daya, baterai remote di samping Bluetooth, kedua ikon jaringan di «Ikon»",
+"«{0}» akan kembali setelah TV dimulai ulang.",
+"«{0}» kembali ada di TV.",
+"«{0}» gagal dikembalikan. Coba lagi.",
+"Hanya cache · {0}",
+"Login dan pengaturan tetap",
+"Semua data · {0}",
+"Aplikasi akan terbuka seperti baru dipasang",
+"Selesai: cache dibersihkan, sekitar {0} lega.",
+"TV ini tidak bisa membersihkan cache satu aplikasi. Ketuk «Bersihkan cache semua aplikasi»: data dan login tidak tersentuh.",
+"TV tidak mengizinkan cache aplikasi ini dibersihkan.",
+"Data {0} · cache {1} · aplikasinya {2}",
+"TV tidak melaporkan ukuran aplikasi (terjadi di Android 7 ke bawah). Lihat tab «Folder».",
+"Launcher: jam dan cuaca satu baris di atas aplikasi, warna jam, ikon flashdisk, «Copot» di ubin",
+"Riwayat: aplikasi apa pun bisa dikembalikan satu per satu",
+"«Penyimpanan TV»: bersihkan hanya cache, login dan pengaturan tetap"
 ]

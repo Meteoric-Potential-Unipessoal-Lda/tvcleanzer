@@ -1560,5 +1560,20 @@
 "Acest telefon nu are giroscop",
 "Ține un deget pe panou și mișcă telefonul — cursorul îl urmează. Atinge pentru clic.",
 "Mouse aerian: ține un deget pe panoul mouse-ului și mișcă telefonul, cursorul îl urmează",
-"Launcher: «Oprire» e ales imediat în meniul de alimentare, bateria telecomenzii lângă Bluetooth, ambele pictograme de rețea în «Pictograme»"
+"Launcher: «Oprire» e ales imediat în meniul de alimentare, bateria telecomenzii lângă Bluetooth, ambele pictograme de rețea în «Pictograme»",
+"«{0}» revine după repornirea televizorului.",
+"«{0}» este din nou pe televizor.",
+"«{0}» nu a putut fi readus. Încearcă din nou.",
+"Doar memoria cache · {0}",
+"Conectarea și setările rămân",
+"Toate datele · {0}",
+"Aplicația se va deschide ca proaspăt instalată",
+"Gata: cache golit, eliberați circa {0}.",
+"Acest televizor nu poate goli cache-ul unei singure aplicații. Apasă «Golește cache-ul tuturor aplicațiilor»: nu atinge datele și conectările.",
+"Televizorul nu a permis golirea cache-ului acestei aplicații.",
+"Date {0} · cache {1} · aplicația însăși {2}",
+"Televizorul nu raportează dimensiunea aplicațiilor (așa e pe Android 7 și mai vechi). Vezi fila «Foldere».",
+"Launcher: ora și vremea pe un rând peste aplicații, culoarea ceasului, pictograma stick-ului USB, «Dezinstalează» pe o placă",
+"Istoric: orice aplicație poate fi readusă separat",
+"«Memoria televizorului»: golește doar cache-ul, conectarea și setările rămân"
 ]

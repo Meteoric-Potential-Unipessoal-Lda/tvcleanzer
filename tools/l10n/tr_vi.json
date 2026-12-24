@@ -1560,5 +1560,20 @@
 "Điện thoại này không có con quay hồi chuyển",
 "Giữ ngón tay trên bảng và di chuyển điện thoại — con trỏ đi theo. Chạm để nhấp.",
 "Chuột bay: giữ ngón tay trên bảng chuột và di chuyển điện thoại, con trỏ đi theo",
-"Launcher: «Tắt nguồn» được chọn ngay trong menu nguồn, pin điều khiển cạnh Bluetooth, cả hai biểu tượng mạng trong «Biểu tượng»"
+"Launcher: «Tắt nguồn» được chọn ngay trong menu nguồn, pin điều khiển cạnh Bluetooth, cả hai biểu tượng mạng trong «Biểu tượng»",
+"«{0}» sẽ trở lại sau khi khởi động lại TV.",
+"«{0}» đã trở lại TV.",
+"Không thể khôi phục «{0}». Hãy thử lại.",
+"Chỉ bộ nhớ đệm · {0}",
+"Đăng nhập và cài đặt được giữ",
+"Toàn bộ dữ liệu · {0}",
+"Ứng dụng sẽ mở như vừa cài",
+"Xong: đã xóa bộ nhớ đệm, giải phóng khoảng {0}.",
+"TV này không thể xóa bộ nhớ đệm của riêng một ứng dụng. Nhấn «Xóa bộ nhớ đệm của mọi ứng dụng»: không động đến dữ liệu và đăng nhập.",
+"TV không cho xóa bộ nhớ đệm của ứng dụng này.",
+"Dữ liệu {0} · bộ nhớ đệm {1} · bản thân ứng dụng {2}",
+"TV không báo dung lượng ứng dụng (xảy ra trên Android 7 trở về trước). Xem thẻ «Thư mục».",
+"Launcher: đồng hồ và thời tiết một dòng trên ứng dụng, màu đồng hồ, biểu tượng USB, «Gỡ cài đặt» trên ô",
+"Lịch sử: có thể khôi phục riêng từng ứng dụng",
+"«Bộ nhớ TV»: chỉ xóa bộ nhớ đệm, đăng nhập và cài đặt được giữ"
 ]

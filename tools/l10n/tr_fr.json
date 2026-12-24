@@ -1560,5 +1560,20 @@
 "Ce téléphone n’a pas de gyroscope",
 "Gardez un doigt sur le pavé et bougez le téléphone : le pointeur le suit. Touchez pour cliquer.",
 "Souris aérienne : gardez un doigt sur le pavé de la souris et bougez le téléphone, le pointeur le suit",
-"Launcher : « Éteindre » est choisi d’emblée dans le menu d’alimentation, batterie de la télécommande près du Bluetooth, les deux icônes réseau en « Icônes »"
+"Launcher : « Éteindre » est choisi d’emblée dans le menu d’alimentation, batterie de la télécommande près du Bluetooth, les deux icônes réseau en « Icônes »",
+"«{0}» reviendra après le redémarrage du téléviseur.",
+"«{0}» est de nouveau sur le téléviseur.",
+"Impossible de rétablir «{0}». Réessayez.",
+"Cache seulement · {0}",
+"La connexion et les réglages restent",
+"Toutes les données · {0}",
+"L'app s'ouvrira comme fraîchement installée",
+"C'est fait : cache vidé, environ {0} libérés.",
+"Ce téléviseur ne sait pas vider le cache d'une seule app. Touchez «Vider le cache de toutes les apps» : elle ne touche ni aux données ni aux connexions.",
+"Le téléviseur n'a pas permis de vider le cache de cette app.",
+"Données {0} · cache {1} · l'app elle-même {2}",
+"Le téléviseur n'indique pas la taille des apps (c'est le cas sous Android 7 et avant). Regardez l'onglet «Dossiers».",
+"Launcher : heure et météo en une ligne par-dessus les apps, couleur de l'heure, icône de clé USB, «Désinstaller» sur une tuile",
+"Historique : chaque app peut être rétablie séparément",
+"«Stockage du téléviseur» : vider seulement le cache, connexion et réglages restent"
 ]

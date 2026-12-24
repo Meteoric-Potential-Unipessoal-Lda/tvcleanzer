@@ -1560,5 +1560,20 @@
 "Este teléfono no tiene giroscopio",
 "Mantén un dedo en el panel y mueve el teléfono: el puntero lo sigue. Toca para hacer clic.",
 "Ratón aéreo: mantén un dedo en el panel del ratón y mueve el teléfono, el puntero lo sigue",
-"Launcher: «Apagar» se elige al instante en el menú de encendido, batería del mando junto a Bluetooth, ambos iconos de red en «Iconos»"
+"Launcher: «Apagar» se elige al instante en el menú de encendido, batería del mando junto a Bluetooth, ambos iconos de red en «Iconos»",
+"«{0}» volverá tras reiniciar el televisor.",
+"«{0}» vuelve a estar en el televisor.",
+"No se pudo recuperar «{0}». Inténtalo de nuevo.",
+"Solo caché · {0}",
+"El inicio de sesión y los ajustes se mantienen",
+"Todos los datos · {0}",
+"La app se abrirá como recién instalada",
+"Listo: caché borrada, liberados unos {0}.",
+"Este televisor no puede borrar la caché de una sola app. Pulsa «Borrar la caché de todas las apps»: no toca datos ni sesiones.",
+"El televisor no permitió borrar la caché de esta app.",
+"Datos {0} · caché {1} · la app {2}",
+"El televisor no informa del tamaño de las apps (pasa en Android 7 y anteriores). Mira la pestaña «Carpetas».",
+"Launcher: reloj y tiempo en una línea sobre las apps, color del reloj, icono de USB, «Desinstalar» en un mosaico",
+"Historial: cualquier app se puede recuperar por separado",
+"«Almacenamiento del TV»: borra solo la caché, sesión y ajustes se mantienen"
 ]

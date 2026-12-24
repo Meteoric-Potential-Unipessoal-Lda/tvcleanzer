@@ -1560,5 +1560,20 @@
 "Ten telefon nie ma żyroskopu",
 "Trzymaj palec na panelu i poruszaj telefonem — kursor podąża za nim. Dotknij, aby kliknąć.",
 "Air mouse: trzymaj palec na panelu myszy i poruszaj telefonem, kursor podąża za nim",
-"Launcher: w menu zasilania od razu wybrane «Wyłącz», bateria pilota obok Bluetooth, obie ikony sieci w «Ikonach»"
+"Launcher: w menu zasilania od razu wybrane «Wyłącz», bateria pilota obok Bluetooth, obie ikony sieci w «Ikonach»",
+"«{0}» wróci po ponownym uruchomieniu telewizora.",
+"«{0}» znowu jest na telewizorze.",
+"Nie udało się przywrócić «{0}». Spróbuj ponownie.",
+"Tylko pamięć podręczna · {0}",
+"Logowanie i ustawienia zostaną",
+"Wszystkie dane · {0}",
+"Aplikacja otworzy się jak świeżo zainstalowana",
+"Gotowe: pamięć podręczna wyczyszczona, zwolniono ok. {0}.",
+"Ten telewizor nie potrafi wyczyścić pamięci podręcznej jednej aplikacji. Naciśnij «Wyczyść pamięć podręczną wszystkich aplikacji»: nie rusza danych ani logowań.",
+"Telewizor nie pozwolił wyczyścić pamięci podręcznej tej aplikacji.",
+"Dane {0} · pamięć podręczna {1} · sama aplikacja {2}",
+"Telewizor nie podaje rozmiarów aplikacji (tak bywa w Androidzie 7 i starszych). Zajrzyj do karty «Foldery».",
+"Launcher: zegar i pogoda w jednej linii nad aplikacjami, kolor zegara, ikona pendrive'a, «Odinstaluj» na kafelku",
+"Historia: każdą aplikację można przywrócić osobno",
+"«Pamięć telewizora»: wyczyść tylko pamięć podręczną, logowanie i ustawienia zostaną"
 ]

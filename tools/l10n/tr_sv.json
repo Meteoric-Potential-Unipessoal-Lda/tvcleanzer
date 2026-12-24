@@ -1560,5 +1560,20 @@
 "Telefonen har inget gyroskop",
 "Håll ett finger på panelen och rör telefonen — pekaren följer. Tryck för att klicka.",
 "Luftmus: håll ett finger på muspanelen och rör telefonen, pekaren följer",
-"Launcher: «Stäng av» är valt direkt i strömmenyn, fjärrkontrollens batteri bredvid Bluetooth, båda nätverksikonerna i «Ikoner»"
+"Launcher: «Stäng av» är valt direkt i strömmenyn, fjärrkontrollens batteri bredvid Bluetooth, båda nätverksikonerna i «Ikoner»",
+"«{0}» kommer tillbaka efter att tv:n startats om.",
+"«{0}» finns på tv:n igen.",
+"«{0}» kunde inte återställas. Försök igen.",
+"Bara cache · {0}",
+"Inloggning och inställningar finns kvar",
+"All data · {0}",
+"Appen öppnas som nyinstallerad",
+"Klart: cachen rensad, cirka {0} frigjort.",
+"Den här tv:n kan inte rensa en enskild apps cache. Tryck på «Rensa cachen för alla appar»: den rör inte data eller inloggningar.",
+"Tv:n tillät inte att appens cache rensades.",
+"Data {0} · cache {1} · själva appen {2}",
+"Tv:n rapporterar inte appstorlekar (så är det på Android 7 och äldre). Titta på fliken «Mappar».",
+"Launcher: klocka och väder som en rad ovanpå appar, klockfärg, USB-ikon, «Avinstallera» på en ruta",
+"Historik: varje app kan återställas för sig",
+"«Tv-lagring»: rensa bara cachen, inloggning och inställningar finns kvar"
 ]

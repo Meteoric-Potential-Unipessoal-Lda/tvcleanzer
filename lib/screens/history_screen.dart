@@ -297,6 +297,20 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                       child: Text(r.labelOf(p),
                           style: TextStyle(fontSize: 13, color: AppColors.fgMid)),
                     ),
+                    if (!r.isBoost && !r.restored)
+                      _backOne.contains('${r.id}/$p')
+                          ? Icon(Icons.check_rounded, size: 18, color: AppColors.ok)
+                          : _busyOne == '${r.id}/$p'
+                              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                              : TextButton(
+                                  style: TextButton.styleFrom(
+                                    visualDensity: VisualDensity.compact,
+                                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                                    minimumSize: const Size(0, 30),
+                                  ),
+                                  onPressed: _busyOne != null || _busy.contains(r.id) ? null : () => _restoreOne(r, p),
+                                  child: Text(tr('Вернуть'), style: const TextStyle(fontSize: 12)),
+                                ),
                   ]),
                 ),
             ],
@@ -365,6 +379,51 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
         ],
       ),
     );
+  }
+
+  /// 1.3.332: per-app «Вернуть» — apps of a record already back, and the one on its way.
+  final Set<String> _backOne = {};
+  String? _busyOne;
+
+  Future<void> _restoreOne(CleanRecord r, String pkg) async {
+    final key = '${r.id}/$pkg';
+    setState(() => _busyOne = key);
+    String message;
+    try {
+      final ok = await ref.read(adbServiceProvider).restoreOne(_tvFor(r), pkg);
+      if (ok) {
+        _backOne.add(key);
+        if (r.packages.every((p) => _backOne.contains('${r.id}/$p'))) {
+          await ref.read(historyProvider.notifier).markRestored(r.id);
+        }
+        message = AdbPackageManager.rollbackNeedsRestart
+            ? tr('«{0}» вернётся после перезагрузки телевизора.', [r.labelOf(pkg)])
+            : tr('«{0}» снова на телевизоре.', [r.labelOf(pkg)]);
+      } else {
+        message = tr('«{0}» вернуть не удалось. Попробуйте ещё раз.', [r.labelOf(pkg)]);
+      }
+    } catch (_) {
+      message = tr('Телевизор не отвечает. Проверьте, что он включён и в той же Wi-Fi сети.');
+    }
+    if (!mounted) return;
+    setState(() => _busyOne = null);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  /// The record's TV as it is connected now (same address, or the same name under a new one).
+  TvDevice _tvFor(CleanRecord r) {
+    final sep = r.tvIp.lastIndexOf(':');
+    final host = sep < 0 ? r.tvIp : r.tvIp.substring(0, sep);
+    final cur = ref.read(currentTvProvider);
+    final seen = [if (cur != null) cur, ...ref.read(discoveryProvider).devices];
+    final now = seen.where((d) => d.ipAddress == host).firstOrNull ??
+        seen.where((d) => d.shortName.isNotEmpty && d.shortName == r.tvName).firstOrNull;
+    return now ?? (sep < 0
+        ? TvDevice.fromAdb(ip: r.tvIp, brand: '', model: '', androidVer: '')
+        : TvDevice.fromAdb(
+            ip: r.tvIp.substring(0, sep),
+            port: int.tryParse(r.tvIp.substring(sep + 1)) ?? 5555,
+            brand: '', model: '', androidVer: ''));
   }
 
   Future<void> _restore(CleanRecord r) async {

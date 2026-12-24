@@ -210,6 +210,33 @@ final class Prefs {
         int i = themeSel();
         return i == 1 ? skin().accent : SEL_COLORS[i];
     }
+    /** 2.99 «Цвет часов»: the clock, date and weather on the home (Forest666: on light live wallpapers
+     *  «погоду на фоне плохо видно»). 0 white (as before), 1 the accent, then fixed, dark ones last. */
+    static final int[] CLOCK_INKS = {0xFFFFFFFF, 0, 0xFFFDE68A, 0xFF7DD3FC, 0xFF86EFAC, 0xFFF9A8D4, 0xFFFDBA74, 0xFF1F2937, 0xFF000000};
+    /** 2.99 «Часы поверх приложений» (see ClockOver). Off until the owner wants it. */
+    boolean clockOver()      { return sp.getBoolean("clockOver", false); }
+    void setClockOver(boolean v) { sp.edit().putBoolean("clockOver", v).apply(); }
+    /** 0 top right, 1 top left, 2 bottom right, 3 bottom left. */
+    int clockOverCorner()    { return clamp(sp.getInt("clockOverCorner", 0), 0, 3); }
+    void setClockOverCorner(int v) { sp.edit().putInt("clockOverCorner", clamp(v, 0, 3)).apply(); }
+    int clockOverSize()      { return clamp(sp.getInt("clockOverSize", 1), 0, 2); }
+    void setClockOverSize(int v) { sp.edit().putInt("clockOverSize", clamp(v, 0, 2)).apply(); }
+    int clockOverAlpha()     { return clamp(sp.getInt("clockOverAlpha", 1), 0, 2); }
+    void setClockOverAlpha(int v) { sp.edit().putInt("clockOverAlpha", clamp(v, 0, 2)).apply(); }
+    /** Apps where the line is not shown (games, cinemas): "pkg|pkg". */
+    java.util.Set<String> clockOverSkipSet() {
+        java.util.LinkedHashSet<String> s = new java.util.LinkedHashSet<>();
+        for (String x : sp.getString("clockOverSkip", "").split("\\|")) if (!x.isEmpty()) s.add(x);
+        return s;
+    }
+    boolean clockOverSkip(String pkg) { return pkg != null && clockOverSkipSet().contains(pkg); }
+    void setClockOverSkipSet(java.util.Set<String> s) { sp.edit().putString("clockOverSkip", android.text.TextUtils.join("|", s)).apply(); }
+    int clockInkIdx()        { return clamp(sp.getInt("clockInk", 0), 0, CLOCK_INKS.length - 1); }
+    void setClockInkIdx(int v) { sp.edit().putInt("clockInk", clamp(v, 0, CLOCK_INKS.length - 1)).apply(); }
+    int clockInk() {
+        int i = clockInkIdx();
+        return i == 1 ? skin().accent : CLOCK_INKS[i];
+    }
     boolean clock24()        { return sp.getBoolean(CLOCK24, true); }
     void setClock24(boolean v) { sp.edit().putBoolean(CLOCK24, v).apply(); }
     /** true: names always under tiles; false: only for the focused tile (like tvOS). */
