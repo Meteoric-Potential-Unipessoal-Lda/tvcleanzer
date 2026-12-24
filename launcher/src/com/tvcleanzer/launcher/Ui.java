@@ -69,17 +69,19 @@ final class Ui {
         int w = Math.min(dp(a, 440), Math.round(a.getResources().getDisplayMetrics().widthPixels * 0.6f));
         for (int k = 0; k < items.length; k++) {
             final int which = k;
-            final android.widget.TextView row = text(a, 17, 0xFFFFFFFF, "sans-serif-medium");
+            // 2.98: the settings panel's rows exactly — size 15 → 17.5 picked, the same faint plate
+            // (Сергей: the Bluetooth list and the settings looked like two launchers, «одним стилем»)
+            final android.widget.TextView row = text(a, 15, 0xFFFFFFFF, "sans-serif-medium");
             row.setText(items[k]);
             row.setPadding(dp(a, 18), dp(a, 12), dp(a, 18), dp(a, 12));
-            row.setBackground(round(0x1AFFFFFF, r));
+            row.setBackground(round(0x14FFFFFF, r));
             row.setFocusable(true);
             row.setClickable(true);
             if (android.os.Build.VERSION.SDK_INT >= 26) row.setDefaultFocusHighlightEnabled(false);
             row.setOnFocusChangeListener((x, has) -> {
-                x.setBackground(round(has ? sel : 0x1AFFFFFF, r));
+                x.setBackground(round(has ? sel : 0x14FFFFFF, r));
                 row.setTextColor(has ? ink : 0xFFFFFFFF);
-                size(row, has ? 19 : 17);
+                size(row, has ? 17.5f : 15);
             });
             row.setOnClickListener(x -> {
                 if (dlg[0] != null) dlg[0].dismiss();
@@ -96,8 +98,24 @@ final class Ui {
         android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(a, dlg(a)).setView(sv).setCancelable(true);
         if (title != null) b.setTitle(title);
         dlg[0] = b.show();
+        panelGround(dlg[0]);
         fit(dlg[0], w);
         return dlg[0];
+    }
+
+    /** 2.98: a list's ground in the settings panel's colour — the theme's background, darker, at the
+     *  panel's own dimming (never lighter than «средне», a list lies over the busy home screen) —
+     *  instead of the fixed grey-blue glass of 2.12. */
+    static void panelGround(android.app.Dialog d) {
+        try {
+            android.view.Window w = d.getWindow();
+            if (w == null) return;
+            Prefs p = new Prefs(d.getContext());
+            int alpha = Math.max(0xB3, new int[]{0x1A, 0x4D, 0x80, 0xB3, 0xE6}[p.panelDim()]);
+            GradientDrawable g = round(panel(p.skin(), alpha), dp(d.getContext(), 22));
+            g.setStroke(1, 0x26FFFFFF);
+            w.setBackgroundDrawable(g);
+        } catch (Throwable ignored) {}
     }
 
     /** 2.17: the dialog as wide as its rows — the system's minimum width left a wide empty strip
