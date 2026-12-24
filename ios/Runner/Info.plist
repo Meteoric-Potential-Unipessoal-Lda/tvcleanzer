@@ -45,6 +45,8 @@
 		<string>TVCleanzer</string>
 		<key>NSPhotoLibraryUsageDescription</key>
 	<string>Pick photos and videos to show on your TV or to use as the background of the TV launcher. / Выберите фото и видео, чтобы показать их на телевизоре или поставить фоном лаунчера.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Air mouse: the TV pointer follows the phone's movement while your finger is on the pad. / Аэромышь: курсор на телевизоре следует за движением телефона, пока палец на панели.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Say text or a search for the TV: the phone listens only after you tap the microphone in the remote. / Скажите текст или поиск для телевизора: телефон слушает, только когда вы нажали микрофон в пульте.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

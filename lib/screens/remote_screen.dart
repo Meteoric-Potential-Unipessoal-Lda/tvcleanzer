@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:sensors_plus/sensors_plus.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -1724,12 +1725,70 @@ class _MousePadState extends State<_MousePad> {
   Timer? _long, _scrollTick;
   Offset _scroll = Offset.zero;
   bool _scrolling = false;
+  // 1.3.331 «Аэромышь»: the pointer follows the phone's gyroscope while a finger rests on the pad
+  // (a subscriber: «аэромышь с гироскопом»). Only while held: no drift when the phone lies down.
+  static bool _airOn = false;
+  StreamSubscription<GyroscopeEvent>? _gyro;
+  DateTime? _gyroAt;
+  bool _noGyro = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_airOn) _startGyro();
+  }
 
   @override
   void dispose() {
     _long?.cancel();
     _scrollTick?.cancel();
+    _gyro?.cancel();
     super.dispose();
+  }
+
+  void _startGyro() {
+    _gyro?.cancel();
+    _gyroAt = null;
+    _gyro = gyroscopeEventStream(samplingPeriod: SensorInterval.gameInterval).listen((g) {
+      final now = DateTime.now();
+      final last = _gyroAt;
+      _gyroAt = now;
+      if (last == null || _p.isEmpty || _two) return;
+      final dt = now.difference(last).inMicroseconds / 1e6;
+      if (dt <= 0 || dt > 0.1) return;
+      // rad/s → pixels: turning the phone left/right (around its z, held pointing at the TV)
+      // moves across, tilting its top up/down (around x) moves up and down; a small dead zone
+      // keeps a steady hand still, faster turns go further
+      double ax = -g.z, ay = -g.x;
+      if (ax.abs() < 0.03) ax = 0;
+      if (ay.abs() < 0.03) ay = 0;
+      if (ax == 0 && ay == 0) return;
+      final speed = Offset(ax, ay).distance;
+      final k = 900.0 * (1.0 + speed * 0.6).clamp(1.0, 3.0);
+      widget.link.move(ax * dt * k, ay * dt * k);
+      if (!_moved && speed > 0.4) {
+        _moved = true; // a turn while holding is not a long press
+        _long?.cancel();
+      }
+    }, onError: (_) {
+      if (!mounted) return;
+      _gyro?.cancel();
+      _gyro = null;
+      setState(() {
+        _airOn = false;
+        _noGyro = true;
+      });
+    }, cancelOnError: true);
+  }
+
+  void _setAir(bool on) {
+    setState(() => _airOn = on);
+    if (on) {
+      _startGyro();
+    } else {
+      _gyro?.cancel();
+      _gyro = null;
+    }
   }
 
   void _down(PointerDownEvent e) {
@@ -1774,6 +1833,7 @@ class _MousePadState extends State<_MousePad> {
       return;
     }
     if (_two) return; // the second finger just left: no jump
+    if (_airOn && _gyro != null) return; // the phone moves the pointer, the finger only holds
     final v = e.delta.distance;
     final k = (2.0 + v * 0.18).clamp(2.0, 7.0);
     widget.link.move(e.delta.dx * k, e.delta.dy * k);
@@ -1811,7 +1871,26 @@ class _MousePadState extends State<_MousePad> {
   }
 
   @override
-  Widget build(BuildContext context) => RawGestureDetector(
+  Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
+        Material(
+          type: MaterialType.transparency,
+          child: SwitchListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+            dense: true,
+            value: _airOn,
+            activeThumbColor: AppColors.accent,
+            secondary: Icon(Icons.open_with_rounded, color: AppColors.fgMuted),
+            title: Text(tr('Аэромышь'), style: TextStyle(color: AppColors.fg, fontSize: 14)),
+            subtitle: Text(_noGyro ? tr('В телефоне нет гироскопа') : tr('Курсор следует за наклоном телефона'),
+                style: TextStyle(color: _noGyro ? AppColors.warn : AppColors.fgMuted, fontSize: 12)),
+            onChanged: _noGyro ? null : _setAir,
+          ),
+        ),
+        const Gap(6),
+        _pad(),
+      ]);
+
+  Widget _pad() => RawGestureDetector(
         gestures: {
           EagerGestureRecognizer: GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(
             () => EagerGestureRecognizer(),
@@ -1835,9 +1914,11 @@ class _MousePadState extends State<_MousePad> {
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(Icons.mouse_rounded, color: AppColors.fgMuted),
+                  Icon(_airOn ? Icons.open_with_rounded : Icons.mouse_rounded, color: AppColors.fgMuted),
                   const Gap(8),
-                  Text(tr('Водите пальцем — курсор, коснитесь — клик, двумя пальцами — прокрутка'),
+                  Text(_airOn
+                      ? tr('Держите палец на панели и водите телефоном — курсор следует за ним. Коснитесь — клик.')
+                      : tr('Водите пальцем — курсор, коснитесь — клик, двумя пальцами — прокрутка'),
                       textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.fgMuted)),
                 ]),
               ),
