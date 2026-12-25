@@ -33,7 +33,7 @@ class WhatsNewEntry {
 
 /// Newest first. At most three lines an entry: the card must not push the TV search down.
 const whatsNewLog = [
-  WhatsNewEntry(373, '1.3.342', '25.12.2026', [
+  WhatsNewEntry(374, '1.3.343', '25.12.2026', [
     WhatsNewItem(Icons.sports_esports_rounded, 'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ', tab: 0),
     WhatsNewItem(Icons.opacity_rounded, 'Панель настроек лаунчера можно сделать непрозрачной', tab: 1),
   ], launcher: '3.08'),

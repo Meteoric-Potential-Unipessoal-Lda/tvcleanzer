@@ -22,6 +22,11 @@ class GamepadScreen extends StatefulWidget {
   const GamepadScreen({super.key, required this.tv});
   final TvDevice tv;
 
+  /// On while the gamepad is open: the app's phone-wide frame (main.dart, 520 wide on screens
+  /// wider than that) lets it have the whole screen — on a phone held sideways it squeezed the
+  /// gamepad into the middle third.
+  static final open = ValueNotifier<bool>(false);
+
   @override
   State<GamepadScreen> createState() => _GamepadScreenState();
 }
@@ -49,6 +54,8 @@ class _GamepadScreenState extends State<GamepadScreen> {
   @override
   void initState() {
     super.initState();
+    // after the frame: changing it now would rebuild the frame above while this is being built
+    WidgetsBinding.instance.addPostFrameCallback((_) => GamepadScreen.open.value = true);
     SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _link.onLost = () {
@@ -78,6 +85,7 @@ class _GamepadScreenState extends State<GamepadScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.addPostFrameCallback((_) => GamepadScreen.open.value = false);
     _link.close();
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -112,63 +120,64 @@ class _GamepadScreenState extends State<GamepadScreen> {
       backgroundColor: const Color(0xFF101014),
       body: SafeArea(
         child: Stack(children: [
+          // 1.3.342: sizes follow the screen (a phone on its side left the cross without its left
+          // and right arms and put Y over A; L / R lay under the switch)
           Positioned.fill(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 56, 20, 12),
-              child: Row(children: [
-                Expanded(child: Center(child: _DPad(onDown: (b) => _press(b, dpad: true), onUp: (b) => _release(b, dpad: true)))),
-                SizedBox(
-                  width: 170,
-                  child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-                    Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                      _Pill(label: 'SELECT', onDown: () => _press(_select), onUp: () => _release(_select)),
-                      _Pill(label: 'START', onDown: () => _press(_start), onUp: () => _release(_start)),
-                    ]),
-                    const SizedBox(height: 14),
-                    Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                      _Pill(label: tr('Меню'), small: true, onDown: () => _press(_menu), onUp: () => _release(_menu)),
-                      _Pill(label: tr('Назад'), small: true, onDown: () => _press(_back), onUp: () => _release(_back)),
-                    ]),
-                    const SizedBox(height: 18),
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+              child: Column(children: [
+                Row(children: [
+                  _Pill(label: 'L', wide: true, onDown: () => _press(_l), onUp: () => _release(_l)),
+                  const Spacer(),
+                  SegmentedButton<bool>(
+                    showSelectedIcon: false,
+                    style: const ButtonStyle(visualDensity: VisualDensity.compact),
+                    segments: [
+                      const ButtonSegment(value: false, label: Text('RetroArch')),
+                      ButtonSegment(value: true, label: Text(tr('Геймпад'))),
+                    ],
+                    selected: {_pad},
+                    onSelectionChanged: (v) => _setMode(v.first),
+                  ),
+                  IconButton(
+                    tooltip: tr('Закрыть'),
+                    icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                  const Spacer(),
+                  _Pill(label: 'R', wide: true, onDown: () => _press(_r), onUp: () => _release(_r)),
+                ]),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: Row(children: [
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: _DPad(onDown: (b) => _press(b, dpad: true), onUp: (b) => _release(b, dpad: true)),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 160,
+                      child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+                        Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+                          _Pill(label: 'SELECT', onDown: () => _press(_select), onUp: () => _release(_select)),
+                          _Pill(label: 'START', onDown: () => _press(_start), onUp: () => _release(_start)),
+                        ]),
+                        const SizedBox(height: 12),
+                        Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+                          _Pill(label: tr('Меню'), small: true, onDown: () => _press(_menu), onUp: () => _release(_menu)),
+                          _Pill(label: tr('Назад'), small: true, onDown: () => _press(_back), onUp: () => _release(_back)),
+                        ]),
+                        const SizedBox(height: 8),
+                      ]),
+                    ),
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: _FaceButtons(onDown: _press, onUp: _release),
+                      ),
+                    ),
                   ]),
-                ),
-                Expanded(child: Center(child: _FaceButtons(onDown: _press, onUp: _release))),
-              ]),
-            ),
-          ),
-          // shoulders
-          Positioned(
-            left: 16,
-            top: 8,
-            child: _Pill(label: 'L', wide: true, onDown: () => _press(_l), onUp: () => _release(_l)),
-          ),
-          Positioned(
-            right: 16,
-            top: 8,
-            child: _Pill(label: 'R', wide: true, onDown: () => _press(_r), onUp: () => _release(_r)),
-          ),
-          // top middle: mode, state, close
-          Positioned(
-            top: 4,
-            left: 0,
-            right: 0,
-            child: Center(
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                SegmentedButton<bool>(
-                  showSelectedIcon: false,
-                  style: const ButtonStyle(visualDensity: VisualDensity.compact),
-                  segments: [
-                    const ButtonSegment(value: false, label: Text('RetroArch')),
-                    ButtonSegment(value: true, label: Text(tr('Геймпад'))),
-                  ],
-                  selected: {_pad},
-                  onSelectionChanged: (v) => _setMode(v.first),
-                ),
-                const SizedBox(width: 8),
-                IconButton(
-                  tooltip: tr('Закрыть'),
-                  icon: const Icon(Icons.close_rounded, color: Colors.white70),
-                  onPressed: () => Navigator.of(context).pop(),
                 ),
               ]),
             ),
@@ -257,8 +266,8 @@ class _Pill extends StatelessWidget {
         onUp: onUp,
         builder: (p) => AnimatedContainer(
           duration: const Duration(milliseconds: 60),
-          width: wide ? 120 : (small ? 66 : 74),
-          height: wide ? 42 : 34,
+          width: wide ? 96 : (small ? 66 : 72),
+          height: wide ? 40 : 34,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: p ? AppColors.accent : const Color(0xFF2A2A33),

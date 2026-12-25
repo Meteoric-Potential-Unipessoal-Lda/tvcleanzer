@@ -11,6 +11,7 @@ import 'services/supporter.dart';
 import 'services/tip_jar.dart';
 import 'services/tv_names.dart';
 import 'screens/splash_screen.dart';
+import 'screens/gamepad_screen.dart';
 import 'theme/app_theme.dart';
 import 'widgets/look_decor.dart';
 
@@ -123,7 +124,12 @@ class _DesktopFrame extends StatelessWidget {
   static const _maxWidth = 520.0;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+      // 1.3.342: the gamepad (a phone on its side) takes the whole screen
+      valueListenable: GamepadScreen.open,
+      builder: (context, full, _) => full ? child : _framed(context));
+
+  Widget _framed(BuildContext context) {
     final mq = MediaQuery.of(context);
     if (mq.size.width <= _maxWidth + 80) return child;
     return ColoredBox(
