@@ -3887,6 +3887,7 @@ class AdbPackageManager {
   /// `adb install` on a computer: copy to /data/local/tmp, then `pm install` the file.
   Future<String> _installOne(AdbClient adb, Uint8List apk, Duration t,
       {String flags = '-r -t', void Function(int sent)? onProgress}) async {
+    await _wifiGuard(adb);
     final res = await adb.execWithInput('cmd package install $flags -S ${apk.length}', apk,
         timeout: t, answerTimeout: const Duration(minutes: 10), onProgress: onProgress);
     if (res.contains('Success') || _definite.hasMatch(res)) return res;
@@ -3919,6 +3920,30 @@ class AdbPackageManager {
     } finally {
       await adb.shell('rm -f $tmp');
     }
+  }
+
+  /// 1.3.344: a TV that loses its Wi-Fi during an install gets it back by itself. A TCL Smart TV
+  /// Pro (Android 11, 2 GB) dropped off the network every time the launcher was updated: the Wi-Fi
+  /// stood at «Сохранено» until the owner switched it off and on (Евгений: «помогает без
+  /// перезагрузки»), and nothing crashed (dropbox empty). Nothing of ours touches the Wi-Fi; the
+  /// copy and the install load a weak TV enough to lose the access point, and Android 11 does not
+  /// come back to it. So before an install over Wi-Fi a small watcher starts on the TV, apart from
+  /// the ADB connection (that one is gone with the network): for two minutes, if the Wi-Fi has no
+  /// address for 25 s, it switches the Wi-Fi off and on once, as the owner did. A TV on Ethernet,
+  /// or one that keeps its Wi-Fi, never sees it act. What it did stays in /data/local/tmp for the
+  /// next report.
+  Future<void> _wifiGuard(AdbClient adb) async {
+    try {
+      const up = 'ip -4 addr 2>/dev/null | grep -q "inet .*wlan"';
+      const kick = '(svc wifi disable || cmd wifi set-wifi-enabled disabled) >/dev/null 2>&1; sleep 3; '
+          '(svc wifi enable || cmd wifi set-wifi-enabled enabled) >/dev/null 2>&1';
+      const log = '/data/local/tmp/tvcleanzer_wifiguard.log';
+      final out = await adb.shell('if $up; then '
+          'nohup sh -c \'i=0; while [ \$i -lt 12 ]; do sleep 10; i=\$((i+1)); $up && continue; sleep 15; '
+          '$up && continue; $kick; echo "\$(date) wifi lost during an install, switched off and on" >> $log; exit; done\' '
+          '>/dev/null 2>&1 & echo TVC_GUARD; fi');
+      if (out.contains('TVC_GUARD')) AppLog.error('wifi guard', 'on for this install');
+    } catch (_) {}
   }
 
   /// Answers that the second way would not change.
