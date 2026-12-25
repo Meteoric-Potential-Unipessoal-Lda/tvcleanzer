@@ -1630,7 +1630,7 @@ public class HomeKeyService extends AccessibilityService {
                     if (fighting(pkg)) return;
                     log(pkg + ": full screen behind a plain window, its home screen: replacing");
                     openHome();
-                }, 600);
+                }, 250); // 3.06: was 600 ms, the stock screen showed for a second (UMID)
             }
             return;
         }

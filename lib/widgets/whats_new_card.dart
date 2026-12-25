@@ -33,9 +33,9 @@ class WhatsNewEntry {
 
 /// Newest first. At most three lines an entry: the card must not push the TV search down.
 const whatsNewLog = [
-  WhatsNewEntry(370, '1.3.339', '25.12.2026', [
+  WhatsNewEntry(371, '1.3.340', '25.12.2026', [
     WhatsNewItem(Icons.home_rounded, 'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости', tab: 1),
-  ], launcher: '3.05'),
+  ], launcher: '3.06'),
   WhatsNewEntry(369, '1.3.338', '25.12.2026', [
     WhatsNewItem(Icons.home_rounded, 'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL', tab: 1),
   ], launcher: '3.04'),
