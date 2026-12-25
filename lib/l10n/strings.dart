@@ -1656,6 +1656,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': 'Catch buttons',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'A single «Home» press no longer opens recent apps on TCL remotes',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'Google TV on TCL: «Home» opens the launcher with smooth volume too',
+    'Ингушетия (таблица Назрани)': 'Ingushetia (Nazran table)',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': 'Times from the yearly table for Nazran. The city and the Asr setting do not change them here.',
+    'Время намаза: таблица Ингушетии (Назрань)': 'Prayer times: Ingushetia table (Nazran)',
   },
   'uk': {
     'Полночь': 'Північ',
@@ -3169,6 +3172,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': 'Ловити кнопки',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Одне натискання «Додому» більше не відкриває недавні застосунки на пультах TCL',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'Google TV на TCL: «Додому» відкриває лаунчер і при плавній гучності',
+    'Ингушетия (таблица Назрани)': 'Інгушетія (таблиця Назрані)',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': 'Час із річної таблиці для Назрані. Місто й час Асру тут не змінюють час.',
+    'Время намаза: таблица Ингушетии (Назрань)': 'Час намазу: таблиця Інгушетії (Назрань)',
   },
   'es': {
     'Полночь': 'Medianoche',
@@ -4572,6 +4578,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': 'Capturar botones',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Una sola pulsación de «Inicio» ya no abre las apps recientes en mandos TCL',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'Google TV en TCL: «Inicio» abre el launcher también con volumen suave',
+    'Ингушетия (таблица Назрани)': 'Ingusetia (tabla de Nazrán)',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': 'Horas de la tabla anual de Nazrán. La ciudad y el ajuste de Asr no las cambian aquí.',
+    'Время намаза: таблица Ингушетии (Назрань)': 'Horarios de oración: tabla de Ingusetia (Nazrán)',
   },
   'pt': {
     'Полночь': 'Meia-noite',
@@ -5975,6 +5984,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': 'Captar botões',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Um só toque em «Início» já não abre as apps recentes nos comandos TCL',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'Google TV na TCL: «Início» abre o launcher também com volume suave',
+    'Ингушетия (таблица Назрани)': 'Inguchétia (tabela de Nazran)',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': 'Horários da tabela anual de Nazran. A cidade e o Asr não os alteram aqui.',
+    'Время намаза: таблица Ингушетии (Назрань)': 'Horas de oração: tabela da Inguchétia (Nazran)',
   },
   'de': {
     'Полночь': 'Mitternacht',
@@ -7378,6 +7390,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': 'Tasten abfangen',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Ein einzelner «Home»-Druck öffnet auf TCL-Fernbedienungen nicht mehr die letzten Apps',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'Google TV auf TCL: «Home» öffnet den Launcher auch bei sanfter Lautstärke',
+    'Ингушетия (таблица Назрани)': 'Inguschetien (Tabelle Nasran)',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': 'Zeiten aus der Jahrestabelle für Nasran. Stadt und Asr-Einstellung ändern sie hier nicht.',
+    'Время намаза: таблица Ингушетии (Назрань)': 'Gebetszeiten: Tabelle Inguschetien (Nasran)',
   },
   'fr': {
     'Полночь': 'Minuit',
@@ -8781,6 +8796,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': 'Intercepter les touches',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Un seul appui sur « Accueil » n’ouvre plus les applis récentes sur les télécommandes TCL',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'Google TV sur TCL : « Accueil » ouvre le launcher aussi avec le volume progressif',
+    'Ингушетия (таблица Назрани)': 'Ingouchie (table de Nazran)',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': 'Horaires de la table annuelle de Nazran. La ville et le réglage d’Asr ne les modifient pas ici.',
+    'Время намаза: таблица Ингушетии (Назрань)': 'Horaires de prière : table d’Ingouchie (Nazran)',
   },
   'it': {
     'Полночь': 'Mezzanotte',
@@ -10184,6 +10202,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': 'Intercetta i tasti',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Una sola pressione di «Home» non apre più le app recenti sui telecomandi TCL',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'Google TV su TCL: «Home» apre il launcher anche con il volume graduale',
+    'Ингушетия (таблица Назрани)': 'Inguscezia (tabella di Nazran)',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': 'Orari dalla tabella annuale di Nazran. Città e Asr qui non li cambiano.',
+    'Время намаза: таблица Ингушетии (Назрань)': 'Orari di preghiera: tabella dell’Inguscezia (Nazran)',
   },
   'be': {
     'Полночь': 'Поўнач',
@@ -11587,6 +11608,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': 'Лавіць кнопкі',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Адно націсканне «Дадому» больш не адкрывае нядаўнія праграмы на пультах TCL',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'Google TV на TCL: «Дадому» адкрывае лаўнчар і пры плаўнай гучнасці',
+    'Ингушетия (таблица Назрани)': 'Інгушэція (табліца Назрані)',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': 'Час з гадавой табліцы для Назрані. Горад і час Асра тут не мяняюць час.',
+    'Время намаза: таблица Ингушетии (Назрань)': 'Час намаза: табліца Інгушэціі (Назрань)',
   },
   'kk': {
     'Полночь': 'Түн ортасы',
@@ -12990,6 +13014,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': 'Батырмаларды ұстау',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'TCL пульттерінде «Үйге» бір рет басу енді соңғы қолданбаларды ашпайды',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'TCL-дегі Google TV: «Үйге» біркелкі дыбыста да лаунчерді ашады',
+    'Ингушетия (таблица Назрани)': 'Ингушетия (Назрань кестесі)',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': 'Уақыт Назраньның жылдық кестесінен. Қала мен Аср уақыты мұнда уақытты өзгертпейді.',
+    'Время намаза: таблица Ингушетии (Назрань)': 'Намаз уақыты: Ингушетия кестесі (Назрань)',
   },
   'uz': {
     'Полночь': 'Yarim tun',
@@ -14393,6 +14420,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': 'Tugmalarni ushlash',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'TCL pultlarida «Uyga» bir marta bosilganda endi oxirgi ilovalar ochilmaydi',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'TCL’dagi Google TV: «Uyga» silliq ovozda ham launcherni ochadi',
+    'Ингушетия (таблица Назрани)': 'Ingushetiya (Nazran jadvali)',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': 'Vaqtlar Nazran yillik jadvalidan. Shahar va Asr sozlamasi bu yerda ularni o‘zgartirmaydi.',
+    'Время намаза: таблица Ингушетии (Назрань)': 'Namoz vaqtlari: Ingushetiya jadvali (Nazran)',
   },
   'hy': {
     'Полночь': 'Կեսգիշեր',
@@ -15796,6 +15826,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': 'Որսալ կոճակները',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'TCL հեռակառավարիչներում «Տուն»-ի մեկ սեղմումն այլևս չի բացում վերջին հավելվածները',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'Google TV TCL-ում՝ «Տուն»-ը բացում է լաունչերը նաև սահուն ձայնի դեպքում',
+    'Ингушетия (таблица Назрани)': 'Ինգուշեթիա (Նազրանի աղյուսակ)',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': 'Ժամերը Նազրանի տարեկան աղյուսակից են։ Քաղաքը և Ասրի կարգավորումն այստեղ դրանք չեն փոխում։',
+    'Время намаза: таблица Ингушетии (Назрань)': 'Աղոթքի ժամեր՝ Ինգուշեթիայի աղյուսակ (Նազրան)',
   },
   'az': {
     'Полночь': 'Gecəyarısı',
@@ -17199,6 +17232,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': 'Düymələri tut',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'TCL pultlarında «Ev» düyməsinə bir dəfə basmaq artıq son tətbiqləri açmır',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'TCL-də Google TV: «Ev» hamar səsdə də launçeri açır',
+    'Ингушетия (таблица Назрани)': 'İnquşetiya (Nazran cədvəli)',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': 'Vaxtlar Nazranın illik cədvəlindəndir. Şəhər və Əsr ayarı burada onları dəyişmir.',
+    'Время намаза: таблица Ингушетии (Назрань)': 'Namaz vaxtları: İnquşetiya cədvəli (Nazran)',
   },
   'ka': {
     'Полночь': 'შუაღამე',
@@ -18602,6 +18638,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': 'ღილაკების დაჭერა',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'TCL პულტებზე «მთავარის» ერთი დაჭერა აღარ ხსნის ბოლო აპებს',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'Google TV TCL-ზე: «მთავარი» ლაუნჩერს მდორე ხმის დროსაც ხსნის',
+    'Ингушетия (таблица Назрани)': 'ინგუშეთი (ნაზრანის ცხრილი)',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': 'დრო ნაზრანის წლიური ცხრილიდანაა. ქალაქი და ასრის პარამეტრი აქ მას არ ცვლის.',
+    'Время намаза: таблица Ингушетии (Назрань)': 'ლოცვის დრო: ინგუშეთის ცხრილი (ნაზრანი)',
   },
   'ky': {
     'Полночь': 'Түн ортосу',
@@ -20005,6 +20044,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': 'Баскычтарды кармоо',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'TCL пульттарында «Үйгө» бир жолу басуу эми акыркы колдонмолорду ачпайт',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'TCL’деги Google TV: «Үйгө» жылмакай үндө да лаунчерди ачат',
+    'Ингушетия (таблица Назрани)': 'Ингушетия (Назрань таблицасы)',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': 'Убакыт Назрандын жылдык таблицасынан. Шаар жана Аср убактысы бул жерде аны өзгөртпөйт.',
+    'Время намаза: таблица Ингушетии (Назрань)': 'Намаз убактысы: Ингушетия таблицасы (Назрань)',
   },
   'tr': {
     'Полночь': 'Gece yarısı',
@@ -21408,6 +21450,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': 'Tuşları yakala',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'TCL kumandalarında tek «Ana sayfa» basışı artık son uygulamaları açmıyor',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'TCL’de Google TV: «Ana sayfa» yumuşak seste de başlatıcıyı açar',
+    'Ингушетия (таблица Назрани)': 'İnguşetya (Nazran tablosu)',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': 'Saatler Nazran yıllık tablosundan. Şehir ve İkindi ayarı burada onları değiştirmez.',
+    'Время намаза: таблица Ингушетии (Назрань)': 'Namaz vakitleri: İnguşetya tablosu (Nazran)',
   },
   'pl': {
     'Полночь': 'Północ',
@@ -22811,6 +22856,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': 'Przechwytuj przyciski',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Jedno naciśnięcie «Ekran główny» nie otwiera już ostatnich aplikacji na pilotach TCL',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'Google TV na TCL: «Ekran główny» otwiera launcher także przy płynnej głośności',
+    'Ингушетия (таблица Назрани)': 'Inguszetia (tabela Nazrania)',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': 'Godziny z rocznej tabeli dla Nazrania. Miasto i ustawienie Asr ich tu nie zmieniają.',
+    'Время намаза: таблица Ингушетии (Назрань)': 'Godziny modlitw: tabela Inguszetii (Nazrań)',
   },
   'ro': {
     'Полночь': 'Miezul nopții',
@@ -24214,6 +24262,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': 'Preia butoanele',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'O singură apăsare pe «Acasă» nu mai deschide aplicațiile recente pe telecomenzile TCL',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'Google TV pe TCL: «Acasă» deschide launcherul și cu volumul lin',
+    'Ингушетия (таблица Назрани)': 'Ingușetia (tabelul Nazran)',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': 'Orele din tabelul anual pentru Nazran. Orașul și setarea Asr nu le schimbă aici.',
+    'Время намаза: таблица Ингушетии (Назрань)': 'Orele de rugăciune: tabelul Ingușetiei (Nazran)',
   },
   'zh': {
     'Полночь': '午夜',
@@ -25617,6 +25668,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': '捕获按键',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'TCL 遥控器单按“主页”不再打开最近使用的应用',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'TCL 上的 Google TV：开启平滑音量时“主页”也能打开启动器',
+    'Ингушетия (таблица Назрани)': '印古什（纳兹兰时间表）',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': '时间来自纳兹兰全年时间表。城市和晡礼设置在此不改变时间。',
+    'Время намаза: таблица Ингушетии (Назрань)': '礼拜时间：印古什时间表（纳兹兰）',
   },
   'ja': {
     'Полночь': 'ミッドナイト',
@@ -27020,6 +27074,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': 'ボタンを捕捉',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'TCL のリモコンで「ホーム」を1回押しても最近のアプリが開かなくなりました',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'TCL の Google TV: なめらか音量でも「ホーム」でランチャーが開きます',
+    'Ингушетия (таблица Назрани)': 'イングーシ（ナズラン表）',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': 'ナズランの年間表の時刻です。都市とアスルの設定はここでは時刻を変えません。',
+    'Время намаза: таблица Ингушетии (Назрань)': '礼拝時刻: イングーシの表（ナズラン）',
   },
   'ko': {
     'Полночь': '미드나잇',
@@ -28423,6 +28480,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': '버튼 감지',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'TCL 리모컨에서 “홈”을 한 번 눌러도 더 이상 최근 앱이 열리지 않습니다',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'TCL의 Google TV: 부드러운 볼륨에서도 “홈”이 런처를 엽니다',
+    'Ингушетия (таблица Назрани)': '인구시 (나즈란 표)',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': '나즈란 연간 표의 시간입니다. 도시와 아스르 설정은 여기서 시간을 바꾸지 않습니다.',
+    'Время намаза: таблица Ингушетии (Назрань)': '기도 시간: 인구시 표 (나즈란)',
   },
   'hi': {
     'Полночь': 'मिडनाइट',
@@ -29826,6 +29886,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': 'बटन पकड़ें',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'TCL रिमोट पर «होम» एक बार दबाने से अब हाल के ऐप नहीं खुलते',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'TCL पर Google TV: स्मूद वॉल्यूम में भी «होम» लॉन्चर खोलता है',
+    'Ингушетия (таблица Назрани)': 'इंगुशेतिया (नाज़रान तालिका)',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': 'समय नाज़रान की वार्षिक तालिका से है। शहर और अस्र सेटिंग यहाँ इन्हें नहीं बदलते।',
+    'Время намаза: таблица Ингушетии (Назрань)': 'नमाज़ का समय: इंगुशेतिया तालिका (नाज़रान)',
   },
   'id': {
     'Полночь': 'Tengah Malam',
@@ -31229,6 +31292,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': 'Tangkap tombol',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Sekali tekan «Beranda» tidak lagi membuka aplikasi terbaru di remote TCL',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'Google TV di TCL: «Beranda» membuka launcher juga dengan volume halus',
+    'Ингушетия (таблица Назрани)': 'Ingushetia (tabel Nazran)',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': 'Waktu dari tabel tahunan Nazran. Kota dan pengaturan Asar tidak mengubahnya di sini.',
+    'Время намаза: таблица Ингушетии (Назрань)': 'Waktu salat: tabel Ingushetia (Nazran)',
   },
   'vi': {
     'Полночь': 'Nửa đêm',
@@ -32632,6 +32698,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': 'Bắt nút',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Nhấn «Màn hình chính» một lần không còn mở ứng dụng gần đây trên điều khiển TCL',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'Google TV trên TCL: «Màn hình chính» mở launcher cả khi bật âm lượng mượt',
+    'Ингушетия (таблица Назрани)': 'Ingushetia (bảng Nazran)',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': 'Giờ lấy từ bảng cả năm của Nazran. Thành phố và cài đặt Asr không thay đổi giờ ở đây.',
+    'Время намаза: таблица Ингушетии (Назрань)': 'Giờ cầu nguyện: bảng Ingushetia (Nazran)',
   },
   'th': {
     'Полночь': 'เที่ยงคืน',
@@ -34035,6 +34104,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': 'จับปุ่ม',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'กด «หน้าหลัก» ครั้งเดียวบนรีโมต TCL จะไม่เปิดแอปล่าสุดอีกต่อไป',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'Google TV บน TCL: «หน้าหลัก» เปิดลอนเชอร์ได้แม้ใช้เสียงแบบนุ่มนวล',
+    'Ингушетия (таблица Назрани)': 'อินกูเชเตีย (ตารางนาซราน)',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': 'เวลาจากตารางรายปีของนาซราน เมืองและการตั้งค่าอัสรีไม่เปลี่ยนเวลาที่นี่',
+    'Время намаза: таблица Ингушетии (Назрань)': 'เวลาละหมาด: ตารางอินกูเชเตีย (นาซราน)',
   },
   'nl': {
     'Полночь': 'Middernacht',
@@ -35438,6 +35510,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': 'Knoppen opvangen',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Eén keer «Home» opent op TCL-afstandsbedieningen niet meer de recente apps',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'Google TV op TCL: «Home» opent de launcher ook bij vloeiend volume',
+    'Ингушетия (таблица Назрани)': 'Ingoesjetië (tabel Nazran)',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': 'Tijden uit de jaartabel voor Nazran. Stad en Asr-instelling veranderen ze hier niet.',
+    'Время намаза: таблица Ингушетии (Назрань)': 'Gebedstijden: tabel Ingoesjetië (Nazran)',
   },
   'cs': {
     'Полночь': 'Půlnoc',
@@ -36841,6 +36916,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': 'Zachytávat tlačítka',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Jedno stisknutí «Domů» už na ovladačích TCL neotevírá nedávné aplikace',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'Google TV na TCL: «Domů» otevře launcher i při plynulé hlasitosti',
+    'Ингушетия (таблица Назрани)': 'Ingušsko (tabulka Nazraň)',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': 'Časy z roční tabulky pro Nazraň. Město a nastavení Asr je zde nemění.',
+    'Время намаза: таблица Ингушетии (Назрань)': 'Časy modliteb: tabulka Ingušska (Nazraň)',
   },
   'el': {
     'Полночь': 'Μεσάνυχτα',
@@ -38244,6 +38322,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': 'Λήψη κουμπιών',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Ένα πάτημα του «Αρχική» δεν ανοίγει πλέον τις πρόσφατες εφαρμογές στα τηλεχειριστήρια TCL',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'Google TV σε TCL: το «Αρχική» ανοίγει τον launcher και με ομαλή ένταση',
+    'Ингушетия (таблица Назрани)': 'Ινγκουσετία (πίνακας Ναζράν)',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': 'Ώρες από τον ετήσιο πίνακα της Ναζράν. Η πόλη και η ρύθμιση Ασρ δεν τις αλλάζουν εδώ.',
+    'Время намаза: таблица Ингушетии (Назрань)': 'Ώρες προσευχής: πίνακας Ινγκουσετίας (Ναζράν)',
   },
   'hu': {
     'Полночь': 'Éjfél',
@@ -39647,6 +39728,9 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': 'Gombok elkapása',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'A «Kezdőlap» egyszeri megnyomása már nem nyitja meg a legutóbbi alkalmazásokat a TCL távirányítókon',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'Google TV TCL-en: a «Kezdőlap» finom hangerőnél is a launchert nyitja',
+    'Ингушетия (таблица Назрани)': 'Ingusföld (nazrányi táblázat)',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': 'Időpontok a nazrányi éves táblázatból. A város és az Aszr-beállítás itt nem változtatja őket.',
+    'Время намаза: таблица Ингушетии (Назрань)': 'Imaidők: ingusföldi táblázat (Nazrany)',
   },
   'sv': {
     'Полночь': 'Midnatt',
@@ -41050,5 +41134,8 @@ const Map<String, Map<String, String>> translations = {
     'Ловить кнопки': 'Fånga knappar',
     'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Ett tryck på «Hem» öppnar inte längre senaste appar på TCL-fjärrkontroller',
     'Google TV на TCL: «Домой» открывает лаунчер и при плавной громкости': 'Google TV på TCL: «Hem» öppnar launchern även med mjuk volym',
+    'Ингушетия (таблица Назрани)': 'Ingusjien (Nazran-tabell)',
+    'Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.': 'Tider från årstabellen för Nazran. Stad och Asr-inställning ändrar dem inte här.',
+    'Время намаза: таблица Ингушетии (Назрань)': 'Bönetider: Ingusjiens tabell (Nazran)',
   },
 };

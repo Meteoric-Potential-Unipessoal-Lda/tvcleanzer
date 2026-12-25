@@ -989,7 +989,9 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     const fixes = [-10, -5, -3, -2, -1, 0, 1, 2, 3, 5, 10];
     final methodL = [tr('Мусульманская всемирная лига'), tr('Египет'), tr('Умм аль-Кура (Мекка)'), tr('Северная Америка (ISNA)'), tr('Карачи'), tr('Россия (ДУМ РФ)'),
       // 1.3.327 (launcher 2.95): the printed table of Chechnya (АДИ, Грозный)
-      if ((_version ?? 0) >= 295 || look.prayerMethod == 6) tr('Чечня (таблица ДУМ ЧР)')];
+      if ((_version ?? 0) >= 295 || look.prayerMethod >= 6) tr('Чечня (таблица ДУМ ЧР)'),
+      // 1.3.341 (launcher 3.07): the year's table for Nazran an owner sent
+      if ((_version ?? 0) >= 307 || look.prayerMethod == 7) tr('Ингушетия (таблица Назрани)')];
     final soundL = [tr('Без звука'), tr('Короткий сигнал'), tr('Своя запись азана')];
     const bellIdx = [0, 2, 3, 4, 5];
     final bellL = [tr('Фаджр'), tr('Зухр'), tr('Аср'), tr('Магриб'), tr('Иша')];
@@ -1012,7 +1014,9 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         _pills(tr('Способ расчёта'), methodL, look.prayerMethod.clamp(0, methodL.length - 1), (v) => _setLook(look.copyWith(prayerMethod: v)),
             hint: look.prayerMethod == 6
                 ? tr('Время из таблицы ДУМ ЧР для Грозного, как в мечетях Чечни. Город и время Асра здесь не меняют время.')
-                : tr('Как считает ваша мечеть. Сравните первые дни с её расписанием.')),
+                : look.prayerMethod == 7
+                    ? tr('Время из годовой таблицы для Назрани. Город и время Асра здесь не меняют время.')
+                    : tr('Как считает ваша мечеть. Сравните первые дни с её расписанием.')),
         _pills(tr('Время Асра'), [tr('Обычное'), tr('Ханафитское')], look.prayerHanafi ? 1 : 0,
             (v) => _setLook(look.copyWith(prayerHanafi: v == 1))),
         _sw(tr('Показывать восход'), null, look.prayerSunrise, (v) => _setLook(look.copyWith(prayerSunrise: v))),
