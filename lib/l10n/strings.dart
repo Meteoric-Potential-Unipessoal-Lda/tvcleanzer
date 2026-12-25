@@ -1654,6 +1654,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': '«Home» may open the stock Google TV screen',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Smooth volume is on, and on Google TV the launcher then does not see the «Home» button. In «Steps» mode it catches it, and holding volume changes it in steps.',
     'Ловить кнопки': 'Catch buttons',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'A single «Home» press no longer opens recent apps on TCL remotes',
   },
   'uk': {
     'Полночь': 'Північ',
@@ -3165,6 +3166,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': '«Додому» може відкривати рідний екран Google TV',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Увімкнено плавну гучність, і на Google TV лаунчер тоді не бачить кнопку «Додому». У режимі «Кроками» він її ловить, а гучність при утриманні йде кроками.',
     'Ловить кнопки': 'Ловити кнопки',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Одне натискання «Додому» більше не відкриває недавні застосунки на пультах TCL',
   },
   'es': {
     'Полночь': 'Medianoche',
@@ -4566,6 +4568,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': '«Inicio» puede abrir la pantalla original de Google TV',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'El volumen suave está activado y en Google TV el launcher no ve entonces el botón «Inicio». En el modo «Por pasos» lo captura, y el volumen al mantener cambia por pasos.',
     'Ловить кнопки': 'Capturar botones',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Una sola pulsación de «Inicio» ya no abre las apps recientes en mandos TCL',
   },
   'pt': {
     'Полночь': 'Meia-noite',
@@ -5967,6 +5970,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': '«Início» pode abrir o ecrã original do Google TV',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'O volume suave está ativo e no Google TV o launcher não vê então o botão «Início». No modo «Por passos» apanha-o, e o volume ao manter muda por passos.',
     'Ловить кнопки': 'Captar botões',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Um só toque em «Início» já não abre as apps recentes nos comandos TCL',
   },
   'de': {
     'Полночь': 'Mitternacht',
@@ -7368,6 +7372,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': '«Home» kann den Original-Bildschirm von Google TV öffnen',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Die sanfte Lautstärke ist an, dann sieht der Launcher auf Google TV die «Home»-Taste nicht. Im Modus «Schrittweise» fängt er sie ab, und die Lautstärke ändert sich beim Halten in Schritten.',
     'Ловить кнопки': 'Tasten abfangen',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Ein einzelner «Home»-Druck öffnet auf TCL-Fernbedienungen nicht mehr die letzten Apps',
   },
   'fr': {
     'Полночь': 'Minuit',
@@ -8769,6 +8774,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': '« Accueil » peut ouvrir l’écran d’origine de Google TV',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Le volume progressif est activé, et sur Google TV le launcher ne voit alors pas la touche « Accueil ». En mode « Par paliers », il l’intercepte et le volume maintenu change par paliers.',
     'Ловить кнопки': 'Intercepter les touches',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Un seul appui sur « Accueil » n’ouvre plus les applis récentes sur les télécommandes TCL',
   },
   'it': {
     'Полночь': 'Mezzanotte',
@@ -10170,6 +10176,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': '«Home» può aprire la schermata originale di Google TV',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Il volume graduale è attivo e su Google TV il launcher allora non vede il tasto «Home». In modalità «A scatti» lo intercetta e il volume tenuto premuto cambia a scatti.',
     'Ловить кнопки': 'Intercetta i tasti',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Una sola pressione di «Home» non apre più le app recenti sui telecomandi TCL',
   },
   'be': {
     'Полночь': 'Поўнач',
@@ -11571,6 +11578,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': '«Дадому» можа адкрываць родны экран Google TV',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Уключана плаўная гучнасць, і на Google TV лаўнчар тады не бачыць кнопку «Дадому». У рэжыме «Крокамі» ён яе ловіць, а гучнасць пры ўтрыманні ідзе крокамі.',
     'Ловить кнопки': 'Лавіць кнопкі',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Адно націсканне «Дадому» больш не адкрывае нядаўнія праграмы на пультах TCL',
   },
   'kk': {
     'Полночь': 'Түн ортасы',
@@ -12972,6 +12980,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': '«Үйге» Google TV түпнұсқа экранын ашуы мүмкін',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Біркелкі дыбыс қосулы, сонда Google TV-де лаунчер «Үйге» батырмасын көрмейді. «Қадаммен» режимінде ол оны ұстайды, ал дыбысты басып тұрғанда қадаммен өзгереді.',
     'Ловить кнопки': 'Батырмаларды ұстау',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'TCL пульттерінде «Үйге» бір рет басу енді соңғы қолданбаларды ашпайды',
   },
   'uz': {
     'Полночь': 'Yarim tun',
@@ -14373,6 +14382,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': '«Uyga» Google TV asl ekranini ochishi mumkin',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Silliq ovoz yoqilgan, shunda Google TV’da launcher «Uyga» tugmasini ko‘rmaydi. «Qadamma-qadam» rejimida uni ushlaydi, ovoz esa bosib turganda qadamlab o‘zgaradi.',
     'Ловить кнопки': 'Tugmalarni ushlash',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'TCL pultlarida «Uyga» bir marta bosilganda endi oxirgi ilovalar ochilmaydi',
   },
   'hy': {
     'Полночь': 'Կեսգիշեր',
@@ -15774,6 +15784,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': '«Տուն»-ը կարող է բացել Google TV-ի բնօրինակ էկրանը',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Միացված է սահուն ձայնը, և Google TV-ում լաունչերն այդ դեպքում չի տեսնում «Տուն» կոճակը։ «Քայլերով» ռեժիմում այն որսում է կոճակը, իսկ ձայնը սեղմած պահելիս փոխվում է քայլերով։',
     'Ловить кнопки': 'Որսալ կոճակները',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'TCL հեռակառավարիչներում «Տուն»-ի մեկ սեղմումն այլևս չի բացում վերջին հավելվածները',
   },
   'az': {
     'Полночь': 'Gecəyarısı',
@@ -17175,6 +17186,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': '«Ev» Google TV-nin orijinal ekranını aça bilər',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Hamar səs aktivdir və Google TV-də launçer onda «Ev» düyməsini görmür. «Addımlarla» rejimində onu tutur, səs isə basılı saxlayanda addımlarla dəyişir.',
     'Ловить кнопки': 'Düymələri tut',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'TCL pultlarında «Ev» düyməsinə bir dəfə basmaq artıq son tətbiqləri açmır',
   },
   'ka': {
     'Полночь': 'შუაღამე',
@@ -18576,6 +18588,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': '«მთავარმა» შეიძლება Google TV-ის ქარხნული ეკრანი გახსნას',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'ჩართულია მდორე ხმა და Google TV-ზე ლაუნჩერი მაშინ ვერ ხედავს «მთავარ» ღილაკს. «ნაბიჯებით» რეჟიმში ის მას იჭერს, ხმა კი დაჭერისას ნაბიჯებით იცვლება.',
     'Ловить кнопки': 'ღილაკების დაჭერა',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'TCL პულტებზე «მთავარის» ერთი დაჭერა აღარ ხსნის ბოლო აპებს',
   },
   'ky': {
     'Полночь': 'Түн ортосу',
@@ -19977,6 +19990,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': '«Үйгө» Google TV түп нуска экранын ачышы мүмкүн',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Жылмакай үн күйүк, анда Google TV’де лаунчер «Үйгө» баскычын көрбөйт. «Кадам менен» режиминде аны кармайт, ал эми үн басып турганда кадам менен өзгөрөт.',
     'Ловить кнопки': 'Баскычтарды кармоо',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'TCL пульттарында «Үйгө» бир жолу басуу эми акыркы колдонмолорду ачпайт',
   },
   'tr': {
     'Полночь': 'Gece yarısı',
@@ -21378,6 +21392,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': '«Ana sayfa» Google TV’nin fabrika ekranını açabilir',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Yumuşak ses açık ve Google TV’de başlatıcı bu durumda «Ana sayfa» tuşunu görmez. «Adım adım» modunda tuşu yakalar, basılı tutunca ses adım adım değişir.',
     'Ловить кнопки': 'Tuşları yakala',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'TCL kumandalarında tek «Ana sayfa» basışı artık son uygulamaları açmıyor',
   },
   'pl': {
     'Полночь': 'Północ',
@@ -22779,6 +22794,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': '«Ekran główny» może otwierać fabryczny ekran Google TV',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Włączona jest płynna głośność i na Google TV launcher nie widzi wtedy przycisku «Ekran główny». W trybie «Skokowo» go przechwytuje, a głośność przy przytrzymaniu zmienia się skokowo.',
     'Ловить кнопки': 'Przechwytuj przyciski',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Jedno naciśnięcie «Ekran główny» nie otwiera już ostatnich aplikacji na pilotach TCL',
   },
   'ro': {
     'Полночь': 'Miezul nopții',
@@ -24180,6 +24196,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': '«Acasă» poate deschide ecranul original Google TV',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Volumul lin este pornit și pe Google TV launcherul nu vede atunci butonul «Acasă». În modul «În pași» îl preia, iar volumul ținut apăsat se schimbă în pași.',
     'Ловить кнопки': 'Preia butoanele',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'O singură apăsare pe «Acasă» nu mai deschide aplicațiile recente pe telecomenzile TCL',
   },
   'zh': {
     'Полночь': '午夜',
@@ -25581,6 +25598,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': '“主页”键可能会打开 Google TV 原厂主屏幕',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': '已开启平滑音量，此时在 Google TV 上启动器无法感知“主页”键。改为“逐级”模式后可以捕获它，长按音量将逐级变化。',
     'Ловить кнопки': '捕获按键',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'TCL 遥控器单按“主页”不再打开最近使用的应用',
   },
   'ja': {
     'Полночь': 'ミッドナイト',
@@ -26982,6 +27000,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': '「ホーム」で Google TV の標準画面が開くことがあります',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'なめらか音量がオンのため、Google TV ではランチャーが「ホーム」ボタンを検知できません。「段階的」モードにすると検知でき、長押しの音量は段階的に変わります。',
     'Ловить кнопки': 'ボタンを捕捉',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'TCL のリモコンで「ホーム」を1回押しても最近のアプリが開かなくなりました',
   },
   'ko': {
     'Полночь': '미드나잇',
@@ -28383,6 +28402,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': '“홈”이 Google TV 기본 화면을 열 수 있습니다',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': '부드러운 볼륨이 켜져 있어 Google TV에서는 런처가 “홈” 버튼을 감지하지 못합니다. “단계” 모드에서는 감지하며, 길게 누르면 볼륨이 단계별로 바뀝니다.',
     'Ловить кнопки': '버튼 감지',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'TCL 리모컨에서 “홈”을 한 번 눌러도 더 이상 최근 앱이 열리지 않습니다',
   },
   'hi': {
     'Полночь': 'मिडनाइट',
@@ -29784,6 +29804,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': '«होम» Google TV की मूल स्क्रीन खोल सकता है',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'स्मूद वॉल्यूम चालू है, और Google TV पर तब लॉन्चर «होम» बटन नहीं देख पाता। «चरणों में» मोड में वह इसे पकड़ता है, और दबाए रखने पर वॉल्यूम चरणों में बदलता है।',
     'Ловить кнопки': 'बटन पकड़ें',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'TCL रिमोट पर «होम» एक बार दबाने से अब हाल के ऐप नहीं खुलते',
   },
   'id': {
     'Полночь': 'Tengah Malam',
@@ -31185,6 +31206,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': '«Beranda» bisa membuka layar bawaan Google TV',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Volume halus aktif, dan di Google TV launcher lalu tidak melihat tombol «Beranda». Dalam mode «Bertahap» launcher menangkapnya, dan volume saat ditahan berubah bertahap.',
     'Ловить кнопки': 'Tangkap tombol',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Sekali tekan «Beranda» tidak lagi membuka aplikasi terbaru di remote TCL',
   },
   'vi': {
     'Полночь': 'Nửa đêm',
@@ -32586,6 +32608,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': '«Màn hình chính» có thể mở màn hình gốc của Google TV',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Âm lượng mượt đang bật, khi đó trên Google TV launcher không thấy nút «Màn hình chính». Ở chế độ «Từng bước» launcher bắt được nút, và âm lượng khi giữ thay đổi từng bước.',
     'Ловить кнопки': 'Bắt nút',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Nhấn «Màn hình chính» một lần không còn mở ứng dụng gần đây trên điều khiển TCL',
   },
   'th': {
     'Полночь': 'เที่ยงคืน',
@@ -33987,6 +34010,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': '«หน้าหลัก» อาจเปิดหน้าจอเดิมของ Google TV',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'เปิดระดับเสียงแบบนุ่มนวลอยู่ บน Google TV ลอนเชอร์จึงไม่เห็นปุ่ม «หน้าหลัก» ในโหมด «ทีละขั้น» ลอนเชอร์จะจับปุ่มได้ และเสียงเมื่อกดค้างจะเปลี่ยนทีละขั้น',
     'Ловить кнопки': 'จับปุ่ม',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'กด «หน้าหลัก» ครั้งเดียวบนรีโมต TCL จะไม่เปิดแอปล่าสุดอีกต่อไป',
   },
   'nl': {
     'Полночь': 'Middernacht',
@@ -35388,6 +35412,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': '«Home» kan het standaardscherm van Google TV openen',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Vloeiend volume staat aan, en op Google TV ziet de launcher dan de «Home»-knop niet. In de modus «Stapsgewijs» vangt hij hem op, en het volume verandert bij ingedrukt houden in stappen.',
     'Ловить кнопки': 'Knoppen opvangen',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Eén keer «Home» opent op TCL-afstandsbedieningen niet meer de recente apps',
   },
   'cs': {
     'Полночь': 'Půlnoc',
@@ -36789,6 +36814,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': '«Domů» může otevírat původní obrazovku Google TV',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Je zapnutá plynulá hlasitost a na Google TV pak launcher tlačítko «Domů» nevidí. V režimu «Po krocích» ho zachytí a hlasitost se při podržení mění po krocích.',
     'Ловить кнопки': 'Zachytávat tlačítka',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Jedno stisknutí «Domů» už na ovladačích TCL neotevírá nedávné aplikace',
   },
   'el': {
     'Полночь': 'Μεσάνυχτα',
@@ -38190,6 +38216,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': 'Το «Αρχική» μπορεί να ανοίγει την αρχική οθόνη του Google TV',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Είναι ενεργή η ομαλή ένταση, και στο Google TV ο launcher τότε δεν βλέπει το κουμπί «Αρχική». Στη λειτουργία «Βηματικά» το πιάνει, και η ένταση με παρατεταμένο πάτημα αλλάζει βηματικά.',
     'Ловить кнопки': 'Λήψη κουμπιών',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Ένα πάτημα του «Αρχική» δεν ανοίγει πλέον τις πρόσφατες εφαρμογές στα τηλεχειριστήρια TCL',
   },
   'hu': {
     'Полночь': 'Éjfél',
@@ -39591,6 +39618,7 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': 'A «Kezdőlap» megnyithatja a Google TV gyári képernyőjét',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'A finom hangerő be van kapcsolva, ilyenkor Google TV-n a launcher nem látja a «Kezdőlap» gombot. «Lépésenként» módban elkapja, a hangerő pedig nyomva tartva lépésenként változik.',
     'Ловить кнопки': 'Gombok elkapása',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'A «Kezdőlap» egyszeri megnyomása már nem nyitja meg a legutóbbi alkalmazásokat a TCL távirányítókon',
   },
   'sv': {
     'Полночь': 'Midnatt',
@@ -40992,5 +41020,6 @@ const Map<String, Map<String, String>> translations = {
     '«Домой» может открывать родной экран Google TV': '«Hem» kan öppna Google TV:s standardskärm',
     'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Mjuk volym är på, och då ser launchern inte «Hem»-knappen på Google TV. I läget «Stegvis» fångar den knappen, och volymen ändras stegvis när du håller in.',
     'Ловить кнопки': 'Fånga knappar',
+    'Одно нажатие «Домой» больше не открывает недавние приложения на пультах TCL': 'Ett tryck på «Hem» öppnar inte längre senaste appar på TCL-fjärrkontroller',
   },
 };

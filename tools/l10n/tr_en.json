@@ -1650,5 +1650,6 @@
 "Fixed a false «not enough space» on some boxes",
 "«Home» may open the stock Google TV screen",
 "Smooth volume is on, and on Google TV the launcher then does not see the «Home» button. In «Steps» mode it catches it, and holding volume changes it in steps.",
-"Catch buttons"
+"Catch buttons",
+"A single «Home» press no longer opens recent apps on TCL remotes"
 ]

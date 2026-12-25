@@ -1650,5 +1650,6 @@
 "Falsches «zu wenig Speicher» auf manchen Boxen behoben",
 "«Home» kann den Original-Bildschirm von Google TV öffnen",
 "Die sanfte Lautstärke ist an, dann sieht der Launcher auf Google TV die «Home»-Taste nicht. Im Modus «Schrittweise» fängt er sie ab, und die Lautstärke ändert sich beim Halten in Schritten.",
-"Tasten abfangen"
+"Tasten abfangen",
+"Ein einzelner «Home»-Druck öffnet auf TCL-Fernbedienungen nicht mehr die letzten Apps"
 ]

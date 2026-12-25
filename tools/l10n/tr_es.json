@@ -1650,5 +1650,6 @@
 "Corregido el falso «poco espacio» en algunos receptores",
 "«Inicio» puede abrir la pantalla original de Google TV",
 "El volumen suave está activado y en Google TV el launcher no ve entonces el botón «Inicio». En el modo «Por pasos» lo captura, y el volumen al mantener cambia por pasos.",
-"Capturar botones"
+"Capturar botones",
+"Una sola pulsación de «Inicio» ya no abre las apps recientes en mandos TCL"
 ]

@@ -1134,6 +1134,30 @@ public class HomeKeyService extends AccessibilityService {
             return false;
         }
         voiceUntil = 0; // 2.59: Home ends a voice session — home is what is asked for now
+        // 3.04: one press that comes twice. Remotes that talk both IR and Bluetooth (TCL Smart TV
+        // Pro, UMID: «Домой теперь открывает недавние приложения», two «Home key caught» in the
+        // same second) send each key from two input devices; the pair looked like «Домой» twice.
+        // A second Home from another device within 350 ms (or the same device within 120 ms,
+        // faster than a person presses twice) is the same press: both its down and up are dropped.
+        if (code == KeyEvent.KEYCODE_HOME) {
+            long t = e.getEventTime();
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
+                long gap = t - lastHomeDownAt;
+                boolean other = e.getDeviceId() != lastHomeDevice;
+                if (lastHomeDownAt > 0 && (gap < 120 || (other && gap < 350))) {
+                    dupHomeDevice = e.getDeviceId();
+                    log("Home again " + gap + " ms later from device " + e.getDeviceId() + (other ? " (another one)" : "") + ": the same press, dropped");
+                    return true;
+                }
+                lastHomeDownAt = t;
+                lastHomeDevice = e.getDeviceId();
+                dupHomeDevice = Integer.MIN_VALUE;
+            } else if (e.getAction() == KeyEvent.ACTION_UP && dupHomeDevice != Integer.MIN_VALUE
+                    && e.getDeviceId() == dupHomeDevice && t - lastHomeDownAt < 1500) {
+                dupHomeDevice = Integer.MIN_VALUE;
+                return true;
+            }
+        }
         // Home held down = running apps too (a chat wish, together with the double press)
         if (code == KeyEvent.KEYCODE_HOME && e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 1) {
             handler.removeCallbacks(homeHoldRun);
@@ -1147,7 +1171,7 @@ public class HomeKeyService extends AccessibilityService {
         }
         if (code == KeyEvent.KEYCODE_HOME && e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
             homeHeld = false;
-            log("Home key caught");
+            log("Home key caught (device " + e.getDeviceId() + ")");
             // 2.71: a hold is told by the clock too. A remote that sends no repeats of Home never
             // got «Запущенные» by holding (hakxer, TCL 50C725: «на удержание не реагирует», the
             // double press worked).
@@ -1234,6 +1258,9 @@ public class HomeKeyService extends AccessibilityService {
     private int learnedKey = -1;
     private long learnedAt;
     private static final long DOUBLE_HOME_MS = 450;
+    /** 3.04: the last Home press's time and input device, and the device whose copy was dropped. */
+    private long lastHomeDownAt;
+    private int lastHomeDevice = Integer.MIN_VALUE, dupHomeDevice = Integer.MIN_VALUE;
     private String freeKeep;
     private final Runnable freeOnHomeRun = () -> {
         try { Memory.freeSoon(this, freeKeep); } catch (Throwable ignored) {}
