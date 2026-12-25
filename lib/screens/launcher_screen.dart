@@ -22,6 +22,7 @@ import '../state/current_tv.dart';
 import '../state/launcher_look_state.dart';
 import '../state/launcher_skin_state.dart';
 import 'help_screen.dart';
+import 'diagnostics_screen.dart';
 import '../theme/app_theme.dart';
 import 'launcher_edit_screen.dart';
 import '../widgets/support_card.dart';
@@ -113,6 +114,13 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       _launcher = pkg;
       _installed = installed;
       _version = version;
+      // 1.3.335: the diagnostics run quietly with every check, so the red dot on «Помощь» and the
+      // banner on «Очистка» show a problem before the owner thinks of looking
+      if (installed) {
+        unawaited(api.diagnose(tv).then((c) {
+          if (ref.read(currentTvProvider)?.id == tv.id) diagProblems.value = c.where((x) => !x.ok).length;
+        }).catchError((_) {}));
+      }
       _weatherErr = null;
       if ((_version ?? 0) < 8) _lookTv = tv.id; // too old to report: the phone's copy is all there is
       if ((_version ?? 0) >= 8) {
@@ -211,7 +219,14 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       context: context,
       builder: (c) => AlertDialog(
         title: Text(tr('Закрепить лаунчер надёжно?')),
-        content: Text(tr('Этот Google TV не даёт перехватить кнопку «Домой». Закрепить TVCleanzer Launcher можно, только выключив родной экран Google TV.\n\nВажно: потом удаляйте наш лаунчер ТОЛЬКО через TVCleanzer (кнопка «Вернуть стандартный лаунчер»). Если удалить его в настройках телевизора, останется чёрный экран — родной экран придётся включать вручную в настройках.')),
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(tr('Этот Google TV не даёт перехватить кнопку «Домой». Закрепить TVCleanzer Launcher можно, только выключив родной экран Google TV.\n\nВажно: потом удаляйте наш лаунчер ТОЛЬКО через TVCleanzer (кнопка «Вернуть стандартный лаунчер»). Если удалить его в настройках телевизора, останется чёрный экран — родной экран придётся включать вручную в настройках.')),
+          const SizedBox(height: 12),
+          // 1.3.335: the remote's voice search goes through Google TV's own home (TCL G10, SY:
+          // «Не работает голосовой набор» after the hard pin)
+          Text(tr('Голосовой поиск с пульта работает через родной экран Google TV: после закрепления он перестанет работать.'),
+              style: const TextStyle(fontWeight: FontWeight.w600)),
+        ])),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Не надо'))),
           FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Закрепить'))),
@@ -235,6 +250,15 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     }
     if (mounted) setState(() => _step = null);
     _check(silent: true);
+  }
+
+  Future<void> _openOnTv() async {
+    final tv = ref.read(currentTvProvider);
+    if (tv == null) return;
+    final ok = await ref.read(adbServiceProvider).openLauncherOnTv(tv);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(ok ? tr('Лаунчер открыт на телевизоре') : tr('Не удалось открыть лаунчер на телевизоре'))));
   }
 
   Future<void> _uninstall() async {
@@ -1629,6 +1653,12 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
                               onPressed: tv == null ? null : _rebind,
                             ),
                             const Gap(10),
+                            OutlinedButton.icon(
+                              icon: const Icon(Icons.open_in_new_rounded),
+                              label: Text(tr('Открыть лаунчер на ТВ')),
+                              onPressed: tv == null ? null : _openOnTv,
+                            ),
+                            const Gap(10),
                           ],
                           FilledButton.icon(
                             style: FilledButton.styleFrom(padding: bigPad),
@@ -1670,6 +1700,9 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           style: TextStyle(fontSize: 13, color: AppColors.fgMid, height: 1.5)),
       const Gap(4),
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        btn(Icons.medical_services_rounded, tr('Диагностика'),
+            () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DiagnosticsScreen()))),
+        btn(Icons.open_in_new_rounded, tr('Открыть лаунчер на ТВ'), _openOnTv),
         if (!_notHome) btn(Icons.home_rounded, tr('Сделать главным ещё раз'), _rebind),
         if (!_outdated) btn(Icons.refresh_rounded, tr('Переустановить лаунчер'), _install),
         btn(Icons.undo_rounded, tr('Вернуть стандартный лаунчер'), _uninstall),

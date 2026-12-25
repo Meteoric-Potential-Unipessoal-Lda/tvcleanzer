@@ -88,16 +88,33 @@ class TvDiscovery {
   static const Duration _manualTimeout = Duration(seconds: 3);
 
   /// A VPN is up on the phone (its traffic may not reach the home network).
+  static bool _vpnSaid = false;
+
   static Future<bool> vpnActive() async {
     try {
       final ifaces = await NetworkInterface.list(type: InternetAddressType.any);
       const vpn = ['tun', 'utun', 'ipsec', 'ppp', 'wg', 'tap', 'wireguard', 'openvpn', 'tailscale'];
-      return ifaces.any((i) {
+      // 1.3.335: a real tunnel address only. iOS 27 keeps system tunnels with link-local or
+      // 192.0.0.x addresses, and ipsec* is Wi-Fi calling there: «VPN включён» with every VPN,
+      // blocker and relay removed (Ruslan, iPhone, iOS 27.2.1)
+      bool real(InternetAddress a) =>
+          a.type == InternetAddressType.IPv4 && !a.address.startsWith('169.254.') && !a.address.startsWith('192.0.0.');
+      for (final i in ifaces) {
         final n = i.name.toLowerCase();
-        // iOS keeps utun0..3 for the system: only a utun with an IPv4 address is a VPN
-        if (n.startsWith('utun')) return i.addresses.any((a) => a.type == InternetAddressType.IPv4);
-        return vpn.any(n.startsWith) && i.addresses.isNotEmpty;
-      });
+        final hit = n.startsWith('utun')
+            ? i.addresses.any(real) // iOS keeps utun0..3 for the system
+            : n.startsWith('ipsec')
+                ? !Platform.isIOS && i.addresses.any(real)
+                : vpn.any(n.startsWith) && i.addresses.isNotEmpty;
+        if (hit) {
+          if (!_vpnSaid) {
+            _vpnSaid = true;
+            AppLog.error('vpn', '${i.name}: ${i.addresses.map((a) => a.address).join(', ')}');
+          }
+          return true;
+        }
+      }
+      return false;
     } catch (_) {
       return false;
     }

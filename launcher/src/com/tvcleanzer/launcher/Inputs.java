@@ -625,7 +625,11 @@ final class Inputs {
                             HomeKeyService.log("tv: " + p + " is asked for the channels");
                         }
                     }
-                    if (tunerId != null) {
+                    // 3.02: never on Philips. Its player took the tuner's passthrough address as an
+                    // unknown source: a black screen, «Other», the channel keys dead (TPM171E,
+                    // Roman, every morning on the «ТВ» autostart). Started as itself, it plays the
+                    // last channel, as the remote's Source key does.
+                    if (tunerId != null && !"org.droidtv.playtv".equals(p)) {
                         // the tuner as an input: MediaTek / AOSP Live TV switch the source to it
                         // 1.91: handed to the player as it is, not started afresh. A MiTV-MSSP0
                         // (Android 9) with its player cleared first fell out to the home screen and

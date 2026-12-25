@@ -9,6 +9,7 @@ import '../services/adb_package_manager.dart';
 import '../services/app_log.dart';
 import '../state/current_tv.dart';
 import '../theme/app_theme.dart';
+import '../screens/diagnostics_screen.dart';
 
 /// A tab the main shell should switch to (RootShell listens): -1 = none.
 final rootTabRequest = ValueNotifier<int>(-1);
@@ -31,6 +32,8 @@ class _LauncherUpdateBannerState extends ConsumerState<LauncherUpdateBanner> {
   static final Map<String, int> _found = {};
   static final Set<String> _closed = {};
   static final Set<String> _asking = {};
+  /// 1.3.335: TV id → problems «Диагностика» found this run (the update itself left out).
+  static final Map<String, int> _diag = {};
 
   static String _lv(int v) => '${v ~/ 100}.${(v % 100).toString().padLeft(2, '0')}';
 
@@ -48,6 +51,19 @@ class _LauncherUpdateBannerState extends ConsumerState<LauncherUpdateBanner> {
     _found[tv.id] = v;
     _asking.remove(tv.id);
     if (mounted) setState(() {});
+    // 1.3.335: a quiet check after it — the owner sees «Найдена проблема» before asking
+    if (v > 0 && !_diag.containsKey(tv.id)) {
+      _diag[tv.id] = 0;
+      try {
+        final c = await ref.read(adbServiceProvider).diagnose(tv);
+        final bad = c.where((x) => !x.ok).length;
+        diagProblems.value = bad;
+        _diag[tv.id] = c.where((x) => !x.ok && x.id != 'version').length;
+      } catch (e) {
+        AppLog.error('diagnose', e);
+      }
+      if (mounted) setState(() {});
+    }
   }
 
   @override
@@ -61,6 +77,7 @@ class _LauncherUpdateBannerState extends ConsumerState<LauncherUpdateBanner> {
       _check(tv);
       return const SizedBox.shrink();
     }
+    if (v > 0 && v >= AdbPackageManager.bundledLauncherVersion && (_diag[tv.id] ?? 0) > 0) return _diagBanner(tv);
     if (v <= 0 || v >= AdbPackageManager.bundledLauncherVersion) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -99,4 +116,41 @@ class _LauncherUpdateBannerState extends ConsumerState<LauncherUpdateBanner> {
       ).animate().fadeIn(duration: 300.ms),
     );
   }
+
+  /// 1.3.335: «Диагностика» found something on this TV.
+  Widget _diagBanner(TvDevice tv) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 14, 8, 10),
+          decoration: BoxDecoration(
+            color: AppColors.warn.withValues(alpha: .12),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.warn.withValues(alpha: .4)),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Icon(Icons.medical_services_rounded, color: AppColors.warn, size: 20),
+              const Gap(10),
+              Expanded(child: Text(tr('Найдена проблема с лаунчером'),
+                  style: TextStyle(color: AppColors.fg, fontWeight: FontWeight.w600, fontSize: 15))),
+            ]),
+            const Gap(6),
+            Text(tr('Найдёт, что мешает лаунчеру, и исправит'),
+                style: TextStyle(color: AppColors.fgMid, fontSize: 12, height: 1.4)),
+            Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+              TextButton(
+                onPressed: () => setState(() => _closed.add(tv.id)),
+                child: Text(tr('Позже')),
+              ),
+              FilledButton(
+                onPressed: () {
+                  setState(() => _closed.add(tv.id));
+                  Navigator.push(context, MaterialPageRoute(builder: (_) => const DiagnosticsScreen()));
+                },
+                child: Text(tr('Диагностика')),
+              ),
+            ]),
+          ]),
+        ).animate().fadeIn(duration: 300.ms),
+      );
 }

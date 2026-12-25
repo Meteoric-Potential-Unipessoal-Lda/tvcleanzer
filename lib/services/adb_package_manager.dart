@@ -43,6 +43,16 @@ class _Entry {
 ///
 /// Each method opens its own [AdbClient] connection, performs the work,
 /// then closes. This keeps the API stateless and avoids stale connections.
+/// 1.3.335: one line of «Диагностика»: green ([ok]) or a problem with an optional fix.
+class DiagCase {
+  final String id;
+  final bool ok;
+  final String title;
+  final String detail;
+  final String? fix;
+  const DiagCase(this.id, this.ok, this.title, this.detail, {this.fix});
+}
+
 /// 1.3.322: the TV has too little room on /data for what is being put there (Haier Android TV DVB,
 /// 3 MB free: the launcher's copy «closed early» and nobody could tell why).
 class LowStorageException extends AdbException {
@@ -839,7 +849,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 301;
+  static const bundledLauncherVersion = 302;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -1236,9 +1246,14 @@ class AdbPackageManager {
     // background» (10021): without them the TV's cleaner stops the launcher at standby and it stays
     // stopped across reboots (MiTV-MFFU0, Xiaomi S Pro 2025, China HyperOS: «stopped true», the
     // service crashed, the Chinese home after every standby). Unknown ops elsewhere: ignored.
-    final miOps = await adb.shell('cmd appops set $launcherPkg 10008 allow 2>&1; '
-        'cmd appops set $launcherPkg 10021 allow 2>&1');
-    if (miOps.trim().isNotEmpty && !miOps.contains('Unknown')) AppLog.error('pin', 'miui ops: ${miOps.trim()}');
+    // 1.3.335: Xiaomi only (elsewhere Android answered «Bad operation #10008» into every report),
+    // and `appops` where there is no `cmd` (MiTV4-ANSM0, Android 6: «cmd: not found»)
+    final miOps = await adb.shell('case "\$(getprop ro.product.manufacturer)" in *[Xx]iaomi*) '
+        'if command -v cmd >/dev/null 2>&1; then A="cmd appops"; else A=appops; fi; '
+        '\$A set $launcherPkg 10008 allow 2>&1; \$A set $launcherPkg 10021 allow 2>&1;; esac');
+    if (miOps.trim().isNotEmpty && !RegExp('Unknown|Bad operation|not found').hasMatch(miOps)) {
+      AppLog.error('pin', 'miui ops: ${miOps.trim()}');
+    }
     // Bluetooth pill (0.63): what is connected needs BLUETOOTH_CONNECT on Android 12+
     if (sdk >= 31) {
       await adb.shell('pm grant $launcherPkg android.permission.BLUETOOTH_CONNECT 2>&1; '
@@ -1456,6 +1471,13 @@ class AdbPackageManager {
     final out = await adb.shell('cmd package query-activities --brief -a android.intent.action.VIEW '
         '-d content://android.media.tv/passthrough/x 2>&1');
     final handlers = RegExp(r'([A-Za-z][\w.]+)/').allMatches(out).map((m) => m.group(1)!).toSet();
+    // 1.3.335: nobody answering means launcherx plays HDMI only where there is HDMI at all. A Google
+    // TV box with no inputs (RockTek UHD Google TV STB) was «HDMI is shown by launcherx» on an empty
+    // list, and the hard pin was never offered there.
+    if (handlers.isEmpty) {
+      final hw = (await adb.shell('dumpsys tv_input 2>/dev/null | grep -c -E "TvInputInfo\\{id=[^,]*/HW[0-9]+"')).trim();
+      if ((int.tryParse(hw) ?? 0) == 0) return false;
+    }
     return handlers.every((p) => _googleTvHomes.contains(p) || p == launcherPkg);
   }
 
@@ -1493,6 +1515,10 @@ class AdbPackageManager {
       if (homes.isEmpty) homes.addAll((await _oldCategories(adb))['HOME']!); // Android 5–6
       final ok = homes.contains(front) || _knownFirmwareHomes.contains(front);
       AppLog.error('firmware home', '$front (declares HOME: ${homes.contains(front)}) ${ok ? 'switching off' : 'left'}');
+      // 1.3.335: the check itself pressed Home. Where that screen stays, ours is opened again: the
+      // pin ended on PatchWall and the owner could not reach our launcher at all (MiTV4-ANSM0,
+      // China firmware, Android 6: PatchWall lists no other launcher)
+      if (!ok) await adb.shell('am start -n $launcherHome >/dev/null 2>&1');
       return ok ? front : null;
     } catch (e) {
       AppLog.error('firmware home', e);
@@ -3069,6 +3095,12 @@ class AdbPackageManager {
       if (launchable.isEmpty) {
         final old = await _oldCategories(adb); // Android 5–6: no `cmd`
         launchable..addAll(old['LEANBACK_LAUNCHER']!)..addAll(old['LAUNCHER']!);
+        // 1.3.335: a China MiTV4 (Android 6) gave nothing either way, and no app had «Открыть».
+        // Installed apps get the button then; «Открыть» tries both categories and says so if not.
+        if (launchable.isEmpty) {
+          AppLog.error('apps', 'no launcher categories read on this TV: «Открыть» for every installed app');
+          launchable.addAll(user);
+        }
       }
       final labels = <String, String>{};
       if (all.contains(launcherPkg)) {
@@ -3152,6 +3184,205 @@ class AdbPackageManager {
   }
 
   /// Start [pkg] on the TV (its TV icon first, then the phone-style one).
+  // ── 1.3.335: «Диагностика» — what keeps our launcher from Home, and fixes for it ─────────────
+
+  /// Other apps that catch the remote's keys through accessibility and take Home before us.
+  static const _keyMappers = {
+    'dev.vodik7.tvquickactions': 'tvQuickActions',
+    'flar2.homebutton': 'Button Mapper',
+    'io.github.sds100.keymapper': 'Key Mapper',
+    'com.remotemapper': 'Remote Mapper',
+  };
+
+  /// TV players that show HDMI / the tuner: off or removed, the inputs open nothing.
+  static const _inputPlayers = [
+    'com.mediatek.wwtv.tvcenter', 'com.google.android.tv', 'com.android.tv', 'org.droidtv.playtv',
+    'com.xiaomi.mitv.tvplayer', 'com.droidlogic.tvsource', 'com.tcl.tv', 'com.sony.dtv.tvx',
+  ];
+
+  /// The checks, in one connection. Throws when the TV does not answer at all.
+  Future<List<DiagCase>> diagnose(TvDevice device) async {
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    final out = <DiagCase>[];
+    Future<String> sh(String c, [int sec = 8]) async {
+      try {
+        return await adb.shell(c, timeout: Duration(seconds: sec));
+      } catch (_) {
+        return '';
+      }
+    }
+    try {
+      await adb.connect().timeout(const Duration(seconds: 5));
+      final sdk = int.tryParse((await sh('getprop ro.build.version.sdk')).trim()) ?? device.sdkVersion;
+      final all = _parsePackageList(await sh('pm list packages')).toSet();
+      final off = _parsePackageList(await sh('pm list packages -d 2>/dev/null')).toSet();
+      final known = _parsePackageList(await sh('pm list packages -u 2>/dev/null')).toSet();
+      final removed = known.difference(all);
+      if (!all.contains(launcherPkg)) {
+        out.add(DiagCase('no_launcher', false, tr('Лаунчер не установлен'),
+            tr('Установите его на вкладке «Лаунчер».')));
+        return out;
+      }
+      final pkgDump = await sh('dumpsys package $launcherPkg 2>/dev/null', 12);
+      final v = int.tryParse(RegExp(r'versionCode=(\d+)').firstMatch(pkgDump)?.group(1) ?? '') ?? 0;
+      out.add(v >= bundledLauncherVersion
+          ? DiagCase('version', true, tr('Лаунчер на ТВ свежий'), '')
+          : DiagCase('version', false, tr('Лаунчер на ТВ устарел'),
+              tr('На телевизоре {0}, в приложении {1}.', [_verName(v), _verName(bundledLauncherVersion)]),
+              fix: tr('Обновить лаунчер')));
+      final stopped = RegExp(r'User 0:[^\n]*stopped=true').hasMatch(pkgDump);
+      out.add(stopped
+          ? DiagCase('stopped', false, tr('Система остановила лаунчер'),
+              tr('Пока его не открыть, он не запустится сам, даже после перезагрузки.'), fix: tr('Запустить'))
+          : DiagCase('stopped', true, tr('Система не останавливает лаунчер'), ''));
+      final acc = (await sh('settings get secure enabled_accessibility_services')).trim();
+      final accOn = (await sh('settings get secure accessibility_enabled')).trim() == '1';
+      final bound = (await sh('dumpsys accessibility 2>/dev/null | grep -i "bound services"')).contains('tvcleanzer');
+      final listed = acc.split(':').any(_isHomeKeyService);
+      out.add(listed && accOn && bound
+          ? DiagCase('service', true, tr('Служба «Домой» работает'), '')
+          : DiagCase('service', false, tr('Служба «Домой» не работает'),
+              tr('Без неё кнопка «Домой» открывает родной экран телевизора.'), fix: tr('Включить')));
+      final keeper = pkgDump.contains('WRITE_SECURE_SETTINGS: granted=true');
+      out.add(keeper
+          ? DiagCase('keeper', true, tr('Лаунчер может сам включать свою службу'), '')
+          : DiagCase('keeper', false, tr('Лаунчер не может сам включать свою службу'),
+              tr('После перезагрузки телевизор может её выключить.'), fix: tr('Разрешить')));
+      final others = acc.split(':').map((s) => s.split('/').first).where(_keyMappers.containsKey).toSet();
+      out.add(others.isEmpty
+          ? DiagCase('mappers', true, tr('Других перехватчиков кнопок нет'), '')
+          : DiagCase('mappers', false,
+              tr('Кнопки пульта перехватывает {0}', [others.map((p) => _keyMappers[p]).join(', ')]),
+              tr('Оно открывает родной экран по «Домой» раньше нас. Уберите в нём действие с «Домой» или выключите его в «Спец. возможностях».'),
+              fix: tr('Открыть на ТВ')));
+      final readers = acc.split(':').where((s) => RegExp('talkback|marvin|screenreader|voiceguide', caseSensitive: false).hasMatch(s)).toList();
+      if (readers.isNotEmpty) {
+        out.add(DiagCase('reader', false, tr('Включена программа чтения с экрана'),
+            tr('Она озвучивает громкость и меню.'), fix: tr('Выключить')));
+      }
+      if (off.contains('com.google.android.apps.tv.launcherx')) {
+        out.add(DiagCase('voice', false, tr('Голосовой поиск с пульта не работает'),
+            tr('Родной экран Google TV выключен при надёжном закреплении, а голос работает через него. При включении ТВ может на секунду показаться родной экран.'),
+            fix: tr('Вернуть голос')));
+      }
+      if (off.contains('com.android.vending') || removed.contains('com.android.vending')) {
+        out.add(DiagCase('play', false, tr('Google Play выключен'), tr('Приложения не обновляются.'), fix: tr('Включить')));
+      }
+      if (sdk >= 24) {
+        final hw = int.tryParse((await sh('dumpsys tv_input 2>/dev/null | grep -c -E "TvInputInfo\\\\{id=[^,]*/HW[0-9]+"')).trim()) ?? 0;
+        final handlers = (await sh('cmd package query-activities --brief -a android.intent.action.VIEW '
+                '-d content://android.media.tv/passthrough/x 2>&1'))
+            .contains('/');
+        final gone = _inputPlayers.where((p) => off.contains(p) || removed.contains(p)).toList();
+        if (hw > 0 && !handlers && gone.isNotEmpty) {
+          out.add(DiagCase('player', false, tr('Плеер HDMI выключен'),
+              tr('Входы телевизора ничем не открываются: {0}.', [gone.join(', ')]), fix: tr('Вернуть')));
+        }
+      }
+      final space = await _dataSpace(adb);
+      if (space != null) {
+        final need = 14 * 3 * 1048576 + 30 * 1048576 + await _storageReserve(adb, space.total);
+        out.add(space.free >= need
+            ? DiagCase('space', true, tr('Места хватает · свободно {0} МБ', [space.free ~/ 1048576]), '')
+            : DiagCase('space', false, tr('Мало места: свободно {0} МБ', [space.free ~/ 1048576]),
+                tr('Для обновлений нужно около {0} МБ с учётом резерва Android.', [need ~/ 1048576]),
+                fix: tr('Очистить кэш')));
+      }
+      AppLog.error('diagnose', out.where((c) => !c.ok).map((c) => c.id).join(', ').padRight(1, '-'));
+      return out;
+    } finally {
+      adb.close();
+    }
+  }
+
+  static String _verName(int v) => v <= 0 ? '?' : '${v ~/ 100}.${(v % 100).toString().padLeft(2, '0')}';
+
+  /// One fix by its case id. True when it went through.
+  Future<bool> diagFix(TvDevice device, String id) async {
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    try {
+      await adb.connect();
+      AppLog.error('diagnose', 'fix $id');
+      switch (id) {
+        case 'stopped':
+          await adb.shell('am start -n $launcherHome >/dev/null 2>&1');
+          await adb.shell('dumpsys deviceidle whitelist +$launcherPkg >/dev/null 2>&1');
+          return true;
+        case 'service':
+          await _setHomeKeyService(adb, enabled: false);
+          await Future<void>.delayed(const Duration(milliseconds: 1500));
+          await _setHomeKeyService(adb, enabled: true);
+          return true;
+        case 'keeper':
+          return !(await adb.shell('pm grant $launcherPkg android.permission.WRITE_SECURE_SETTINGS 2>&1')).contains('Exception');
+        case 'mappers':
+          await adb.shell('am start -a android.settings.ACCESSIBILITY_SETTINGS >/dev/null 2>&1');
+          return true;
+        case 'reader':
+          final acc = (await adb.shell('settings get secure enabled_accessibility_services')).trim();
+          final keep = acc.split(':').where((s) => s.isNotEmpty && s != 'null' &&
+              !RegExp('talkback|marvin|screenreader|voiceguide', caseSensitive: false).hasMatch(s)).join(':');
+          await adb.shell(keep.isEmpty
+              ? 'settings delete secure enabled_accessibility_services'
+              : "settings put secure enabled_accessibility_services '$keep'");
+          return true;
+        case 'voice':
+          for (final p in _googleTvHomes) {
+            await adb.shell('pm enable $p 2>&1');
+          }
+          await adb.shell('rm -f $_firmwareHomesFile');
+          return true;
+        case 'play':
+          await adb.shell('pm install-existing com.android.vending >/dev/null 2>&1; pm enable com.android.vending 2>&1');
+          return true;
+        case 'player':
+          for (final p in _inputPlayers) {
+            await adb.shell('pm install-existing $p >/dev/null 2>&1; pm enable $p >/dev/null 2>&1');
+          }
+          return true;
+        case 'space':
+          await adb.shell('pm trim-caches 1000000000000 2>&1', timeout: const Duration(seconds: 90));
+          return true;
+      }
+      return false;
+    } catch (e) {
+      AppLog.error('diagnose', 'fix $id: $e');
+      return false;
+    } finally {
+      adb.close();
+    }
+  }
+
+  /// «Нажмите «Домой»»: Home pressed for the owner, then who is in front. True = ours.
+  Future<bool> diagHomeCheck(TvDevice device) async {
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    try {
+      await adb.connect();
+      await adb.shell('input keyevent 3');
+      await Future<void>.delayed(const Duration(milliseconds: 2500));
+      final front = await _frontPackage(adb);
+      AppLog.error('diagnose', 'Home check: $front');
+      return front == launcherPkg;
+    } finally {
+      adb.close();
+    }
+  }
+
+  /// 1.3.335: our launcher brought up on the TV from the phone. PatchWall on a China MiTV lists no
+  /// other launcher, and the owner had no way to open ours there (Vladimir, MiTV4-ANSM0).
+  Future<bool> openLauncherOnTv(TvDevice device) async {
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    try {
+      await adb.connect();
+      final out = await adb.shell('am start -n $launcherHome 2>&1');
+      return !RegExp('Error|Exception|does not exist').hasMatch(out);
+    } catch (_) {
+      return false;
+    } finally {
+      adb.close();
+    }
+  }
+
   Future<bool> openApp(TvDevice device, String pkg) async {
     final adb = AdbClient.open(host: device.ipAddress, port: device.port);
     try {

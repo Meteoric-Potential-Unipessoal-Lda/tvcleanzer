@@ -33,6 +33,10 @@ class WhatsNewEntry {
 
 /// Newest first. At most three lines an entry: the card must not push the TV search down.
 const whatsNewLog = [
+  WhatsNewEntry(366, '1.3.335', '25.12.2026', [
+    WhatsNewItem(Icons.medical_services_rounded, 'Найдёт, что мешает лаунчеру, и исправит'),
+    WhatsNewItem(Icons.build_circle_rounded, 'Исправления для Fire TV, Philips и китайских Xiaomi, кнопка «Открыть лаунчер на ТВ»', tab: 1),
+  ], launcher: '3.02'),
   WhatsNewEntry(364, '1.3.333', '24.12.2026', [
     WhatsNewItem(Icons.wallpaper_rounded, 'Лаунчер: при затемнении обоев 0% видеообои и фото без тени, отчёт показывает входы телевизора', tab: 1),
   ], launcher: '3.00'),

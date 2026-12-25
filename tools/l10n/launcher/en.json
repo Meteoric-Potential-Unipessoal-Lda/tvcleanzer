@@ -559,5 +559,11 @@
 "Крупная": "Large",
 "Прозрачность строки": "Line transparency",
 "Без прозрачности": "Opaque",
-"Не показывать в приложениях": "Don't show in apps"
+"Не показывать в приложениях": "Don't show in apps",
+"Смена видео": "Video change",
+"Досматривать до конца": "Watch to the end",
+"Точно по таймеру": "Exactly on time",
+"Удержание «Домой»": "Holding «Home»",
+"Запущенные приложения": "Running apps",
+"Ничего": "Nothing"
 }

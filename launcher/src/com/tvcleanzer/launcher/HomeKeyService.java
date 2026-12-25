@@ -587,7 +587,10 @@ public class HomeKeyService extends AccessibilityService {
     /** Launchers whose other screens (panels, dialogs) belong to the TV, not to the home. */
     static final Set<String> CLASS_STRICT = new HashSet<>(Arrays.asList(
             "com.google.android.apps.tv.launcherx", "com.google.android.tvlauncher",
-            "com.google.android.leanbacklauncher", "com.tcl.waterfall.overseas"));
+            "com.google.android.leanbacklauncher", "com.tcl.waterfall.overseas",
+            // 3.02: Fire OS keeps its Settings inside the home package (MainSettingsActivity): we
+            // replaced them and «Настройки» could not be opened at all (AFTKRT, 3 sticks, 25.12.2026)
+            "com.amazon.tv.launcher"));
 
     /** Opening an input from our launcher: leave whatever comes up for a while (HDMI apps
      *  start through a chain of screens). Uptime ms. */
@@ -1117,8 +1120,7 @@ public class HomeKeyService extends AccessibilityService {
             handler.removeCallbacks(freeOnHomeRun);
             lastHomeUp = 0;
             armedUntil = 0;
-            recentsAt = SystemClock.uptimeMillis();
-            if (!recents()) openHome();
+            homeHoldAction();
             return true;
         }
         if (code == KeyEvent.KEYCODE_HOME && e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
@@ -1191,8 +1193,18 @@ public class HomeKeyService extends AccessibilityService {
         handler.removeCallbacks(freeOnHomeRun);
         lastHomeUp = 0;
         armedUntil = 0;
+        log("Home held " + HOME_HOLD_MS + " ms (no repeats from the remote)");
+        homeHoldAction();
+    }
+
+    /** 3.02: the owner's choice for a held Home (Prefs.homeHold). */
+    private void homeHoldAction() {
+        int what = 0;
+        try { what = new Prefs(this).homeHold(); } catch (Throwable ignored) {}
+        if (what == 2) { log("Home held: nothing (owner's choice)"); return; }
+        if (what == 1) { log("Home held: home (owner's choice)"); openHome(); return; }
         recentsAt = SystemClock.uptimeMillis();
-        log("Home held " + HOME_HOLD_MS + " ms (no repeats from the remote): running apps");
+        log("Home held: running apps");
         if (!recents()) openHome();
     }
 

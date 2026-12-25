@@ -2872,7 +2872,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             TopIcon net = new TopIcon(this, baseNetGlyph(ns), baseNetColour(ns));
             net.setBackground(glass(net, Ui.dp(this, 200))); // 2.20: a circle at any size (UMID: «более квадратные»); 2.01: the home's «Стекло» (Alexander)
             netIcon = net;
-            net.setOnClickListener(v -> netClick());
+            // 3.02: the network settings — the VPN has its own icon next to it now (yutal1907:
+            // «при нажатии на WIFI открывает приложение VPN»)
+            net.setOnClickListener(v -> openSettings(Settings.ACTION_WIFI_SETTINGS));
             iconRow.addView(net, new LinearLayout.LayoutParams(is, is));
             TopIcon vpnBar = new TopIcon(this, TopIcon.VPN_PLATE, vpnBarColour(ns));
             vpnBar.setBackground(glass(vpnBar, Ui.dp(this, 200)));

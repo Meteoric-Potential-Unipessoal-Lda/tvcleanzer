@@ -255,6 +255,52 @@ final class LiveWall extends FrameLayout {
             if (!wanted) return;
             Prefs p = new Prefs(getContext());
             if (!p.liveRotate() || count(getContext()) < 2) return;
+            // 3.02: «Досматривать до конца» — the turn comes when the playing loop ends
+            MediaPlayer m = player;
+            if (p.liveFinish() && m != null && prepared) {
+                try {
+                    int dur = m.getDuration();
+                    if (dur > 0) {
+                        lastPos = m.getCurrentPosition();
+                        waitUntil = android.os.SystemClock.uptimeMillis() + Math.min(dur + 2000L, 15 * 60_000L);
+                        HomeKeyService.log("live wallpaper: turn due, waiting for the end (" + (dur - lastPos) / 1000 + " s left)");
+                        removeCallbacks(rotateWait);
+                        postDelayed(rotateWait, 250);
+                        return;
+                    }
+                } catch (Throwable ignored) {}
+            }
+            nextInTurn();
+        }
+    };
+
+    private int lastPos;
+    private long waitUntil;
+
+    /** 3.02: watches the playing loop; the next video at its end (it wrapped, or the last 300 ms). */
+    private final Runnable rotateWait = new Runnable() {
+        @Override public void run() {
+            if (!wanted) return;
+            MediaPlayer m = player;
+            boolean end = m == null || !prepared || android.os.SystemClock.uptimeMillis() > waitUntil;
+            if (!end) {
+                try {
+                    int pos = m.getCurrentPosition(), dur = m.getDuration();
+                    end = pos + 1000 < lastPos || (dur > 0 && dur - pos < 300);
+                    lastPos = pos;
+                } catch (Throwable t) {
+                    end = true;
+                }
+            }
+            if (end) nextInTurn(); else postDelayed(this, 250);
+        }
+    };
+
+    private void nextInTurn() {
+        removeCallbacks(rotateWait);
+        {
+            Prefs p = new Prefs(getContext());
+            if (!p.liveRotate() || count(getContext()) < 2) return;
             p.setLiveIndex(p.liveIndex() + 1);
             HomeKeyService.log("live wallpaper: next in turn (" + (p.liveIndex() % count(getContext()) + 1)
                     + " of " + count(getContext()) + ")");
@@ -264,6 +310,7 @@ final class LiveWall extends FrameLayout {
 
     private void scheduleRotate() {
         removeCallbacks(rotateTick);
+        removeCallbacks(rotateWait);
         Prefs p = new Prefs(getContext());
         if (!wanted || !p.liveRotate() || count(getContext()) < 2) return;
         postDelayed(rotateTick, p.liveRotateMin() * 60_000L);
@@ -292,6 +339,7 @@ final class LiveWall extends FrameLayout {
         removeCallbacks(noPicture);
         removeCallbacks(frostTick);
         removeCallbacks(rotateTick);
+        removeCallbacks(rotateWait);
         release();
     }
 

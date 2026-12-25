@@ -38,6 +38,20 @@ final class Policy {
         return gtv ? GOOGLE_TV : atv ? ANDROID_TV : BOX;
     }
 
+    /** 3.02: com.mitv.tvhome is installed but does not answer MAIN + HOME. */
+    static boolean patchWallUndeclared(Context c) {
+        if (!has(c, "com.mitv.tvhome")) return false;
+        try {
+            for (ResolveInfo ri : c.getPackageManager().queryIntentActivities(
+                    new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)) {
+                if ("com.mitv.tvhome".equals(ri.activityInfo.packageName)) return false;
+            }
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     /** A decision and the rule it came from (for the report). */
     static final class Rule {
         final boolean on;
@@ -80,7 +94,12 @@ final class Policy {
                 // owner's choice («Ведёт лаунчер»), said once on the home screen.
                 return new Rule(false, pf + ": HOME is ours, volume left to the TV");
             case XIAOMI_CN:
-                return new Rule(false, pf + ": smooth volume (0.56)");
+                // 3.02: not caught where PatchWall does not even declare HOME either. Tried on a
+                // MiTV4-ANSM0 (Android 6, China 2061): with the filter on, Home never reached it —
+                // the firmware takes the key below accessibility — and PatchWall is a system app
+                // (uid 1000) that the shell may not switch off. Catching there only cost the
+                // smooth volume.
+                return new Rule(false, pf + ": smooth volume (0.56)" + (patchWallUndeclared(c) ? ", PatchWall not a HOME app" : ""));
             default:
                 return new Rule(stockOff, pf + (stockOff ? ": stock home off" : ": nothing needs catching"));
         }

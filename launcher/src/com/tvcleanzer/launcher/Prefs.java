@@ -460,6 +460,16 @@ final class Prefs {
     int liveRotateMin()      { return clamp(sp.getInt("liveRotateMin", 10), 1, 240); }
     void setLiveRotateMin(int v) { sp.edit().putInt("liveRotateMin", clamp(v, 1, 240)).apply(); }
     /** Whose turn it is now (taken modulo the number of videos). */
+    /** 3.02: the rotation waits for the playing video to reach its end (a subscriber: «пускай
+     *  начатое видео идёт до конца», videos with sound were cut mid-word). */
+    /** 3.02: what holding Home does: 0 running apps (as before), 1 our home, 2 nothing (a MiTV-AFMU0
+     *  owner: «стандартное поведение при долгом нажатии… никак не отключить»). */
+    int homeHold()           { return clamp(sp.getInt("homeHold", 0), 0, 2); }
+    void setHomeHold(int v)  { sp.edit().putInt("homeHold", clamp(v, 0, 2)).apply(); }
+
+    boolean liveFinish()     { return sp.getBoolean("liveFinish", true); }
+    void setLiveFinish(boolean v) { sp.edit().putBoolean("liveFinish", v).apply(); }
+
     int liveIndex()          { return Math.max(0, sp.getInt("liveIndex", 0)); }
     void setLiveIndex(int v) { sp.edit().putInt("liveIndex", Math.max(0, v) % 100000).apply(); }
     boolean liveSound()      { return sp.getBoolean("liveSound", false); }

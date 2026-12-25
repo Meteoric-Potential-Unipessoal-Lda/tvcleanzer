@@ -736,6 +736,8 @@ public class SettingsActivity extends Activity {
                 for (int i = 0; i < mins.length; i++) minNames[i] = T.f("{0} мин", mins[i]);
                 addChoice(skin, T.t("Смена живых обоев"), minNames, indexOf(mins, prefs.liveRotateMin()),
                         i -> prefs.setLiveRotateMin(mins[i]));
+                addToggle(skin, T.t("Смена видео"), prefs.liveFinish(), T.t("Досматривать до конца"), T.t("Точно по таймеру"),
+                        prefs::setLiveFinish);
                 addRow(skin, T.t("Убрать дополнительные живые обои"), "", () -> {
                     LiveWall.clearExtras(this);
                     prefs.bumpWallpaper();
@@ -870,6 +872,11 @@ public class SettingsActivity extends Activity {
         pendingHint = T.t("Двойное нажатие и удержание «Домой» открывают запущенные приложения. Лаунчер для этого ловит кнопки пульта, и громкость при удержании идёт шагами.");
         addToggle(skin, T.t("Двойное «Домой», «Источник» и ⚙"), HomeKeyService.volumeFiltered(this, prefs),
                 T.t("Работают"), T.t("Выключены"), v -> volSmoothChosen(!v));
+        // 3.02: what a held Home does, when the launcher catches the keys (a MiTV-AFMU0 owner)
+        if (HomeKeyService.volumeFiltered(this, prefs)) {
+            addChoice(skin, T.t("Удержание «Домой»"), new String[]{T.t("Запущенные приложения"), T.t("Главный экран"), T.t("Ничего")},
+                    prefs.homeHold(), prefs::setHomeHold);
+        }
         pendingHint = T.t("«Плавно» — как у телевизора. «Шагами» — лаунчер ловит кнопки пульта: работают «Источник», ⚙ и двойное «Домой».");
         addToggle(skin, T.t("Громкость при зажатии"), !HomeKeyService.volumeFiltered(this, prefs),
                 prefs.keyMap().isEmpty() ? T.t("Плавно") : T.t("Шагами: кнопки"),

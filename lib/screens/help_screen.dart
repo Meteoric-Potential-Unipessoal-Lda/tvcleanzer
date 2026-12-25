@@ -22,6 +22,7 @@ import '../widgets/look_sheet.dart';
 import '../widgets/support_card.dart';
 import '../widgets/support_sheet.dart';
 import 'faq_screen.dart';
+import 'diagnostics_screen.dart';
 import '../data/tv_guides.dart';
 import '../widgets/sheet_scroll.dart';
 
@@ -225,7 +226,7 @@ class HelpButton extends ConsumerWidget {
   const HelpButton({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) => ListenableBuilder(
-        listenable: Listenable.merge([TipJar.instance, Supporter.instance]),
+        listenable: Listenable.merge([TipJar.instance, Supporter.instance, diagProblems]),
         builder: (context, _) => Row(mainAxisSize: MainAxisSize.min, children: [
           if (canSupport)
             IconButton(
@@ -234,11 +235,31 @@ class HelpButton extends ConsumerWidget {
               tooltip: tr('Поддержать автора'),
               onPressed: () => showSupportSheet(context),
             ),
-          IconButton(
-            icon: const Icon(Icons.help_outline_rounded),
-            color: AppColors.fgMid,
-            tooltip: tr('Помощь'),
-            onPressed: () => showHelpSheet(context, ref),
+          // 1.3.335: a labelled «Помощь» instead of a bare «?» (owners did not notice the icon),
+          // with a red dot when «Диагностика» found something
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Stack(clipBehavior: Clip.none, children: [
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.warn,
+                  side: BorderSide(color: AppColors.warn, width: 1.3),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  visualDensity: VisualDensity.compact,
+                  shape: const StadiumBorder(),
+                ),
+                icon: const Icon(Icons.help_outline_rounded, size: 18),
+                label: Text(tr('Помощь'), maxLines: 1),
+                onPressed: () => showHelpSheet(context, ref),
+              ),
+              if (diagProblems.value > 0)
+                Positioned(
+                  right: 2,
+                  top: 2,
+                  child: Container(width: 10, height: 10,
+                      decoration: BoxDecoration(color: AppColors.danger, shape: BoxShape.circle)),
+                ),
+            ]),
           ),
         ]),
       );
@@ -259,6 +280,16 @@ Future<void> showHelpSheet(BuildContext context, WidgetRef ref) {
           Container(width: 40, height: 4, decoration: BoxDecoration(
               color: AppColors.cardBd, borderRadius: BorderRadius.circular(2))),
           const Gap(12),
+          // 1.3.335: «Диагностика» — the launcher's problems found and fixed in one place
+          ListTile(
+            leading: Icon(Icons.medical_services_rounded, color: AppColors.warn),
+            title: Text(tr('Диагностика')),
+            subtitle: Text(tr('Найдёт, что мешает лаунчеру, и исправит')),
+            onTap: () {
+              Navigator.pop(ctx);
+              Navigator.push(context, MaterialPageRoute(builder: (_) => const DiagnosticsScreen()));
+            },
+          ),
           // 1.3.303: first in the list — owners did not find it at the bottom
           ListTile(
             leading: Icon(Icons.bug_report_rounded, color: AppColors.warn),

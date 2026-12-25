@@ -41,6 +41,9 @@ class Protection {
     r'tclhome|smarttvhome|litehome|tvhome_master',
     r'^com\.mitv\.tvhome(\.atv)?$',
     r'^com\.amazon\.tv\.launcher$',
+    // 1.3.335: Fire OS refuses to disable or remove these («Cannot disable a protected package»,
+    // DELETE_FAILED_INTERNAL_ERROR on an AFTKRT): never offered, the cleaning only failed on them
+    r'^com\.amazon\.(device\.sync|bueller\.photos|tv\.oobe|tcomm\.client|diode|whisperlink\.core\.android)$',
     r'^com\.tvcleanzer\.',
     // Projectors: optics, keystone/focus, sensors, and the vendor services behind
     // the remote and the projection settings (CleanYourTV projector lists).

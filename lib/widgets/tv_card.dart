@@ -8,6 +8,7 @@ import '../theme/app_theme.dart';
 import '../screens/home_screen.dart';
 import '../screens/scan_screen.dart';
 import '../screens/terminal_screen.dart';
+import '../screens/diagnostics_screen.dart';
 import '../state/current_tv.dart';
 import 'look_decor.dart';
 import 'tv_language_sheet.dart';
@@ -186,6 +187,31 @@ class TvCard extends ConsumerWidget {
               label: Text(tr('Сканировать')),
               onPressed: open,
             )),
+            // 1.3.335: where the owner looks when something does not work: at his TV
+            if (!device.isDemo) ...[
+              const Gap(8),
+              InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () {
+                  ref.read(currentTvProvider.notifier).select(device);
+                  Navigator.push(context, MaterialPageRoute(builder: (_) => const DiagnosticsScreen()));
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: AppColors.bg.withValues(alpha: .35),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(children: [
+                    Icon(Icons.medical_services_rounded, size: 18, color: AppColors.warn),
+                    const Gap(10),
+                    Expanded(child: Text(tr('Что-то не работает? Диагностика'),
+                        style: TextStyle(fontSize: 13, color: AppColors.fg))),
+                    Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.fgMid),
+                  ]),
+                ),
+              ),
+            ],
             if (device.isDemo) ...[
               const Gap(8),
               SizedBox(width: double.infinity, child: OutlinedButton.icon(
