@@ -97,7 +97,7 @@ public class SecureActivity extends Activity {
         LinearLayout p = new LinearLayout(this);
         p.setOrientation(LinearLayout.VERTICAL);
         p.setPadding(Ui.dp(this, 28), Ui.dp(this, 40), Ui.dp(this, 28), Ui.dp(this, 18)); // 2.06: higher again (Alexander: «текст "Настройки" выше»)
-        p.setBackgroundColor(Ui.panel(prefs.skin(), new int[]{0x99, 0xB3, 0xCC, 0xDD, 0xEE}[prefs.panelDim()]));
+        p.setBackgroundColor(Ui.panel(prefs.skin(), new int[]{0x99, 0xB3, 0xCC, 0xDD, 0xEE, 0xFF}[prefs.panelDim()]));
         panel = p;
         root.addView(p, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.48f));
         TextView title = Ui.text(this, 26, 0xFFFFFFFF, "sans-serif-medium");

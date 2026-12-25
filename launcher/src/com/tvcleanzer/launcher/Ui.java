@@ -111,7 +111,7 @@ final class Ui {
             android.view.Window w = d.getWindow();
             if (w == null) return;
             Prefs p = new Prefs(d.getContext());
-            int alpha = Math.max(0xB3, new int[]{0x1A, 0x4D, 0x80, 0xB3, 0xE6}[p.panelDim()]);
+            int alpha = Math.max(0xB3, new int[]{0x1A, 0x4D, 0x80, 0xB3, 0xE6, 0xFF}[p.panelDim()]);
             GradientDrawable g = round(panel(p.skin(), alpha), dp(d.getContext(), 22));
             g.setStroke(1, 0x26FFFFFF);
             w.setBackgroundDrawable(g);

@@ -24,6 +24,7 @@ import '../services/mirror.dart';
 import '../services/no_adb.dart';
 import '../state/current_tv.dart';
 import '../state/remote.dart';
+import 'gamepad_screen.dart';
 import 'help_screen.dart';
 import 'remote_layout_screen.dart';
 import '../theme/app_theme.dart';
@@ -825,6 +826,11 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
             onTap: () => _sleep(tv)),
         'shot' => _RoundButton(icon: Icons.screenshot_monitor_rounded, label: tr('Снимок'), onTap: () => _screenshot(tv)),
         'voice' => _RoundButton(icon: Icons.mic_rounded, label: tr('Голос'), onTap: _openVoice),
+        // 1.3.342: the phone as a game controller (held buttons, over its own ADB stream)
+        'gamepad' => _RoundButton(
+            icon: Icons.sports_esports_rounded,
+            label: tr('Геймпад'),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => GamepadScreen(tv: tv)))),
         _ => const SizedBox.shrink(),
       };
 

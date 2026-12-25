@@ -183,7 +183,7 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("themeBg")) p.setThemeBg(intent.getIntExtra("themeBg", -1));
         if (intent.hasExtra("themeAccent")) p.setThemeAccent(intent.getIntExtra("themeAccent", -1));
         if (intent.hasExtra("themeSel")) p.setThemeSel(intent.getIntExtra("themeSel", 0));
-        if (intent.hasExtra("panelDim")) p.setPanelDim(intent.getIntExtra("panelDim", 2));
+        if (intent.hasExtra("panelDim")) p.setPanelDim(intent.getIntExtra("panelDim", 3));
         if (intent.hasExtra("fest")) p.setFestChoice(intent.getStringExtra("fest")); // 2.75
         // 2.88: one part of the look shown now, from the phone: «part=1» hides it, «part=0» shows it
         if (intent.hasExtra("festPart")) {

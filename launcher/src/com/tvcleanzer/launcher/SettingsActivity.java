@@ -153,7 +153,7 @@ public class SettingsActivity extends Activity {
         // 1.96: the owner sets how see-through the panel is (here or in the phone app)
         // 1.97: said in per cent of transparency, 90 … 10 (a tester: «лучше в процентах»)
         // 2.06: in the theme's own background colour, darker (Alexander: the theme changes everything)
-        p.setBackgroundColor(Ui.panel(skin, new int[]{0x1A, 0x4D, 0x80, 0xB3, 0xE6}[prefs.panelDim()]));
+        p.setBackgroundColor(Ui.panel(skin, new int[]{0x1A, 0x4D, 0x80, 0xB3, 0xE6, 0xFF}[prefs.panelDim()]));
         panel = p;
         root.addView(p, blur
                 ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
@@ -439,12 +439,12 @@ public class SettingsActivity extends Activity {
             }
         }
         pendingHint = T.t("Насколько виден главный экран под этими настройками.");
-        addChoice(skin, T.t("Прозрачность панели настроек"), new String[]{"90%", "70%", "50%", "30%", "10%"},
+        addChoice(skin, T.t("Прозрачность панели настроек"), new String[]{"90%", "70%", "50%", "30%", "10%", "0%"},
                 prefs.panelDim(), i -> {
                     prefs.setPanelDim(i);
                     // 2.73: seen at once. It showed only when the settings were opened again
                     // (berger, TCL C645: «пункт не меняет ничего»)
-                    if (panel != null) panel.setBackgroundColor(Ui.panel(prefs.skin(), new int[]{0x1A, 0x4D, 0x80, 0xB3, 0xE6}[prefs.panelDim()]));
+                    if (panel != null) panel.setBackgroundColor(Ui.panel(prefs.skin(), new int[]{0x1A, 0x4D, 0x80, 0xB3, 0xE6, 0xFF}[prefs.panelDim()]));
                 });
         // 2.71: said what it is — taken for video wallpaper (a SaluteTV owner: «не работают живые обои»
         // with «Живой фон» switched on and off and no video on the TV)

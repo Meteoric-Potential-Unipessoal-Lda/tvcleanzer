@@ -27,7 +27,7 @@ class RemoteLayout {
     'nav': ['back', 'home', 'menu', 'power'],
     'vol': ['mute', 'input', 'recents', 'settings'],
     'media': ['prev', 'rewind', 'play', 'forward', 'next'],
-    'tools': ['sleep', 'shot', 'voice'],
+    'tools': ['sleep', 'shot', 'voice', 'gamepad'],
   };
 
   /// Parts of a block that can be hidden but stay where they are: the two rockers.
