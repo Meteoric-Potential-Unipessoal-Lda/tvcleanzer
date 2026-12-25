@@ -2890,7 +2890,24 @@ class AdbPackageManager {
       final f = lines.last.trim().split(RegExp(r'\s+'));
       final nums = f.map(int.tryParse).whereType<int>().toList();
       if (nums.length < 3) return null;
-      return (free: nums[2] * 1024, total: nums[0] * 1024);
+      final df = (free: nums[2] * 1024, total: nums[0] * 1024);
+      // 1.3.337: little room by df: ask the system's own count too. A Google Android TV box (R69-1,
+      // Android 16): df said 4 MB free, the owner saw 17 GB, and the launcher was refused for room.
+      if (df.free < 500 * 1048576) {
+        final ds = await adb
+            .shell('dumpsys diskstats 2>/dev/null | grep -m1 "Data-Free"', timeout: const Duration(seconds: 15))
+            .catchError((_) => '');
+        final m = RegExp(r'Data-Free:\s*(\d+)K\s*/\s*(\d+)K').firstMatch(ds);
+        if (m != null) {
+          final free = int.parse(m.group(1)!) * 1024, total = int.parse(m.group(2)!) * 1024;
+          if (free > df.free * 4 && free > 200 * 1048576) {
+            AppLog.error('storage', 'df ${df.free ~/ 1048576} MB of ${df.total ~/ 1048576} MB, diskstats ${free ~/ 1048576} MB of ${total ~/ 1048576} MB: diskstats taken');
+            return (free: free, total: total);
+          }
+        }
+        AppLog.error('storage', 'df: ${lines.last.trim()}; ${ds.trim().isEmpty ? 'no diskstats' : ds.trim()}');
+      }
+      return df;
     } catch (_) {
       return null;
     }

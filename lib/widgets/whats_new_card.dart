@@ -33,6 +33,9 @@ class WhatsNewEntry {
 
 /// Newest first. At most three lines an entry: the card must not push the TV search down.
 const whatsNewLog = [
+  WhatsNewEntry(368, '1.3.337', '25.12.2026', [
+    WhatsNewItem(Icons.sd_storage_rounded, 'Исправлено ложное «мало места» на некоторых приставках'),
+  ], launcher: '3.03'),
   WhatsNewEntry(367, '1.3.336', '25.12.2026', [
     WhatsNewItem(Icons.palette_rounded, 'Стиль иконок: единая подложка или цвет темы', tab: 1),
     WhatsNewItem(Icons.radar_rounded, 'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить'),

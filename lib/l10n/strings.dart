@@ -1650,6 +1650,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': 'Icon style: a common plate or the theme colour',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'The launcher notices when «Home» is taken over and shows how to fix it',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: remote voice search after the strong pin',
+    'Исправлено ложное «мало места» на некоторых приставках': 'Fixed a false «not enough space» on some boxes',
   },
   'uk': {
     'Полночь': 'Північ',
@@ -3157,6 +3158,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': 'Стиль іконок: єдина підкладка або колір теми',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Лаунчер сам помічає, що «Додому» перехопили, і підкаже, як виправити',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: голосовий пошук з пульта після надійного закріплення',
+    'Исправлено ложное «мало места» на некоторых приставках': 'Виправлено хибне «мало місця» на деяких приставках',
   },
   'es': {
     'Полночь': 'Medianoche',
@@ -4554,6 +4556,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': 'Estilo de iconos: fondo común o color del tema',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'El launcher detecta cuando otra app captura «Inicio» y muestra cómo solucionarlo',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: búsqueda por voz desde el mando tras la fijación fuerte',
+    'Исправлено ложное «мало места» на некоторых приставках': 'Corregido el falso «poco espacio» en algunos receptores',
   },
   'pt': {
     'Полночь': 'Meia-noite',
@@ -5951,6 +5954,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': 'Estilo dos ícones: fundo comum ou cor do tema',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'O launcher deteta quando outra app captura «Início» e mostra como corrigir',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: pesquisa por voz no comando após a fixação forte',
+    'Исправлено ложное «мало места» на некоторых приставках': 'Corrigido o falso «pouco espaço» em algumas boxes',
   },
   'de': {
     'Полночь': 'Mitternacht',
@@ -7348,6 +7352,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': 'Symbolstil: einheitlicher Hintergrund oder Themenfarbe',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Der Launcher erkennt, wenn «Home» abgefangen wird, und zeigt die Lösung',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: Sprachsuche per Fernbedienung nach der festen Bindung',
+    'Исправлено ложное «мало места» на некоторых приставках': 'Falsches «zu wenig Speicher» auf manchen Boxen behoben',
   },
   'fr': {
     'Полночь': 'Minuit',
@@ -8745,6 +8750,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': 'Style des icônes : fond commun ou couleur du thème',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Le launcher remarque quand « Accueil » est intercepté et indique comment corriger',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV : recherche vocale à la télécommande après l’épinglage renforcé',
+    'Исправлено ложное «мало места» на некоторых приставках': 'Correction du faux « espace insuffisant » sur certains boîtiers',
   },
   'it': {
     'Полночь': 'Mezzanotte',
@@ -10142,6 +10148,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': 'Stile delle icone: sfondo comune o colore del tema',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Il launcher si accorge quando «Home» viene intercettato e spiega come risolvere',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: ricerca vocale dal telecomando dopo il blocco forte',
+    'Исправлено ложное «мало места» на некоторых приставках': 'Corretto il falso «spazio insufficiente» su alcuni box',
   },
   'be': {
     'Полночь': 'Поўнач',
@@ -11539,6 +11546,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': 'Стыль значкоў: адзіная падкладка або колер тэмы',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Лаўнчар сам заўважае, што «Дадому» перахапілі, і падкажа, як выправіць',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: галасавы пошук з пульта пасля надзейнага замацавання',
+    'Исправлено ложное «мало места» на некоторых приставках': 'Выпраўлена памылковае «мала месца» на некаторых прыстаўках',
   },
   'kk': {
     'Полночь': 'Түн ортасы',
@@ -12936,6 +12944,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': 'Белгіше стилі: ортақ төсеме немесе тақырып түсі',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Лаунчер «Үйге» батырмасын басқа қолданба ұстап алғанын өзі байқап, қалай түзетуді көрсетеді',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: сенімді бекітуден кейін пульттен дауыспен іздеу',
+    'Исправлено ложное «мало места» на некоторых приставках': 'Кейбір приставкалардағы жалған «орын аз» түзетілді',
   },
   'uz': {
     'Полночь': 'Yarim tun',
@@ -14333,6 +14342,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': 'Ikonkalar uslubi: yagona taglik yoki mavzu rangi',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Launcher «Uyga» tugmasi ushlab qolinganini o‘zi sezadi va qanday tuzatishni ko‘rsatadi',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: ishonchli mahkamlashdan keyin pultdan ovozli qidiruv',
+    'Исправлено ложное «мало места» на некоторых приставках': 'Ba’zi pristavkalardagi yolg‘on «joy kam» xatosi tuzatildi',
   },
   'hy': {
     'Полночь': 'Կեսգիշեր',
@@ -15730,6 +15740,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': 'Պատկերակների ոճ՝ ընդհանուր ֆոն կամ թեմայի գույն',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Լաունչերն ինքն է նկատում, որ «Տուն» կոճակը խլել են, և ցույց է տալիս՝ ինչպես ուղղել',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV՝ ձայնային որոնում հեռակառավարիչից հուսալի ամրացումից հետո',
+    'Исправлено ложное «мало места» на некоторых приставках': 'Ուղղվել է կեղծ «քիչ տեղ» հաղորդագրությունը որոշ սարքերում',
   },
   'az': {
     'Полночь': 'Gecəyarısı',
@@ -17127,6 +17138,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': 'İkon üslubu: vahid altlıq və ya mövzu rəngi',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Launçer «Ev» düyməsinin ələ keçirildiyini özü görür və necə düzəltməyi göstərir',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: etibarlı bərkitmədən sonra pultdan səsli axtarış',
+    'Исправлено ложное «мало места» на некоторых приставках': 'Bəzi pristavkalarda yalançı «yer azdır» xətası düzəldildi',
   },
   'ka': {
     'Полночь': 'შუაღამე',
@@ -18524,6 +18536,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': 'ხატულების სტილი: საერთო ფონი ან თემის ფერი',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'ლაუნჩერი თავად ამჩნევს, რომ «მთავარი» სხვამ დაიჭირა, და გეტყვით, როგორ გამოასწოროთ',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: ხმოვანი ძიება პულტიდან საიმედო მიმაგრების შემდეგ',
+    'Исправлено ложное «мало места» на некоторых приставках': 'გასწორდა ცრუ «ცოტა ადგილი» ზოგიერთ ბოქსზე',
   },
   'ky': {
     'Полночь': 'Түн ортосу',
@@ -19921,6 +19934,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': 'Сүрөтчөлөрдүн стили: жалпы төшөмө же теманын түсү',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Лаунчер «Үйгө» баскычын башка колдонмо кармап алганын өзү байкап, кантип оңдоону көрсөтөт',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: ишенимдүү бекитүүдөн кийин пульттан үн менен издөө',
+    'Исправлено ложное «мало места» на некоторых приставках': 'Айрым приставкалардагы жалган «орун аз» оңдолду',
   },
   'tr': {
     'Полночь': 'Gece yarısı',
@@ -21318,6 +21332,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': 'Simge stili: ortak zemin veya tema rengi',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Başlatıcı, «Ana sayfa» tuşu başka bir uygulamaya kaptırıldığında bunu fark eder ve çözümü gösterir',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: güçlü sabitlemeden sonra kumandadan sesli arama',
+    'Исправлено ложное «мало места» на некоторых приставках': 'Bazı kutularda hatalı «yetersiz alan» uyarısı düzeltildi',
   },
   'pl': {
     'Полночь': 'Północ',
@@ -22715,6 +22730,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': 'Styl ikon: wspólne tło lub kolor motywu',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Launcher sam zauważa, że «Ekran główny» został przechwycony, i podpowiada, jak to naprawić',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: wyszukiwanie głosowe z pilota po mocnym przypięciu',
+    'Исправлено ложное «мало места» на некоторых приставках': 'Naprawiono fałszywe «za mało miejsca» na niektórych przystawkach',
   },
   'ro': {
     'Полночь': 'Miezul nopții',
@@ -24112,6 +24128,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': 'Stilul pictogramelor: fundal comun sau culoarea temei',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Launcherul observă singur când «Acasă» e preluat de altă aplicație și arată cum se rezolvă',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: căutare vocală de pe telecomandă după fixarea puternică',
+    'Исправлено ложное «мало места» на некоторых приставках': 'Corectat falsul «spațiu insuficient» pe unele boxe',
   },
   'zh': {
     'Полночь': '午夜',
@@ -25509,6 +25526,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': '图标样式：统一底板或主题色',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': '启动器会自己发现“主页”键被拦截，并提示如何修复',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV：强固定后可用遥控器语音搜索',
+    'Исправлено ложное «мало места» на некоторых приставках': '修复部分机顶盒误报“空间不足”的问题',
   },
   'ja': {
     'Полночь': 'ミッドナイト',
@@ -26906,6 +26924,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': 'アイコンのスタイル: 共通の台座またはテーマの色',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'ランチャーが「ホーム」の横取りを自分で検出し、直し方を案内します',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: 強力な固定後もリモコンで音声検索',
+    'Исправлено ложное «мало места» на некоторых приставках': '一部のボックスで誤って「空き容量不足」と出る問題を修正',
   },
   'ko': {
     'Полночь': '미드나잇',
@@ -28303,6 +28322,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': '아이콘 스타일: 공통 배경판 또는 테마 색상',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': '런처가 “홈” 버튼을 다른 앱이 가로챈 것을 스스로 감지하고 해결 방법을 안내합니다',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: 강력 고정 후 리모컨 음성 검색',
+    'Исправлено ложное «мало места» на некоторых приставках': '일부 셋톱박스에서 잘못 뜨던 “공간 부족” 수정',
   },
   'hi': {
     'Полночь': 'मिडनाइट',
@@ -29700,6 +29720,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': 'आइकन शैली: एक जैसी पृष्ठभूमि या थीम का रंग',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'लॉन्चर खुद पहचानता है कि «होम» किसी और ऐप ने ले लिया है और ठीक करने का तरीका बताता है',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: मज़बूत पिन के बाद रिमोट से आवाज़ खोज',
+    'Исправлено ложное «мало места» на некоторых приставках': 'कुछ बॉक्स पर गलत «जगह कम है» संदेश ठीक किया गया',
   },
   'id': {
     'Полночь': 'Tengah Malam',
@@ -31097,6 +31118,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': 'Gaya ikon: alas seragam atau warna tema',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Launcher sendiri mendeteksi saat «Beranda» diambil alih dan menunjukkan cara memperbaikinya',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: pencarian suara dari remote setelah penyematan kuat',
+    'Исправлено ложное «мало места» на некоторых приставках': 'Memperbaiki pesan «ruang tidak cukup» yang keliru di beberapa box',
   },
   'vi': {
     'Полночь': 'Nửa đêm',
@@ -32494,6 +32516,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': 'Kiểu biểu tượng: nền chung hoặc màu chủ đề',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Launcher tự nhận ra khi nút «Màn hình chính» bị chiếm và hướng dẫn cách khắc phục',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: tìm kiếm bằng giọng nói từ điều khiển sau khi ghim chắc',
+    'Исправлено ложное «мало места» на некоторых приставках': 'Sửa lỗi báo sai «không đủ dung lượng» trên một số đầu TV',
   },
   'th': {
     'Полночь': 'เที่ยงคืน',
@@ -33891,6 +33914,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': 'สไตล์ไอคอน: พื้นรองเดียวกันหรือสีธีม',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'ลอนเชอร์ตรวจพบเองเมื่อปุ่ม «หน้าหลัก» ถูกแอปอื่นแย่ง และบอกวิธีแก้',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: ค้นหาด้วยเสียงจากรีโมตหลังการปักหมุดแบบแน่นหนา',
+    'Исправлено ложное «мало места» на некоторых приставках': 'แก้การแจ้ง «พื้นที่ไม่พอ» ผิดพลาดบนกล่องบางรุ่น',
   },
   'nl': {
     'Полночь': 'Middernacht',
@@ -35288,6 +35312,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': 'Pictogramstijl: gemeenschappelijke achtergrond of themakleur',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'De launcher merkt zelf wanneer «Home» wordt overgenomen en laat zien hoe je het oplost',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: spraakzoeken met de afstandsbediening na het sterke vastzetten',
+    'Исправлено ложное «мало места» на некоторых приставках': 'Onterecht «te weinig ruimte» op sommige boxen opgelost',
   },
   'cs': {
     'Полночь': 'Půlnoc',
@@ -36685,6 +36710,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': 'Styl ikon: jednotný podklad nebo barva motivu',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Launcher sám pozná, že tlačítko «Domů» zachytila jiná aplikace, a poradí, jak to opravit',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: hlasové vyhledávání z ovladače po pevném připnutí',
+    'Исправлено ложное «мало места» на некоторых приставках': 'Opraveno falešné «málo místa» na některých boxech',
   },
   'el': {
     'Полночь': 'Μεσάνυχτα',
@@ -38082,6 +38108,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': 'Στυλ εικονιδίων: κοινό φόντο ή χρώμα θέματος',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Ο launcher καταλαβαίνει μόνος του όταν το «Αρχική» υποκλέπτεται και δείχνει πώς να το διορθώσετε',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: φωνητική αναζήτηση από το τηλεχειριστήριο μετά το ισχυρό καρφίτσωμα',
+    'Исправлено ложное «мало места» на некоторых приставках': 'Διορθώθηκε το ψευδές «λίγος χώρος» σε ορισμένα box',
   },
   'hu': {
     'Полночь': 'Éjfél',
@@ -39479,6 +39506,7 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': 'Ikonstílus: közös alap vagy a téma színe',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'A launcher maga észreveszi, ha a «Kezdőlap» gombot elveszi egy másik alkalmazás, és megmutatja a megoldást',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: hangalapú keresés a távirányítóval az erős rögzítés után',
+    'Исправлено ложное «мало места» на некоторых приставках': 'Javítva a téves «kevés a hely» üzenet egyes eszközökön',
   },
   'sv': {
     'Полночь': 'Midnatt',
@@ -40876,5 +40904,6 @@ const Map<String, Map<String, String>> translations = {
     'Стиль иконок: единая подложка или цвет темы': 'Ikonstil: gemensam platta eller temafärg',
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Launchern märker själv när «Hem» tas över och visar hur du åtgärdar det',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: röstsökning med fjärrkontrollen efter den starka fästningen',
+    'Исправлено ложное «мало места» на некоторых приставках': 'Felaktigt «för lite utrymme» på vissa boxar åtgärdat',
   },
 };
