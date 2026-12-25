@@ -606,5 +606,8 @@
 "Точно по таймеру": "Exatamente no tempo",
 "Удержание «Домой»": "Manter «Início»",
 "Запущенные приложения": "Apps abertas",
-"Ничего": "Nada"
+"Ничего": "Nada",
+"«Домой» перехватывает другое приложение": "Outra app captura «Início»",
+"Похоже, кнопку «Домой» забирает «{0}» и открывает родной экран раньше лаунчера. Уберите в нём действие на «Домой» или выключите его в «Спец. возможностях».": "Parece que «{0}» captura o botão «Início» e abre o ecrã de origem antes do launcher. Remova a ação de «Início» nela ou desative-a em «Acessibilidade».",
+"Открыть настройки": "Abrir definições"
 }

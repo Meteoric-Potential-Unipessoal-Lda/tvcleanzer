@@ -606,5 +606,8 @@
 "Точно по таймеру": "Exakt på tid",
 "Удержание «Домой»": "Hålla in «Hem»",
 "Запущенные приложения": "Öppna appar",
-"Ничего": "Inget"
+"Ничего": "Inget",
+"«Домой» перехватывает другое приложение": "En annan app tar över «Hem»",
+"Похоже, кнопку «Домой» забирает «{0}» и открывает родной экран раньше лаунчера. Уберите в нём действие на «Домой» или выключите его в «Спец. возможностях».": "Det verkar som att «{0}» tar över knappen «Hem» och öppnar standardskärmen före launchern. Ta bort dess «Hem»-åtgärd eller stäng av den under «Tillgänglighet».",
+"Открыть настройки": "Öppna inställningar"
 }

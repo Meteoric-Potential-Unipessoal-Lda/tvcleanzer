@@ -606,5 +606,8 @@
 "Точно по таймеру": "Genau nach Timer",
 "Удержание «Домой»": "«Home» halten",
 "Запущенные приложения": "Laufende Apps",
-"Ничего": "Nichts"
+"Ничего": "Nichts",
+"«Домой» перехватывает другое приложение": "Eine andere App fängt «Home» ab",
+"Похоже, кнопку «Домой» забирает «{0}» и открывает родной экран раньше лаунчера. Уберите в нём действие на «Домой» или выключите его в «Спец. возможностях».": "Offenbar fängt «{0}» die Taste «Home» ab und öffnet den Original-Bildschirm vor dem Launcher. Entferne dort die «Home»-Aktion oder schalte die App unter «Bedienungshilfen» aus.",
+"Открыть настройки": "Einstellungen öffnen"
 }

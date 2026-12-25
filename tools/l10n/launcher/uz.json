@@ -606,5 +606,8 @@
 "Точно по таймеру": "Aniq taymer bo‘yicha",
 "Удержание «Домой»": "«Uyga»ni bosib turish",
 "Запущенные приложения": "Ishlayotgan ilovalar",
-"Ничего": "Hech narsa"
+"Ничего": "Hech narsa",
+"«Домой» перехватывает другое приложение": "«Uyga» tugmasini boshqa ilova ushlab qolmoqda",
+"Похоже, кнопку «Домой» забирает «{0}» и открывает родной экран раньше лаунчера. Уберите в нём действие на «Домой» или выключите его в «Спец. возможностях».": "«Uyga» tugmasini «{0}» olib, launcherdan oldin asl ekranni ochayotganga o‘xshaydi. Undagi «Uyga» amalini olib tashlang yoki uni «Maxsus imkoniyatlar»da o‘chiring.",
+"Открыть настройки": "Sozlamalarni ochish"
 }

@@ -1631,5 +1631,20 @@
 "Updates need about {0} MB including Android's reserve.",
 "Clear cache",
 "Something not working? Diagnostics",
-"A launcher problem was found"
+"A launcher problem was found",
+"Custom colour",
+"HEX colour, e.g. 1E293B",
+"Icon style",
+"Original",
+"Common plate",
+"Theme colour",
+"Common plate: every icon on the same background. Theme colour: icons tinted in the theme colour.",
+"Plate",
+"Deep blue",
+"Black",
+"Light",
+"Plate transparency",
+"Icon style: a common plate or the theme colour",
+"The launcher notices when «Home» is taken over and shows how to fix it",
+"Google TV: remote voice search after the strong pin"
 ]

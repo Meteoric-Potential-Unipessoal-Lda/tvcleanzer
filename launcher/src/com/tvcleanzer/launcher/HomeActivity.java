@@ -252,6 +252,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (hs != null) hs.updateKeyFilter();
         }
         KeeperJob.schedule(this); // 1.50: a force stop (an update) cancels it
+        // 3.03: «Домой» taken by another app, seen by the detector: the card with the way out
+        main.postDelayed(() -> { if (resumed) Detector.maybeShow(this, prefs); }, 1500);
         if (blockDay != null) { main.removeCallbacks(blockDateTick); main.post(blockDateTick); }
         if (prefs.nextSkinIfDue()) dirty = true; // «Автосмена темы»
         // 2.37: the players' listener is allowed but Android has not connected it (a TCL
@@ -602,6 +604,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** The TV's assistant (Google Assistant / Gemini), else Android's voice search. False when
      *  neither answers: the key goes on to Android. */
     private boolean openAssistant(int deviceId) {
+        // 3.03: Google TV pinned hard: the assistant's window lived in launcherx, now switched off
+        if (HomeKeyService.googleTvPinned(this)) {
+            HomeKeyService.log("search key: own voice window (Google TV home off)");
+            VoiceActivity.start(this);
+            return true;
+        }
         Intent[] tries = {
                 new Intent(Intent.ACTION_ASSIST).putExtra(Intent.EXTRA_ASSIST_INPUT_DEVICE_ID, deviceId),
                 new Intent("android.speech.action.WEB_SEARCH"),
@@ -1613,7 +1621,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // rebuild was lost (MiTV-MOEU1: «OK не срабатывает с первого нажатия», three rebuilds a
         // minute in the report; the same on a Xiaomi A50, «чаще всего на главном экране»).
         if (key != null && (key.equals("volTwice") || key.equals("volTwice185") || key.equals("keysHint185") || key.equals("freeOnHome") || key.equals("panelDim")
-                || key.equals("serviceWanted") || key.equals(Prefs.PREV_DREAM))) return;
+                || key.equals("serviceWanted") || key.equals(Prefs.PREV_DREAM) || Detector.own(key))) return;
         { rebuildsTold++; HomeKeyService.log("home rebuilt: setting " + key + (resumed ? "" : " (on return)")); }
         // A new city: fetch its weather right away.
         if (Prefs.W_CITY.equals(key) && resumed) main.post(this::refreshWeather);
@@ -4317,19 +4325,73 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** [squareTiles]: the dock and «Витрина» (icons look right there); wide tiles keep the
      *  TV banners unless the owner chose icons everywhere ([Prefs.icons]). Apps without a
      *  banner always get their own icon on a plate, never a tiny icon in an empty card. */
+    /** The «Стиль иконок» the cached pictures were drawn for: another one clears the cache. */
+    private String artSig = "";
+
     private void loadArt(List<AppTile> tiles, boolean squareTiles) {
         final int mode = prefs.icons();
         final boolean small = mode == Prefs.ICONS_SMALL; // the icon at its own size on the card (review request)
+        // 3.03 «Стиль иконок»: one plate for all, or the theme's colour (not for «Маленькие значки»)
+        final int istyle = small ? Prefs.ISTYLE_ORIGINAL : prefs.iconStyle();
+        final int plateC = prefs.iconPlateColor(), plateA = prefs.iconPlateAlpha();
+        final boolean glass = prefs.iconPlate() == Prefs.PLATE_GLASS;
+        final int tintC = prefs.skin().accent;
+        final String sig = istyle == Prefs.ISTYLE_ORIGINAL ? "" : istyle + ":" + Integer.toHexString(plateC) + ":"
+                + plateA + ":" + glass + ":" + Integer.toHexString(tintC);
+        if (!sig.equals(artSig)) {
+            // the old pictures would only take memory (boxes with 1 GB)
+            artCache.clear();
+            bannerCache.clear();
+            artSig = sig;
+        }
+        final boolean see = istyle == Prefs.ISTYLE_PLATE && (glass || plateA < 100);
         for (final AppTile t : tiles) {
             final int cw = t.cardW(), ch = t.cardH();
             final boolean sq = squareTiles || Math.abs(cw - ch) < cw * 0.2f; // 0.88: round favourites in «Плитки»
             final boolean useIcons = small || mode == Prefs.ICONS_ON || (mode == Prefs.ICONS_AUTO && sq);
             final boolean round = useIcons && prefs.iconShape() == Prefs.SHAPE_CIRCLE; // round icons (owners asked)
-            final String k = t.app.pkg + "#" + (small ? "s" : useIcons ? "i" : "b") + (round ? "o" : "") + cw + "x" + ch;
+            final String k = t.app.pkg + "#" + (small ? "s" : useIcons ? "i" : "b") + (round ? "o" : "") + cw + "x" + ch
+                    + (istyle != Prefs.ISTYLE_ORIGINAL ? "y" + istyle : "");
             Drawable cached = artCache.get(k);
             if (cached != null) {
-                t.setArt(cached, Boolean.TRUE.equals(bannerCache.get(k)));
-                if (round && !small) t.setRound(Boolean.TRUE.equals(bannerCache.get(k)));
+                boolean fills = Boolean.TRUE.equals(bannerCache.get(k));
+                t.setArt(cached, fills);
+                if (round && !small) t.setRound(fills);
+                else if (see && fills) t.setClear();
+                continue;
+            }
+            if (istyle != Prefs.ISTYLE_ORIGINAL) {
+                io.execute(() -> {
+                    Drawable icon = IconArt.icon(pm, t.app);
+                    android.graphics.Bitmap b;
+                    if (istyle == Prefs.ISTYLE_PLATE) {
+                        b = IconArt.onPlate(icon, cw, ch, round, plateC, plateA, glass);
+                    } else {
+                        // the picture the owner's «Иконки приложений» would give, in the theme's colour
+                        android.graphics.Bitmap src = round ? IconArt.roundTile(icon, cw, ch)
+                                : useIcons ? IconArt.tile(icon, t.app.loadBanner(pm), cw, ch) : null;
+                        if (src == null && !round) {
+                            Drawable bn = t.app.loadBanner(pm);
+                            src = bn != null ? IconArt.banner(bn, cw, ch) : IconArt.tile(icon, null, cw, ch);
+                        }
+                        b = IconArt.tint(src, tintC);
+                    }
+                    android.graphics.drawable.BitmapDrawable bd = null;
+                    if (b != null) {
+                        bd = new android.graphics.drawable.BitmapDrawable(getResources(), b);
+                        bd.setFilterBitmap(true);
+                    }
+                    final Drawable art = bd != null ? bd : icon;
+                    final boolean fills = bd != null;
+                    main.post(() -> {
+                        if (art == null) return;
+                        artCache.put(k, art);
+                        bannerCache.put(k, fills);
+                        t.setArt(art, fills);
+                        if (round) t.setRound(fills);
+                        else if (see && fills) t.setClear();
+                    });
+                });
                 continue;
             }
             if (round) {

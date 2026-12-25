@@ -606,5 +606,8 @@
 "Точно по таймеру": "Dəqiq taymerlə",
 "Удержание «Домой»": "«Ev»i basılı tutmaq",
 "Запущенные приложения": "İşləyən tətbiqlər",
-"Ничего": "Heç nə"
+"Ничего": "Heç nə",
+"«Домой» перехватывает другое приложение": "«Ev» düyməsini başqa tətbiq ələ keçirir",
+"Похоже, кнопку «Домой» забирает «{0}» и открывает родной экран раньше лаунчера. Уберите в нём действие на «Домой» или выключите его в «Спец. возможностях».": "Deyəsən, «Ev» düyməsini «{0}» götürür və launçerdən əvvəl orijinal ekranı açır. Orada «Ev» əməliyyatını silin və ya onu «Xüsusi imkanlar»da söndürün.",
+"Открыть настройки": "Ayarları aç"
 }

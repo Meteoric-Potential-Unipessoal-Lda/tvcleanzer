@@ -562,6 +562,31 @@ final class Prefs {
     /** App icons in «Иконки» / «Маленькие значки»: rounded squares or circles (0.55+). */
     int iconShape()          { return clamp(sp.getInt("iconShape", SHAPE_ROUNDED), 0, 1); }
     void setIconShape(int v) { sp.edit().putInt("iconShape", clamp(v, 0, 1)).apply(); }
+
+    /** 3.03 «Стиль иконок» (a subscriber's request): the app's own picture / every icon on one
+     *  plate / pictures tinted in the theme's colour. */
+    static final int ISTYLE_ORIGINAL = 0, ISTYLE_PLATE = 1, ISTYLE_TINT = 2;
+    int iconStyle()          { return clamp(sp.getInt("iconStyle", ISTYLE_ORIGINAL), 0, 2); }
+    void setIconStyle(int v) { sp.edit().putInt("iconStyle", clamp(v, 0, 2)).apply(); }
+    /** The plate: 0 the theme's tile colour, 1 glass, 2 graphite, 3 deep blue, 4 OLED black,
+     *  5 light, 6 the owner's own colour (HEX from the phone app). */
+    static final int PLATE_THEME = 0, PLATE_GLASS = 1, PLATE_CUSTOM = 6;
+    static final int[] PLATE_COLORS = {0, 0xFFFFFFFF, 0xFF2A2E36, 0xFF10264A, 0xFF000000, 0xFFF1F3F6};
+    int iconPlate()          { return clamp(sp.getInt("iconPlate", PLATE_THEME), 0, PLATE_CUSTOM); }
+    void setIconPlate(int v) { sp.edit().putInt("iconPlate", clamp(v, 0, PLATE_CUSTOM)).apply(); }
+    /** The owner's own plate colour, 0xRRGGBB. */
+    int iconPlateRgb()       { return sp.getInt("iconPlateRgb", 0x1E293B) & 0xFFFFFF; }
+    void setIconPlateRgb(int v) { sp.edit().putInt("iconPlateRgb", v & 0xFFFFFF).putInt("iconPlate", PLATE_CUSTOM).apply(); }
+    /** How solid the plate is, in per cent (100 = no see-through). */
+    int iconPlateAlpha()     { return clamp(sp.getInt("iconPlateAlpha", 100), 10, 100); }
+    void setIconPlateAlpha(int v) { sp.edit().putInt("iconPlateAlpha", clamp(v, 10, 100)).apply(); }
+    /** The plate's colour, opaque. */
+    int iconPlateColor() {
+        int i = iconPlate();
+        if (i == PLATE_CUSTOM) return 0xFF000000 | iconPlateRgb();
+        if (i == PLATE_THEME) return 0xFF000000 | skin().tile;
+        return PLATE_COLORS[i];
+    }
     static final int NIGHT_OFF = 0, NIGHT_ON = 1, NIGHT_SCHEDULE = 2;
     /** Night mode: a warm, dimmer screen over everything (drawn by the Home-key service). */
     int nightMode()          { return clamp(sp.getInt("nightMode", NIGHT_OFF), 0, 2); }

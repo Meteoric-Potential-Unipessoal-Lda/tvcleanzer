@@ -606,5 +606,8 @@
 "Точно по таймеру": "Pontosan időre",
 "Удержание «Домой»": "«Kezdőlap» nyomva tartása",
 "Запущенные приложения": "Futó alkalmazások",
-"Ничего": "Semmi"
+"Ничего": "Semmi",
+"«Домой» перехватывает другое приложение": "A «Kezdőlap» gombot egy másik alkalmazás veszi el",
+"Похоже, кнопку «Домой» забирает «{0}» и открывает родной экран раньше лаунчера. Уберите в нём действие на «Домой» или выключите его в «Спец. возможностях».": "Úgy tűnik, a «{0}» elveszi a «Kezdőlap» gombot, és a launcher előtt megnyitja a gyári képernyőt. Töröld benne a «Kezdőlap» műveletet, vagy kapcsold ki a «Kisegítő lehetőségek» között.",
+"Открыть настройки": "Beállítások megnyitása"
 }

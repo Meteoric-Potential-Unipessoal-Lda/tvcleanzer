@@ -541,6 +541,55 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     );
   }
 
+  /// 1.3.336 (launcher 3.03): the owner's own colour for «Единая подложка», as HEX.
+  Future<void> _askPlateHex() async {
+    final c = TextEditingController(text: _ti('iconPlateRgb', 0x1E293B).toRadixString(16).padLeft(6, '0').toUpperCase());
+    final text = await showDialog<String>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(builder: (ctx, set) {
+        final v = int.tryParse(c.text.replaceAll('#', '').trim(), radix: 16);
+        final ok = v != null && c.text.replaceAll('#', '').trim().length == 6;
+        final swatch = v != null && ok ? Color(0xFF000000 | v) : Colors.transparent;
+        return AlertDialog(
+          backgroundColor: AppColors.bgCard,
+          title: Text(tr('Свой цвет')),
+          content: Row(children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: swatch,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.fgMid.withValues(alpha: .4)),
+              ),
+            ),
+            const Gap(12),
+            Expanded(
+              child: TextField(
+                controller: c,
+                autofocus: true,
+                maxLength: 7,
+                onChanged: (_) => set(() {}),
+                style: TextStyle(color: AppColors.fg, fontSize: 16, fontFamily: 'monospace'),
+                decoration: InputDecoration(hintText: '1E293B', prefixText: '#', helperText: tr('Цвет HEX, например 1E293B')),
+              ),
+            ),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Отмена'))),
+            FilledButton(onPressed: ok ? () => Navigator.pop(ctx, c.text) : null, child: Text(tr('Применить'))),
+          ],
+        );
+      }),
+    );
+    c.dispose();
+    if (text == null || !mounted) return;
+    final v = int.tryParse(text.replaceAll('#', '').trim(), radix: 16);
+    if (v == null) return;
+    setState(() => _tv = {..._tv, 'iconPlate': '6'});
+    await _tvOne('ei', 'iconPlateRgb', v & 0xFFFFFF);
+  }
+
   /// 1.3.168: a friend's look from their code (the city and the apps stay ours).
   Future<void> _importLook(LauncherLook look) async {
     final c = TextEditingController();
@@ -1262,6 +1311,21 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
               icons: const [Icons.crop_square_rounded, Icons.circle_outlined],
               // launcher 0.88: «Плитки» favourites turn round too, the hint about banners is gone
               need: 62),
+        // 1.3.336 (launcher 3.03): «Стиль иконок», a subscriber's request
+        _pills(tr('Стиль иконок'), [tr('Оригинальный'), tr('Единая подложка'), tr('Под цвет темы')],
+            _ti('iconStyle', 0).clamp(0, 2), (v) => _tvOne('ei', 'iconStyle', v),
+            hint: tr('Единая подложка: все значки на одном фоне. Под цвет темы: значки в цвете темы.'), need: 303),
+        if (_ti('iconStyle', 0) == 1) ...[
+          _pills(
+              tr('Подложка'),
+              [tr('Цвет темы'), tr('Стекло'), tr('Графит'), tr('Тёмно-синяя'), tr('Чёрная'), tr('Светлая'), tr('Свой цвет')],
+              _ti('iconPlate', 0).clamp(0, 6),
+              (v) => v == 6 ? _askPlateHex() : _tvOne('ei', 'iconPlate', v),
+              need: 303),
+          _pills(tr('Прозрачность подложки'), const ['0%', '15%', '30%', '50%', '70%'],
+              const [100, 85, 70, 50, 30].indexOf(_ti('iconPlateAlpha', 100)).clamp(0, 4),
+              (v) => _tvOne('ei', 'iconPlateAlpha', const [100, 85, 70, 50, 30][v]), need: 303),
+        ],
         _pills(tr('Размер плиток'), tilesL, look.tiles, (v) => _setLook(look.copyWith(tiles: v))),
         _pills(
             tr('Подсветка выбора'),
@@ -1484,6 +1548,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       const defs = <String, Object>{
         'sectionTitles': true, 'gearTop': true, 'glassDigits': false, 'light': false, 'appsGlass': true,
         'festSound': false, 'festOwn': false, 'festDecor': false, 'glassPct': -1, 'heroGlow': 1, 'gridFav': 0, 'festVol': 100,
+        'iconStyle': 0, 'iconPlate': 0, 'iconPlateAlpha': 100,
       };
       for (final e in defs.entries) {
         if (!_tv.containsKey(e.key)) continue;

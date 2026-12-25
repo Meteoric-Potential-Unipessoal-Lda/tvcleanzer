@@ -116,6 +116,18 @@ public class HomeKeyService extends AccessibilityService {
     /** Google TV with its home on: the HOME role never sticks to us there and the window path
      *  missed launcherx (TCL 43V6C, Android 12, 0.63: «скидывает на стоковый», service bound) —
      *  only a caught Home press opens us. */
+    /** 3.03: Google TV pinned hard (launcherx switched off). The remote's voice search went
+     *  through launcherx, and the mic then did nothing (TCL G10, SY: «Не работает голосовой
+     *  набор»): our own voice window takes it, on Google's recogniser (katniss), which needs no
+     *  launcherx. */
+    static boolean googleTvPinned(Context c) {
+        try {
+            return !c.getPackageManager().getApplicationInfo("com.google.android.apps.tv.launcherx", 0).enabled;
+        } catch (Throwable t) {
+            return false; // no Google TV home at all: not this case
+        }
+    }
+
     static boolean googleTvHomeOn(Context c) {
         try {
             return c.getPackageManager().getApplicationInfo("com.google.android.apps.tv.launcherx", 0).enabled;
@@ -1105,9 +1117,19 @@ public class HomeKeyService extends AccessibilityService {
                 armedUntil = 0;
             }
             // 2.59: a voice key — what the assistant opens next is the owner's
-            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0 && (code == KeyEvent.KEYCODE_SEARCH
-                    || code == KeyEvent.KEYCODE_VOICE_ASSIST || code == KeyEvent.KEYCODE_ASSIST)) {
+            boolean voiceKey = code == KeyEvent.KEYCODE_SEARCH || code == KeyEvent.KEYCODE_VOICE_ASSIST
+                    || code == KeyEvent.KEYCODE_ASSIST;
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0 && voiceKey) {
                 voiceAsked(this);
+            }
+            // 3.03: Google TV pinned hard: the mic opens our voice window, in any app (keys are
+            // seen here only while they are caught)
+            if (voiceKey && googleTvPinned(this) && !Quirks.is(this, Quirks.SEARCH_KEY, "system")) {
+                if (e.getAction() == KeyEvent.ACTION_UP && !e.isCanceled()) {
+                    log("voice key: own voice window (Google TV home off)");
+                    VoiceActivity.start(this);
+                }
+                return true;
             }
             return false;
         }
@@ -1588,6 +1610,12 @@ public class HomeKeyService extends AccessibilityService {
             return;
         }
         if (fighting(pkg)) return;
+        // 3.03 detector: keys are caught, yet the stock home came up with no Home press of ours
+        // and not after Back (Google TV returns there from apps): someone took Home before us
+        if (!(lastKeyCode == KeyEvent.KEYCODE_BACK && SystemClock.uptimeMillis() - lastKeyAt < 3000)
+                && volumeFiltered(this, new Prefs(this))) {
+            Detector.missedHome(this);
+        }
         log(pkg + ": replacing");
         openHome();
     }

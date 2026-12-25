@@ -606,5 +606,8 @@
 "Точно по таймеру": "Esattamente a tempo",
 "Удержание «Домой»": "Tenere premuto «Home»",
 "Запущенные приложения": "App aperte",
-"Ничего": "Niente"
+"Ничего": "Niente",
+"«Домой» перехватывает другое приложение": "Un’altra app intercetta «Home»",
+"Похоже, кнопку «Домой» забирает «{0}» и открывает родной экран раньше лаунчера. Уберите в нём действие на «Домой» или выключите его в «Спец. возможностях».": "Sembra che «{0}» intercetti il tasto «Home» e apra la schermata originale prima del launcher. Rimuovi la sua azione su «Home» o disattivala in «Accessibilità».",
+"Открыть настройки": "Apri impostazioni"
 }

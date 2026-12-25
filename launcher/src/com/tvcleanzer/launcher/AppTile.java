@@ -98,6 +98,7 @@ final class AppTile extends LinearLayout {
                 cutNotch(cv);
             }
         };
+        cardRadius = radius;
         card.setBackground(Ui.round(skin.tile, radius));
         card.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
         card.setClipToOutline(true);
@@ -251,6 +252,15 @@ final class AppTile extends LinearLayout {
         float a = dot.getAlpha();
         if (a < 0.02f || card.getLayerType() == LAYER_TYPE_NONE) return;
         cv.drawCircle(dotCx, dotCy, notchR * a * dot.getScaleX(), CLEAR);
+    }
+
+    private float cardRadius;
+
+    /** 3.03 «Единая подложка» with see-through: the card's own colour goes, so the wallpaper shows
+     *  through the plate the art carries (its corners still cut round). */
+    void setClear() {
+        card.setBackground(Ui.round(0x00000000, cardRadius));
+        card.setElevation(0);
     }
 
     /** Size of the card itself (what the art is drawn for). */

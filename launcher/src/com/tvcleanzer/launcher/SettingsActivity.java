@@ -499,6 +499,17 @@ public class SettingsActivity extends Activity {
             addChoice(skin, T.t("Форма значков"), new String[]{T.t("Скруглённые"), T.t("Круглые")},
                     prefs.iconShape(), prefs::setIconShape);
         }
+        // 3.03 «Стиль иконок» (a subscriber's request)
+        pendingHint = T.t("Единая подложка: все значки на одном фоне. Под цвет темы: значки в цвете темы.");
+        addChoice(skin, T.t("Стиль иконок"), new String[]{T.t("Оригинальный"), T.t("Единая подложка"), T.t("Под цвет темы")},
+                prefs.iconStyle(), prefs::setIconStyle);
+        if (prefs.iconStyle() == Prefs.ISTYLE_PLATE) {
+            addChoice(skin, T.t("Подложка"), new String[]{T.t("Цвет темы"), T.t("Стекло"), T.t("Графит"), T.t("Тёмно-синяя"),
+                    T.t("Чёрная"), T.t("Светлая"), T.t("Свой цвет")}, prefs.iconPlate(), prefs::setIconPlate);
+            final int[] opac = {100, 85, 70, 50, 30};
+            addChoice(skin, T.t("Прозрачность подложки"), new String[]{"0%", "15%", "30%", "50%", "70%"},
+                    Math.max(0, indexOf(opac, prefs.iconPlateAlpha())), i -> prefs.setIconPlateAlpha(opac[i]));
+        }
         addChoice(skin, T.t("Названия приложений"),
                 new String[]{T.t("Всегда"), T.t("При наведении"), T.t("Скрыто")},
                 prefs.noLabels() ? 2 : prefs.labelsAlways() ? 0 : 1, v -> {

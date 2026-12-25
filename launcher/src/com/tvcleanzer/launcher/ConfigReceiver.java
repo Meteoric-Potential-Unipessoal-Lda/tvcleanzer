@@ -253,6 +253,11 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("favBottom")) p.setFavBottom(intent.getBooleanExtra("favBottom", false));
         if (intent.hasExtra("shelf")) p.setShelf(intent.getIntExtra("shelf", Prefs.SHELF_GLASS));
         if (intent.hasExtra("glassPct")) p.setGlassPct(intent.getIntExtra("glassPct", -1));
+        // 3.03 «Стиль иконок»; the owner's own plate colour comes as 0xRRGGBB from the phone app
+        if (intent.hasExtra("iconStyle")) p.setIconStyle(intent.getIntExtra("iconStyle", 0));
+        if (intent.hasExtra("iconPlate")) p.setIconPlate(intent.getIntExtra("iconPlate", 0));
+        if (intent.hasExtra("iconPlateRgb")) p.setIconPlateRgb(intent.getIntExtra("iconPlateRgb", 0x1E293B));
+        if (intent.hasExtra("iconPlateAlpha")) p.setIconPlateAlpha(intent.getIntExtra("iconPlateAlpha", 100));
         if (intent.hasExtra("glassDigits")) p.setGlassDigits(intent.getBooleanExtra("glassDigits", false));
         if (intent.hasExtra("stockOff")) {
             p.setStockOff(intent.getBooleanExtra("stockOff", false));

@@ -606,5 +606,8 @@
 "Точно по таймеру": "Tepat waktu",
 "Удержание «Домой»": "Tahan «Beranda»",
 "Запущенные приложения": "Aplikasi berjalan",
-"Ничего": "Tidak ada"
+"Ничего": "Tidak ada",
+"«Домой» перехватывает другое приложение": "«Beranda» diambil aplikasi lain",
+"Похоже, кнопку «Домой» забирает «{0}» и открывает родной экран раньше лаунчера. Уберите в нём действие на «Домой» или выключите его в «Спец. возможностях».": "Sepertinya «{0}» mengambil tombol «Beranda» dan membuka layar bawaan sebelum launcher. Hapus aksi «Beranda» di aplikasi itu atau matikan di «Aksesibilitas».",
+"Открыть настройки": "Buka pengaturan"
 }

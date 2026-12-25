@@ -216,6 +216,102 @@ final class IconArt {
         }
     }
 
+    /**
+     * 3.03 «Единая подложка»: the app's icon (never the 16:9 banner: its words go unreadable on
+     * a plate) in the middle of one plate shared by every app. Adaptive icons give only their
+     * picture layer, so the brand sits straight on our plate; an icon with its own square
+     * background keeps it as a rounded badge; a plain logo is drawn as it is. [opacity] is the
+     * plate's per cent (glass is see-through to begin with). [round] draws a circle plate.
+     */
+    static Bitmap onPlate(Drawable icon, int w, int h, boolean round, int color, int opacity, boolean glass) {
+        if (icon == null || w <= 0 || h <= 0) return null;
+        try {
+            Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(out);
+            int m = Math.min(w, h);
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            int a = Math.round(255 * Math.max(0.1f, Math.min(1f, opacity / 100f)) * (glass ? 0.22f : 1f));
+            if (glass) {
+                // frosted: a little lighter at the top, a thin light edge
+                p.setShader(new LinearGradient(0, 0, 0, h, (Math.min(255, Math.round(a * 1.35f)) << 24) | 0xFFFFFF,
+                        (a << 24) | 0xFFFFFF, Shader.TileMode.CLAMP));
+            } else {
+                p.setColor((a << 24) | (color & 0xFFFFFF));
+            }
+            if (round) c.drawCircle(w / 2f, h / 2f, m / 2f, p);
+            else c.drawRect(0, 0, w, h, p);
+            if (glass) {
+                Paint e = new Paint(Paint.ANTI_ALIAS_FLAG);
+                e.setStyle(Paint.Style.STROKE);
+                e.setStrokeWidth(Math.max(1f, m * 0.012f));
+                e.setColor(0x40FFFFFF);
+                float in = e.getStrokeWidth() / 2f;
+                if (round) c.drawCircle(w / 2f, h / 2f, m / 2f - in, e);
+                else c.drawRect(in, in, w - in, h - in, e);
+            }
+            if (Build.VERSION.SDK_INT >= 26 && icon instanceof android.graphics.drawable.AdaptiveIconDrawable) {
+                Drawable fg = ((android.graphics.drawable.AdaptiveIconDrawable) icon).getForeground();
+                if (fg != null) {
+                    // the picture's safe zone is 66 of the layer's 108 units: about 70 % of the card
+                    int s = Math.round(m * (round ? 1.05f : 1.15f));
+                    fg.setBounds((w - s) / 2, (h - s) / 2, (w + s) / 2, (h + s) / 2);
+                    fg.draw(c);
+                    return out;
+                }
+            }
+            int[] info = analyse(icon);
+            if (info[1] == 1) {
+                // its own square background: a rounded badge, so it reads as one family with the rest
+                int s = Math.round(m * (round ? 0.56f : 0.62f));
+                float l = (w - s) / 2f, t = (h - s) / 2f;
+                int save = c.save();
+                android.graphics.Path clip = new android.graphics.Path();
+                clip.addRoundRect(new RectF(l, t, l + s, t + s), s * 0.24f, s * 0.24f, android.graphics.Path.Direction.CW);
+                c.clipPath(clip);
+                int big = Math.round(s * 1.08f);
+                icon.setBounds((w - big) / 2, (h - big) / 2, (w + big) / 2, (h + big) / 2);
+                icon.draw(c);
+                c.restoreToCount(save);
+            } else {
+                int s = Math.round(m * (round ? 0.58f : 0.66f));
+                icon.setBounds((w - s) / 2, (h - s) / 2, (w + s) / 2, (h + s) / 2);
+                icon.draw(c);
+            }
+            return out;
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    /**
+     * 3.03 «Под цвет темы»: the picture in the theme's colour, its light and dark kept (each pixel's
+     * brightness times the colour), so a logo's shape still reads. Not grey: in plain grey the
+     * brands run together and owners stop finding their apps. Recycles [src].
+     */
+    static Bitmap tint(Bitmap src, int color) {
+        if (src == null) return null;
+        try {
+            Bitmap out = Bitmap.createBitmap(src.getWidth(), src.getHeight(), Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(out);
+            android.graphics.ColorMatrix cm = new android.graphics.ColorMatrix();
+            cm.setSaturation(0f);
+            // a dark accent would turn every icon to mud: scale it so mid-grey lands near the
+            // colour itself, light parts go lighter
+            float k = Math.min(2.2f, 1f / Math.max(0.35f, luminance(color)));
+            float r = ((color >> 16) & 0xFF) / 255f * k, g = ((color >> 8) & 0xFF) / 255f * k, b = (color & 0xFF) / 255f * k;
+            android.graphics.ColorMatrix sc = new android.graphics.ColorMatrix();
+            sc.setScale(r, g, b, 1f);
+            cm.postConcat(sc);
+            Paint p = new Paint(Paint.FILTER_BITMAP_FLAG);
+            p.setColorFilter(new android.graphics.ColorMatrixColorFilter(cm));
+            c.drawBitmap(src, 0, 0, p);
+            src.recycle();
+            return out;
+        } catch (Throwable e) {
+            return src;
+        }
+    }
+
     /** A layer's colour at its centre, made opaque. */
     private static int opaqueCenter(Drawable d) {
         try {

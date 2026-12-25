@@ -171,6 +171,11 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"favBottom", p.favBottom() ? 1 : 0});
             c.addRow(new Object[]{"shelf", p.shelf()});
             c.addRow(new Object[]{"glassPct", p.glassPct()});
+            c.addRow(new Object[]{"iconStyle", p.iconStyle()});
+            c.addRow(new Object[]{"iconPlate", p.iconPlate()});
+            c.addRow(new Object[]{"iconPlateRgb", p.iconPlateRgb()});
+            c.addRow(new Object[]{"iconPlateAlpha", p.iconPlateAlpha()});
+            c.addRow(new Object[]{"detCase", p.sp.getString(Detector.CASE, "").isEmpty() ? "-" : p.sp.getString(Detector.CASE, "")});
             c.addRow(new Object[]{"glassDigits", p.glassDigits() ? 1 : 0});
             c.addRow(new Object[]{"prevDream", p.prevDream().isEmpty() ? "-" : p.prevDream()});
             return c;

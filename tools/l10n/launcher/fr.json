@@ -606,5 +606,8 @@
 "Точно по таймеру": "Pile à l’heure",
 "Удержание «Домой»": "Maintien de «Accueil»",
 "Запущенные приложения": "Apps ouvertes",
-"Ничего": "Rien"
+"Ничего": "Rien",
+"«Домой» перехватывает другое приложение": "Une autre appli intercepte « Accueil »",
+"Похоже, кнопку «Домой» забирает «{0}» и открывает родной экран раньше лаунчера. Уберите в нём действие на «Домой» или выключите его в «Спец. возможностях».": "On dirait que « {0} » intercepte la touche « Accueil » et ouvre l’écran d’origine avant le launcher. Retirez son action sur « Accueil » ou désactivez-la dans « Accessibilité ».",
+"Открыть настройки": "Ouvrir les paramètres"
 }

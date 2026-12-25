@@ -606,5 +606,8 @@
 "Точно по таймеру": "Precies op tijd",
 "Удержание «Домой»": "«Home» vasthouden",
 "Запущенные приложения": "Actieve apps",
-"Ничего": "Niets"
+"Ничего": "Niets",
+"«Домой» перехватывает другое приложение": "Een andere app neemt «Home» over",
+"Похоже, кнопку «Домой» забирает «{0}» и открывает родной экран раньше лаунчера. Уберите в нём действие на «Домой» или выключите его в «Спец. возможностях».": "Het lijkt erop dat «{0}» de knop «Home» overneemt en het standaardscherm vóór de launcher opent. Verwijder daarin de «Home»-actie of schakel de app uit bij «Toegankelijkheid».",
+"Открыть настройки": "Instellingen openen"
 }

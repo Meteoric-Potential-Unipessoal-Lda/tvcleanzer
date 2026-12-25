@@ -849,7 +849,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 302;
+  static const bundledLauncherVersion = 303;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -3237,7 +3237,11 @@ class AdbPackageManager {
           : DiagCase('stopped', true, tr('Система не останавливает лаунчер'), ''));
       final acc = (await sh('settings get secure enabled_accessibility_services')).trim();
       final accOn = (await sh('settings get secure accessibility_enabled')).trim() == '1';
-      final bound = (await sh('dumpsys accessibility 2>/dev/null | grep -i "bound services"')).contains('tvcleanzer');
+      // 1.3.336: the launcher's own word too, as in the report (1.3.209). On Android 14 (Xiaomi
+      // MZTU0) «bound services» names the service by its label, and the case stayed red after
+      // «Включить» with the service running.
+      final bound = (await sh('dumpsys accessibility 2>/dev/null | grep -i "bound services"')).contains('tvcleanzer') ||
+          (await sh('content query --uri content://$launcherPkg.state/settings 2>/dev/null')).contains('; service true');
       final listed = acc.split(':').any(_isHomeKeyService);
       out.add(listed && accOn && bound
           ? DiagCase('service', true, tr('Служба «Домой» работает'), '')
