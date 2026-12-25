@@ -506,6 +506,9 @@ final class Prefs {
     /** Top bar (0.61+): the greeting line, the clock size (0 large, 1 medium, 2 small), date and
      *  weather on one line beside the clock. */
     boolean greeting()       { return sp.getBoolean("greeting", true); }
+    /** 3.09: «До Нового года: 6 дн 5 ч» over the clock in December, «С Новым годом!» on 1 January. */
+    boolean nyCountdown()    { return sp.getBoolean("nyCountdown", true); }
+    void setNyCountdown(boolean v) { sp.edit().putBoolean("nyCountdown", v).apply(); }
     void setGreeting(boolean v) { sp.edit().putBoolean("greeting", v).apply(); }
     int barClock()           { return clamp(sp.getInt("barClock", 0), 0, 2); }
     void setBarClock(int v)  { sp.edit().putInt("barClock", clamp(v, 0, 2)).apply(); }

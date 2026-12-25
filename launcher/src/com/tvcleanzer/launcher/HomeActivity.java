@@ -2597,14 +2597,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         greetView = greet;
         // 2.75: a look may bring its own words («С Новым годом!»)
         final Fest gf = prefs.fest();
-        greet.setText((gf != null && !gf.greeting.isEmpty() ? gf.greeting : greeting()).toUpperCase());
+        greet.setText(greetLine().toUpperCase());
+        if (greet.getText().length() == 0) greet.setVisibility(View.GONE);
         greet.setLetterSpacing(0.16f);
         greet.setPadding(0, 0, Ui.dp(this, 8), 0);
         // «Приветствие» off: no greeting line (owners asked to drop it, 0.61)
         // 2.23: small clock beside the tall weather block — the greeting right over the time, not
         // over the whole row (it hung far above the clock: «приветствие выше на самых мелких часах»)
-        final boolean greetOnClock = prefs.greeting() && prefs.showClock() && !prefs.oneLine() && prefs.barClock() == 2;
-        if (prefs.greeting() && !greetOnClock) left.addView(greet); else if (!prefs.greeting()) greetView = null;
+        // 3.09: the line also carries the New Year countdown, shown even with the greeting off
+        final boolean greetLine = prefs.greeting() || prefs.nyCountdown();
+        final boolean greetOnClock = greetLine && prefs.showClock() && !prefs.oneLine() && prefs.barClock() == 2;
+        if (greetLine && !greetOnClock) left.addView(greet); else if (!greetLine) greetView = null;
 
         final boolean oneLine = prefs.oneLine();
         // 1.60: one line with the small clock — the time in the line's own size, bold (Sergey: «шрифт
@@ -3392,8 +3395,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
      *  to an old screen (owners saw «Добрый вечер» at night, «Нет сети» with Wi-Fi up). */
     private void refreshStatus() {
         if (greetView != null) {
-            String g = greeting().toUpperCase();
+            // 3.09: the look's own words stay (before, the first refresh put «Добрый вечер» over them)
+            String g = greetLine().toUpperCase();
             if (!g.contentEquals(greetView.getText())) greetView.setText(g);
+            int vis = g.isEmpty() ? View.GONE : View.VISIBLE;
+            if (greetView.getVisibility() != vis) greetView.setVisibility(vis);
         }
         if (netPill != null) {
             CharSequence n = networkLabel();
@@ -4126,6 +4132,30 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         } catch (Exception e) {
             try { startActivity(new Intent(Settings.ACTION_SETTINGS)); } catch (Exception ignored) {}
         }
+    }
+
+    /** 3.09: what the line over the clock says: the New Year countdown in December (a projector
+     *  owner: «не хватает одного момента — это отсчёт до нового года»), else the greeting. */
+    private String greetLine() {
+        String ny = prefs.nyCountdown() ? newYearLine() : null;
+        if (ny != null) return ny;
+        if (!prefs.greeting()) return "";
+        Fest gf = prefs.fest();
+        return gf != null && !gf.greeting.isEmpty() ? gf.greeting : greeting();
+    }
+
+    static String newYearLine() {
+        Calendar c = Calendar.getInstance();
+        int m = c.get(Calendar.MONTH), d = c.get(Calendar.DAY_OF_MONTH);
+        if (m == Calendar.JANUARY && d == 1) return T.t("С Новым годом!");
+        if (m != Calendar.DECEMBER) return null;
+        Calendar ny = Calendar.getInstance();
+        ny.clear();
+        ny.set(c.get(Calendar.YEAR) + 1, Calendar.JANUARY, 1, 0, 0, 0);
+        long min = Math.max(1, (ny.getTimeInMillis() - c.getTimeInMillis() + 59999) / 60000);
+        long days = min / 1440, h = (min % 1440) / 60, mm = min % 60;
+        String left = days > 0 ? T.f("{0} дн {1} ч", days, h) : h > 0 ? T.f("{0} ч {1} мин", h, mm) : T.f("{0} мин", mm);
+        return T.f("До Нового года: {0}", left);
     }
 
     private String greeting() {

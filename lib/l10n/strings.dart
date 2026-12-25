@@ -1666,6 +1666,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': 'The gamepad did not reach the TV in full. Try again.',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'The TV did not start the gamepad. Try again.',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': 'Gamepad in the remote: your phone as a controller for emulators on the TV',
+    'Отсчёт до Нового года над часами лаунчера': 'New Year countdown over the launcher clock',
   },
   'uk': {
     'Полночь': 'Північ',
@@ -3189,6 +3190,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': 'Геймпад не дійшов до телевізора повністю. Спробуйте ще раз.',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'Телевізор не запустив геймпад. Спробуйте ще раз.',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': 'Геймпад у пульті: телефон як джойстик для емуляторів на ТВ',
+    'Отсчёт до Нового года над часами лаунчера': 'Відлік до Нового року над годинником лаунчера',
   },
   'es': {
     'Полночь': 'Medianoche',
@@ -4602,6 +4604,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': 'El mando no llegó completo al TV. Inténtalo de nuevo.',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'El TV no inició el mando. Inténtalo de nuevo.',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': 'Mando en el control: el teléfono como mando para emuladores en el TV',
+    'Отсчёт до Нового года над часами лаунчера': 'Cuenta atrás de Año Nuevo sobre el reloj del launcher',
   },
   'pt': {
     'Полночь': 'Meia-noite',
@@ -6015,6 +6018,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': 'O comando não chegou inteiro à TV. Tente novamente.',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'A TV não iniciou o comando. Tente novamente.',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': 'Comando no controlo: o telemóvel como comando para emuladores na TV',
+    'Отсчёт до Нового года над часами лаунчера': 'Contagem para o Ano Novo sobre o relógio do launcher',
   },
   'de': {
     'Полночь': 'Mitternacht',
@@ -7428,6 +7432,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': 'Das Gamepad kam nicht vollständig am TV an. Erneut versuchen.',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'Der TV hat das Gamepad nicht gestartet. Erneut versuchen.',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': 'Gamepad in der Fernbedienung: das Handy als Controller für Emulatoren am TV',
+    'Отсчёт до Нового года над часами лаунчера': 'Countdown bis Neujahr über der Launcher-Uhr',
   },
   'fr': {
     'Полночь': 'Minuit',
@@ -8841,6 +8846,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': 'La manette n’est pas arrivée entière sur le téléviseur. Réessayez.',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'Le téléviseur n’a pas lancé la manette. Réessayez.',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': 'Manette dans la télécommande : le téléphone comme manette pour les émulateurs sur la TV',
+    'Отсчёт до Нового года над часами лаунчера': 'Compte à rebours du Nouvel An au-dessus de l’horloge du lanceur',
   },
   'it': {
     'Полночь': 'Mezzanotte',
@@ -10254,6 +10260,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': 'Il gamepad non è arrivato completo alla TV. Riprova.',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'La TV non ha avviato il gamepad. Riprova.',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': 'Gamepad nel telecomando: il telefono come controller per gli emulatori sulla TV',
+    'Отсчёт до Нового года над часами лаунчера': 'Conto alla rovescia per Capodanno sopra l’orologio del launcher',
   },
   'be': {
     'Полночь': 'Поўнач',
@@ -11667,6 +11674,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': 'Геймпад не дайшоў да тэлевізара цалкам. Паспрабуйце яшчэ раз.',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'Тэлевізар не запусціў геймпад. Паспрабуйце яшчэ раз.',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': 'Геймпад у пульце: тэлефон як джойстык для эмулятараў на ТБ',
+    'Отсчёт до Нового года над часами лаунчера': 'Адлік да Новага года над гадзіннікам лаўнчара',
   },
   'kk': {
     'Полночь': 'Түн ортасы',
@@ -13080,6 +13088,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': 'Геймпад теледидарға толық жетпеді. Қайталап көріңіз.',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'Теледидар геймпадты іске қоспады. Қайталап көріңіз.',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': 'Пульттегі геймпад: телефон теледидардағы эмуляторларға джойстик',
+    'Отсчёт до Нового года над часами лаунчера': 'Лаунчер сағатының үстінде Жаңа жылға кері санақ',
   },
   'uz': {
     'Полночь': 'Yarim tun',
@@ -14493,6 +14502,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': 'Geympad televizorga to‘liq yetib bormadi. Qayta urinib ko‘ring.',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'Televizor geympadni ishga tushirmadi. Qayta urinib ko‘ring.',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': 'Pultda geympad: telefon televizordagi emulyatorlar uchun joystik',
+    'Отсчёт до Нового года над часами лаунчера': 'Launcher soati ustida Yangi yilgacha sanoq',
   },
   'hy': {
     'Полночь': 'Կեսգիշեր',
@@ -15906,6 +15916,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': 'Գեյմփադը ամբողջությամբ չհասավ հեռուստացույցին։ Կրկին փորձեք։',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'Հեռուստացույցը չգործարկեց գեյմփադը։ Կրկին փորձեք։',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': 'Գեյմփադ հեռակառավարման մեջ՝ հեռախոսը որպես ջոյսթիք TV-ի էմուլյատորների համար',
+    'Отсчёт до Нового года над часами лаунчера': 'Հետհաշվարկ մինչև Նոր տարի լաունչերի ժամացույցի վերևում',
   },
   'az': {
     'Полночь': 'Gecəyarısı',
@@ -17319,6 +17330,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': 'Geympad televizora tam çatmadı. Yenidən cəhd edin.',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'Televizor geympadı işə salmadı. Yenidən cəhd edin.',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': 'Pultda geympad: telefon TV-dəki emulyatorlar üçün coystik kimi',
+    'Отсчёт до Нового года над часами лаунчера': 'Launcher saatının üstündə Yeni ilə geri sayım',
   },
   'ka': {
     'Полночь': 'შუაღამე',
@@ -18732,6 +18744,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': 'გეიმპადი სრულად ვერ მივიდა ტელევიზორამდე. სცადეთ ხელახლა.',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'ტელევიზორმა გეიმპადი ვერ გაუშვა. სცადეთ ხელახლა.',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': 'გეიმპადი პულტში: ტელეფონი ჯოისტიკად ტელევიზორის ემულატორებისთვის',
+    'Отсчёт до Нового года над часами лаунчера': 'უკუთვლა ახალ წლამდე ლაუნჩერის საათის ზემოთ',
   },
   'ky': {
     'Полночь': 'Түн ортосу',
@@ -20145,6 +20158,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': 'Геймпад сыналгыга толук жеткен жок. Кайра аракет кылыңыз.',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'Сыналгы геймпадды иштеткен жок. Кайра аракет кылыңыз.',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': 'Пульттагы геймпад: телефон сыналгыдагы эмуляторлор үчүн джойстик',
+    'Отсчёт до Нового года над часами лаунчера': 'Лаунчердин саатынын үстүндө Жаңы жылга чейин эсеп',
   },
   'tr': {
     'Полночь': 'Gece yarısı',
@@ -21558,6 +21572,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': 'Oyun kumandası TV’ye tam ulaşmadı. Tekrar deneyin.',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'TV oyun kumandasını başlatmadı. Tekrar deneyin.',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': 'Kumandada oyun kumandası: telefon TV’deki emülatörler için kontrolcü',
+    'Отсчёт до Нового года над часами лаунчера': 'Başlatıcı saatinin üstünde yılbaşı geri sayımı',
   },
   'pl': {
     'Полночь': 'Północ',
@@ -22971,6 +22986,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': 'Gamepad nie dotarł do TV w całości. Spróbuj ponownie.',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'TV nie uruchomił gamepada. Spróbuj ponownie.',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': 'Gamepad w pilocie: telefon jako kontroler do emulatorów na TV',
+    'Отсчёт до Нового года над часами лаунчера': 'Odliczanie do Nowego Roku nad zegarem launchera',
   },
   'ro': {
     'Полночь': 'Miezul nopții',
@@ -24384,6 +24400,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': 'Gamepadul nu a ajuns întreg la televizor. Încercați din nou.',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'Televizorul nu a pornit gamepadul. Încercați din nou.',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': 'Gamepad în telecomandă: telefonul ca controler pentru emulatoare pe TV',
+    'Отсчёт до Нового года над часами лаунчера': 'Numărătoare până la Anul Nou deasupra ceasului lansatorului',
   },
   'zh': {
     'Полночь': '午夜',
@@ -25797,6 +25814,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': '游戏手柄未能完整传到电视。请重试。',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': '电视未能启动游戏手柄。请重试。',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': '遥控器中的游戏手柄：手机作为电视模拟器的手柄',
+    'Отсчёт до Нового года над часами лаунчера': '启动器时钟上方的新年倒计时',
   },
   'ja': {
     'Полночь': 'ミッドナイト',
@@ -27210,6 +27228,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': 'ゲームパッドがテレビに完全に届きませんでした。もう一度お試しください。',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'テレビがゲームパッドを起動しませんでした。もう一度お試しください。',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': 'リモコンにゲームパッド：スマホをテレビのエミュレーター用コントローラーに',
+    'Отсчёт до Нового года над часами лаунчера': 'ランチャーの時計の上に新年カウントダウン',
   },
   'ko': {
     'Полночь': '미드나잇',
@@ -28623,6 +28642,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': '게임패드가 TV에 완전히 전송되지 않았습니다. 다시 시도하세요.',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'TV가 게임패드를 시작하지 않았습니다. 다시 시도하세요.',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': '리모컨에 게임패드: 휴대폰을 TV 에뮬레이터용 컨트롤러로',
+    'Отсчёт до Нового года над часами лаунчера': '런처 시계 위에 새해 카운트다운',
   },
   'hi': {
     'Полночь': 'मिडनाइट',
@@ -30036,6 +30056,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': 'गेमपैड पूरा टीवी तक नहीं पहुँचा। फिर कोशिश करें।',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'टीवी ने गेमपैड शुरू नहीं किया। फिर कोशिश करें।',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': 'रिमोट में गेमपैड: फ़ोन टीवी के एमुलेटर के लिए कंट्रोलर',
+    'Отсчёт до Нового года над часами лаунчера': 'लॉन्चर घड़ी के ऊपर नए साल की उलटी गिनती',
   },
   'id': {
     'Полночь': 'Tengah Malam',
@@ -31449,6 +31470,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': 'Gamepad tidak sampai utuh ke TV. Coba lagi.',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'TV tidak menjalankan gamepad. Coba lagi.',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': 'Gamepad di remote: ponsel sebagai kontroler untuk emulator di TV',
+    'Отсчёт до Нового года над часами лаунчера': 'Hitung mundur Tahun Baru di atas jam launcher',
   },
   'vi': {
     'Полночь': 'Nửa đêm',
@@ -32862,6 +32884,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': 'Tay cầm chưa được gửi trọn vẹn tới TV. Hãy thử lại.',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'TV không khởi động tay cầm. Hãy thử lại.',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': 'Tay cầm trong điều khiển: điện thoại làm tay cầm cho trình giả lập trên TV',
+    'Отсчёт до Нового года над часами лаунчера': 'Đếm ngược năm mới phía trên đồng hồ launcher',
   },
   'th': {
     'Полночь': 'เที่ยงคืน',
@@ -34275,6 +34298,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': 'เกมแพดส่งไปยังทีวีไม่ครบ ลองอีกครั้ง',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'ทีวีไม่ได้เริ่มเกมแพด ลองอีกครั้ง',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': 'เกมแพดในรีโมต: ใช้โทรศัพท์เป็นจอยสำหรับอีมูเลเตอร์บนทีวี',
+    'Отсчёт до Нового года над часами лаунчера': 'นับถอยหลังปีใหม่เหนือนาฬิกาลันเชอร์',
   },
   'nl': {
     'Полночь': 'Middernacht',
@@ -35688,6 +35712,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': 'De gamepad kwam niet volledig aan op de tv. Probeer het opnieuw.',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'De tv heeft de gamepad niet gestart. Probeer het opnieuw.',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': 'Gamepad in de afstandsbediening: je telefoon als controller voor emulators op de tv',
+    'Отсчёт до Нового года над часами лаунчера': 'Aftellen naar Nieuwjaar boven de klok van de launcher',
   },
   'cs': {
     'Полночь': 'Půlnoc',
@@ -37101,6 +37126,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': 'Gamepad nedorazil do televize celý. Zkuste to znovu.',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'Televize gamepad nespustila. Zkuste to znovu.',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': 'Gamepad v ovladači: telefon jako ovladač pro emulátory na TV',
+    'Отсчёт до Нового года над часами лаунчера': 'Odpočet do Nového roku nad hodinami launcheru',
   },
   'el': {
     'Полночь': 'Μεσάνυχτα',
@@ -38514,6 +38540,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': 'Το χειριστήριο δεν έφτασε ολόκληρο στην τηλεόραση. Δοκιμάστε ξανά.',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'Η τηλεόραση δεν ξεκίνησε το χειριστήριο. Δοκιμάστε ξανά.',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': 'Χειριστήριο στο τηλεχειριστήριο: το κινητό ως χειριστήριο για εξομοιωτές στην TV',
+    'Отсчёт до Нового года над часами лаунчера': 'Αντίστροφη μέτρηση για την Πρωτοχρονιά πάνω από το ρολόι του launcher',
   },
   'hu': {
     'Полночь': 'Éjfél',
@@ -39927,6 +39954,7 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': 'A játékvezérlő nem ért el teljesen a tévéig. Próbálja újra.',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'A tévé nem indította el a játékvezérlőt. Próbálja újra.',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': 'Játékvezérlő a távirányítóban: a telefon kontrollerként a tévés emulátorokhoz',
+    'Отсчёт до Нового года над часами лаунчера': 'Újévi visszaszámlálás a launcher órája felett',
   },
   'sv': {
     'Полночь': 'Midnatt',
@@ -41340,5 +41368,6 @@ const Map<String, Map<String, String>> translations = {
     'Геймпад не дошёл до телевизора целиком. Попробуйте ещё раз.': 'Handkontrollen nådde inte TV:n helt. Försök igen.',
     'Телевизор не запустил геймпад. Попробуйте ещё раз.': 'TV:n startade inte handkontrollen. Försök igen.',
     'Геймпад в пульте: телефон как джойстик для эмуляторов на ТВ': 'Handkontroll i fjärrkontrollen: telefonen som kontroll för emulatorer på TV:n',
+    'Отсчёт до Нового года над часами лаунчера': 'Nedräkning till nyår ovanför launcherns klocka',
   },
 };

@@ -609,5 +609,10 @@
 "Ничего": "Semmi",
 "«Домой» перехватывает другое приложение": "A «Kezdőlap» gombot egy másik alkalmazás veszi el",
 "Похоже, кнопку «Домой» забирает «{0}» и открывает родной экран раньше лаунчера. Уберите в нём действие на «Домой» или выключите его в «Спец. возможностях».": "Úgy tűnik, a «{0}» elveszi a «Kezdőlap» gombot, és a launcher előtt megnyitja a gyári képernyőt. Töröld benne a «Kezdőlap» műveletet, vagy kapcsold ki a «Kisegítő lehetőségek» között.",
-"Открыть настройки": "Beállítások megnyitása"
+"Открыть настройки": "Beállítások megnyitása",
+"С Новым годом!": "Boldog új évet!",
+"Отсчёт до Нового года": "Visszaszámlálás újévig",
+"До Нового года: {0}": "Újévig: {0}",
+"{0} дн {1} ч": "{0} n {1} ó",
+"В декабре над часами: сколько осталось до Нового года, 1 января — поздравление.": "Decemberben az óra felett: mennyi van hátra újévig; január 1-jén jókívánság."
 }

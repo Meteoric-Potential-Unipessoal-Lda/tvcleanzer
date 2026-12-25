@@ -609,5 +609,10 @@
 "Ничего": "Nimic",
 "«Домой» перехватывает другое приложение": "«Acasă» este preluat de altă aplicație",
 "Похоже, кнопку «Домой» забирает «{0}» и открывает родной экран раньше лаунчера. Уберите в нём действие на «Домой» или выключите его в «Спец. возможностях».": "Se pare că «{0}» preia butonul «Acasă» și deschide ecranul original înaintea launcherului. Elimină acțiunea pentru «Acasă» din ea sau dezactiveaz-o în «Accesibilitate».",
-"Открыть настройки": "Deschide setările"
+"Открыть настройки": "Deschide setările",
+"С Новым годом!": "La mulți ani!",
+"Отсчёт до Нового года": "Numărătoare până la Anul Nou",
+"До Нового года: {0}": "Până la Anul Nou: {0}",
+"{0} дн {1} ч": "{0} z {1} h",
+"В декабре над часами: сколько осталось до Нового года, 1 января — поздравление.": "În decembrie deasupra ceasului: cât a mai rămas până la Anul Nou; pe 1 ianuarie, urări."
 }

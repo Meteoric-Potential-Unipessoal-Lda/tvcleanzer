@@ -609,5 +609,10 @@
 "Ничего": "Nic",
 "«Домой» перехватывает другое приложение": "«Ekran główny» przechwytuje inna aplikacja",
 "Похоже, кнопку «Домой» забирает «{0}» и открывает родной экран раньше лаунчера. Уберите в нём действие на «Домой» или выключите его в «Спец. возможностях».": "Wygląda na to, że «{0}» przechwytuje przycisk «Ekran główny» i otwiera fabryczny ekran przed launcherem. Usuń w niej akcję dla «Ekran główny» albo wyłącz ją w «Ułatwieniach dostępu».",
-"Открыть настройки": "Otwórz ustawienia"
+"Открыть настройки": "Otwórz ustawienia",
+"С Новым годом!": "Szczęśliwego Nowego Roku!",
+"Отсчёт до Нового года": "Odliczanie do Nowego Roku",
+"До Нового года: {0}": "Do Nowego Roku: {0}",
+"{0} дн {1} ч": "{0} d {1} h",
+"В декабре над часами: сколько осталось до Нового года, 1 января — поздравление.": "W grudniu nad zegarem: ile zostało do Nowego Roku, 1 stycznia — życzenia."
 }

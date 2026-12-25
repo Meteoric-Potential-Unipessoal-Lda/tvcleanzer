@@ -609,5 +609,10 @@
 "Ничего": "Tidak ada",
 "«Домой» перехватывает другое приложение": "«Beranda» diambil aplikasi lain",
 "Похоже, кнопку «Домой» забирает «{0}» и открывает родной экран раньше лаунчера. Уберите в нём действие на «Домой» или выключите его в «Спец. возможностях».": "Sepertinya «{0}» mengambil tombol «Beranda» dan membuka layar bawaan sebelum launcher. Hapus aksi «Beranda» di aplikasi itu atau matikan di «Aksesibilitas».",
-"Открыть настройки": "Buka pengaturan"
+"Открыть настройки": "Buka pengaturan",
+"С Новым годом!": "Selamat Tahun Baru!",
+"Отсчёт до Нового года": "Hitung mundur Tahun Baru",
+"До Нового года: {0}": "Tahun Baru dalam {0}",
+"{0} дн {1} ч": "{0} h {1} j",
+"В декабре над часами: сколько осталось до Нового года, 1 января — поздравление.": "Di bulan Desember di atas jam: berapa lama lagi Tahun Baru; pada 1 Januari, ucapan selamat."
 }

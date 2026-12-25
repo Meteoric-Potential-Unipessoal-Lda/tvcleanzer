@@ -609,5 +609,10 @@
 "Ничего": "Niets",
 "«Домой» перехватывает другое приложение": "Een andere app neemt «Home» over",
 "Похоже, кнопку «Домой» забирает «{0}» и открывает родной экран раньше лаунчера. Уберите в нём действие на «Домой» или выключите его в «Спец. возможностях».": "Het lijkt erop dat «{0}» de knop «Home» overneemt en het standaardscherm vóór de launcher opent. Verwijder daarin de «Home»-actie of schakel de app uit bij «Toegankelijkheid».",
-"Открыть настройки": "Instellingen openen"
+"Открыть настройки": "Instellingen openen",
+"С Новым годом!": "Gelukkig nieuwjaar!",
+"Отсчёт до Нового года": "Aftellen naar Nieuwjaar",
+"До Нового года: {0}": "Nieuwjaar over {0}",
+"{0} дн {1} ч": "{0} d {1} u",
+"В декабре над часами: сколько осталось до Нового года, 1 января — поздравление.": "In december boven de klok: hoe lang nog tot Nieuwjaar; op 1 januari een felicitatie."
 }

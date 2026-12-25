@@ -609,5 +609,10 @@
 "Ничего": "Heç nə",
 "«Домой» перехватывает другое приложение": "«Ev» düyməsini başqa tətbiq ələ keçirir",
 "Похоже, кнопку «Домой» забирает «{0}» и открывает родной экран раньше лаунчера. Уберите в нём действие на «Домой» или выключите его в «Спец. возможностях».": "Deyəsən, «Ev» düyməsini «{0}» götürür və launçerdən əvvəl orijinal ekranı açır. Orada «Ev» əməliyyatını silin və ya onu «Xüsusi imkanlar»da söndürün.",
-"Открыть настройки": "Ayarları aç"
+"Открыть настройки": "Ayarları aç",
+"С Новым годом!": "Yeni iliniz mübarək!",
+"Отсчёт до Нового года": "Yeni ilə geri sayım",
+"До Нового года: {0}": "Yeni ilə: {0}",
+"{0} дн {1} ч": "{0} g {1} s",
+"В декабре над часами: сколько осталось до Нового года, 1 января — поздравление.": "Dekabrda saatın üstündə: Yeni ilə nə qədər qalıb, 1 yanvarda — təbrik."
 }

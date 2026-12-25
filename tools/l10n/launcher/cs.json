@@ -609,5 +609,10 @@
 "Ничего": "Nic",
 "«Домой» перехватывает другое приложение": "Tlačítko «Domů» zachytává jiná aplikace",
 "Похоже, кнопку «Домой» забирает «{0}» и открывает родной экран раньше лаунчера. Уберите в нём действие на «Домой» или выключите его в «Спец. возможностях».": "Zdá se, že tlačítko «Domů» zachytává «{0}» a otevírá původní obrazovku dřív než launcher. Odeberte v ní akci pro «Domů» nebo ji vypněte v «Přístupnosti».",
-"Открыть настройки": "Otevřít nastavení"
+"Открыть настройки": "Otevřít nastavení",
+"С Новым годом!": "Šťastný nový rok!",
+"Отсчёт до Нового года": "Odpočet do Nového roku",
+"До Нового года: {0}": "Do Nového roku: {0}",
+"{0} дн {1} ч": "{0} d {1} h",
+"В декабре над часами: сколько осталось до Нового года, 1 января — поздравление.": "V prosinci nad hodinami: kolik zbývá do Nového roku, 1. ledna přání."
 }

@@ -609,5 +609,10 @@
 "Ничего": "Nada",
 "«Домой» перехватывает другое приложение": "Otra app captura «Inicio»",
 "Похоже, кнопку «Домой» забирает «{0}» и открывает родной экран раньше лаунчера. Уберите в нём действие на «Домой» или выключите его в «Спец. возможностях».": "Parece que «{0}» captura el botón «Inicio» y abre la pantalla de fábrica antes que el launcher. Quita su acción para «Inicio» o desactívala en «Accesibilidad».",
-"Открыть настройки": "Abrir ajustes"
+"Открыть настройки": "Abrir ajustes",
+"С Новым годом!": "¡Feliz Año Nuevo!",
+"Отсчёт до Нового года": "Cuenta atrás de Año Nuevo",
+"До Нового года: {0}": "Año Nuevo en {0}",
+"{0} дн {1} ч": "{0} d {1} h",
+"В декабре над часами: сколько осталось до Нового года, 1 января — поздравление.": "En diciembre sobre el reloj: cuánto falta para Año Nuevo; el 1 de enero, felicitación."
 }

@@ -609,5 +609,10 @@
 "Ничего": "Hech narsa",
 "«Домой» перехватывает другое приложение": "«Uyga» tugmasini boshqa ilova ushlab qolmoqda",
 "Похоже, кнопку «Домой» забирает «{0}» и открывает родной экран раньше лаунчера. Уберите в нём действие на «Домой» или выключите его в «Спец. возможностях».": "«Uyga» tugmasini «{0}» olib, launcherdan oldin asl ekranni ochayotganga o‘xshaydi. Undagi «Uyga» amalini olib tashlang yoki uni «Maxsus imkoniyatlar»da o‘chiring.",
-"Открыть настройки": "Sozlamalarni ochish"
+"Открыть настройки": "Sozlamalarni ochish",
+"С Новым годом!": "Yangi yil muborak!",
+"Отсчёт до Нового года": "Yangi yilgacha sanoq",
+"До Нового года: {0}": "Yangi yilgacha: {0}",
+"{0} дн {1} ч": "{0} k {1} s",
+"В декабре над часами: сколько осталось до Нового года, 1 января — поздравление.": "Dekabrda soat ustida: Yangi yilgacha qancha qoldi, 1-yanvarda — tabrik."
 }

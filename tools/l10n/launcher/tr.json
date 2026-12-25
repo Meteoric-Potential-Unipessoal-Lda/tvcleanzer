@@ -609,5 +609,10 @@
 "Ничего": "Hiçbir şey",
 "«Домой» перехватывает другое приложение": "«Ana sayfa» tuşunu başka bir uygulama alıyor",
 "Похоже, кнопку «Домой» забирает «{0}» и открывает родной экран раньше лаунчера. Уберите в нём действие на «Домой» или выключите его в «Спец. возможностях».": "Görünüşe göre «{0}», «Ana sayfa» tuşunu alıp başlatıcıdan önce fabrika ekranını açıyor. Ondaki «Ana sayfa» eylemini kaldırın veya onu «Erişilebilirlik» bölümünde kapatın.",
-"Открыть настройки": "Ayarları aç"
+"Открыть настройки": "Ayarları aç",
+"С Новым годом!": "Mutlu yıllar!",
+"Отсчёт до Нового года": "Yılbaşı geri sayımı",
+"До Нового года: {0}": "Yılbaşına {0}",
+"{0} дн {1} ч": "{0} g {1} sa",
+"В декабре над часами: сколько осталось до Нового года, 1 января — поздравление.": "Aralıkta saatin üstünde: yılbaşına ne kadar kaldığı; 1 Ocak’ta kutlama."
 }

@@ -609,5 +609,10 @@
 "Ничего": "Inget",
 "«Домой» перехватывает другое приложение": "En annan app tar över «Hem»",
 "Похоже, кнопку «Домой» забирает «{0}» и открывает родной экран раньше лаунчера. Уберите в нём действие на «Домой» или выключите его в «Спец. возможностях».": "Det verkar som att «{0}» tar över knappen «Hem» och öppnar standardskärmen före launchern. Ta bort dess «Hem»-åtgärd eller stäng av den under «Tillgänglighet».",
-"Открыть настройки": "Öppna inställningar"
+"Открыть настройки": "Öppna inställningar",
+"С Новым годом!": "Gott nytt år!",
+"Отсчёт до Нового года": "Nedräkning till nyår",
+"До Нового года: {0}": "Nyår om {0}",
+"{0} дн {1} ч": "{0} d {1} h",
+"В декабре над часами: сколько осталось до Нового года, 1 января — поздравление.": "I december ovanför klockan: hur länge kvar till nyår; den 1 januari en hälsning."
 }

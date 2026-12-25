@@ -596,6 +596,8 @@ public class SettingsActivity extends Activity {
         if (focusWeather) { focusWeather = false; focusIndex = list.getChildCount(); }
         addRow(skin, T.t("Погода"), w, this::weatherCity);
         addToggle(skin, T.t("Приветствие"), prefs.greeting(), T.t("Показывать"), T.t("Скрыто"), prefs::setGreeting);
+        pendingHint = T.t("В декабре над часами: сколько осталось до Нового года, 1 января — поздравление.");
+        addToggle(skin, T.t("Отсчёт до Нового года"), prefs.nyCountdown(), T.t("Показывать"), T.t("Скрыто"), prefs::setNyCountdown);
         addChoice(skin, T.t("Часы вверху"), new String[]{T.t("Крупные"), T.t("Средние"), T.t("Мелкие")},
                 prefs.barClock(), prefs::setBarClock);
         addToggle(skin, T.t("Дата и погода"), prefs.oneLine(), T.t("В одну строку"), T.t("Столбиком"), prefs::setOneLine);
