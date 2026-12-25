@@ -1651,5 +1651,6 @@
 "« Accueil » peut ouvrir l’écran d’origine de Google TV",
 "Le volume progressif est activé, et sur Google TV le launcher ne voit alors pas la touche « Accueil ». En mode « Par paliers », il l’intercepte et le volume maintenu change par paliers.",
 "Intercepter les touches",
-"Un seul appui sur « Accueil » n’ouvre plus les applis récentes sur les télécommandes TCL"
+"Un seul appui sur « Accueil » n’ouvre plus les applis récentes sur les télécommandes TCL",
+"Google TV sur TCL : « Accueil » ouvre le launcher aussi avec le volume progressif"
 ]

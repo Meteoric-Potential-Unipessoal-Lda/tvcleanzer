@@ -586,6 +586,23 @@ public class HomeKeyService extends AccessibilityService {
         return cls != null && homeClasses.contains(cls) && !tvPlayerClasses.contains(cls);
     }
 
+    /** 3.04: the active window takes (nearly) the whole screen, not a side panel. */
+    private boolean coversScreen() {
+        try {
+            AccessibilityNodeInfo root = getRootInActiveWindow();
+            if (root == null) return false;
+            android.graphics.Rect r = new android.graphics.Rect();
+            root.getBoundsInScreen(r);
+            android.util.DisplayMetrics dm = new android.util.DisplayMetrics();
+            ((android.view.WindowManager) getSystemService(WINDOW_SERVICE)).getDefaultDisplay().getRealMetrics(dm);
+            boolean full = r.width() >= dm.widthPixels * 0.9f && r.height() >= dm.heightPixels * 0.9f;
+            log("window " + r.width() + "x" + r.height() + " of " + dm.widthPixels + "x" + dm.heightPixels);
+            return full;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     private static final java.util.regex.Pattern GUIDE = java.util.regex.Pattern.compile(
             "(?i)(guide|pair|remote|bluetooth|\\bbt|rcu|wizard|oobe|setup|upgrade|updat|tutorial)");
 
@@ -1547,6 +1564,7 @@ public class HomeKeyService extends AccessibilityService {
             voiceAsked(this);
         }
         boolean wasSame = pkg.equals(lastPkg) && (!CLASS_STRICT.contains(pkg) || cls.equals(lastCls));
+        final boolean fromOther = !pkg.equals(lastPkg); // 3.04: came from another app (or ours)
         // 2.94: which app each one was opened from — a catalog that hands its film to an outside
         // player (МирКино → Vimu, Just Player, DDD: «открывает главный экран плеера», Evgen)
         if (!pkg.equals(lastPkg) && lastPkg != null && !lastPkg.isEmpty() && !lastPkg.equals(getPackageName())
@@ -1596,7 +1614,26 @@ public class HomeKeyService extends AccessibilityService {
         }
         // Google TV: its Inputs / Settings panels (and on TCL the inputs themselves) are this
         // package too; only its home screen goes
-        if (!stockHomeScreen(pkg, lastCls)) { log(pkg + "/" + lastCls + ": not its home screen"); return; }
+        if (!stockHomeScreen(pkg, lastCls)) {
+            log(pkg + "/" + lastCls + ": not its home screen");
+            // 3.04: TCL's G10 board (Smart TV Pro, UMID) brings launcherx up on a real Home press as
+            // a bare «android.widget.FrameLayout» window, never naming its HomeActivity: with the
+            // smooth volume (keys not caught) Home stayed on the stock screen. A panel of launcherx
+            // (Inputs, Settings) covers only part of the screen; its home screen covers all of it.
+            if ("com.google.android.apps.tv.launcherx".equals(pkg) && fromOther && !keyAsked()
+                    && (lastCls.startsWith("android.widget.") || lastCls.startsWith("android.view."))) {
+                final String genericCls = lastCls;
+                handler.postDelayed(() -> {
+                    if (!pkg.equals(lastPkg) || !genericCls.equals(lastCls) || !pkg.equals(frontPackage())) return;
+                    if (pkg.equals(allowedStockPkg) || inVoice() || SystemClock.uptimeMillis() - recentsAt < 4000) return;
+                    if (!coversScreen()) { log(pkg + ": a panel, left"); return; }
+                    if (fighting(pkg)) return;
+                    log(pkg + ": full screen behind a plain window, its home screen: replacing");
+                    openHome();
+                }, 600);
+            }
+            return;
+        }
         if (SystemClock.uptimeMillis() - recentsAt < 4000) return; // Home twice: running apps
         // Settings / TV / Input key: Google TV draws these panels from its own home (TCL owners
         // lost both buttons because we kept replacing that home)

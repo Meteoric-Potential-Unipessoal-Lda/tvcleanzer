@@ -1651,5 +1651,6 @@
 "A «Kezdőlap» megnyithatja a Google TV gyári képernyőjét",
 "A finom hangerő be van kapcsolva, ilyenkor Google TV-n a launcher nem látja a «Kezdőlap» gombot. «Lépésenként» módban elkapja, a hangerő pedig nyomva tartva lépésenként változik.",
 "Gombok elkapása",
-"A «Kezdőlap» egyszeri megnyomása már nem nyitja meg a legutóbbi alkalmazásokat a TCL távirányítókon"
+"A «Kezdőlap» egyszeri megnyomása már nem nyitja meg a legutóbbi alkalmazásokat a TCL távirányítókon",
+"Google TV TCL-en: a «Kezdőlap» finom hangerőnél is a launchert nyitja"
 ]

@@ -1651,5 +1651,6 @@
 "«Home» may open the stock Google TV screen",
 "Smooth volume is on, and on Google TV the launcher then does not see the «Home» button. In «Steps» mode it catches it, and holding volume changes it in steps.",
 "Catch buttons",
-"A single «Home» press no longer opens recent apps on TCL remotes"
+"A single «Home» press no longer opens recent apps on TCL remotes",
+"Google TV on TCL: «Home» opens the launcher with smooth volume too"
 ]
