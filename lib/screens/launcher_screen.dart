@@ -118,7 +118,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       // banner on «Очистка» show a problem before the owner thinks of looking
       if (installed) {
         unawaited(api.diagnose(tv).then((c) {
-          if (ref.read(currentTvProvider)?.id == tv.id) diagProblems.value = c.where((x) => !x.ok).length;
+          if (ref.read(currentTvProvider)?.id == tv.id) diagProblems.value = c.where((x) => !x.ok && x.id != 'keys').length;
         }).catchError((_) {}));
       }
       _weatherErr = null;

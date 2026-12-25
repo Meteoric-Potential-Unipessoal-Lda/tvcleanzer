@@ -1647,5 +1647,8 @@
 "Stile delle icone: sfondo comune o colore del tema",
 "Il launcher si accorge quando «Home» viene intercettato e spiega come risolvere",
 "Google TV: ricerca vocale dal telecomando dopo il blocco forte",
-"Corretto il falso «spazio insufficiente» su alcuni box"
+"Corretto il falso «spazio insufficiente» su alcuni box",
+"«Home» può aprire la schermata originale di Google TV",
+"Il volume graduale è attivo e su Google TV il launcher allora non vede il tasto «Home». In modalità «A scatti» lo intercetta e il volume tenuto premuto cambia a scatti.",
+"Intercetta i tasti"
 ]

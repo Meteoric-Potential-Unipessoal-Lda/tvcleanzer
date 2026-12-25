@@ -56,9 +56,9 @@ class _LauncherUpdateBannerState extends ConsumerState<LauncherUpdateBanner> {
       _diag[tv.id] = 0;
       try {
         final c = await ref.read(adbServiceProvider).diagnose(tv);
-        final bad = c.where((x) => !x.ok).length;
+        final bad = c.where((x) => !x.ok && x.id != 'keys').length;
         diagProblems.value = bad;
-        _diag[tv.id] = c.where((x) => !x.ok && x.id != 'version').length;
+        _diag[tv.id] = c.where((x) => !x.ok && x.id != 'version' && x.id != 'keys').length;
       } catch (e) {
         AppLog.error('diagnose', e);
       }

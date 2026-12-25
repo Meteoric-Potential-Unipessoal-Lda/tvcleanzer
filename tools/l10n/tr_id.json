@@ -1647,5 +1647,8 @@
 "Gaya ikon: alas seragam atau warna tema",
 "Launcher sendiri mendeteksi saat «Beranda» diambil alih dan menunjukkan cara memperbaikinya",
 "Google TV: pencarian suara dari remote setelah penyematan kuat",
-"Memperbaiki pesan «ruang tidak cukup» yang keliru di beberapa box"
+"Memperbaiki pesan «ruang tidak cukup» yang keliru di beberapa box",
+"«Beranda» bisa membuka layar bawaan Google TV",
+"Volume halus aktif, dan di Google TV launcher lalu tidak melihat tombol «Beranda». Dalam mode «Bertahap» launcher menangkapnya, dan volume saat ditahan berubah bertahap.",
+"Tangkap tombol"
 ]

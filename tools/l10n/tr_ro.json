@@ -1647,5 +1647,8 @@
 "Stilul pictogramelor: fundal comun sau culoarea temei",
 "Launcherul observă singur când «Acasă» e preluat de altă aplicație și arată cum se rezolvă",
 "Google TV: căutare vocală de pe telecomandă după fixarea puternică",
-"Corectat falsul «spațiu insuficient» pe unele boxe"
+"Corectat falsul «spațiu insuficient» pe unele boxe",
+"«Acasă» poate deschide ecranul original Google TV",
+"Volumul lin este pornit și pe Google TV launcherul nu vede atunci butonul «Acasă». În modul «În pași» îl preia, iar volumul ținut apăsat se schimbă în pași.",
+"Preia butoanele"
 ]

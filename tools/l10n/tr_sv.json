@@ -1647,5 +1647,8 @@
 "Ikonstil: gemensam platta eller temafärg",
 "Launchern märker själv när «Hem» tas över och visar hur du åtgärdar det",
 "Google TV: röstsökning med fjärrkontrollen efter den starka fästningen",
-"Felaktigt «för lite utrymme» på vissa boxar åtgärdat"
+"Felaktigt «för lite utrymme» på vissa boxar åtgärdat",
+"«Hem» kan öppna Google TV:s standardskärm",
+"Mjuk volym är på, och då ser launchern inte «Hem»-knappen på Google TV. I läget «Stegvis» fångar den knappen, och volymen ändras stegvis när du håller in.",
+"Fånga knappar"
 ]

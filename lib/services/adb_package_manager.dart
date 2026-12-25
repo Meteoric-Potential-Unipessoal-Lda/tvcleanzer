@@ -3257,13 +3257,23 @@ class AdbPackageManager {
       // 1.3.336: the launcher's own word too, as in the report (1.3.209). On Android 14 (Xiaomi
       // MZTU0) «bound services» names the service by its label, and the case stayed red after
       // «Включить» with the service running.
+      final st = await sh('content query --uri content://$launcherPkg.state/settings 2>/dev/null');
       final bound = (await sh('dumpsys accessibility 2>/dev/null | grep -i "bound services"')).contains('tvcleanzer') ||
-          (await sh('content query --uri content://$launcherPkg.state/settings 2>/dev/null')).contains('; service true');
+          st.contains('; service true');
       final listed = acc.split(':').any(_isHomeKeyService);
       out.add(listed && accOn && bound
           ? DiagCase('service', true, tr('Служба «Домой» работает'), '')
           : DiagCase('service', false, tr('Служба «Домой» не работает'),
               tr('Без неё кнопка «Домой» открывает родной экран телевизора.'), fix: tr('Включить')));
+      // 1.3.338: Google TV with its home on and the smooth volume: the launcher does not see Home
+      // there, and only a window event of launcherx can bring ours back, which TCL's G10 does not
+      // always send (UMID, TCL Smart TV Pro: «При нажатие домой переключается в родной экран»,
+      // diagnostics all green, «keys caught false (owner: as the TV does)»).
+      if (RegExp(r'value=googletv;').hasMatch(st) && st.contains('stock home off false') && st.contains('keys caught false')) {
+        out.add(DiagCase('keys', false, tr('«Домой» может открывать родной экран Google TV'),
+            tr('Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.'),
+            fix: tr('Ловить кнопки')));
+      }
       final keeper = pkgDump.contains('WRITE_SECURE_SETTINGS: granted=true');
       out.add(keeper
           ? DiagCase('keeper', true, tr('Лаунчер может сам включать свою службу'), '')
@@ -3333,6 +3343,9 @@ class AdbPackageManager {
           await _setHomeKeyService(adb, enabled: false);
           await Future<void>.delayed(const Duration(milliseconds: 1500));
           await _setHomeKeyService(adb, enabled: true);
+          return true;
+        case 'keys':
+          await adb.shell('am broadcast -n $launcherPkg/.ConfigReceiver -a com.tvcleanzer.launcher.APPLY --ez volSmooth false >/dev/null 2>&1');
           return true;
         case 'keeper':
           return !(await adb.shell('pm grant $launcherPkg android.permission.WRITE_SECURE_SETTINGS 2>&1')).contains('Exception');

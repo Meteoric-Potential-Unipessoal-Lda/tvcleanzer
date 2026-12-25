@@ -1647,5 +1647,8 @@
 "Styl ikon: jednotný podklad nebo barva motivu",
 "Launcher sám pozná, že tlačítko «Domů» zachytila jiná aplikace, a poradí, jak to opravit",
 "Google TV: hlasové vyhledávání z ovladače po pevném připnutí",
-"Opraveno falešné «málo místa» na některých boxech"
+"Opraveno falešné «málo místa» na některých boxech",
+"«Domů» může otevírat původní obrazovku Google TV",
+"Je zapnutá plynulá hlasitost a na Google TV pak launcher tlačítko «Domů» nevidí. V režimu «Po krocích» ho zachytí a hlasitost se při podržení mění po krocích.",
+"Zachytávat tlačítka"
 ]

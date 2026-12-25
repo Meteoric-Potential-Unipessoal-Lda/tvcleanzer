@@ -1647,5 +1647,8 @@
 "Kiểu biểu tượng: nền chung hoặc màu chủ đề",
 "Launcher tự nhận ra khi nút «Màn hình chính» bị chiếm và hướng dẫn cách khắc phục",
 "Google TV: tìm kiếm bằng giọng nói từ điều khiển sau khi ghim chắc",
-"Sửa lỗi báo sai «không đủ dung lượng» trên một số đầu TV"
+"Sửa lỗi báo sai «không đủ dung lượng» trên một số đầu TV",
+"«Màn hình chính» có thể mở màn hình gốc của Google TV",
+"Âm lượng mượt đang bật, khi đó trên Google TV launcher không thấy nút «Màn hình chính». Ở chế độ «Từng bước» launcher bắt được nút, và âm lượng khi giữ thay đổi từng bước.",
+"Bắt nút"
 ]

@@ -1647,5 +1647,8 @@
 "Estilo dos ícones: fundo comum ou cor do tema",
 "O launcher deteta quando outra app captura «Início» e mostra como corrigir",
 "Google TV: pesquisa por voz no comando após a fixação forte",
-"Corrigido o falso «pouco espaço» em algumas boxes"
+"Corrigido o falso «pouco espaço» em algumas boxes",
+"«Início» pode abrir o ecrã original do Google TV",
+"O volume suave está ativo e no Google TV o launcher não vê então o botão «Início». No modo «Por passos» apanha-o, e o volume ao manter muda por passos.",
+"Captar botões"
 ]

@@ -46,7 +46,7 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
     setState(() { _busy = true; _error = null; _homeOk = null; });
     try {
       final c = await ref.read(adbServiceProvider).diagnose(tv);
-      diagProblems.value = c.where((x) => !x.ok).length;
+      diagProblems.value = c.where((x) => !x.ok && x.id != 'keys').length;
       if (mounted) setState(() => _cases = c);
     } catch (_) {
       if (mounted) {
@@ -84,7 +84,7 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
   }
 
   Future<void> _fixAll() async {
-    for (final c in [...?_cases?.where((x) => !x.ok && x.fix != null && x.id != 'mappers')]) {
+    for (final c in [...?_cases?.where((x) => !x.ok && x.fix != null && x.id != 'mappers' && x.id != 'keys')]) {
       await _fix(c);
     }
     await _run();
@@ -139,7 +139,7 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(bad.isEmpty ? tr('Проблем не найдено') : tr('Найдено проблем: {0}', [bad.length]),
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: bad.isEmpty ? AppColors.ok : AppColors.warn)),
-              if (bad.any((c) => c.fix != null && c.id != 'mappers')) ...[
+              if (bad.any((c) => c.fix != null && c.id != 'mappers' && c.id != 'keys')) ...[
                 const Gap(10),
                 FilledButton(
                   onPressed: _busy || _fixing.isNotEmpty ? null : _fixAll,

@@ -1651,6 +1651,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'The launcher notices when «Home» is taken over and shows how to fix it',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: remote voice search after the strong pin',
     'Исправлено ложное «мало места» на некоторых приставках': 'Fixed a false «not enough space» on some boxes',
+    '«Домой» может открывать родной экран Google TV': '«Home» may open the stock Google TV screen',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Smooth volume is on, and on Google TV the launcher then does not see the «Home» button. In «Steps» mode it catches it, and holding volume changes it in steps.',
+    'Ловить кнопки': 'Catch buttons',
   },
   'uk': {
     'Полночь': 'Північ',
@@ -3159,6 +3162,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Лаунчер сам помічає, що «Додому» перехопили, і підкаже, як виправити',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: голосовий пошук з пульта після надійного закріплення',
     'Исправлено ложное «мало места» на некоторых приставках': 'Виправлено хибне «мало місця» на деяких приставках',
+    '«Домой» может открывать родной экран Google TV': '«Додому» може відкривати рідний екран Google TV',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Увімкнено плавну гучність, і на Google TV лаунчер тоді не бачить кнопку «Додому». У режимі «Кроками» він її ловить, а гучність при утриманні йде кроками.',
+    'Ловить кнопки': 'Ловити кнопки',
   },
   'es': {
     'Полночь': 'Medianoche',
@@ -4557,6 +4563,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'El launcher detecta cuando otra app captura «Inicio» y muestra cómo solucionarlo',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: búsqueda por voz desde el mando tras la fijación fuerte',
     'Исправлено ложное «мало места» на некоторых приставках': 'Corregido el falso «poco espacio» en algunos receptores',
+    '«Домой» может открывать родной экран Google TV': '«Inicio» puede abrir la pantalla original de Google TV',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'El volumen suave está activado y en Google TV el launcher no ve entonces el botón «Inicio». En el modo «Por pasos» lo captura, y el volumen al mantener cambia por pasos.',
+    'Ловить кнопки': 'Capturar botones',
   },
   'pt': {
     'Полночь': 'Meia-noite',
@@ -5955,6 +5964,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'O launcher deteta quando outra app captura «Início» e mostra como corrigir',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: pesquisa por voz no comando após a fixação forte',
     'Исправлено ложное «мало места» на некоторых приставках': 'Corrigido o falso «pouco espaço» em algumas boxes',
+    '«Домой» может открывать родной экран Google TV': '«Início» pode abrir o ecrã original do Google TV',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'O volume suave está ativo e no Google TV o launcher não vê então o botão «Início». No modo «Por passos» apanha-o, e o volume ao manter muda por passos.',
+    'Ловить кнопки': 'Captar botões',
   },
   'de': {
     'Полночь': 'Mitternacht',
@@ -7353,6 +7365,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Der Launcher erkennt, wenn «Home» abgefangen wird, und zeigt die Lösung',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: Sprachsuche per Fernbedienung nach der festen Bindung',
     'Исправлено ложное «мало места» на некоторых приставках': 'Falsches «zu wenig Speicher» auf manchen Boxen behoben',
+    '«Домой» может открывать родной экран Google TV': '«Home» kann den Original-Bildschirm von Google TV öffnen',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Die sanfte Lautstärke ist an, dann sieht der Launcher auf Google TV die «Home»-Taste nicht. Im Modus «Schrittweise» fängt er sie ab, und die Lautstärke ändert sich beim Halten in Schritten.',
+    'Ловить кнопки': 'Tasten abfangen',
   },
   'fr': {
     'Полночь': 'Minuit',
@@ -8751,6 +8766,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Le launcher remarque quand « Accueil » est intercepté et indique comment corriger',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV : recherche vocale à la télécommande après l’épinglage renforcé',
     'Исправлено ложное «мало места» на некоторых приставках': 'Correction du faux « espace insuffisant » sur certains boîtiers',
+    '«Домой» может открывать родной экран Google TV': '« Accueil » peut ouvrir l’écran d’origine de Google TV',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Le volume progressif est activé, et sur Google TV le launcher ne voit alors pas la touche « Accueil ». En mode « Par paliers », il l’intercepte et le volume maintenu change par paliers.',
+    'Ловить кнопки': 'Intercepter les touches',
   },
   'it': {
     'Полночь': 'Mezzanotte',
@@ -10149,6 +10167,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Il launcher si accorge quando «Home» viene intercettato e spiega come risolvere',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: ricerca vocale dal telecomando dopo il blocco forte',
     'Исправлено ложное «мало места» на некоторых приставках': 'Corretto il falso «spazio insufficiente» su alcuni box',
+    '«Домой» может открывать родной экран Google TV': '«Home» può aprire la schermata originale di Google TV',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Il volume graduale è attivo e su Google TV il launcher allora non vede il tasto «Home». In modalità «A scatti» lo intercetta e il volume tenuto premuto cambia a scatti.',
+    'Ловить кнопки': 'Intercetta i tasti',
   },
   'be': {
     'Полночь': 'Поўнач',
@@ -11547,6 +11568,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Лаўнчар сам заўважае, што «Дадому» перахапілі, і падкажа, як выправіць',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: галасавы пошук з пульта пасля надзейнага замацавання',
     'Исправлено ложное «мало места» на некоторых приставках': 'Выпраўлена памылковае «мала месца» на некаторых прыстаўках',
+    '«Домой» может открывать родной экран Google TV': '«Дадому» можа адкрываць родны экран Google TV',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Уключана плаўная гучнасць, і на Google TV лаўнчар тады не бачыць кнопку «Дадому». У рэжыме «Крокамі» ён яе ловіць, а гучнасць пры ўтрыманні ідзе крокамі.',
+    'Ловить кнопки': 'Лавіць кнопкі',
   },
   'kk': {
     'Полночь': 'Түн ортасы',
@@ -12945,6 +12969,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Лаунчер «Үйге» батырмасын басқа қолданба ұстап алғанын өзі байқап, қалай түзетуді көрсетеді',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: сенімді бекітуден кейін пульттен дауыспен іздеу',
     'Исправлено ложное «мало места» на некоторых приставках': 'Кейбір приставкалардағы жалған «орын аз» түзетілді',
+    '«Домой» может открывать родной экран Google TV': '«Үйге» Google TV түпнұсқа экранын ашуы мүмкін',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Біркелкі дыбыс қосулы, сонда Google TV-де лаунчер «Үйге» батырмасын көрмейді. «Қадаммен» режимінде ол оны ұстайды, ал дыбысты басып тұрғанда қадаммен өзгереді.',
+    'Ловить кнопки': 'Батырмаларды ұстау',
   },
   'uz': {
     'Полночь': 'Yarim tun',
@@ -14343,6 +14370,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Launcher «Uyga» tugmasi ushlab qolinganini o‘zi sezadi va qanday tuzatishni ko‘rsatadi',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: ishonchli mahkamlashdan keyin pultdan ovozli qidiruv',
     'Исправлено ложное «мало места» на некоторых приставках': 'Ba’zi pristavkalardagi yolg‘on «joy kam» xatosi tuzatildi',
+    '«Домой» может открывать родной экран Google TV': '«Uyga» Google TV asl ekranini ochishi mumkin',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Silliq ovoz yoqilgan, shunda Google TV’da launcher «Uyga» tugmasini ko‘rmaydi. «Qadamma-qadam» rejimida uni ushlaydi, ovoz esa bosib turganda qadamlab o‘zgaradi.',
+    'Ловить кнопки': 'Tugmalarni ushlash',
   },
   'hy': {
     'Полночь': 'Կեսգիշեր',
@@ -15741,6 +15771,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Լաունչերն ինքն է նկատում, որ «Տուն» կոճակը խլել են, և ցույց է տալիս՝ ինչպես ուղղել',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV՝ ձայնային որոնում հեռակառավարիչից հուսալի ամրացումից հետո',
     'Исправлено ложное «мало места» на некоторых приставках': 'Ուղղվել է կեղծ «քիչ տեղ» հաղորդագրությունը որոշ սարքերում',
+    '«Домой» может открывать родной экран Google TV': '«Տուն»-ը կարող է բացել Google TV-ի բնօրինակ էկրանը',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Միացված է սահուն ձայնը, և Google TV-ում լաունչերն այդ դեպքում չի տեսնում «Տուն» կոճակը։ «Քայլերով» ռեժիմում այն որսում է կոճակը, իսկ ձայնը սեղմած պահելիս փոխվում է քայլերով։',
+    'Ловить кнопки': 'Որսալ կոճակները',
   },
   'az': {
     'Полночь': 'Gecəyarısı',
@@ -17139,6 +17172,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Launçer «Ev» düyməsinin ələ keçirildiyini özü görür və necə düzəltməyi göstərir',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: etibarlı bərkitmədən sonra pultdan səsli axtarış',
     'Исправлено ложное «мало места» на некоторых приставках': 'Bəzi pristavkalarda yalançı «yer azdır» xətası düzəldildi',
+    '«Домой» может открывать родной экран Google TV': '«Ev» Google TV-nin orijinal ekranını aça bilər',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Hamar səs aktivdir və Google TV-də launçer onda «Ev» düyməsini görmür. «Addımlarla» rejimində onu tutur, səs isə basılı saxlayanda addımlarla dəyişir.',
+    'Ловить кнопки': 'Düymələri tut',
   },
   'ka': {
     'Полночь': 'შუაღამე',
@@ -18537,6 +18573,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'ლაუნჩერი თავად ამჩნევს, რომ «მთავარი» სხვამ დაიჭირა, და გეტყვით, როგორ გამოასწოროთ',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: ხმოვანი ძიება პულტიდან საიმედო მიმაგრების შემდეგ',
     'Исправлено ложное «мало места» на некоторых приставках': 'გასწორდა ცრუ «ცოტა ადგილი» ზოგიერთ ბოქსზე',
+    '«Домой» может открывать родной экран Google TV': '«მთავარმა» შეიძლება Google TV-ის ქარხნული ეკრანი გახსნას',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'ჩართულია მდორე ხმა და Google TV-ზე ლაუნჩერი მაშინ ვერ ხედავს «მთავარ» ღილაკს. «ნაბიჯებით» რეჟიმში ის მას იჭერს, ხმა კი დაჭერისას ნაბიჯებით იცვლება.',
+    'Ловить кнопки': 'ღილაკების დაჭერა',
   },
   'ky': {
     'Полночь': 'Түн ортосу',
@@ -19935,6 +19974,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Лаунчер «Үйгө» баскычын башка колдонмо кармап алганын өзү байкап, кантип оңдоону көрсөтөт',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: ишенимдүү бекитүүдөн кийин пульттан үн менен издөө',
     'Исправлено ложное «мало места» на некоторых приставках': 'Айрым приставкалардагы жалган «орун аз» оңдолду',
+    '«Домой» может открывать родной экран Google TV': '«Үйгө» Google TV түп нуска экранын ачышы мүмкүн',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Жылмакай үн күйүк, анда Google TV’де лаунчер «Үйгө» баскычын көрбөйт. «Кадам менен» режиминде аны кармайт, ал эми үн басып турганда кадам менен өзгөрөт.',
+    'Ловить кнопки': 'Баскычтарды кармоо',
   },
   'tr': {
     'Полночь': 'Gece yarısı',
@@ -21333,6 +21375,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Başlatıcı, «Ana sayfa» tuşu başka bir uygulamaya kaptırıldığında bunu fark eder ve çözümü gösterir',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: güçlü sabitlemeden sonra kumandadan sesli arama',
     'Исправлено ложное «мало места» на некоторых приставках': 'Bazı kutularda hatalı «yetersiz alan» uyarısı düzeltildi',
+    '«Домой» может открывать родной экран Google TV': '«Ana sayfa» Google TV’nin fabrika ekranını açabilir',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Yumuşak ses açık ve Google TV’de başlatıcı bu durumda «Ana sayfa» tuşunu görmez. «Adım adım» modunda tuşu yakalar, basılı tutunca ses adım adım değişir.',
+    'Ловить кнопки': 'Tuşları yakala',
   },
   'pl': {
     'Полночь': 'Północ',
@@ -22731,6 +22776,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Launcher sam zauważa, że «Ekran główny» został przechwycony, i podpowiada, jak to naprawić',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: wyszukiwanie głosowe z pilota po mocnym przypięciu',
     'Исправлено ложное «мало места» на некоторых приставках': 'Naprawiono fałszywe «za mało miejsca» na niektórych przystawkach',
+    '«Домой» может открывать родной экран Google TV': '«Ekran główny» może otwierać fabryczny ekran Google TV',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Włączona jest płynna głośność i na Google TV launcher nie widzi wtedy przycisku «Ekran główny». W trybie «Skokowo» go przechwytuje, a głośność przy przytrzymaniu zmienia się skokowo.',
+    'Ловить кнопки': 'Przechwytuj przyciski',
   },
   'ro': {
     'Полночь': 'Miezul nopții',
@@ -24129,6 +24177,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Launcherul observă singur când «Acasă» e preluat de altă aplicație și arată cum se rezolvă',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: căutare vocală de pe telecomandă după fixarea puternică',
     'Исправлено ложное «мало места» на некоторых приставках': 'Corectat falsul «spațiu insuficient» pe unele boxe',
+    '«Домой» может открывать родной экран Google TV': '«Acasă» poate deschide ecranul original Google TV',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Volumul lin este pornit și pe Google TV launcherul nu vede atunci butonul «Acasă». În modul «În pași» îl preia, iar volumul ținut apăsat se schimbă în pași.',
+    'Ловить кнопки': 'Preia butoanele',
   },
   'zh': {
     'Полночь': '午夜',
@@ -25527,6 +25578,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': '启动器会自己发现“主页”键被拦截，并提示如何修复',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV：强固定后可用遥控器语音搜索',
     'Исправлено ложное «мало места» на некоторых приставках': '修复部分机顶盒误报“空间不足”的问题',
+    '«Домой» может открывать родной экран Google TV': '“主页”键可能会打开 Google TV 原厂主屏幕',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': '已开启平滑音量，此时在 Google TV 上启动器无法感知“主页”键。改为“逐级”模式后可以捕获它，长按音量将逐级变化。',
+    'Ловить кнопки': '捕获按键',
   },
   'ja': {
     'Полночь': 'ミッドナイト',
@@ -26925,6 +26979,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'ランチャーが「ホーム」の横取りを自分で検出し、直し方を案内します',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: 強力な固定後もリモコンで音声検索',
     'Исправлено ложное «мало места» на некоторых приставках': '一部のボックスで誤って「空き容量不足」と出る問題を修正',
+    '«Домой» может открывать родной экран Google TV': '「ホーム」で Google TV の標準画面が開くことがあります',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'なめらか音量がオンのため、Google TV ではランチャーが「ホーム」ボタンを検知できません。「段階的」モードにすると検知でき、長押しの音量は段階的に変わります。',
+    'Ловить кнопки': 'ボタンを捕捉',
   },
   'ko': {
     'Полночь': '미드나잇',
@@ -28323,6 +28380,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': '런처가 “홈” 버튼을 다른 앱이 가로챈 것을 스스로 감지하고 해결 방법을 안내합니다',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: 강력 고정 후 리모컨 음성 검색',
     'Исправлено ложное «мало места» на некоторых приставках': '일부 셋톱박스에서 잘못 뜨던 “공간 부족” 수정',
+    '«Домой» может открывать родной экран Google TV': '“홈”이 Google TV 기본 화면을 열 수 있습니다',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': '부드러운 볼륨이 켜져 있어 Google TV에서는 런처가 “홈” 버튼을 감지하지 못합니다. “단계” 모드에서는 감지하며, 길게 누르면 볼륨이 단계별로 바뀝니다.',
+    'Ловить кнопки': '버튼 감지',
   },
   'hi': {
     'Полночь': 'मिडनाइट',
@@ -29721,6 +29781,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'लॉन्चर खुद पहचानता है कि «होम» किसी और ऐप ने ले लिया है और ठीक करने का तरीका बताता है',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: मज़बूत पिन के बाद रिमोट से आवाज़ खोज',
     'Исправлено ложное «мало места» на некоторых приставках': 'कुछ बॉक्स पर गलत «जगह कम है» संदेश ठीक किया गया',
+    '«Домой» может открывать родной экран Google TV': '«होम» Google TV की मूल स्क्रीन खोल सकता है',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'स्मूद वॉल्यूम चालू है, और Google TV पर तब लॉन्चर «होम» बटन नहीं देख पाता। «चरणों में» मोड में वह इसे पकड़ता है, और दबाए रखने पर वॉल्यूम चरणों में बदलता है।',
+    'Ловить кнопки': 'बटन पकड़ें',
   },
   'id': {
     'Полночь': 'Tengah Malam',
@@ -31119,6 +31182,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Launcher sendiri mendeteksi saat «Beranda» diambil alih dan menunjukkan cara memperbaikinya',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: pencarian suara dari remote setelah penyematan kuat',
     'Исправлено ложное «мало места» на некоторых приставках': 'Memperbaiki pesan «ruang tidak cukup» yang keliru di beberapa box',
+    '«Домой» может открывать родной экран Google TV': '«Beranda» bisa membuka layar bawaan Google TV',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Volume halus aktif, dan di Google TV launcher lalu tidak melihat tombol «Beranda». Dalam mode «Bertahap» launcher menangkapnya, dan volume saat ditahan berubah bertahap.',
+    'Ловить кнопки': 'Tangkap tombol',
   },
   'vi': {
     'Полночь': 'Nửa đêm',
@@ -32517,6 +32583,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Launcher tự nhận ra khi nút «Màn hình chính» bị chiếm và hướng dẫn cách khắc phục',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: tìm kiếm bằng giọng nói từ điều khiển sau khi ghim chắc',
     'Исправлено ложное «мало места» на некоторых приставках': 'Sửa lỗi báo sai «không đủ dung lượng» trên một số đầu TV',
+    '«Домой» может открывать родной экран Google TV': '«Màn hình chính» có thể mở màn hình gốc của Google TV',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Âm lượng mượt đang bật, khi đó trên Google TV launcher không thấy nút «Màn hình chính». Ở chế độ «Từng bước» launcher bắt được nút, và âm lượng khi giữ thay đổi từng bước.',
+    'Ловить кнопки': 'Bắt nút',
   },
   'th': {
     'Полночь': 'เที่ยงคืน',
@@ -33915,6 +33984,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'ลอนเชอร์ตรวจพบเองเมื่อปุ่ม «หน้าหลัก» ถูกแอปอื่นแย่ง และบอกวิธีแก้',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: ค้นหาด้วยเสียงจากรีโมตหลังการปักหมุดแบบแน่นหนา',
     'Исправлено ложное «мало места» на некоторых приставках': 'แก้การแจ้ง «พื้นที่ไม่พอ» ผิดพลาดบนกล่องบางรุ่น',
+    '«Домой» может открывать родной экран Google TV': '«หน้าหลัก» อาจเปิดหน้าจอเดิมของ Google TV',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'เปิดระดับเสียงแบบนุ่มนวลอยู่ บน Google TV ลอนเชอร์จึงไม่เห็นปุ่ม «หน้าหลัก» ในโหมด «ทีละขั้น» ลอนเชอร์จะจับปุ่มได้ และเสียงเมื่อกดค้างจะเปลี่ยนทีละขั้น',
+    'Ловить кнопки': 'จับปุ่ม',
   },
   'nl': {
     'Полночь': 'Middernacht',
@@ -35313,6 +35385,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'De launcher merkt zelf wanneer «Home» wordt overgenomen en laat zien hoe je het oplost',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: spraakzoeken met de afstandsbediening na het sterke vastzetten',
     'Исправлено ложное «мало места» на некоторых приставках': 'Onterecht «te weinig ruimte» op sommige boxen opgelost',
+    '«Домой» может открывать родной экран Google TV': '«Home» kan het standaardscherm van Google TV openen',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Vloeiend volume staat aan, en op Google TV ziet de launcher dan de «Home»-knop niet. In de modus «Stapsgewijs» vangt hij hem op, en het volume verandert bij ingedrukt houden in stappen.',
+    'Ловить кнопки': 'Knoppen opvangen',
   },
   'cs': {
     'Полночь': 'Půlnoc',
@@ -36711,6 +36786,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Launcher sám pozná, že tlačítko «Domů» zachytila jiná aplikace, a poradí, jak to opravit',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: hlasové vyhledávání z ovladače po pevném připnutí',
     'Исправлено ложное «мало места» на некоторых приставках': 'Opraveno falešné «málo místa» na některých boxech',
+    '«Домой» может открывать родной экран Google TV': '«Domů» může otevírat původní obrazovku Google TV',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Je zapnutá plynulá hlasitost a na Google TV pak launcher tlačítko «Domů» nevidí. V režimu «Po krocích» ho zachytí a hlasitost se při podržení mění po krocích.',
+    'Ловить кнопки': 'Zachytávat tlačítka',
   },
   'el': {
     'Полночь': 'Μεσάνυχτα',
@@ -38109,6 +38187,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Ο launcher καταλαβαίνει μόνος του όταν το «Αρχική» υποκλέπτεται και δείχνει πώς να το διορθώσετε',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: φωνητική αναζήτηση από το τηλεχειριστήριο μετά το ισχυρό καρφίτσωμα',
     'Исправлено ложное «мало места» на некоторых приставках': 'Διορθώθηκε το ψευδές «λίγος χώρος» σε ορισμένα box',
+    '«Домой» может открывать родной экран Google TV': 'Το «Αρχική» μπορεί να ανοίγει την αρχική οθόνη του Google TV',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Είναι ενεργή η ομαλή ένταση, και στο Google TV ο launcher τότε δεν βλέπει το κουμπί «Αρχική». Στη λειτουργία «Βηματικά» το πιάνει, και η ένταση με παρατεταμένο πάτημα αλλάζει βηματικά.',
+    'Ловить кнопки': 'Λήψη κουμπιών',
   },
   'hu': {
     'Полночь': 'Éjfél',
@@ -39507,6 +39588,9 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'A launcher maga észreveszi, ha a «Kezdőlap» gombot elveszi egy másik alkalmazás, és megmutatja a megoldást',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: hangalapú keresés a távirányítóval az erős rögzítés után',
     'Исправлено ложное «мало места» на некоторых приставках': 'Javítva a téves «kevés a hely» üzenet egyes eszközökön',
+    '«Домой» может открывать родной экран Google TV': 'A «Kezdőlap» megnyithatja a Google TV gyári képernyőjét',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'A finom hangerő be van kapcsolva, ilyenkor Google TV-n a launcher nem látja a «Kezdőlap» gombot. «Lépésenként» módban elkapja, a hangerő pedig nyomva tartva lépésenként változik.',
+    'Ловить кнопки': 'Gombok elkapása',
   },
   'sv': {
     'Полночь': 'Midnatt',
@@ -40905,5 +40989,8 @@ const Map<String, Map<String, String>> translations = {
     'Лаунчер сам замечает, что «Домой» перехватили, и подскажет, как исправить': 'Launchern märker själv när «Hem» tas över och visar hur du åtgärdar det',
     'Google TV: голосовой поиск с пульта после надёжного закрепления': 'Google TV: röstsökning med fjärrkontrollen efter den starka fästningen',
     'Исправлено ложное «мало места» на некоторых приставках': 'Felaktigt «för lite utrymme» på vissa boxar åtgärdat',
+    '«Домой» может открывать родной экран Google TV': '«Hem» kan öppna Google TV:s standardskärm',
+    'Включена плавная громкость, и на Google TV лаунчер тогда не видит кнопку «Домой». В режиме «Шагами» он её ловит, а громкость при зажатии идёт шагами.': 'Mjuk volym är på, och då ser launchern inte «Hem»-knappen på Google TV. I läget «Stegvis» fångar den knappen, och volymen ändras stegvis när du håller in.',
+    'Ловить кнопки': 'Fånga knappar',
   },
 };

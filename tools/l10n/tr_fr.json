@@ -1647,5 +1647,8 @@
 "Style des icônes : fond commun ou couleur du thème",
 "Le launcher remarque quand « Accueil » est intercepté et indique comment corriger",
 "Google TV : recherche vocale à la télécommande après l’épinglage renforcé",
-"Correction du faux « espace insuffisant » sur certains boîtiers"
+"Correction du faux « espace insuffisant » sur certains boîtiers",
+"« Accueil » peut ouvrir l’écran d’origine de Google TV",
+"Le volume progressif est activé, et sur Google TV le launcher ne voit alors pas la touche « Accueil ». En mode « Par paliers », il l’intercepte et le volume maintenu change par paliers.",
+"Intercepter les touches"
 ]

@@ -1647,5 +1647,8 @@
 "Ikonstílus: közös alap vagy a téma színe",
 "A launcher maga észreveszi, ha a «Kezdőlap» gombot elveszi egy másik alkalmazás, és megmutatja a megoldást",
 "Google TV: hangalapú keresés a távirányítóval az erős rögzítés után",
-"Javítva a téves «kevés a hely» üzenet egyes eszközökön"
+"Javítva a téves «kevés a hely» üzenet egyes eszközökön",
+"A «Kezdőlap» megnyithatja a Google TV gyári képernyőjét",
+"A finom hangerő be van kapcsolva, ilyenkor Google TV-n a launcher nem látja a «Kezdőlap» gombot. «Lépésenként» módban elkapja, a hangerő pedig nyomva tartva lépésenként változik.",
+"Gombok elkapása"
 ]

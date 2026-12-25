@@ -1647,5 +1647,8 @@
 "Symbolstil: einheitlicher Hintergrund oder Themenfarbe",
 "Der Launcher erkennt, wenn «Home» abgefangen wird, und zeigt die Lösung",
 "Google TV: Sprachsuche per Fernbedienung nach der festen Bindung",
-"Falsches «zu wenig Speicher» auf manchen Boxen behoben"
+"Falsches «zu wenig Speicher» auf manchen Boxen behoben",
+"«Home» kann den Original-Bildschirm von Google TV öffnen",
+"Die sanfte Lautstärke ist an, dann sieht der Launcher auf Google TV die «Home»-Taste nicht. Im Modus «Schrittweise» fängt er sie ab, und die Lautstärke ändert sich beim Halten in Schritten.",
+"Tasten abfangen"
 ]
