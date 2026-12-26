@@ -1,0 +1,68 @@
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// 1.3.346: a blue dot on what is new — on the bottom tab, and on the group or button itself —
+/// until the owner opens it once (the owner: «всё новое что добавляем, должно синей точкой на
+/// разделах с новинками показывать, что там что-то новое»).
+///
+/// A new feature gets one line in [marks]: its id and the tab it lives in (0 «Очистка»,
+/// 1 «Лаунчер», 2 «Приложения», 3 «История», 4 «Пульт»), then `mark: '<id>'` on its group or a
+/// [NewDot] next to its button, and `NewMarks.instance.seen('<id>')` where it is opened.
+class NewMarks extends ChangeNotifier {
+  NewMarks._();
+  static final instance = NewMarks._();
+
+  static const marks = <String, int>{
+    'religion': 1, // «Лаунчер» → «Религии» (holidays + prayer times), 1.3.346
+    'gamepad': 4, // «Пульт» → «Геймпад», 1.3.342
+  };
+
+  static const _key = 'newMarksSeen';
+  Set<String> _seen = {};
+  bool _loaded = false;
+
+  Future<void> load() async {
+    if (_loaded) return;
+    try {
+      final p = await SharedPreferences.getInstance();
+      _seen = (p.getStringList(_key) ?? const []).toSet();
+    } catch (_) {}
+    _loaded = true;
+    notifyListeners();
+  }
+
+  bool isNew(String id) => _loaded && marks.containsKey(id) && !_seen.contains(id);
+
+  bool tabHasNew(int tab) => marks.entries.any((e) => e.value == tab && isNew(e.key));
+
+  Future<void> seen(String id) async {
+    if (!isNew(id)) return;
+    _seen.add(id);
+    notifyListeners();
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.setStringList(_key, _seen.toList());
+    } catch (_) {}
+  }
+}
+
+/// The blue dot itself; nothing once [mark] has been seen.
+class NewDot extends StatelessWidget {
+  const NewDot({super.key, required this.mark, this.size = 8});
+  final String mark;
+  final double size;
+
+  static const color = Color(0xFF3B82F6);
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: NewMarks.instance,
+        builder: (_, __) => NewMarks.instance.isNew(mark)
+            ? Container(
+                width: size,
+                height: size,
+                decoration: const BoxDecoration(color: color, shape: BoxShape.circle),
+              )
+            : const SizedBox.shrink(),
+      );
+}

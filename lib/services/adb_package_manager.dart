@@ -849,7 +849,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 309;
+  static const bundledLauncherVersion = 310;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -2900,9 +2900,12 @@ class AdbPackageManager {
         final m = RegExp(r'Data-Free:\s*(\d+)K\s*/\s*(\d+)K').firstMatch(ds);
         if (m != null) {
           final free = int.parse(m.group(1)!) * 1024, total = int.parse(m.group(2)!) * 1024;
+          // 1.3.346: only told, no longer taken. The same R69-1 then refused the launcher with «not
+          // enough space» while diskstats said 18 GB free: df was right (73 MB of a 3.8 GB /data),
+          // the box reports a made-up size elsewhere.
           if (free > df.free * 4 && free > 200 * 1048576) {
-            AppLog.error('storage', 'df ${df.free ~/ 1048576} MB of ${df.total ~/ 1048576} MB, diskstats ${free ~/ 1048576} MB of ${total ~/ 1048576} MB: diskstats taken');
-            return (free: free, total: total);
+            AppLog.error('storage', 'df ${df.free ~/ 1048576} MB of ${df.total ~/ 1048576} MB, diskstats ${free ~/ 1048576} MB of ${total ~/ 1048576} MB: df kept (the box counts its size wrong)');
+            return df;
           }
         }
         AppLog.error('storage', 'df: ${lines.last.trim()}; ${ds.trim().isEmpty ? 'no diskstats' : ds.trim()}');

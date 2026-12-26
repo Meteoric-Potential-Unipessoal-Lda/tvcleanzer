@@ -160,6 +160,8 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("showSky")) p.setShowSky(intent.getBooleanExtra("showSky", true));
         if (intent.hasExtra("tiles")) p.setTileSize(intent.getIntExtra("tiles", Prefs.TILES_NORMAL));
         if (intent.hasExtra("prayerOn")) p.setPrayerOn(intent.getBooleanExtra("prayerOn", false));
+        if (intent.hasExtra("holOrth")) p.setHolOrth(intent.getBooleanExtra("holOrth", false));
+        if (intent.hasExtra("holCath")) p.setHolCath(intent.getBooleanExtra("holCath", false));
         if (intent.hasExtra("prayerMethod")) p.setPrayerMethod(intent.getIntExtra("prayerMethod", 0));
         if (intent.hasExtra("prayerHanafi")) p.setPrayerHanafi(intent.getBooleanExtra("prayerHanafi", false));
         if (intent.hasExtra("prayerSunrise")) p.setPrayerSunrise(intent.getBooleanExtra("prayerSunrise", true));

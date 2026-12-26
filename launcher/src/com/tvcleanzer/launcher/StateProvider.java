@@ -119,6 +119,8 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"themeAccent", p.themeAccent()});
             c.addRow(new Object[]{"themeSel", p.themeSel()});
             c.addRow(new Object[]{"prayerOn", p.prayerOn() ? 1 : 0});
+            c.addRow(new Object[]{"holOrth", p.holOrth() ? 1 : 0});
+            c.addRow(new Object[]{"holCath", p.holCath() ? 1 : 0});
             c.addRow(new Object[]{"prayerMethod", p.prayerMethod()});
             c.addRow(new Object[]{"prayerHanafi", p.prayerHanafi() ? 1 : 0});
             c.addRow(new Object[]{"prayerSunrise", p.prayerSunrise() ? 1 : 0});

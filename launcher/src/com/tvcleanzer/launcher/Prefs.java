@@ -155,6 +155,11 @@ final class Prefs {
     /** 2.06: the colour under the cursor: 0 white, 1 the accent, 2 light yellow, 3 light blue. */
     // 2.08: «Время намаза»
     boolean prayerOn()       { return sp.getBoolean("prayerOn", false); }
+    /** 3.10: «Религии» — the Christian (Orthodox) and the Catholic holidays over the clock. */
+    boolean holOrth()        { return sp.getBoolean("holOrth", false); }
+    void setHolOrth(boolean v) { sp.edit().putBoolean("holOrth", v).apply(); }
+    boolean holCath()        { return sp.getBoolean("holCath", false); }
+    void setHolCath(boolean v) { sp.edit().putBoolean("holCath", v).apply(); }
     void setPrayerOn(boolean v) { sp.edit().putBoolean("prayerOn", v).apply(); }
     int prayerMethod()       { return clamp(sp.getInt("prayerMethod", 0), 0, Prayer.METHODS.length - 1); }
     void setPrayerMethod(int v) { sp.edit().putInt("prayerMethod", clamp(v, 0, Prayer.METHODS.length - 1)).apply(); }

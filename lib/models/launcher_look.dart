@@ -129,6 +129,10 @@ class LauncherLook {
   /// method: 0 MWL, 1 Egypt, 2 Umm al-Qura, 3 ISNA, 4 Karachi; sound: 0 none, 1 signal, 2 own azan;
   /// bells: bits by prayer (0 Fajr, 2 Dhuhr, 3 Asr, 4 Maghrib, 5 Isha); fix: minutes added to all.
   final bool prayerOn;
+  /// 1.3.346 (launcher 3.10): «Религии» — the Christian (Orthodox) and the Catholic holidays
+  /// over the clock, «Сегодня: …» / «Завтра: …».
+  final bool holOrth;
+  final bool holCath;
   final int prayerMethod;
   final bool prayerHanafi;
   final bool prayerSunrise;
@@ -207,6 +211,8 @@ class LauncherLook {
     this.dockButtons = true,
     this.favBottom = false,
     this.prayerOn = false,
+    this.holOrth = false,
+    this.holCath = false,
     this.prayerMethod = 0,
     this.prayerHanafi = false,
     this.prayerSunrise = true,
@@ -226,7 +232,7 @@ class LauncherLook {
           int? clockSize, int? clockFont, String? weatherCity, double? lat, double? lon, bool? appsBelow, int? icons, bool? heroTitle, bool? memPill, bool? cleanBar, int? skinAuto, int? ambientSec,
           bool? greeting, int? barClock, bool? oneLine, int? iconShape, bool? btPill,
           int? barStyle, int? favAlign, bool? clockGlass, int? shelf, bool? noLabels, bool? ringOff, bool? ringGlow, bool? ringDot, bool? memLabel, bool? showClock, bool? dateBold, bool? showCity, bool? showSky, bool? powerIcon, bool? btBattery, bool? nowPlaying, bool? weatherFx, bool? watchRow, int? watchPos, bool? watchCompact, int? watchMax, int? kidsLimit, int? kidsBedFrom, int? kidsBedTo, int? kidsWarn, bool? dockButtons, bool? favBottom,
-          bool? prayerOn, int? prayerMethod, bool? prayerHanafi, bool? prayerSunrise, int? prayerSound, int? prayerBells, int? prayerFix, String? prayerAdj, int? prayerBg, int? prayerSize, int? prayerShift, bool? topBig, bool? topLevel}) =>
+          bool? prayerOn, bool? holOrth, bool? holCath, int? prayerMethod, bool? prayerHanafi, bool? prayerSunrise, int? prayerSound, int? prayerBells, int? prayerFix, String? prayerAdj, int? prayerBg, int? prayerSize, int? prayerShift, bool? topBig, bool? topLevel}) =>
       LauncherLook(
         anim: anim ?? this.anim,
         ringAccent: ringAccent ?? this.ringAccent,
@@ -288,6 +294,8 @@ class LauncherLook {
         dockButtons: dockButtons ?? this.dockButtons,
         favBottom: favBottom ?? this.favBottom,
         prayerOn: prayerOn ?? this.prayerOn,
+        holOrth: holOrth ?? this.holOrth,
+        holCath: holCath ?? this.holCath,
         prayerMethod: prayerMethod ?? this.prayerMethod,
         prayerHanafi: prayerHanafi ?? this.prayerHanafi,
         prayerSunrise: prayerSunrise ?? this.prayerSunrise,
@@ -307,7 +315,7 @@ class LauncherLook {
       '--ei wallDim $wallDim --ei panelDim $panelDim --ei themeBg $themeBg --ei themeAccent $themeAccent --ei themeSel $themeSel --ez ambient $ambient --ez clock24 $clock24 --ez labels $labels '
       '--ei inputs $inputs --ei favCols $favCols --ei style $style --ei clockPos $clockPos --ei clockSize $clockSize '
       '--ei clockFont $clockFont --ez appsBelow $appsBelow --ei icons $icons --ez heroTitle $heroTitle --ez memPill $memPill --ez cleanBar $cleanBar --ei skinAuto $skinAuto --ei ambientSec $ambientSec --ez greeting $greeting --ei barClock $barClock --ez oneLine $oneLine --ei iconShape $iconShape --ez btPill $btPill --ei barStyle $barStyle --ei favAlign $favAlign --ez clockGlass $clockGlass --ei shelf $shelf --ez noLabels $noLabels --ez ringOff $ringOff --ez ringGlow $ringGlow --ez ringDot $ringDot --ez memLabel $memLabel --ez showClock $showClock --ez dateBold $dateBold --ez showCity $showCity --ez showSky $showSky --ez powerIcon $powerIcon --ez btBattery $btBattery --ez nowPlaying $nowPlaying --ez weatherFx $weatherFx --ez watchRow $watchRow --ei watchPos $watchPos --ez watchCompact $watchCompact --ei watchMax $watchMax --ei kidsLimit $kidsLimit --ei kidsBedFrom $kidsBedFrom --ei kidsBedTo $kidsBedTo --ei kidsWarn $kidsWarn --ez dockButtons $dockButtons --ez favBottom $favBottom '
-      '--ez prayerOn $prayerOn --ei prayerMethod $prayerMethod --ez prayerHanafi $prayerHanafi --ez prayerSunrise $prayerSunrise '
+      '--ez prayerOn $prayerOn --ez holOrth $holOrth --ez holCath $holCath --ei prayerMethod $prayerMethod --ez prayerHanafi $prayerHanafi --ez prayerSunrise $prayerSunrise '
       '--ei prayerSound $prayerSound --ei prayerBells $prayerBells --ei prayerFix $prayerFix --es prayerAdj $prayerAdj --ei prayerBg $prayerBg --ei prayerSize $prayerSize --ei prayerShift $prayerShift --ez topBig $topBig --ez topLevel $topLevel --es weatherCity ${_q(weatherCity)}'
       '${weatherCity.isEmpty ? '' : ' --ef lat ${lat.toStringAsFixed(4)} --ef lon ${lon.toStringAsFixed(4)}'}';
 
@@ -371,6 +379,8 @@ class LauncherLook {
         'dockButtons': dockButtons,
         'favBottom': favBottom,
         'prayerOn': prayerOn,
+        'holOrth': holOrth,
+        'holCath': holCath,
         'prayerMethod': prayerMethod,
         'prayerHanafi': prayerHanafi,
         'prayerSunrise': prayerSunrise,
@@ -458,6 +468,8 @@ class LauncherLook {
         dockButtons: _b(m['dockButtons'], true),
         favBottom: _b(m['favBottom'], false),
         prayerOn: _b(m['prayerOn'], false),
+        holOrth: _b(m['holOrth'], false),
+        holCath: _b(m['holCath'], false),
         prayerMethod: _i(m['prayerMethod'], 0, 0, 7),
         prayerHanafi: _b(m['prayerHanafi'], false),
         prayerSunrise: _b(m['prayerSunrise'], true),

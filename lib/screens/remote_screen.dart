@@ -21,6 +21,7 @@ import '../services/adb_package_manager.dart';
 import '../services/app_log.dart';
 import '../services/demo_tv.dart';
 import '../services/mirror.dart';
+import '../services/new_marks.dart';
 import '../services/no_adb.dart';
 import '../state/current_tv.dart';
 import '../state/remote.dart';
@@ -681,6 +682,10 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
   @override
   Widget build(BuildContext context) {
     final tv = ref.watch(currentTvProvider);
+    // 1.3.346: a «Геймпад» the owner hid can't be opened: its blue dot would never go
+    if (!RemoteLayout.current.value.showsButton('gamepad') && NewMarks.instance.isNew('gamepad')) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => NewMarks.instance.seen('gamepad'));
+    }
     final rs = ref.watch(remoteProvider);
     final lay = RemoteLayout.current.value;
     if (tv != null) _loadFavs(tv);
@@ -827,10 +832,16 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
         'shot' => _RoundButton(icon: Icons.screenshot_monitor_rounded, label: tr('Снимок'), onTap: () => _screenshot(tv)),
         'voice' => _RoundButton(icon: Icons.mic_rounded, label: tr('Голос'), onTap: _openVoice),
         // 1.3.342: the phone as a game controller (held buttons, over its own ADB stream)
-        'gamepad' => _RoundButton(
-            icon: Icons.sports_esports_rounded,
-            label: tr('Геймпад'),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => GamepadScreen(tv: tv)))),
+        'gamepad' => Stack(clipBehavior: Clip.none, children: [
+            _RoundButton(
+                icon: Icons.sports_esports_rounded,
+                label: tr('Геймпад'),
+                onTap: () {
+                  NewMarks.instance.seen('gamepad');
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => GamepadScreen(tv: tv)));
+                }),
+            const Positioned(right: 2, top: 2, child: NewDot(mark: 'gamepad', size: 10)),
+          ]),
         _ => const SizedBox.shrink(),
       };
 

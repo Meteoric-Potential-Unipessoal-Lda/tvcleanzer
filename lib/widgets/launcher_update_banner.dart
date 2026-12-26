@@ -40,10 +40,17 @@ class _LauncherUpdateBannerState extends ConsumerState<LauncherUpdateBanner> {
   Future<void> _check(TvDevice tv) async {
     if (!_asking.add(tv.id)) return;
     var v = 0;
+    // 1.3.346: taken before any wait. The tab was left during the 3 s pause (CHiQ AI PONT report:
+    // «Bad state: Cannot use "ref" after the widget was disposed»), the read threw, and the TV was
+    // noted as having no launcher for the rest of the run: no update banner, no quiet diagnosis.
+    final api = ref.read(adbServiceProvider);
     try {
       // after the TV list and the scan have had the connection first
       await Future<void>.delayed(const Duration(seconds: 3));
-      final api = ref.read(adbServiceProvider);
+      if (!mounted) {
+        _asking.remove(tv.id); // asked again when the screen is back
+        return;
+      }
       if (await api.isLauncherInstalled(tv)) v = await api.launcherVersion(tv);
     } catch (e) {
       AppLog.error('launcher banner', e);
@@ -55,7 +62,7 @@ class _LauncherUpdateBannerState extends ConsumerState<LauncherUpdateBanner> {
     if (v > 0 && !_diag.containsKey(tv.id)) {
       _diag[tv.id] = 0;
       try {
-        final c = await ref.read(adbServiceProvider).diagnose(tv);
+        final c = await api.diagnose(tv);
         final bad = c.where((x) => !x.ok && x.id != 'keys').length;
         diagProblems.value = bad;
         _diag[tv.id] = c.where((x) => !x.ok && x.id != 'version' && x.id != 'keys').length;

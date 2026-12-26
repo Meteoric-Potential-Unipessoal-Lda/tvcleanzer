@@ -45,12 +45,38 @@ final class GlassClock extends TextClock {
             p.setStrokeWidth(Math.max(1.5f, p.getTextSize() * 0.012f));
             p.setShader(edge);
             p.clearShadowLayer();
-            super.onDraw(canvas);
+            if (!outline(canvas, p)) super.onDraw(canvas);
         } finally {
             p.setStyle(st);
             p.setStrokeWidth(sw);
             p.setShader(old);
             if (getShadowRadius() > 0) p.setShadowLayer(getShadowRadius(), getShadowDx(), getShadowDy(), getShadowColor());
+        }
+    }
+
+    /** 3.10: the edge drawn around the glyphs' outline, not around each of their contours: a font
+     *  whose «8» is two overlapping rings showed the inner arcs crossing inside it («08», a chat
+     *  owner: «а вот енто можно поправить?»). The text path is merged with itself (path union)
+     *  before it is stroked. False when it can't be done here: then the old way. */
+    private final android.graphics.Path glyphs = new android.graphics.Path();
+    private final android.graphics.Path merged = new android.graphics.Path();
+
+    private boolean outline(Canvas canvas, TextPaint p) {
+        android.text.Layout l = getLayout();
+        if (l == null || l.getLineCount() != 1 || android.os.Build.VERSION.SDK_INT < 19) return false;
+        try {
+            CharSequence t = l.getText();
+            int end = l.getLineEnd(0);
+            float x = getCompoundPaddingLeft() + l.getLineLeft(0);
+            float y = getTotalPaddingTop() + l.getLineBaseline(0);
+            glyphs.reset();
+            p.getTextPath(t.toString(), 0, end, x, y, glyphs);
+            merged.reset();
+            if (!merged.op(glyphs, android.graphics.Path.Op.UNION)) return false;
+            canvas.drawPath(merged, p);
+            return true;
+        } catch (Throwable e) {
+            return false;
         }
     }
 }

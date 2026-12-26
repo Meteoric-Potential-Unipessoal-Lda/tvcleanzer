@@ -319,6 +319,12 @@ public class HomeKeyService extends AccessibilityService {
             handler.postDelayed(() -> {
                 if (lastKeyAt > armed) return; // the user is already doing something
                 String pkg = frontPackage();
+                if (pkg != null && bootTvPlayer(pkg)) {
+                    bootPlayerDone = true;
+                    log("power-on after boot: " + pkg + " came up by itself, «При включении ТВ» is our home: opening it");
+                    openHome();
+                    return;
+                }
                 if (pkg == null || !isStock(pkg) || pkg.equals(allowedStockPkg)) return;
                 // a home that also plays the inputs (TCL Google TV): only when its home screen is up —
                 // or right after a boot, when it was there before us (TCL 55C745: «после перезагрузки
@@ -334,6 +340,21 @@ public class HomeKeyService extends AccessibilityService {
                 openHome();
             }, d);
         }
+    }
+
+    /** 3.10: a TV that boots into its own player (the last source: the tuner with «Нет сигнала»;
+     *  CHiQ AI PONT, MediaTek tvcenter, two owners in the DEXP chat: «после включения ТВ не
+     *  загружается главный экран TVCleanzer», «после перезагрузки открывается в ТВ каналах»).
+     *  Players are never replaced (an input the owner picked stays), but this one nobody picked:
+     *  right after a cold boot, before any key, with «При включении ТВ» left at «Главный экран»,
+     *  our home is opened once. An owner who wants the TV to start on the antenna picks «ТВ» there. */
+    private boolean bootPlayerDone;
+
+    private boolean bootTvPlayer(String pkg) {
+        if (bootPlayerDone || SystemClock.elapsedRealtime() >= BOOT_WINDOW_MS) return false;
+        if (!tvPlayers.contains(pkg) || pkg.equals(getPackageName())) return false;
+        Prefs p = new Prefs(this);
+        return p.autostart().isEmpty() && !p.kids();
     }
 
     private long lastKeyAt;

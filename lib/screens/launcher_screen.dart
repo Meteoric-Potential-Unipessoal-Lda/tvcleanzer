@@ -27,6 +27,7 @@ import '../theme/app_theme.dart';
 import 'launcher_edit_screen.dart';
 import '../widgets/support_card.dart';
 import '../widgets/support_sheet.dart';
+import '../services/new_marks.dart';
 import '../services/supporter.dart';
 
 import '../l10n/l10n.dart';
@@ -808,16 +809,19 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       ? tr('Нужен лаунчер {0} или новее — обновите его вверху', [_lv(v)])
       : null;
 
-  Widget _group(String id, IconData icon, String title, String summary, List<Widget> children) =>
+  /// [mark]: a NewMarks id — a blue dot on the group until it is opened (1.3.346).
+  Widget _group(String id, IconData icon, String title, String summary, List<Widget> children, {String? mark}) =>
       Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: _Group(
           icon: icon,
           title: title,
           summary: summary,
+          mark: mark,
           open: _open.contains(id),
           onTap: () {
             HapticFeedback.selectionClick();
+            if (mark != null) NewMarks.instance.seen(mark);
             setState(() {
               if (!_open.remove(id)) _open.add(id);
             });
@@ -996,12 +1000,30 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     const bellIdx = [0, 2, 3, 4, 5];
     final bellL = [tr('Фаджр'), tr('Зухр'), tr('Аср'), tr('Магриб'), tr('Иша')];
     final fixI = fixes.contains(look.prayerFix) ? fixes.indexOf(look.prayerFix) : 5;
-    return _group('prayer', Icons.mosque_rounded, tr('Время намаза'),
-        !look.prayerOn
-            ? tr('Выключено')
-            : look.weatherCity.isEmpty
-                ? tr('Нужен город — выберите его для погоды')
-                : '${look.weatherCity} · ${methodL[look.prayerMethod.clamp(0, methodL.length - 1)]}', [
+    // 1.3.346: «Время намаза» became «Религии»: the holidays of two Christian calendars, each one
+    // chosen on its own, and the prayer times as before (the owner: «назвал раздел Религии и в нём
+    // чтобы было Намаз, Христианские и Католические … чтобы каждый выбирал что хочет»)
+    final prayerSum = !look.prayerOn
+        ? null
+        : look.weatherCity.isEmpty
+            ? tr('Нужен город — выберите его для погоды')
+            : '${look.weatherCity} · ${methodL[look.prayerMethod.clamp(0, methodL.length - 1)]}';
+    final sum = [
+      if (look.holOrth) tr('Христианские праздники'),
+      if (look.holCath) tr('Католические праздники'),
+      if (prayerSum != null) '${tr('Намаз')}: $prayerSum',
+    ].join(' · ');
+    return _group('prayer', Icons.auto_stories_rounded, tr('Религии'), sum.isEmpty ? tr('Выключено') : sum, mark: 'religion', [
+      _sw(tr('Христианские праздники'),
+          tr('Православный календарь: Рождество, Крещение, Пасха, Троица и другие. Над часами в день праздника и накануне.'),
+          look.holOrth, (v) => _setLook(look.copyWith(holOrth: v)), need: 310),
+      _sw(tr('Католические праздники'),
+          tr('Католический календарь: Рождество, Пасха, Пятидесятница и другие. Над часами в день праздника и накануне.'),
+          look.holCath, (v) => _setLook(look.copyWith(holCath: v)), need: 310),
+      Padding(
+        padding: const EdgeInsets.only(top: 10, bottom: 2),
+        child: Text(tr('Намаз'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.fgMid)),
+      ),
       _sw(tr('Время намаза на главном экране'), tr('Пять намазов у часов, плашка и звук в начале каждого'), look.prayerOn,
           (v) => _setLook(look.copyWith(prayerOn: v)), need: 208),
       if (look.prayerOn) ...[
@@ -1788,7 +1810,9 @@ class _Group extends StatelessWidget {
   final bool open;
   final VoidCallback onTap;
   final List<Widget> children;
+  final String? mark;
   const _Group({
+    this.mark,
     required this.icon,
     required this.title,
     required this.summary,
@@ -1826,8 +1850,13 @@ class _Group extends StatelessWidget {
                   const Gap(12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(title,
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.fg)),
+                      Row(children: [
+                        Flexible(
+                          child: Text(title,
+                              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.fg)),
+                        ),
+                        if (mark != null) ...[const Gap(6), NewDot(mark: mark!)],
+                      ]),
                       if (summary.isNotEmpty) ...[
                         const Gap(2),
                         Text(summary,

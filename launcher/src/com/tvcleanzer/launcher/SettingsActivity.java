@@ -259,7 +259,7 @@ public class SettingsActivity extends Activity {
             case "power": return T.t("Включение и сон");
             case "kids": return T.t("Детский режим");
             case "mem": return T.t("Память и система");
-            case "prayer": return T.t("Время намаза");
+            case "prayer": return T.t("Религии"); // 3.10: prayer times and the holidays
             default: return T.t("Телевизор");
         }
     }
@@ -966,7 +966,11 @@ public class SettingsActivity extends Activity {
     }
 
     private void rowsPrayer(Skin skin) {
-        addToggle(skin, T.t("Показывать на главном экране"), prefs.prayerOn(), T.t("Включено"), T.t("Выключено"),
+        // 3.10: the holidays first, each calendar on its own
+        pendingHint = T.t("Над часами: «Сегодня» и «Завтра» в дни праздников.");
+        addToggle(skin, T.t("Христианские праздники"), prefs.holOrth(), T.t("Показывать"), T.t("Скрыто"), prefs::setHolOrth);
+        addToggle(skin, T.t("Католические праздники"), prefs.holCath(), T.t("Показывать"), T.t("Скрыто"), prefs::setHolCath);
+        addToggle(skin, T.t("Время намаза на главном экране"), prefs.prayerOn(), T.t("Включено"), T.t("Выключено"),
                 prefs::setPrayerOn);
         // 2.13: no weather dialog over the prayer page (Andrey: «погоду настраиваешь — намаз вылазит»):
         // the city is the weather's, OK goes to «Погода» in «Верхняя строка»

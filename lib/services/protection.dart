@@ -45,6 +45,9 @@ class Protection {
     // DELETE_FAILED_INTERNAL_ERROR on an AFTKRT): never offered, the cleaning only failed on them
     r'^com\.amazon\.(device\.sync|bueller\.photos|tv\.oobe|tcomm\.client|diode|whisperlink\.core\.android)$',
     r'^com\.tvcleanzer\.',
+    // 1.3.346: the Google DFU service updates the firmware of Bluetooth remotes (Kickpi KP1, SEI,
+    // Android 14: the remote went silent after a cleaning, Владимир, chat)
+    r'^com\.google\.android\.tv\.dfuservice$',
     // Projectors: optics, keystone/focus, sensors, and the vendor services behind
     // the remote and the projection settings (CleanYourTV projector lists).
     r'keystone|autokst|focus|(^|[._])tof([._]|$)|dewarp|(^|[._])ptz([._]|$)|imaging|projector|projection|screenfit|obstacle|optical|lightengine',

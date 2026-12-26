@@ -2605,7 +2605,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // 2.23: small clock beside the tall weather block — the greeting right over the time, not
         // over the whole row (it hung far above the clock: «приветствие выше на самых мелких часах»)
         // 3.09: the line also carries the New Year countdown, shown even with the greeting off
-        final boolean greetLine = prefs.greeting() || prefs.nyCountdown();
+        final boolean greetLine = prefs.greeting() || prefs.nyCountdown() || prefs.holOrth() || prefs.holCath();
         final boolean greetOnClock = greetLine && prefs.showClock() && !prefs.oneLine() && prefs.barClock() == 2;
         if (greetLine && !greetOnClock) left.addView(greet); else if (!greetLine) greetView = null;
 
@@ -2623,7 +2623,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (greetOnClock) {
             LinearLayout clockCol = new LinearLayout(this);
             clockCol.setOrientation(LinearLayout.VERTICAL);
-            clockCol.addView(greet);
+            // 3.10: its own width. Added without params a line in a vertical column is match_parent
+            // and gets the clock's width: «ДО НОВОГО ГОДА…» over the small clock showed as «ДО Н…»
+            // (DravenHeLL, 4K TV)
+            clockCol.addView(greet, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             cl.topMargin = Ui.dp(this, 2);
@@ -4137,8 +4141,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** 3.09: what the line over the clock says: the New Year countdown in December (a projector
      *  owner: «не хватает одного момента — это отсчёт до нового года»), else the greeting. */
     private String greetLine() {
+        // 3.10: a holiday today comes first, then the New Year countdown, then tomorrow's holiday
+        String hol = Holidays.today(prefs);
+        if (hol != null) return T.f("Сегодня: {0}", hol);
         String ny = prefs.nyCountdown() ? newYearLine() : null;
         if (ny != null) return ny;
+        String next = Holidays.tomorrow(prefs);
+        if (next != null) return T.f("Завтра: {0}", next);
         if (!prefs.greeting()) return "";
         Fest gf = prefs.fest();
         return gf != null && !gf.greeting.isEmpty() ? gf.greeting : greeting();

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../services/new_marks.dart';
 import '../theme/app_theme.dart';
 import '../widgets/launcher_update_banner.dart';
 import 'apps_screen.dart';
@@ -41,6 +42,7 @@ class _RootShellState extends State<RootShell> {
   void initState() {
     super.initState();
     rootTabRequest.addListener(_onTabRequest);
+    NewMarks.instance.load(); // 1.3.346: blue dots on what is new
   }
 
   @override
@@ -96,7 +98,10 @@ class _RootShellState extends State<RootShell> {
             ),
           ),
       ]),
-      bottomNavigationBar: _AnimatedNavBar(index: _index, onTap: _select),
+      bottomNavigationBar: ListenableBuilder(
+        listenable: NewMarks.instance,
+        builder: (_, __) => _AnimatedNavBar(index: _index, onTap: _select),
+      ),
     );
   }
 }
@@ -144,6 +149,7 @@ class _AnimatedNavBar extends StatelessWidget {
               for (var i = 0; i < _tabs.length; i++)
                 Expanded(child: _NavItem(
                   tab: _tabs[i],
+                  fresh: NewMarks.instance.tabHasNew(i),
                   active: i == index,
                   onTap: () => onTap(i),
                 )),
@@ -158,8 +164,9 @@ class _AnimatedNavBar extends StatelessWidget {
 class _NavItem extends StatelessWidget {
   final _Tab tab;
   final bool active;
+  final bool fresh; // 1.3.346: something new inside: a blue dot on the icon
   final VoidCallback onTap;
-  const _NavItem({required this.tab, required this.active, required this.onTap});
+  const _NavItem({required this.tab, required this.active, required this.onTap, this.fresh = false});
 
   @override
   Widget build(BuildContext context) {
@@ -172,11 +179,27 @@ class _NavItem extends StatelessWidget {
           scale: active ? 1.15 : 1,
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeOutBack,
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 200),
-            child: Icon(active ? tab.activeIcon : tab.icon,
-                key: ValueKey(active), color: color, size: 24),
-          ),
+          child: Stack(clipBehavior: Clip.none, children: [
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              child: Icon(active ? tab.activeIcon : tab.icon,
+                  key: ValueKey(active), color: color, size: 24),
+            ),
+            if (fresh)
+              Positioned(
+                right: -3,
+                top: -2,
+                child: Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: NewDot.color,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.bgCard, width: 1.5),
+                  ),
+                ),
+              ),
+          ]),
         ),
         const SizedBox(height: 4),
         AnimatedDefaultTextStyle(
