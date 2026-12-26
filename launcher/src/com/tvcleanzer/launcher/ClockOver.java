@@ -25,6 +25,12 @@ final class ClockOver {
     private static String shownFor = "";
     private static int drift;
     private static final Handler H = new Handler(Looper.getMainLooper());
+    /** 3.12: every plate ever added, each with the window manager it was added through. A
+     *  subscriber saw two plates one over the other, staying on our own home and after a restart
+     *  (Vladimir): a plate added through one service instance's window manager could not be
+     *  taken away through another's, and the reference to it was lost. Now each one is kept until
+     *  it is really gone. */
+    private static final java.util.List<Object[]> ADDED = new java.util.ArrayList<>();
 
     private static final Runnable TICK = new Runnable() {
         @Override public void run() {
@@ -69,18 +75,31 @@ final class ClockOver {
 
     static void hide() {
         H.removeCallbacks(TICK);
-        TextView v = view;
         view = null;
         shownFor = "";
-        if (v != null && wm != null) {
-            try { wm.removeViewImmediate(v); } catch (Throwable ignored) {}
+        removeAll();
+    }
+
+    private static void removeAll() {
+        for (java.util.Iterator<Object[]> it = ADDED.iterator(); it.hasNext(); ) {
+            Object[] e = it.next();
+            View v = (View) e[0];
+            try { ((WindowManager) e[1]).removeViewImmediate(v); } catch (Throwable ignored) {}
+            if (!v.isAttachedToWindow()) it.remove();
         }
+        if (!ADDED.isEmpty()) HomeKeyService.log("clock over: " + ADDED.size() + " plate(s) would not go");
     }
 
     private static void show(HomeKeyService s, Prefs p, String pkg) {
         if (android.os.Build.VERSION.SDK_INT < 22) return; // the service's own overlay came in Android 5.1
         shownFor = pkg;
+        // the plate of a service instance that is gone: taken away, drawn anew by this one
+        if (view != null && (view.getContext() != s || !view.isAttachedToWindow())) {
+            view = null;
+            removeAll();
+        }
         if (view != null) { fill(s, view); return; }
+        if (!ADDED.isEmpty()) removeAll(); // never a second plate over the first
         wm = (WindowManager) s.getSystemService(Context.WINDOW_SERVICE);
         if (wm == null) return;
         TextView v = new TextView(s);
@@ -102,6 +121,7 @@ final class ClockOver {
             view = v;
             place();
             wm.addView(v, lp);
+            ADDED.add(new Object[]{v, wm});
         } catch (Throwable t) {
             view = null;
             HomeKeyService.log("clock over, add: " + t);
