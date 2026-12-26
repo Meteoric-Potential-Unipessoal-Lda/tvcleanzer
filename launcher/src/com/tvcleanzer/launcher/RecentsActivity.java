@@ -75,6 +75,20 @@ public class RecentsActivity extends Activity {
                 Long old = last.get(s.getPackageName());
                 if (old == null || s.getLastTimeUsed() > old) last.put(s.getPackageName(), s.getLastTimeUsed());
             }
+            // 3.13: the day's totals can lag behind on Android 14 (Haier FF Pro: six apps «closed and
+            // not opened since» while they had been opened again, the list stayed empty — Roman).
+            // The events say when an app really came to the front, at once.
+            int fresh = 0;
+            try {
+                android.app.usage.UsageEvents ev = usm.queryEvents(now - 3L * 24 * 3600_000, now);
+                android.app.usage.UsageEvents.Event e = new android.app.usage.UsageEvents.Event();
+                while (ev != null && ev.hasNextEvent()) {
+                    ev.getNextEvent(e);
+                    if (e.getEventType() != android.app.usage.UsageEvents.Event.MOVE_TO_FOREGROUND) continue;
+                    Long old = last.get(e.getPackageName());
+                    if (old == null || e.getTimeStamp() > old) { last.put(e.getPackageName(), e.getTimeStamp()); fresh++; }
+                }
+            } catch (Throwable ignored) {}
             Map<String, AppEntry> apps = new HashMap<>();
             for (AppEntry a : AppEntry.loadAll(c)) if (!apps.containsKey(a.pkg)) apps.put(a.pkg, a);
             List<String> pkgs = new ArrayList<>(last.keySet());
@@ -88,6 +102,8 @@ public class RecentsActivity extends Activity {
                 Object at = closed.get(p);
                 // 2.61: a mark from a clock that ran ahead is not a mark (it hid the app until that time)
                 if (at instanceof Long && (Long) at > now + 60_000) at = null;
+                // 3.13: «closed» lasts a day at most: an empty list for good was worse than an old app
+                if (at instanceof Long && now - (Long) at > 24L * 3600_000) at = null;
                 if (at instanceof Long && (Long) at >= last.get(p)) { hidden++; continue; } // closed, not used since
                 out.add(a);
                 if (out.size() >= MAX) break;
@@ -95,7 +111,7 @@ public class RecentsActivity extends Activity {
             // 2.61: what the list was made of, for the report (a Xiaomi MZTU1: the system had
             // the records, the list was empty, and nothing said why)
             why = stats.size() + " records, " + last.size() + " apps used, " + unknown + " not on the home screen, "
-                    + hidden + " closed and not opened since, " + out.size() + " shown";
+                    + hidden + " closed and not opened since, " + out.size() + " shown, " + fresh + " fresher from events";
         } catch (Throwable t) {
             why = "failed: " + t;
         }

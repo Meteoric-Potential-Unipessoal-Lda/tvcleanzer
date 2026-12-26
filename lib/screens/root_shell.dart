@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../services/new_marks.dart';
 import '../theme/app_theme.dart';
+import '../widgets/assistant_bubble.dart';
 import '../widgets/launcher_update_banner.dart';
 import 'apps_screen.dart';
 import 'history_screen.dart';
@@ -97,6 +98,8 @@ class _RootShellState extends State<RootShell> {
               ),
             ),
           ),
+        // 1.3.348 «Помощник»: the helper's face over every tab but the remote (its buttons fill the screen)
+        AssistantBubble(visible: _index != 4),
       ]),
       bottomNavigationBar: ListenableBuilder(
         listenable: NewMarks.instance,

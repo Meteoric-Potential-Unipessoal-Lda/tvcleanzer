@@ -22,6 +22,7 @@ import '../widgets/look_sheet.dart';
 import '../widgets/support_card.dart';
 import '../widgets/support_sheet.dart';
 import 'faq_screen.dart';
+import 'assistant_screen.dart';
 import 'diagnostics_screen.dart';
 import '../data/tv_guides.dart';
 import '../widgets/sheet_scroll.dart';
@@ -323,6 +324,16 @@ Future<void> showHelpSheet(BuildContext context, WidgetRef ref) {
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const WhatsNewScreen()));
               },
             ),
+          // 1.3.348: the helper — also the way back when its face was hidden
+          ListTile(
+            leading: Icon(Icons.support_agent_rounded, color: AppColors.accent),
+            title: Text(tr('Помощник')),
+            subtitle: Text(tr('Ответы на вопросы о приложении, без интернета')),
+            onTap: () {
+              Navigator.pop(ctx);
+              AssistantScreen.open(context);
+            },
+          ),
           ListTile(
             leading: Icon(Icons.quiz_rounded, color: AppColors.accent),
             title: Text(tr('Частые вопросы')),

@@ -1,6 +1,6 @@
 name: tvcleanzer
 description: TVCleanzer — free app to clean bloatware from Android TV
-version: 1.3.348+379
+version: 1.3.349+380
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -87,6 +87,7 @@ flutter:
     - assets/icon/
     - assets/launcher/            # TVCleanzer Launcher APK (launcher/build.sh)
     - assets/fests/               # 1.3.312: small pictures of the launcher's looks («Оформление»)
+    - assets/assistant/           # 1.3.348: the helper's faces (made in ChatGPT for TVCleanzer)
   # 1.3.304: the fonts ship with the app (Latin, Cyrillic, Greek, Vietnamese); before, they came
   # from the network and had no Cyrillic. Cut from the Google Fonts files, licence: assets/fonts/OFL-*.txt
   fonts:

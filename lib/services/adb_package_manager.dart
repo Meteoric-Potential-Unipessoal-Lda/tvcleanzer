@@ -872,7 +872,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 312;
+  static const bundledLauncherVersion = 313;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -1485,6 +1485,11 @@ class AdbPackageManager {
     // From our own screen: Home pressed on the stock home itself only refreshes it, so the
     // check always failed where the TV already sat on launcherx (TCL Smart TV Pro, 1.3.78).
     if (googleTv) {
+      // 1.3.349: with launcherx as home only a caught Home brings ours, and «Громкость: плавно»
+      // means «keys as the TV does» — Home was never caught and «Сделать главным ещё раз» could
+      // never work (a TCL Smart TV Pro, launcher 3.12: «owner: as the TV does», pressed again and
+      // again). The owner asked for our home: keys are caught, held volume goes in steps.
+      await adb.shell('am broadcast -n $launcherPkg/.ConfigReceiver -a com.tvcleanzer.launcher.APPLY --ez volSmooth false >/dev/null 2>&1');
       await adb.shell('am start -n $launcherHome');
       await Future<void>.delayed(const Duration(milliseconds: 1500));
     }
