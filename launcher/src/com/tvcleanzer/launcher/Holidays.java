@@ -26,6 +26,12 @@ final class Holidays {
     }
 
     static String on(Prefs p, Calendar c) {
+        String s = feast(p, c);
+        if (!p.holEk() || !Ekadashi.on(p, c)) return s; // 3.14
+        return s == null ? T.t("Экадаши") : s + " · " + T.t("Экадаши");
+    }
+
+    private static String feast(Prefs p, Calendar c) {
         int y = c.get(Calendar.YEAR), m = c.get(Calendar.MONTH) + 1, d = c.get(Calendar.DAY_OF_MONTH);
         if (p.holOrth()) {
             String s = orthodox(y, m, d);

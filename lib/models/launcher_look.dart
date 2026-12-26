@@ -470,7 +470,7 @@ class LauncherLook {
         prayerOn: _b(m['prayerOn'], false),
         holOrth: _b(m['holOrth'], false),
         holCath: _b(m['holCath'], false),
-        prayerMethod: _i(m['prayerMethod'], 0, 0, 7),
+        prayerMethod: _i(m['prayerMethod'], 0, 0, 8),
         prayerHanafi: _b(m['prayerHanafi'], false),
         prayerSunrise: _b(m['prayerSunrise'], true),
         prayerSound: _i(m['prayerSound'], 1, 0, 2),

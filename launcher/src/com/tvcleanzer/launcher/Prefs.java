@@ -158,6 +158,9 @@ final class Prefs {
     /** 3.10: «Религии» — the Christian (Orthodox) and the Catholic holidays over the clock. */
     boolean holOrth()        { return sp.getBoolean("holOrth", false); }
     void setHolOrth(boolean v) { sp.edit().putBoolean("holOrth", v).apply(); }
+    /** 3.14: «Экадаши», see {@link Ekadashi}. */
+    boolean holEk()          { return sp.getBoolean("holEk", false); }
+    void setHolEk(boolean v) { sp.edit().putBoolean("holEk", v).apply(); }
     boolean holCath()        { return sp.getBoolean("holCath", false); }
     void setHolCath(boolean v) { sp.edit().putBoolean("holCath", v).apply(); }
     void setPrayerOn(boolean v) { sp.edit().putBoolean("prayerOn", v).apply(); }

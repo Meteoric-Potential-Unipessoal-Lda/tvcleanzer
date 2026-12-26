@@ -769,6 +769,21 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
                 ),
             ]),
           ),
+        // 1.3.350 (launcher 3.14): was on the TV only
+        if (rotate && st.version >= 314)
+          Material(
+            type: MaterialType.transparency,
+            child: SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: st.settings['liveFinish'] != '0',
+              activeThumbColor: AppColors.accent,
+              title: Text(tr('Досматривать до конца'), style: TextStyle(color: AppColors.fg, fontSize: 14)),
+              onChanged: busy ? null : (v) => _run(tr('Сохранено'), () async {
+                await ref.read(adbServiceProvider).setLiveFinish(widget.tv, v);
+                await _load();
+              }),
+            ),
+          ),
       ],
     ];
   }

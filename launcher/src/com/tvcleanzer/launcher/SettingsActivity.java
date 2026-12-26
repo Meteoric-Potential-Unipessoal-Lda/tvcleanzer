@@ -970,6 +970,9 @@ public class SettingsActivity extends Activity {
         pendingHint = T.t("Над часами: «Сегодня» и «Завтра» в дни праздников.");
         addToggle(skin, T.t("Христианские праздники"), prefs.holOrth(), T.t("Показывать"), T.t("Скрыто"), prefs::setHolOrth);
         addToggle(skin, T.t("Католические праздники"), prefs.holCath(), T.t("Показывать"), T.t("Скрыто"), prefs::setHolCath);
+        // 3.14: asked in the chat next to the prayer times (Frank Drebin)
+        pendingHint = T.t("День поста по лунному календарю. Считается по восходу в городе погоды. Над часами в этот день и накануне.");
+        addToggle(skin, T.t("Экадаши"), prefs.holEk(), T.t("Показывать"), T.t("Скрыто"), prefs::setHolEk);
         addToggle(skin, T.t("Время намаза на главном экране"), prefs.prayerOn(), T.t("Включено"), T.t("Выключено"),
                 prefs::setPrayerOn);
         // 2.13: no weather dialog over the prayer page (Andrey: «погоду настраиваешь — намаз вылазит»):

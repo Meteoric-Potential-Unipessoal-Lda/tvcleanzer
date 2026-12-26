@@ -7,6 +7,9 @@ import '../l10n/l10n.dart';
 import '../l10n/strings.dart';
 import '../screens/faq_screen.dart';
 
+/// Bumped when the helper changed the launcher's settings on the TV (the «Лаунчер» tab re-reads them).
+final launcherTouched = ValueNotifier<int>(0);
+
 /// 1.3.348 «Помощник»: answers «как что сделать» from the app's own knowledge — the FAQ
 /// ([faqSections]) — with no internet and no AI service. A question in any of the 30 languages
 /// is matched against every language's translation of every answer; the reply comes in the
@@ -58,6 +61,7 @@ class Assistant {
   static const _syn = {
     'скриншот': 'снимок', 'скрин': 'снимок', 'screenshot': 'screenshot', 'фон': 'обои', 'заставку': 'обои',
     'ребенок': 'детский', 'ребенка': 'детский', 'дети': 'детский', 'детей': 'детский', 'родительский': 'детский',
+    'час': 'таймер', 'полчаса': 'таймер', 'вижу': 'находит', 'видит': 'находит',
     'кнопку': 'кнопкой', 'ярлычок': 'ярлык', 'иконку': 'картинку', 'значок': 'картинку',
   };
 
@@ -119,6 +123,7 @@ class Assistant {
     // best score of each item over all languages, and its score in the app's own language
     final best = <FaqItem, AssistantAnswer>{};
     final own = <FaqItem, double>{};
+    final eng = <FaqItem, double>{};
     for (final d in _docs!) {
       final idf = _idf[d.lang]!;
       var s = 0.0;
@@ -143,6 +148,7 @@ class Assistant {
       // the share of the question that was understood counts most
       s *= hits / qt.length;
       if (d.lang == appLanguage) own[d.item] = s;
+      if (d.lang == 'en') eng[d.item] = s;
       final prev = best[d.item];
       if (prev == null || s > prev.score) best[d.item] = AssistantAnswer(d.item, d.lang, s);
     }
@@ -151,7 +157,10 @@ class Assistant {
     // the reply in the language of the question; the app's own one when it fits about as well
     // («намаз» is the same word in Kazakh: a Russian question is not answered in Kazakh)
     final top = list.first;
-    final lang = (own[top.item] ?? 0) >= top.score * .85 ? appLanguage : top.lang;
+    // («sleep timer» is also German: English goes before the rest)
+    final lang = (own[top.item] ?? 0) >= top.score * .85
+        ? appLanguage
+        : (eng[top.item] ?? 0) >= top.score * .85 ? 'en' : top.lang;
     return [for (final a in list.take(max)) AssistantAnswer(a.item, lang, a.score)];
   }
 }

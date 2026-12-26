@@ -872,7 +872,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 313;
+  static const bundledLauncherVersion = 314;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -2219,6 +2219,11 @@ class AdbPackageManager {
   static const liveWallsMax = 10;
   Future<void> setLiveRotate(TvDevice device, bool on) => _apply(device, '--ez liveRotate $on');
   Future<void> setLiveRotateMin(TvDevice device, int min) => _apply(device, '--ei liveRotateMin $min');
+  /// 1.3.350 (launcher 3.14): play each clip to its end, or change exactly on time.
+  Future<void> setLiveFinish(TvDevice device, bool on) => _apply(device, '--ez liveFinish $on');
+  /// One launcher switch and nothing else (the helper): [applyLauncherLook] also sets the player
+  /// listener from the phone's look, which may belong to another TV.
+  Future<void> setLauncherFlag(TvDevice device, String key, bool on) => _apply(device, '--ez $key $on');
   Future<void> removeExtraLiveWalls(TvDevice device) => _apply(device, '--es liveWall extrasnone');
   static const liveSoundLauncher = 105;
 

@@ -28,13 +28,18 @@ final class Prayer {
     // 1–2 minutes, while the default 18/17 gave Fajr 10 min early and Isha 12 min late.
     // 2.95: the last one is the printed table of Chechnya (PrayerTable), the angles only keep its place
     // 3.07: the last one is the printed table of Nazran (PrayerTable.nazran)
-    static final double[][] METHODS = {{18, 17}, {19.5, 17.5}, {18.5, -90}, {15, 15}, {18, 18}, {16, 15}, {14.3, 16}, {16, 15}};
+    static final double[][] METHODS = {{18, 17}, {19.5, 17.5}, {18.5, -90}, {15, 15}, {18, 18}, {16, 15}, {14.3, 16}, {16, 15}, {17.5, 15}};
     static final int TABLE_CHECHNYA = 6, TABLE_INGUSHETIA = 7;
+    /** 3.14: Dagestan (Тагир, the chat). Worked out from the timetables of islamdag.ru for Makhachkala
+     *  (March, May, December) and Derbent: Fajr 17.5°, Isha 15° and the minutes in DAG_FIX. A formula,
+     *  not a table, so every town of the republic gets its own times. */
+    static final int DAGESTAN = 8;
+    private static final int[] DAG_FIX = {0, -2, 4, 1, 4, 0};
 
     static String[] methodNames() {
         return new String[]{T.t("Всемирная исламская лига"), T.t("Египет"), T.t("Умм аль-Кура (Мекка)"),
                 T.t("ISNA (Северная Америка)"), T.t("Карачи"), T.t("Россия (ДУМ РФ)"),
-                T.t("Чечня (таблица ДУМ ЧР)"), T.t("Ингушетия (таблица Назрани)")};
+                T.t("Чечня (таблица ДУМ ЧР)"), T.t("Ингушетия (таблица Назрани)"), T.t("Дагестан")};
     }
 
     /** Minutes from the day's midnight (local time of tz), for the six times; -1 if none. */
@@ -92,6 +97,7 @@ final class Prayer {
             if (Double.isNaN(h[i])) { out[i] = -1; continue; }
             double v = h[i];
             if (i == DHUHR) v += 1 / 60.0; // a minute past the zenith, as mosques print it
+            if (method == DAGESTAN) v += DAG_FIX[i] / 60.0;
             int min = (int) Math.round(v * 60) + (i == SUNRISE ? 0 : fixMin);
             out[i] = ((min % 1440) + 1440) % 1440;
         }

@@ -1,16 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 
 import '../l10n/l10n.dart';
+import '../models/tv_device.dart';
+import '../services/adb_client.dart';
+import '../services/adb_package_manager.dart';
+import '../services/app_log.dart';
 import '../services/assistant.dart';
 import '../services/support.dart';
+import '../state/current_tv.dart';
+import 'diagnostics_screen.dart';
+import 'gamepad_screen.dart';
+import 'home_screen.dart' show discoveryProvider;
+import 'launcher_edit_screen.dart';
+import 'tv_system_screen.dart';
 import '../theme/app_theme.dart';
 import '../widgets/launcher_update_banner.dart' show rootTabRequest;
 
 /// 1.3.348 «Помощник»: a chat that answers from the app's own knowledge (see [Assistant]),
 /// offline, in the language of the question.
-class AssistantScreen extends StatefulWidget {
+class AssistantScreen extends ConsumerStatefulWidget {
   const AssistantScreen({super.key});
 
   static Future<void> open(BuildContext context) {
@@ -20,7 +31,7 @@ class AssistantScreen extends StatefulWidget {
   }
 
   @override
-  State<AssistantScreen> createState() => _AssistantScreenState();
+  ConsumerState<AssistantScreen> createState() => _AssistantScreenState();
 }
 
 class _Msg {
@@ -32,7 +43,8 @@ class _Msg {
   _Msg(this.mine, this.text, {this.answer, this.more = const [], this.support = false});
 }
 
-class _AssistantScreenState extends State<AssistantScreen> {
+class _AssistantScreenState extends ConsumerState<AssistantScreen> {
+  bool _busy = false;
   final _look = AssistantLook.instance;
   final _input = TextEditingController();
   final _scroll = ScrollController();
@@ -85,6 +97,135 @@ class _AssistantScreenState extends State<AssistantScreen> {
       _msgs.add(_Msg(false, a.a, answer: a));
     });
     _toEnd();
+  }
+
+  /// 1.3.350 «Сделать за меня»: the helper does the step itself — for people far from
+  /// technology. Steps that change the TV are asked first; screens just open.
+  static const _direct = {'blackout', 'clockOver', 'rebind', 'ekadashi', 'sleep'};
+  /// Launcher switches: the step → the settings row and extra (launcher 3.14).
+  static const _switches = {'clockOver': 'clockOver', 'ekadashi': 'holEk'};
+
+  Future<void> _act(String act) async {
+    final tv = ref.read(currentTvProvider);
+    final needTv = act != 'scan';
+    if (needTv && tv == null) {
+      setState(() => _msgs.add(_Msg(false, tr('Сначала подключитесь к телевизору на вкладке «Очистка».'))));
+      _toEnd();
+      return;
+    }
+    final nav = Navigator.of(context);
+    switch (act) {
+      case 'scan':
+        ref.read(discoveryProvider.notifier).startScan();
+        rootTabRequest.value = 0;
+        nav.pop();
+        return;
+      case 'diagnose':
+        nav.push(MaterialPageRoute(builder: (_) => const DiagnosticsScreen()));
+        return;
+      case 'tvSystem':
+        nav.push(MaterialPageRoute(builder: (_) => const TvSystemScreen()));
+        return;
+      case 'gamepad':
+        nav.push(MaterialPageRoute(builder: (_) => GamepadScreen(tv: tv!)));
+        return;
+      case 'launcherEdit':
+        nav.push(MaterialPageRoute(builder: (_) => LauncherEditScreen(tv: tv!)));
+        return;
+    }
+    final api = ref.read(adbServiceProvider);
+    if (act == 'sleep') {
+      final min = await showDialog<int>(
+        context: context,
+        builder: (c) => SimpleDialog(title: Text(tr('Таймер сна')), children: [
+          for (final m in const [30, 60, 90, 120])
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(c, m),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(tr('Выключить через {0} мин', ['$m']), style: const TextStyle(fontSize: 16)),
+              ),
+            ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(c, 0),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(tr('Отменить таймер'), style: const TextStyle(fontSize: 16)),
+            ),
+          ),
+        ]),
+      );
+      if (min == null || !mounted) return;
+      await _work(act, () async {
+        await api.sleepTimer(tv!, min);
+        return min == 0 ? tr('Таймер сна отменён.') : tr('Телевизор выключится через {0} мин.', ['$min']);
+      });
+      return;
+    }
+    // what the TV has now: the launcher may be missing or too old, or the switch already on
+    final key = _switches[act];
+    var on = false;
+    var ready = false;
+    await _work(act, () async {
+      final v = await api.launcherVersion(tv!);
+      if (v == 0) return tr('Лаунчер не установлен');
+      if (v < (key != null ? 314 : act == 'blackout' ? 312 : 0)) {
+        return tr('Эта настройка появилась в новой версии лаунчера: обновите его на вкладке «Лаунчер».');
+      }
+      if (key != null) on = (await api.launcherState(tv)).settings[key] == '1';
+      ready = true;
+      return null;
+    });
+    if (!ready || !mounted) return;
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(on ? tr('Уже включено. Выключить?') : tr('Сделать это на телевизоре?')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Отмена'))),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(on ? tr('Выключить') : tr('Да, сделать'))),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    await _work(act, () async {
+      if (key != null) {
+        await api.setLauncherFlag(tv!, key, !on);
+        launcherTouched.value++;
+        return tr('Сделано.');
+      }
+      if (act == 'blackout') {
+        await api.setBlackout(tv!, true);
+        return tr('Экран станет чёрным, звук останется. Любая кнопка пульта вернёт картинку.');
+      }
+      final b = await api.rebindLauncher(tv!);
+      launcherTouched.value++;
+      return switch (b) {
+        LauncherBind.failed || LauncherBind.needsGoogleTvHard =>
+          tr('Телевизор пока не отдаёт кнопку «Домой». Откройте вкладку «Лаунчер» и нажмите «Сделать главным ещё раз»: там будет подсказка.'),
+        _ => tr('Сделано. Нажмите «Домой» на пульте и проверьте.'),
+      };
+    });
+  }
+
+  /// Runs one step with the button busy; what it returns is said in the chat.
+  Future<void> _work(String act, Future<String?> Function() job) async {
+    setState(() => _busy = true);
+    String? said;
+    try {
+      said = await job();
+    } on AdbException catch (e) {
+      said = e.message;
+    } catch (e) {
+      AppLog.error('assistant $act', e);
+      said = tr('Не получилось: телевизор не отвечает.');
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      if (said != null) _msgs.add(_Msg(false, said));
+    });
+    if (said != null) _toEnd();
   }
 
   void _toEnd() {
@@ -230,7 +371,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 const Gap(6),
               ],
               SelectableText(m.text, style: TextStyle(color: a == null ? AppColors.fg : AppColors.fgMid, fontSize: 14, height: 1.45)),
-              if (a?.item.tab != null) ...[
+              if (a?.item.tab != null && a?.item.act == null) ...[
                 const Gap(8),
                 FilledButton.tonalIcon(
                   icon: const Icon(Icons.open_in_new_rounded, size: 18),
@@ -239,6 +380,18 @@ class _AssistantScreenState extends State<AssistantScreen> {
                     rootTabRequest.value = a!.item.tab!;
                     Navigator.pop(context);
                   },
+                ),
+              ],
+              if (a?.item.act != null) ...[
+                const Gap(8),
+                FilledButton.icon(
+                  icon: _busy
+                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                      : Icon(_direct.contains(a!.item.act) ? Icons.auto_fix_high_rounded : Icons.arrow_forward_rounded, size: 20),
+                  label: Text(_direct.contains(a?.item.act) ? tr('Сделать за меня') : tr('Открыть'),
+                      style: const TextStyle(fontSize: 15)),
+                  style: FilledButton.styleFrom(minimumSize: const Size(0, 46)),
+                  onPressed: _busy ? null : () => _act(a!.item.act!),
                 ),
               ],
               if (m.support) ...[

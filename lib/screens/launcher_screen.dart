@@ -16,6 +16,7 @@ import '../models/tv_device.dart';
 import '../services/adb_client.dart';
 import '../services/adb_package_manager.dart';
 import '../services/app_log.dart';
+import '../services/assistant.dart' show launcherTouched;
 import '../services/geo.dart';
 import '../services/look_code.dart';
 import '../state/current_tv.dart';
@@ -68,6 +69,11 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
   String? _lookTv;      // id of the TV whose settings the phone now shows (#21)
   int _gen = 0;         // bumps on a TV switch: a late answer from the old TV is dropped
 
+  /// The helper changed a setting on the TV: read them again, or the switches here lie.
+  void _onTouched() {
+    if (mounted) _check(silent: true);
+  }
+
   void _onSupporter() {
     if (mounted) setState(() {}); // a supporter's themes open
   }
@@ -75,6 +81,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
   @override
   void dispose() {
     Supporter.instance.removeListener(_onSupporter);
+    launcherTouched.removeListener(_onTouched);
     _lookDebounce?.cancel();
     super.dispose();
   }
@@ -93,6 +100,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
   void initState() {
     super.initState();
     Supporter.instance.addListener(_onSupporter);
+    launcherTouched.addListener(_onTouched);
     WidgetsBinding.instance.addPostFrameCallback((_) => _check(silent: true));
   }
 
@@ -995,7 +1003,9 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       // 1.3.327 (launcher 2.95): the printed table of Chechnya (АДИ, Грозный)
       if ((_version ?? 0) >= 295 || look.prayerMethod >= 6) tr('Чечня (таблица ДУМ ЧР)'),
       // 1.3.341 (launcher 3.07): the year's table for Nazran an owner sent
-      if ((_version ?? 0) >= 307 || look.prayerMethod == 7) tr('Ингушетия (таблица Назрани)')];
+      if ((_version ?? 0) >= 307 || look.prayerMethod >= 7) tr('Ингушетия (таблица Назрани)'),
+      // 1.3.350 (launcher 3.14): worked out for each town (Тагир, the chat)
+      if ((_version ?? 0) >= 314 || look.prayerMethod == 8) tr('Дагестан')];
     final soundL = [tr('Без звука'), tr('Короткий сигнал'), tr('Своя запись азана')];
     const bellIdx = [0, 2, 3, 4, 5];
     final bellL = [tr('Фаджр'), tr('Зухр'), tr('Аср'), tr('Магриб'), tr('Иша')];
@@ -1011,15 +1021,20 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     final sum = [
       if (look.holOrth) tr('Христианские праздники'),
       if (look.holCath) tr('Католические праздники'),
+      if (_tb('holEk', false)) tr('Экадаши'),
       if (prayerSum != null) '${tr('Намаз')}: $prayerSum',
     ].join(' · ');
-    return _group('prayer', Icons.auto_stories_rounded, tr('Религии'), sum.isEmpty ? tr('Выключено') : sum, mark: 'religion', [
+    return _group('prayer', Icons.auto_stories_rounded, tr('Религии'), sum.isEmpty ? tr('Выключено') : sum, mark: 'ekadashi', [
       _sw(tr('Христианские праздники'),
           tr('Православный календарь: Рождество, Крещение, Пасха, Троица и другие. Над часами в день праздника и накануне.'),
           look.holOrth, (v) => _setLook(look.copyWith(holOrth: v)), need: 310),
       _sw(tr('Католические праздники'),
           tr('Католический календарь: Рождество, Пасха, Пятидесятница и другие. Над часами в день праздника и накануне.'),
           look.holCath, (v) => _setLook(look.copyWith(holCath: v)), need: 310),
+      // 1.3.350 (launcher 3.14)
+      _sw(tr('Экадаши'),
+          tr('День поста по лунному календарю. Считается по восходу в городе погоды. Над часами в этот день и накануне.'),
+          _tb('holEk', false), (v) => _tvOne('ez', 'holEk', v), need: 314),
       Padding(
         padding: const EdgeInsets.only(top: 10, bottom: 2),
         child: Text(tr('Намаз'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.fgMid)),
@@ -1233,10 +1248,12 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             if (s0 && look.oneLine) tr('Дата в одну строку'),
             look.weatherCity.isEmpty ? tr('Без погоды') : tr('Погода: {0}', [look.weatherCity]),
             if (look.cleanBar) '⚙',
-          ]), [
+          ]), mark: 'clockover', [
         if (s0) ...[
           _sw(tr('Приветствие'), tr('«Добрый вечер» над часами'), look.greeting,
               (v) => _setLook(look.copyWith(greeting: v)), need: 61),
+          _sw(tr('Отсчёт до Нового года'), tr('В декабре над часами: сколько осталось до Нового года, 1 января — поздравление.'),
+              _tb('nyCountdown', true), (v) => _tvOne('ez', 'nyCountdown', v), need: 314),
           _sw(tr('Дата и погода в одну строку'), tr('Рядом с часами, а не столбиком'), look.oneLine,
               (v) => _setLook(look.copyWith(oneLine: v)), need: 61),
           if (!look.oneLine)
@@ -1291,6 +1308,18 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             look.cleanBar, (v) => _setLook(look.copyWith(cleanBar: v)), need: 49),
         if (!look.cleanBar)
           _sw(tr('Шестерёнка лаунчера вверху'), null, _tb('gearTop', true), (v) => _tvOne('ez', 'gearTop', v), need: 253),
+        // 1.3.350 (launcher 3.14): «Часы поверх приложений» here too — it was on the TV only
+        _sw(tr('Часы поверх приложений'),
+            tr('Время и погода одной строкой в углу поверх всех приложений: IPTV, YouTube, эфир, HDMI. На главном экране строки нет. Пульту не мешает.'),
+            _tb('clockOver', false), (v) => _tvOne('ez', 'clockOver', v), need: 314),
+        if (_tb('clockOver', false)) ...[
+          _pills(tr('Угол'), [tr('Справа вверху'), tr('Слева вверху'), tr('Справа внизу'), tr('Слева внизу')],
+              _ti('clockOverCorner', 0), (v) => _tvOne('ei', 'clockOverCorner', v), need: 314),
+          _pills(tr('Размер строки'), [tr('Мелкая'), tr('Средняя'), tr('Крупная')], _ti('clockOverSize', 1),
+              (v) => _tvOne('ei', 'clockOverSize', v), need: 314),
+          _pills(tr('Прозрачность строки'), [tr('Сильная'), tr('Средняя'), tr('Без прозрачности')], _ti('clockOverAlpha', 1),
+              (v) => _tvOne('ei', 'clockOverAlpha', v), need: 314),
+        ],
       ]),
       _group('clock', Icons.schedule_rounded, tr('Часы'),
           join([
@@ -1324,6 +1353,11 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         _sw(tr('Часы 24 часа'), null, look.clock24, (v) => _setLook(look.copyWith(clock24: v))),
         _sw(tr('Стекло под часами'), tr('Полупрозрачная подложка под часами, датой и погодой'), look.clockGlass,
             (v) => _setLook(look.copyWith(clockGlass: v)), need: 68),
+        // 1.3.350 (launcher 3.14): was on the TV only
+        _pills(tr('Цвет часов'), [
+          tr('Белый'), tr('Цвет акцента'), tr('Светло-жёлтый'), tr('Голубой'), tr('Мятный'),
+          tr('Светло-розовый'), tr('Персиковый'), tr('Тёмно-серый'), tr('Чёрный'),
+        ], _ti('clockInk', 0), (v) => _tvOne('ei', 'clockInk', v), need: 314),
       ]),
       _group('icons', Icons.apps_rounded, tr('Значки и плитки'),
           join([
@@ -1507,6 +1541,10 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             _tb('freeOnHome', false), (v) => _tvOne('ez', 'freeOnHome', v), need: 253),
         _pills(tr('Громкость при зажатии'), [tr('Плавно'), tr('Шагами')], _tb('volSmooth', true) ? 0 : 1,
             (v) => _tvOne('ez', 'volSmooth', v == 0), need: 253),
+        // 1.3.350 (launcher 3.14): was on the TV only; works when the launcher catches the keys
+        if (!_tb('volSmooth', true))
+          _pills(tr('Удержание «Домой»'), [tr('Запущенные приложения'), tr('Главный экран'), tr('Ничего')],
+              _ti('homeHold', 0), (v) => _tvOne('ei', 'homeHold', v), need: 314),
         _sw(tr('Пульт с телефона по Wi-Fi'), null, _tb('lanRemote', true),
             (v) => _tvOne('ez', 'lanRemote', v), need: 253),
         _sw(tr('Заставка при запуске'), null, _tb('splash', true), (v) => _tvOne('ez', 'splash', v), need: 253),

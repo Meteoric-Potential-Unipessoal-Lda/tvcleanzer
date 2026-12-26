@@ -2607,7 +2607,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // 2.23: small clock beside the tall weather block — the greeting right over the time, not
         // over the whole row (it hung far above the clock: «приветствие выше на самых мелких часах»)
         // 3.09: the line also carries the New Year countdown, shown even with the greeting off
-        final boolean greetLine = prefs.greeting() || prefs.nyCountdown() || prefs.holOrth() || prefs.holCath();
+        final boolean greetLine = prefs.greeting() || prefs.nyCountdown() || prefs.holOrth() || prefs.holCath() || prefs.holEk();
         final boolean greetOnClock = greetLine && prefs.showClock() && !prefs.oneLine() && prefs.barClock() == 2;
         if (greetLine && !greetOnClock) left.addView(greet); else if (!greetLine) greetView = null;
 
@@ -4143,13 +4143,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** 3.09: what the line over the clock says: the New Year countdown in December (a projector
      *  owner: «не хватает одного момента — это отсчёт до нового года»), else the greeting. */
     private String greetLine() {
-        // 3.10: a holiday today comes first, then the New Year countdown, then tomorrow's holiday
+        // 3.10: a holiday today comes first, then tomorrow's, then the New Year countdown
         String hol = Holidays.today(prefs);
         if (hol != null) return T.f("Сегодня: {0}", hol);
-        String ny = prefs.nyCountdown() ? newYearLine() : null;
-        if (ny != null) return ny;
+        // 3.14: the eve before the countdown: all December «Завтра» was never seen with it on
         String next = Holidays.tomorrow(prefs);
         if (next != null) return T.f("Завтра: {0}", next);
+        String ny = prefs.nyCountdown() ? newYearLine() : null;
+        if (ny != null) return ny;
         if (!prefs.greeting()) return "";
         Fest gf = prefs.fest();
         return gf != null && !gf.greeting.isEmpty() ? gf.greeting : greeting();

@@ -13,7 +13,8 @@ class NewMarks extends ChangeNotifier {
   static final instance = NewMarks._();
 
   static const marks = <String, int>{
-    'religion': 1, // «Лаунчер» → «Религии» (holidays + prayer times), 1.3.346
+    'ekadashi': 1, // «Лаунчер» → «Религии»: Ekadashi and Dagestan, 1.3.350 (was 'religion', 1.3.346)
+    'clockover': 1, // «Лаунчер» → «Верхняя панель»: the clock over apps, 1.3.350
     'gamepad': 4, // «Пульт» → «Геймпад», 1.3.342
     'tvsystem': 2, // «Приложения» → «Язык и время телевизора», 1.3.346
   };

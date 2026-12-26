@@ -128,6 +128,18 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("lang")) p.setLang(intent.getStringExtra("lang"));
         if (intent.hasExtra("light")) p.setLight(intent.getBooleanExtra("light", false));
         if (intent.hasExtra("gearTop")) p.setGearTop(intent.getBooleanExtra("gearTop", true));
+        // 3.14: «Часы поверх приложений» set from the phone (the helper's «Сделать за меня» too)
+        boolean co = false;
+        if (intent.hasExtra("clockOver")) { p.setClockOver(intent.getBooleanExtra("clockOver", false)); co = true; }
+        if (intent.hasExtra("clockOverCorner")) { p.setClockOverCorner(intent.getIntExtra("clockOverCorner", 0)); co = true; }
+        if (intent.hasExtra("clockOverSize")) { p.setClockOverSize(intent.getIntExtra("clockOverSize", 1)); co = true; }
+        if (intent.hasExtra("clockOverAlpha")) { p.setClockOverAlpha(intent.getIntExtra("clockOverAlpha", 1)); co = true; }
+        if (co) ClockOver.restyle(context);
+        // 3.14: these were on the TV only
+        if (intent.hasExtra("clockInk")) p.setClockInkIdx(intent.getIntExtra("clockInk", 0));
+        if (intent.hasExtra("homeHold")) p.setHomeHold(intent.getIntExtra("homeHold", 0));
+        if (intent.hasExtra("nyCountdown")) p.setNyCountdown(intent.getBooleanExtra("nyCountdown", true));
+        if (intent.hasExtra("liveFinish")) p.setLiveFinish(intent.getBooleanExtra("liveFinish", true));
         if (intent.hasExtra("sectionTitles")) p.setSectionTitles(intent.getBooleanExtra("sectionTitles", true));
         if (intent.hasExtra("appsGlass")) p.setAppsGlass(intent.getBooleanExtra("appsGlass", true));
         // 2.39: the kids' time, from the phone
@@ -162,6 +174,7 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("prayerOn")) p.setPrayerOn(intent.getBooleanExtra("prayerOn", false));
         if (intent.hasExtra("holOrth")) p.setHolOrth(intent.getBooleanExtra("holOrth", false));
         if (intent.hasExtra("holCath")) p.setHolCath(intent.getBooleanExtra("holCath", false));
+        if (intent.hasExtra("holEk")) p.setHolEk(intent.getBooleanExtra("holEk", false)); // 3.14
         if (intent.hasExtra("prayerMethod")) p.setPrayerMethod(intent.getIntExtra("prayerMethod", 0));
         if (intent.hasExtra("prayerHanafi")) p.setPrayerHanafi(intent.getBooleanExtra("prayerHanafi", false));
         if (intent.hasExtra("prayerSunrise")) p.setPrayerSunrise(intent.getBooleanExtra("prayerSunrise", true));

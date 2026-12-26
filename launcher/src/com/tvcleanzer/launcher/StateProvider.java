@@ -75,6 +75,15 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"nightTo", p.nightTo()});
             c.addRow(new Object[]{"freeOnHome", p.freeOnHome() ? 1 : 0});
             c.addRow(new Object[]{"gearTop", p.gearTop() ? 1 : 0});
+            // 3.14: «Часы поверх приложений» from the phone too (it was on the TV only)
+            c.addRow(new Object[]{"clockOver", p.clockOver() ? 1 : 0});
+            c.addRow(new Object[]{"clockOverCorner", p.clockOverCorner()});
+            c.addRow(new Object[]{"clockOverSize", p.clockOverSize()});
+            c.addRow(new Object[]{"clockOverAlpha", p.clockOverAlpha()});
+            c.addRow(new Object[]{"clockInk", p.clockInkIdx()});
+            c.addRow(new Object[]{"homeHold", p.homeHold()});
+            c.addRow(new Object[]{"nyCountdown", p.nyCountdown() ? 1 : 0});
+            c.addRow(new Object[]{"liveFinish", p.liveFinish() ? 1 : 0});
             c.addRow(new Object[]{"sectionTitles", p.sectionTitles() ? 1 : 0});
             c.addRow(new Object[]{"appsGlass", p.appsGlass() ? 1 : 0});
             c.addRow(new Object[]{"lanRemote", p.lanRemote() ? 1 : 0});
@@ -121,6 +130,7 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"prayerOn", p.prayerOn() ? 1 : 0});
             c.addRow(new Object[]{"holOrth", p.holOrth() ? 1 : 0});
             c.addRow(new Object[]{"holCath", p.holCath() ? 1 : 0});
+            c.addRow(new Object[]{"holEk", p.holEk() ? 1 : 0});
             c.addRow(new Object[]{"prayerMethod", p.prayerMethod()});
             c.addRow(new Object[]{"prayerHanafi", p.prayerHanafi() ? 1 : 0});
             c.addRow(new Object[]{"prayerSunrise", p.prayerSunrise() ? 1 : 0});
