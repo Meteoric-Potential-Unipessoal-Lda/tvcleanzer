@@ -49,6 +49,16 @@ String tr(String ru, [List<Object?> args = const []]) {
   return s;
 }
 
+/// [tr] into a given language: the helper answers in the language of the question.
+String trIn(String lang, String ru, [List<Object?> args = const []]) {
+  if (lang == _lang) return tr(ru, args);
+  var s = lang == 'ru' ? ru : (translations[lang]?[ru] ?? translations['en']?[ru] ?? ru);
+  for (var i = 0; i < args.length; i++) {
+    s = s.replaceAll('{$i}', '${args[i]}');
+  }
+  return s;
+}
+
 final _countRe = RegExp(r'^скрывают в (\d+) из (\d+) проверенных списков$');
 
 /// Package database reasons are "what it is · скрывают в N из M проверенных списков".

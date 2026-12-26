@@ -41,7 +41,7 @@ void main() {
     // «Снимок» and «Голос» next to «Без звука», as the owner asked
     l = l.sentTo('shot', 'vol').sentTo('voice', 'vol');
     expect(l.buttonsOf('vol'), ['mute', 'input', 'recents', 'settings', 'shot', 'voice']);
-    expect(l.buttonsOf('tools'), ['sleep']);
+    expect(l.buttonsOf('tools'), ['sleep', 'gamepad', 'screenoff']);
     expect(l.partsOf('vol').take(2), ['vol', 'ch']);
     l = l.shifted('voice', -1);
     expect(l.buttonsOf('vol').sublist(4), ['voice', 'shot']);
@@ -64,7 +64,7 @@ void main() {
     expect(s['vol']!.take(2), ['shot', 'mute']);
     expect(s['nav']!.first, 'home');
     expect(s['nav']!.contains('back'), isTrue); // lost: back to the block it starts in
-    expect(s['tools'], ['sleep', 'voice']);
+    expect(s['tools'], ['sleep', 'voice', 'gamepad', 'screenoff']);
     final all = [for (final l in s.values) ...l];
     expect(all.toSet().length, all.length);
     expect(all.length, RemoteLayout.homes.values.fold<int>(0, (n, l) => n + l.length));

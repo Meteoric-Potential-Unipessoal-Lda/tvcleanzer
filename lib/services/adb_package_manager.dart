@@ -872,7 +872,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 314;
+  static const bundledLauncherVersion = 315;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -2223,6 +2223,16 @@ class AdbPackageManager {
   Future<void> setLiveFinish(TvDevice device, bool on) => _apply(device, '--ez liveFinish $on');
   /// One launcher switch and nothing else (the helper): [applyLauncherLook] also sets the player
   /// listener from the phone's look, which may belong to another TV.
+  /// 1.3.351: any one launcher setting, [now] — the TV's own settings read just before.
+  Future<void> setLauncherOption(TvDevice device, Map<String, String> now, String type, String key, int value) async {
+    final v = type == 'ez' ? '${value != 0}' : '$value';
+    // these two see the players through the notification listener: allowed or taken back with them
+    if (key == 'nowPlaying' || key == 'watchRow') {
+      return applyLauncherLook(device, LauncherLook.fromMap({...now, key: '$value'}), only: '--$type $key $v');
+    }
+    return _apply(device, '--$type $key $v');
+  }
+
   Future<void> setLauncherFlag(TvDevice device, String key, bool on) => _apply(device, '--ez $key $on');
   Future<void> removeExtraLiveWalls(TvDevice device) => _apply(device, '--es liveWall extrasnone');
   static const liveSoundLauncher = 105;

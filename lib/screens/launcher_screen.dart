@@ -1252,14 +1252,15 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         if (s0) ...[
           _sw(tr('Приветствие'), tr('«Добрый вечер» над часами'), look.greeting,
               (v) => _setLook(look.copyWith(greeting: v)), need: 61),
-          _sw(tr('Отсчёт до Нового года'), tr('В декабре над часами: сколько осталось до Нового года, 1 января — поздравление.'),
-              _tb('nyCountdown', true), (v) => _tvOne('ez', 'nyCountdown', v), need: 314),
           _sw(tr('Дата и погода в одну строку'), tr('Рядом с часами, а не столбиком'), look.oneLine,
               (v) => _setLook(look.copyWith(oneLine: v)), need: 61),
           if (!look.oneLine)
             _pills(tr('Шрифт даты'), [tr('Жирный'), tr('Тонкий')], look.dateBold ? 0 : 1,
                 (v) => _setLook(look.copyWith(dateBold: v == 0)), need: 138),
         ],
+        // 1.3.351: in every view («Часы и док» shows it from launcher 3.15)
+        _sw(tr('Отсчёт до Нового года'), tr('В декабре над часами: сколько осталось до Нового года, 1 января — поздравление.'),
+            _tb('nyCountdown', true), (v) => _tvOne('ez', 'nyCountdown', v), need: 314),
         if (look.weatherCity.isNotEmpty)
           _sw(tr('Название города'), tr('Рядом с погодой на главном экране'), look.showCity,
               (v) => _setLook(look.copyWith(showCity: v)), need: 141),

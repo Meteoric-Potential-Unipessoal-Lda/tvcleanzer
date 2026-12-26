@@ -14,8 +14,50 @@ class FaqItem {
   /// AssistantScreen._act. Kept to safe, undoable steps.
   final String? act;
   const FaqItem(this.ruQ, this.ruA, {this.tab, this.act});
+  /// What the helper knows it by (kb.py).
+  String get id => ruQ;
+  String qIn(String lang) => trIn(lang, ruQ);
+  String aIn(String lang) => trIn(lang, ruA);
   String get q => tr(ruQ);
   String get a => tr(ruA);
+}
+
+/// 1.3.351: a setting or a screen the helper can point to (helper_kb.dart). The answer is put
+/// together from labels the app already shows: always translated, never a button that is not there.
+class HelpItem extends FaqItem {
+  @override
+  final String id;
+  /// The way in the phone app, and on the TV after the gear.
+  final List<String> path, tv;
+  final String hint;
+  /// What the helper can set itself.
+  final HelpSet? set;
+  const HelpItem(this.id, {this.path = const [], this.tv = const [], this.hint = '', super.tab, super.act, this.set}) : super('', '');
+
+  @override
+  String qIn(String lang) => trIn(lang, path.isNotEmpty ? path.last : tv.last);
+  @override
+  String aIn(String lang) {
+    String way(List<String> p) => p.map((s) => trIn(lang, s)).join(' → ');
+    return [
+      if (hint.isNotEmpty) trIn(lang, hint),
+      if (path.isNotEmpty) trIn(lang, 'В приложении: {0}', [way(path)]),
+      if (tv.isNotEmpty) trIn(lang, 'На телевизоре: ⚙ → {0}', [way(tv)]),
+    ].join('\n\n');
+  }
+
+  @override
+  String get q => qIn(appLanguage);
+  @override
+  String get a => aIn(appLanguage);
+}
+
+/// A launcher setting: the extra of ConfigReceiver ([type] ez | ei), from which launcher, its choices.
+class HelpSet {
+  final String type, key;
+  final int need;
+  final List<(int, String)> values;
+  const HelpSet(this.type, this.key, this.need, this.values);
 }
 
 class FaqSection {

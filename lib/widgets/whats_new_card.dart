@@ -33,6 +33,10 @@ class WhatsNewEntry {
 
 /// Newest first. At most three lines an entry: the card must not push the TV search down.
 const whatsNewLog = [
+  WhatsNewEntry(382, '1.3.351', '26.12.2026', [
+    WhatsNewItem(Icons.psychology_rounded, 'Помощник понимает вопросы своими словами и сам меняет настройки', tab: 0),
+    WhatsNewItem(Icons.celebration_rounded, 'Отсчёт до Нового года', tab: 1),
+  ], launcher: '3.15'),
   WhatsNewEntry(381, '1.3.350', '26.12.2026', [
     WhatsNewItem(Icons.auto_fix_high_rounded, 'Помощник сам включает функции: кнопка «Сделать за меня»', tab: 0),
     WhatsNewItem(Icons.auto_stories_rounded, 'Религии: Экадаши и время намаза Дагестана', tab: 1),

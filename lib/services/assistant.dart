@@ -4,27 +4,34 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/l10n.dart';
-import '../l10n/strings.dart';
 import '../screens/faq_screen.dart';
+import 'helper_kb.dart';
+import 'helper_lm.dart';
 
 /// Bumped when the helper changed the launcher's settings on the TV (the «Лаунчер» tab re-reads them).
 final launcherTouched = ValueNotifier<int>(0);
 
 /// 1.3.348 «Помощник»: answers «как что сделать» from the app's own knowledge — the FAQ
-/// ([faqSections]) — with no internet and no AI service. A question in any of the 30 languages
-/// is matched against every language's translation of every answer; the reply comes in the
-/// language the question was written in.
+/// ([faqSections]) and, since 1.3.351, every setting and screen ([helperItems]) — with no internet
+/// and no AI service. Two searches together: the language model on the phone ([HelperLm]) knows what
+/// is meant («телек еле ворочается»), the word search knows exact names. The reply comes in the
+/// language of the question.
 class AssistantAnswer {
   final FaqItem item;
-  final String lang; // the language the question matched in
+  final String lang; // the language to answer in
   final double score;
   const AssistantAnswer(this.item, this.lang, this.score);
 
-  String get q => _in(item.ruQ, lang);
-  String get a => _in(item.ruA, lang);
+  String get q => item.qIn(lang);
+  String get a => item.aIn(lang);
 }
 
-String _in(String ru, String lang) => lang == 'ru' ? ru : (translations[lang]?[ru] ?? tr(ru));
+/// What came of a question: [sure] — the first one is the answer, the rest are alike.
+class AssistantReply {
+  final bool sure;
+  final List<AssistantAnswer> found;
+  const AssistantReply(this.sure, this.found);
+}
 
 class _Doc {
   final FaqItem item;
@@ -97,33 +104,41 @@ class Assistant {
     return 0;
   }
 
+  late final List<FaqItem> _items = [...helperItems, for (final s in faqSections()) ...s.items];
+
   void _build() {
     final docs = <_Doc>[];
-    final items = [for (final s in faqSections()) ...s.items];
     for (final lang in supportedLanguages) {
       final df = <String, int>{};
-      for (final it in items) {
-        final d = _Doc(it, lang, tokens(_in(it.ruQ, lang)), tokens(_in(it.ruA, lang)));
-        docs.add(d);
-        for (final t in {...d.q, ...d.a}) {
+      for (final it in _items) {
+        final q = tokens(it.qIn(lang));
+        final a = tokens(it is HelpItem ? trIn(lang, it.hint) : it.aIn(lang));
+        if (lang == 'ru' || lang == 'en') {
+          // the ways of asking are Russian and English
+          final cyr = RegExp('[а-яё]');
+          q.addAll(tokens([
+            for (final x in (helperAsks[it.id] ?? '').split('|'))
+              if (cyr.hasMatch(x) == (lang == 'ru')) x,
+          ].join(' ')));
+        }
+        docs.add(_Doc(it, lang, q.toSet().toList(), a));
+        for (final t in {...q, ...a}) {
           df[t] = (df[t] ?? 0) + 1;
         }
       }
-      final n = items.length;
+      final n = _items.length;
       _idf[lang] = {for (final e in df.entries) e.key: 1 + math.log(n / e.value) / math.ln2};
     }
     _docs = docs;
   }
 
-  /// The best answers, best first; empty when nothing comes near.
-  List<AssistantAnswer> ask(String question, {int max = 4}) {
+  /// The word search: the best answers, best first, and the language the words were found in.
+  (List<(FaqItem, double)>, String) _words(String question) {
     if (_docs == null) _build();
     final qt = tokens(question).toSet().toList();
-    if (qt.isEmpty) return [];
-    // best score of each item over all languages, and its score in the app's own language
-    final best = <FaqItem, AssistantAnswer>{};
-    final own = <FaqItem, double>{};
-    final eng = <FaqItem, double>{};
+    if (qt.isEmpty) return (const [], '');
+    final best = <FaqItem, (double, String)>{};
+    final byLang = <String, double>{};
     for (final d in _docs!) {
       final idf = _idf[d.lang]!;
       var s = 0.0;
@@ -145,24 +160,92 @@ class Assistant {
         }
       }
       if (hits == 0) continue;
-      // the share of the question that was understood counts most
-      s *= hits / qt.length;
-      if (d.lang == appLanguage) own[d.item] = s;
-      if (d.lang == 'en') eng[d.item] = s;
+      // the share of the question that was understood counts most; 1 = every word, in the title
+      s *= hits / qt.length / (qt.length * 3 * 6);
+      if (s > (byLang[d.lang] ?? 0)) byLang[d.lang] = s;
       final prev = best[d.item];
-      if (prev == null || s > prev.score) best[d.item] = AssistantAnswer(d.item, d.lang, s);
+      if (prev == null || s > prev.$1) best[d.item] = (s, d.lang);
     }
-    final list = best.values.toList()..sort((a, b) => b.score.compareTo(a.score));
-    if (list.isEmpty) return [];
-    // the reply in the language of the question; the app's own one when it fits about as well
-    // («намаз» is the same word in Kazakh: a Russian question is not answered in Kazakh)
-    final top = list.first;
-    // («sleep timer» is also German: English goes before the rest)
-    final lang = (own[top.item] ?? 0) >= top.score * .85
-        ? appLanguage
-        : (eng[top.item] ?? 0) >= top.score * .85 ? 'en' : top.lang;
-    return [for (final a in list.take(max)) AssistantAnswer(a.item, lang, a.score)];
+    final list = [for (final e in best.entries) (e.key, e.value.$1)]..sort((a, b) => b.$2.compareTo(a.$2));
+    var lang = '';
+    if (list.isNotEmpty) {
+      final top = byLang.values.reduce(math.max);
+      lang = byLang.entries.firstWhere((e) => e.value == top).key;
+      if ((byLang['en'] ?? 0) >= top * .85) lang = 'en';
+      if ((byLang[appLanguage] ?? 0) >= top * .7) lang = appLanguage;
+    }
+    return (list, lang);
   }
+
+  static const _scripts = {
+    'ru': 'c', 'uk': 'c', 'be': 'c', 'kk': 'c', 'ky': 'c', 'el': 'g', 'hy': 'a', 'ka': 'k', 'zh': 'z', 'ja': 'j', 'ko': 'h', 'hi': 'd', 'th': 't',
+  };
+  static final _scriptOf = {
+    'j': RegExp('[\u3040-\u30ff]'), 'z': RegExp('[\u3400-\u9fff]'), 'h': RegExp('[\uac00-\ud7af]'), 't': RegExp('[\u0e00-\u0e7f]'),
+    'd': RegExp('[\u0900-\u097f]'), 'g': RegExp('[\u0370-\u03ff]'), 'a': RegExp('[\u0530-\u058f]'), 'k': RegExp('[\u10a0-\u10ff]'),
+    'c': RegExp('[\u0400-\u04ff]'), 'l': RegExp('[a-z]', caseSensitive: false),
+  };
+
+  /// The language to answer in: the app's own when the question is written in its letters, unless
+  /// the words say another one clearly.
+  static String langOf(String question, String words) {
+    final script = _scriptOf.entries.where((e) => e.value.hasMatch(question)).map((e) => e.key).firstOrNull;
+    if (script == null) return appLanguage;
+    if (script == 'c') {
+      final t = question.toLowerCase();
+      if (RegExp('[їєґ]').hasMatch(t)) return 'uk';
+      if (t.contains('ў')) return 'be';
+      if (RegExp('[әғқұһ]').hasMatch(t)) return 'kk';
+      if (RegExp('[өүң]').hasMatch(t)) return appLanguage == 'kk' ? 'kk' : 'ky';
+    }
+    bool fits(String l) => l.isNotEmpty && (_scripts[l] ?? 'l') == script;
+    if (fits(appLanguage) && (words == appLanguage || words.isEmpty || script == 'c' || !fits(words))) return appLanguage;
+    if (fits(words)) return words;
+    return switch (script) {
+      'c' => 'ru',
+      'l' => 'en',
+      _ => _scripts.entries.firstWhere((e) => e.value == script).key,
+    };
+  }
+
+  /// The best answers to a question. [model] — what the language model found (the test gives it).
+  Future<AssistantReply> ask(String question, {List<(String, double)>? model}) async {
+    final lm = model ?? await HelperLm.instance.ask(question, max: 12);
+    // small talk and other matters: known for certain, whatever words it shares with the topics
+    if (lm.isNotEmpty && lm.first.$1 == 'NONE' && lm.first.$2 >= .85) return const AssistantReply(false, []);
+    final (words, wl) = _words(question);
+    final lang = langOf(question, wl);
+    final score = <String, double>{};
+    if (lm.isEmpty) {
+      for (final (it, s) in words.take(12)) {
+        score[it.id] = s;
+      }
+    } else {
+      for (final (id, s) in lm) {
+        score[id] = s;
+      }
+      // the exact words count too: up to a fifth
+      final floor = lm.last.$2;
+      for (final (it, s) in words.take(8)) {
+        score[it.id] = (score[it.id] ?? floor - .1) + wordsWeight * s.clamp(0, 1);
+      }
+    }
+    final order = score.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+    if (order.isEmpty || order.first.key == 'NONE') return const AssistantReply(false, []);
+    final byId = {for (final it in _items) it.id: it};
+    final found = [
+      for (final e in order)
+        if (byId[e.key] != null) AssistantAnswer(byId[e.key]!, lang, e.value),
+    ];
+    if (found.isEmpty) return const AssistantReply(false, []);
+    final top = found.first.score, next = found.length > 1 ? found[1].score : 0.0;
+    if (lm.isEmpty) return AssistantReply(top >= .12 && next < top * .85, found.take(4).toList());
+    if (top < lowest) return const AssistantReply(false, []);
+    return AssistantReply(top - next >= sureGap, found.where((f) => f.score > top - .2).take(4).toList());
+  }
+
+  /// Measured on the two sets of tools/assistant (see test/helper_test.dart).
+  static double wordsWeight = .2, lowest = .6, sureGap = .025;
 }
 
 /// Who the helper is and where it sits: the owner picks a face and a name; the round button can

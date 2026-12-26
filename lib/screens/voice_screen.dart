@@ -24,7 +24,9 @@ import '../theme/app_theme.dart';
 enum _St { idle, listen, busy, done, miss, fail }
 
 class VoiceScreen extends ConsumerStatefulWidget {
-  const VoiceScreen({super.key});
+  /// 1.3.351: a command written to the helper, done at once.
+  final String? run;
+  const VoiceScreen({super.key, this.run});
   @override
   ConsumerState<VoiceScreen> createState() => _VoiceScreenState();
 }
@@ -67,6 +69,12 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
     _remote = ref.read(remoteProvider.notifier);
     _tv = ref.read(currentTvProvider);
     _loadApps();
+    final run = widget.run, tv = _tv;
+    if (run != null && tv != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _do(tv, run);
+      });
+    }
   }
 
   @override

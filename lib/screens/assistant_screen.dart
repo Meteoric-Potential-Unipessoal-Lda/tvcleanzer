@@ -9,13 +9,17 @@ import '../services/adb_client.dart';
 import '../services/adb_package_manager.dart';
 import '../services/app_log.dart';
 import '../services/assistant.dart';
+import '../services/helper_lm.dart';
 import '../services/support.dart';
+import '../services/voice_commands.dart';
 import '../state/current_tv.dart';
 import 'diagnostics_screen.dart';
+import 'faq_screen.dart';
 import 'gamepad_screen.dart';
 import 'home_screen.dart' show discoveryProvider;
 import 'launcher_edit_screen.dart';
 import 'tv_system_screen.dart';
+import 'voice_screen.dart';
 import '../theme/app_theme.dart';
 import '../widgets/launcher_update_banner.dart' show rootTabRequest;
 
@@ -40,7 +44,9 @@ class _Msg {
   final AssistantAnswer? answer;
   final List<AssistantAnswer> more;
   final bool support;
-  _Msg(this.mine, this.text, {this.answer, this.more = const [], this.support = false});
+  /// A command for the TV itself («открой ютуб», «громче»): done by the voice screen.
+  final String? command;
+  _Msg(this.mine, this.text, {this.answer, this.more = const [], this.support = false, this.command});
 }
 
 class _AssistantScreenState extends ConsumerState<AssistantScreen> {
@@ -54,12 +60,14 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   @override
   void initState() {
     super.initState();
+    HelperLm.instance.warmUp();
     _setup = !_look.chosen;
     if (!_setup) _greet();
   }
 
   @override
   void dispose() {
+    HelperLm.instance.release();
     _input.dispose();
     _scroll.dispose();
     super.dispose();
@@ -71,24 +79,110 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
         : tr('Привет! Я {0}, помощник TVCleanzer. Спроси, как что сделать, — например, «как поставить обои» или «как вернуть приложение». Можно на любом языке.', [_look.name])));
   }
 
-  void _send([String? text]) {
+  bool _thinking = false;
+
+  /// «30 мин», «1 ч 30 мин» of a choice go through the app's own patterns; times and words as they are.
+  static String _label(String lang, String s) {
+    final m = RegExp(r'^(?:(\d+) ч)? ?(?:(\d+) мин)?$').firstMatch(s);
+    final h = m?.group(1), min = m?.group(2);
+    if (h != null && min != null) return trIn(lang, '{0} ч {1} мин', [h, min]);
+    if (h != null) return trIn(lang, '{0} ч', [h]);
+    if (min != null) return trIn(lang, '{0} мин', [min]);
+    return trIn(lang, s);
+  }
+
+  Future<void> _send([String? text]) async {
     final q = (text ?? _input.text).trim();
-    if (q.isEmpty) return;
+    if (q.isEmpty || _thinking) return;
     _input.clear();
     HapticFeedback.selectionClick();
-    final found = Assistant.instance.ask(q);
     setState(() {
       _msgs.add(_Msg(true, q));
-      if (found.isEmpty) {
-        _msgs.add(_Msg(false, tr('Такого я пока не знаю. Напиши в чат TVCleanzer в Telegram — там помогут.'), support: true));
-      } else if (found.first.score < 3 || (found.length > 1 && found[1].score > found.first.score * .85)) {
+      _thinking = true;
+    });
+    _toEnd();
+    if (_hello.hasMatch(q)) {
+      setState(() {
+        _thinking = false;
+        _greet();
+      });
+      _toEnd();
+      return;
+    }
+    var r = const AssistantReply(false, []);
+    try {
+      r = await Assistant.instance.ask(q);
+    } catch (e) {
+      AppLog.error('assistant ask', e);
+    }
+    if (!mounted) return;
+    final cmd = _command(q) ? q : null;
+    setState(() {
+      _thinking = false;
+      if (r.found.isEmpty || (cmd != null && _open.hasMatch(VoiceCommands.norm(q)))) {
+        _msgs.add(cmd != null
+            ? _Msg(false, tr('Это команда для телевизора. Выполнить её?'), command: cmd, more: r.found.take(2).toList())
+            : _Msg(false, tr('Такого я пока не знаю. Напиши в чат TVCleanzer в Telegram — там помогут.'), support: true));
+      } else if (!r.sure) {
         // not sure: the closest ones to pick from
-        _msgs.add(_Msg(false, tr('Точного ответа нет. Может, одно из этого?'), more: found));
+        _msgs.add(_Msg(false, tr('Точного ответа нет. Может, одно из этого?'), more: r.found, command: cmd));
       } else {
-        _msgs.add(_Msg(false, found.first.a, answer: found.first, more: found.skip(1).where((a) => a.score > found.first.score * .5).toList()));
+        final f = r.found.first;
+        _msgs.add(_Msg(false, f.a, answer: f, more: r.found.skip(1).take(2).toList(), command: cmd));
       }
     });
     _toEnd();
+  }
+
+  static final _hello = RegExp(
+      r'^(привет|здравствуй|здравствуйте|добрый (день|вечер)|доброе утро|хай|привіт|вітаю|сәлем|салам|hello|hi|hey|hola|olá|oi|hallo|bonjour|salut|ciao|merhaba|cześć|ahoj|你好|こんにちは|안녕하세요|नमस्ते|สวัสดี)[\s!.,)]*$',
+      caseSensitive: false);
+  static final _asking = RegExp(r'^(как|почему|зачем|где|что|кто|когда|можно|хочу|не|у меня)( |$)|\?');
+  static final _open = RegExp(r'^(открой|запусти|найди|поищи) ');
+  static final _order = RegExp(r'^(открой|запусти|включи|найди|поищи|переключи)( .+)$');
+
+  /// «открой ютуб», «громче», «hdmi 2»: an order for the TV, not a question about the app.
+  static bool _command(String q) {
+    final s = VoiceCommands.norm(q);
+    if (s.split(' ').length > 6 || _asking.hasMatch(s) || q.contains('?')) return false;
+    if (_order.hasMatch(s)) return true;
+    return switch (VoiceCommands.parse(q, const []).kind) {
+      VoiceKind.unknown || VoiceKind.search || VoiceKind.ask || VoiceKind.settings || VoiceKind.openApp => false,
+      _ => true,
+    };
+  }
+
+  void _runCommand(String q) {
+    if (ref.read(currentTvProvider) == null) {
+      setState(() => _msgs.add(_Msg(false, tr('Сначала подключитесь к телевизору на вкладке «Очистка».'))));
+      _toEnd();
+      return;
+    }
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => VoiceScreen(run: q)));
+  }
+
+  /// One choice of a launcher setting, tapped in the chat: set on the TV at once.
+  Future<void> _set(HelpSet s, int value) async {
+    final tv = ref.read(currentTvProvider);
+    if (tv == null) {
+      setState(() => _msgs.add(_Msg(false, tr('Сначала подключитесь к телевизору на вкладке «Очистка».'))));
+      _toEnd();
+      return;
+    }
+    HapticFeedback.selectionClick();
+    await _work('set ${s.key}', () async {
+      final api = ref.read(adbServiceProvider);
+      final v = await api.launcherVersion(tv);
+      if (v == 0) return tr('Лаунчер не установлен');
+      if (v < s.need) return tr('Эта настройка появилась в новой версии лаунчера: обновите его на вкладке «Лаунчер».');
+      final now = (await api.launcherState(tv)).settings;
+      if (s.key == 'prayerOn' && value == 1 && (now['weatherCity'] ?? '-').length < 2) {
+        return tr('Время считается по городу из «Погода на главном экране» (группа «Верхняя панель»).');
+      }
+      await api.setLauncherOption(tv, now, s.type, s.key, value);
+      launcherTouched.value++;
+      return tr('Сделано.');
+    });
   }
 
   void _show(AssistantAnswer a) {
@@ -293,8 +387,17 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
           child: ListView.builder(
             controller: _scroll,
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-            itemCount: _msgs.length,
-            itemBuilder: (_, i) => _bubble(_msgs[i]),
+            itemCount: _msgs.length + (_thinking ? 1 : 0),
+            itemBuilder: (_, i) => i < _msgs.length
+                ? _bubble(_msgs[i])
+                : Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Row(children: [
+                      _Face(asset: _look.asset, size: 30),
+                      const Gap(12),
+                      const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+                    ]),
+                  ),
           ),
         ),
         SafeArea(
@@ -392,6 +495,25 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                       style: const TextStyle(fontSize: 15)),
                   style: FilledButton.styleFrom(minimumSize: const Size(0, 46)),
                   onPressed: _busy ? null : () => _act(a!.item.act!),
+                ),
+              ],
+              if (a?.item case HelpItem(set: final HelpSet s)) ...[
+                const Gap(10),
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  for (final (v, label) in s.values)
+                    FilledButton.tonal(
+                      style: FilledButton.styleFrom(minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 14)),
+                      onPressed: _busy ? null : () => _set(s, v),
+                      child: Text(_label(a!.lang, label), style: const TextStyle(fontSize: 14.5)),
+                    ),
+                ]),
+              ],
+              if (m.command != null) ...[
+                const Gap(8),
+                FilledButton.icon(
+                  icon: const Icon(Icons.tv_rounded, size: 20),
+                  label: Text(tr('Выполнить: «{0}»', [m.command!]), maxLines: 2, overflow: TextOverflow.ellipsis),
+                  onPressed: () => _runCommand(m.command!),
                 ),
               ],
               if (m.support) ...[

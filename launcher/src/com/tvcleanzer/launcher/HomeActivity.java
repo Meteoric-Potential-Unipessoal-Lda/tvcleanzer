@@ -957,6 +957,27 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         lp.topMargin = Math.max(Ui.dp(this, 12), Math.round(dm.heightPixels * 0.028f));
         if (!center) lp.leftMargin = Math.max(Ui.dp(this, 16), Math.round(dm.widthPixels * 0.02f));
         root.addView(row, lp);
+        // 3.15: a holiday or the New Year countdown, a small line right under the row
+        TextView ev = eventView();
+        FrameLayout.LayoutParams el = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | (center ? Gravity.CENTER_HORIZONTAL : Gravity.START));
+        el.topMargin = lp.topMargin + h + 2 * pv + Ui.dp(this, 8);
+        el.leftMargin = center ? 0 : lp.leftMargin + Ui.dp(this, 16);
+        root.addView(ev, el);
+    }
+
+    /** 3.15: the line of «Часы и док»: a holiday, Ekadashi or the New Year countdown — no «Добрый вечер». */
+    private TextView eventView() {
+        TextView ev = Ui.text(this, 15, 0xD9FFFFFF, "sans-serif-medium");
+        ev.setSingleLine(true);
+        ev.setLetterSpacing(0.12f);
+        ev.setShadowLayer(Ui.dp(this, 8), 0, 0, 0x66000000);
+        String s = eventLine();
+        ev.setText(s == null ? "" : s.toUpperCase());
+        if (s == null) ev.setVisibility(View.GONE);
+        greetView = ev;
+        greetEvents = true;
+        return ev;
     }
 
     private TextView dot() {
@@ -987,6 +1008,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // «Дата и погода: в одну строку» (0.76): the time with the date and the weather beside it
         // (an owner: the stacked block took half the screen)
         weatherSep = null;
+        greetView = null;
         if (!prefs.showClock()) {
             weatherView = null;   // 1.22: «Часы, дата и погода» off: only the dock
         } else if (prefs.oneLine()) {
@@ -1003,6 +1025,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // some TVs and showed "2" instead of "20:52" (owners' photos).
         date.setSingleLine(true);
         date.setGravity(textGravity);
+        // 3.15: the holidays, Ekadashi and the New Year countdown here too: only «Плитки» and «Витрина»
+        // had them (a subscriber: «а как включить время до нового года, чтобы показывало?»)
+        TextView ev = eventView();
+        ev.setGravity(textGravity);
+        ev.setPadding(0, 0, 0, Ui.dp(this, 6));
+        mid.addView(ev, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         mid.addView(date, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         TextClock big = bigClock(150);
         prayerAnchor = big; // 2.11: the prayer column stands level with the big clock
@@ -2597,6 +2625,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         left.setOrientation(LinearLayout.VERTICAL);
         TextView greet = Ui.text(this, 15, 0xB3FFFFFF, "sans-serif-medium");
         greetView = greet;
+        greetEvents = false;
         // 2.75: a look may bring its own words («С Новым годом!»)
         final Fest gf = prefs.fest();
         greet.setText(greetLine().toUpperCase());
@@ -3386,6 +3415,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
     }
     private TextView greetView;
+    /** 3.15: the line shows events only («Часы и док»), not the greeting. */
+    private boolean greetEvents;
 
     /** Every pill of the top bar: one height (the gear's), centred on one line. */
     private LinearLayout.LayoutParams pillLp() {
@@ -3402,7 +3433,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void refreshStatus() {
         if (greetView != null) {
             // 3.09: the look's own words stay (before, the first refresh put «Добрый вечер» over them)
-            String g = greetLine().toUpperCase();
+            String g = greetEvents ? eventLine() : greetLine();
+            g = g == null ? "" : g.toUpperCase();
             if (!g.contentEquals(greetView.getText())) greetView.setText(g);
             int vis = g.isEmpty() ? View.GONE : View.VISIBLE;
             if (greetView.getVisibility() != vis) greetView.setVisibility(vis);
@@ -4143,6 +4175,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** 3.09: what the line over the clock says: the New Year countdown in December (a projector
      *  owner: «не хватает одного момента — это отсчёт до нового года»), else the greeting. */
     private String greetLine() {
+        String ev = eventLine();
+        if (ev != null) return ev;
+        if (!prefs.greeting()) return "";
+        Fest gf = prefs.fest();
+        return gf != null && !gf.greeting.isEmpty() ? gf.greeting : greeting();
+    }
+
+    /** A holiday, Ekadashi or the New Year countdown; null — nothing of the kind now. */
+    private String eventLine() {
         // 3.10: a holiday today comes first, then tomorrow's, then the New Year countdown
         String hol = Holidays.today(prefs);
         if (hol != null) return T.f("Сегодня: {0}", hol);
@@ -4150,10 +4191,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         String next = Holidays.tomorrow(prefs);
         if (next != null) return T.f("Завтра: {0}", next);
         String ny = prefs.nyCountdown() ? newYearLine() : null;
-        if (ny != null) return ny;
-        if (!prefs.greeting()) return "";
-        Fest gf = prefs.fest();
-        return gf != null && !gf.greeting.isEmpty() ? gf.greeting : greeting();
+        return ny;
     }
 
     static String newYearLine() {
