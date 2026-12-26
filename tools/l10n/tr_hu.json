@@ -1684,5 +1684,17 @@
 "Időzóna",
 "Idő a tévén: {0}",
 "A nyelv azonnal változik, egyes tévéken újraindítás után.",
-"A tévé rendszernyelve, időzónája és időszervere — a telefonról"
+"A tévé rendszernyelve, időzónája és időszervere — a telefonról",
+"Saját kép",
+"Saját kép a csempén az alkalmazás ikonja helyett. Legjobb a négyzetes vagy a 16:9.",
+"Eredeti kép visszaállítása",
+"A(z) «{0}» csempe újra az eredeti képet mutatja",
+"A kép a(z) «{0}» csempén van",
+"Parancsikon törlése",
+"A(z) «{0}» parancsikon törölve a tévéről",
+"Kép kikapcsolása",
+"Kép bekapcsolása",
+"Kép kikapcsolva, a hang szól. A távirányító bármelyik gombja vagy ez a gomb visszahozza.",
+"Más alkalmazások parancsikonjai és saját kép bármelyik csempén",
+"Kép kikapcsolása: fekete képernyő, a hang szól"
 ]

@@ -646,5 +646,18 @@
 "Успение Девы Марии": "Nagyboldogasszony",
 "День всех святых": "Mindenszentek",
 "Непорочное зачатие Девы Марии": "Szeplőtelen fogantatás",
-"Сочельник": "Szenteste"
+"Сочельник": "Szenteste",
+"Этот ярлык открывается, только когда лаунчер TVCleanzer — главный экран ТВ": "Ez a parancsikon csak akkor nyílik meg, ha a TVCleanzer Launcher a tévé kezdőképernyője",
+"Ярлык больше не открывается: удалите его и добавьте снова": "A parancsikon már nem nyílik meg: törölje, és adja hozzá újra",
+"«{0}» на главном экране": "«{0}» a kezdőképernyőn van",
+"Ярлык": "Parancsikon",
+"Удалить ярлык": "Parancsikon törlése",
+"Вернуть стандартную картинку": "Eredeti kép visszaállítása",
+"Своя картинка": "Saját kép",
+"Своя картинка на плитке": "Saját kép a csempén",
+"Выберите картинку для плитки: лучше квадратную или 16:9.": "Válasszon képet a csempéhez: legjobb a négyzetes vagy a 16:9.",
+"Ставим картинку…": "Kép beállítása…",
+"Картинка поставлена": "Kép beállítva",
+"Выключить изображение": "Kép kikapcsolása",
+"Экран чёрный, звук идёт; любая кнопка — обратно": "Fekete képernyő, a hang szól; bármelyik gomb visszahozza"
 }

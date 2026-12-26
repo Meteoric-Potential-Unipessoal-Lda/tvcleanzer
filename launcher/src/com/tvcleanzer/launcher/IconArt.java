@@ -27,6 +27,8 @@ final class IconArt {
 
     /** The app's icon in the best density it ships: launcher-size icons look soft on a TV. */
     static Drawable icon(PackageManager pm, AppEntry a) {
+        Drawable own = a.ownArt(); // 3.12: the owner's picture, a shortcut's icon
+        if (own != null) return own;
         try {
             ActivityInfo info = a.info;
             ApplicationInfo ai = info.applicationInfo;

@@ -605,5 +605,18 @@
 "Успение Девы Марии": "Assumption of Mary",
 "День всех святых": "All Saints’ Day",
 "Непорочное зачатие Девы Марии": "Immaculate Conception",
-"Сочельник": "Christmas Eve"
+"Сочельник": "Christmas Eve",
+"Этот ярлык открывается, только когда лаунчер TVCleanzer — главный экран ТВ": "This shortcut opens only when TVCleanzer Launcher is the TV’s home screen",
+"Ярлык больше не открывается: удалите его и добавьте снова": "The shortcut no longer opens: remove it and add it again",
+"«{0}» на главном экране": "«{0}» is on the home screen",
+"Ярлык": "Shortcut",
+"Удалить ярлык": "Remove shortcut",
+"Вернуть стандартную картинку": "Restore the original picture",
+"Своя картинка": "Own picture",
+"Своя картинка на плитке": "Own picture on the tile",
+"Выберите картинку для плитки: лучше квадратную или 16:9.": "Pick a picture for the tile: square or 16:9 works best.",
+"Ставим картинку…": "Setting the picture…",
+"Картинка поставлена": "Picture set",
+"Выключить изображение": "Turn off the picture",
+"Экран чёрный, звук идёт; любая кнопка — обратно": "Black screen, sound on; any key brings it back"
 }

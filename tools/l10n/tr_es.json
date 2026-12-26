@@ -1684,5 +1684,17 @@
 "Zona horaria",
 "Hora en el TV: {0}",
 "El idioma cambia al instante; en algunos TV, tras reiniciar.",
-"Idioma del sistema, zona horaria y servidor de hora del TV — desde el teléfono"
+"Idioma del sistema, zona horaria y servidor de hora del TV — desde el teléfono",
+"Imagen propia",
+"Tu propia imagen en el mosaico en lugar del icono de la app. Mejor cuadrada o 16:9.",
+"Volver a la imagen original",
+"El mosaico «{0}» vuelve a tener su imagen original",
+"La imagen está en el mosaico «{0}»",
+"Eliminar acceso directo",
+"Acceso directo «{0}» eliminado del TV",
+"Apagar la imagen",
+"Encender la imagen",
+"Imagen apagada, el sonido sigue. Cualquier botón del mando o este botón la devuelve.",
+"Accesos directos de otras apps e imagen propia en cualquier mosaico",
+"Apagar la imagen: pantalla negra, el sonido sigue"
 ]

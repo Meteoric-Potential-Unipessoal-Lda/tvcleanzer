@@ -1684,5 +1684,17 @@
 "Fuso horário",
 "Hora na TV: {0}",
 "O idioma muda de imediato; em algumas TVs, após reiniciar.",
-"Idioma do sistema, fuso horário e servidor de hora da TV — pelo telemóvel"
+"Idioma do sistema, fuso horário e servidor de hora da TV — pelo telemóvel",
+"Imagem própria",
+"A sua imagem no mosaico em vez do ícone da app. Quadrada ou 16:9 fica melhor.",
+"Repor a imagem original",
+"O mosaico «{0}» voltou à imagem original",
+"A imagem está no mosaico «{0}»",
+"Remover atalho",
+"Atalho «{0}» removido da TV",
+"Desligar a imagem",
+"Ligar a imagem",
+"Imagem desligada, o som continua. Qualquer botão do comando ou este botão traz de volta.",
+"Atalhos de outras apps e imagem própria em qualquer mosaico",
+"Desligar a imagem: ecrã preto, o som continua"
 ]

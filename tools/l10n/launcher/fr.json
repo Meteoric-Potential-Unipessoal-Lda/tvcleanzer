@@ -646,5 +646,18 @@
 "Успение Девы Марии": "Assomption",
 "День всех святых": "Toussaint",
 "Непорочное зачатие Девы Марии": "Immaculée Conception",
-"Сочельник": "Réveillon de Noël"
+"Сочельник": "Réveillon de Noël",
+"Этот ярлык открывается, только когда лаунчер TVCleanzer — главный экран ТВ": "Ce raccourci ne s’ouvre que si TVCleanzer Launcher est l’écran d’accueil du TV",
+"Ярлык больше не открывается: удалите его и добавьте снова": "Le raccourci ne s’ouvre plus : supprimez-le et ajoutez-le à nouveau",
+"«{0}» на главном экране": "«{0}» est sur l’écran d’accueil",
+"Ярлык": "Raccourci",
+"Удалить ярлык": "Supprimer le raccourci",
+"Вернуть стандартную картинку": "Rétablir l’image d’origine",
+"Своя картинка": "Image perso",
+"Своя картинка на плитке": "Image perso sur la tuile",
+"Выберите картинку для плитки: лучше квадратную или 16:9.": "Choisissez une image pour la tuile : carrée ou 16:9 de préférence.",
+"Ставим картинку…": "Mise en place de l’image…",
+"Картинка поставлена": "Image mise en place",
+"Выключить изображение": "Éteindre l’image",
+"Экран чёрный, звук идёт; любая кнопка — обратно": "Écran noir, le son continue ; n’importe quelle touche la rallume"
 }

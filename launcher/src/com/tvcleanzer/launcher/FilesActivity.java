@@ -33,6 +33,9 @@ import java.util.Map;
  */
 public class FilesActivity extends Activity {
     static final String MODE = "mode", WALLPAPER = "wallpaper", PHOTOS = "photos";
+    /** 3.12 «Своя картинка» on a tile, chosen on the TV (the phone has the same): KEY = the tile's key */
+    static final String TILE = "tile", KEY = "key";
+    private String tileKey;
     private static final int MAX_SIDE = 1920;
 
     private Prefs prefs;
@@ -48,14 +51,15 @@ public class FilesActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         prefs = new Prefs(this);
-        wallpaper = WALLPAPER.equals(getIntent().getStringExtra(MODE));
+        tileKey = TILE.equals(getIntent().getStringExtra(MODE)) ? getIntent().getStringExtra(KEY) : null;
+        wallpaper = WALLPAPER.equals(getIntent().getStringExtra(MODE)) || tileKey != null; // one picture, like the wallpaper
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackground(Ui.background(prefs.skin()));
         int pad = Math.round(getResources().getDisplayMetrics().widthPixels * 0.05f);
         root.setPadding(pad, pad, pad, pad);
         TextView title = Ui.text(this, 34, 0xFFFFFFFF, "sans-serif-medium");
-        title.setText(wallpaper ? T.t("Обои с флешки или памяти ТВ") : T.t("Фото с флешки или памяти ТВ"));
+        title.setText(tileKey != null ? T.t("Своя картинка на плитке") : wallpaper ? T.t("Обои с флешки или памяти ТВ") : T.t("Фото с флешки или памяти ТВ"));
         root.addView(title);
         status = Ui.text(this, 16, 0x99FFFFFF, "sans-serif");
         status.setSingleLine(false);
@@ -123,7 +127,8 @@ public class FilesActivity extends Activity {
         }
         roots.addAll(found.values());
         list.removeAllViews();
-        status.setText(wallpaper ? T.t("Выберите фото для фона главного экрана.")
+        status.setText(tileKey != null ? T.t("Выберите картинку для плитки: лучше квадратную или 16:9.")
+                : wallpaper ? T.t("Выберите фото для фона главного экрана.")
                 : T.f("Фото для фоторамки и заставки (до {0}). Сейчас: {1}.", Photos.MAX, Photos.count(this)));
         if (roots.isEmpty()) {
             status.setText(T.t("Не видно ни памяти, ни флешки. Вставьте флешку с фото и откройте снова."));
@@ -196,14 +201,15 @@ public class FilesActivity extends Activity {
     private void setWallpaper(File f) {
         if (busy) return;
         busy = true;
-        status.setText(T.t("Ставим обои…"));
+        status.setText(tileKey != null ? T.t("Ставим картинку…") : T.t("Ставим обои…"));
+        final String key = tileKey;
         new Thread(() -> {
-            boolean ok = copyScaled(f, Wallpaper.internal(this));
+            boolean ok = copyScaled(f, key != null ? TileArt.file(this, key) : Wallpaper.internal(this));
             runOnUiThread(() -> {
                 busy = false;
                 if (ok) {
-                    prefs.bumpWallpaper();
-                    Toast.makeText(this, T.t("Обои поставлены"), Toast.LENGTH_SHORT).show();
+                    if (key != null) TileArt.taken(this, key); else prefs.bumpWallpaper();
+                    Toast.makeText(this, key != null ? T.t("Картинка поставлена") : T.t("Обои поставлены"), Toast.LENGTH_SHORT).show();
                     finish();
                 } else {
                     status.setText(T.t("Не получилось открыть это фото."));

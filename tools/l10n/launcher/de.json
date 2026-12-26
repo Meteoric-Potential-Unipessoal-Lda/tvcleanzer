@@ -646,5 +646,18 @@
 "Успение Девы Марии": "Mariä Himmelfahrt",
 "День всех святых": "Allerheiligen",
 "Непорочное зачатие Девы Марии": "Mariä Empfängnis",
-"Сочельник": "Heiligabend"
+"Сочельник": "Heiligabend",
+"Этот ярлык открывается, только когда лаунчер TVCleanzer — главный экран ТВ": "Diese Verknüpfung öffnet sich nur, wenn TVCleanzer Launcher der Startbildschirm des TV ist",
+"Ярлык больше не открывается: удалите его и добавьте снова": "Die Verknüpfung öffnet sich nicht mehr: entfernen und neu hinzufügen",
+"«{0}» на главном экране": "«{0}» ist auf dem Startbildschirm",
+"Ярлык": "Verknüpfung",
+"Удалить ярлык": "Verknüpfung entfernen",
+"Вернуть стандартную картинку": "Originalbild wiederherstellen",
+"Своя картинка": "Eigenes Bild",
+"Своя картинка на плитке": "Eigenes Bild auf der Kachel",
+"Выберите картинку для плитки: лучше квадратную или 16:9.": "Wählen Sie ein Bild für die Kachel: am besten quadratisch oder 16:9.",
+"Ставим картинку…": "Bild wird gesetzt…",
+"Картинка поставлена": "Bild gesetzt",
+"Выключить изображение": "Bild ausschalten",
+"Экран чёрный, звук идёт; любая кнопка — обратно": "Schwarzer Bildschirm, Ton läuft; jede Taste holt es zurück"
 }

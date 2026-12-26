@@ -37,6 +37,8 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
   Set<String> _kidsApps = {};
   /// launcher 2.88: minutes a day for single apps (Евгений Маркевич)
   Map<String, int> _appLimits = {};
+  /// launcher 3.12 «Своя картинка»: tiles that have the owner's own picture
+  Set<String> _art = {};
   bool _kids = false;
   String _autostart = '';  // app opened when the TV is switched on ('' = home screen)
   final _pin = TextEditingController();
@@ -85,6 +87,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
         } catch (_) {}
       }
       final favs = st.apps.where((a) => a.fav >= 0).toList()..sort((a, b) => a.fav.compareTo(b.fav));
+      final art = st.version >= 312 ? await ref.read(adbServiceProvider).tileArtKeys(widget.tv) : <String>{};
       if (!mounted) return;
       // Launcher 0.4+ reports its fine settings: the phone shows what the TV really has.
       if (st.version >= 4) {
@@ -94,6 +97,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
         _state = st;
         _favs = favs.map((a) => a.pkg).toList();
         _kidsApps = st.apps.where((a) => a.kids).map((a) => a.pkg).toSet();
+        _art = art;
         _appLimits = {
           for (final part in (st.settings['appLimits'] ?? '').split(','))
             if (part.contains('=') && (int.tryParse(part.split('=')[1]) ?? 0) > 0)
@@ -242,6 +246,13 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
                 ),
                 title: Text(_label(_favs[i]), maxLines: 1, overflow: TextOverflow.ellipsis),
                 trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (!_favs[i].startsWith('input:'))
+                    IconButton(
+                      tooltip: tr('Своя картинка'),
+                      icon: Icon(_art.contains(_favs[i]) ? Icons.image_rounded : Icons.add_photo_alternate_outlined,
+                          color: _art.contains(_favs[i]) ? AppColors.accent : AppColors.fgMuted),
+                      onPressed: _saving ? null : () => _tileArt(_favs[i]),
+                    ),
                   IconButton(
                     icon: Icon(Icons.close_rounded, color: AppColors.fgMuted),
                     onPressed: () => setState(() => _favs.removeAt(i)),
@@ -1161,6 +1172,88 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
     }
     if (mounted) setState(() => _photoStep = null);
     await _load();
+  }
+
+  /// 1.3.348 «Своя картинка» on a tile (andrey7774, 4PDA): a photo from the phone instead of the
+  /// app's icon, or the app's own picture back.
+  Future<void> _tileArt(String key) async {
+    if ((_state?.version ?? 0) < 312) {
+      _snack(tr('Эта настройка появилась в новой версии лаунчера: обновите его на вкладке «Лаунчер».'));
+      return;
+    }
+    final has = _art.contains(key);
+    final pick = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: AppColors.bgCard,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (ctx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 4),
+            child: Text(_label(key), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Text(tr('Своя картинка на плитке вместо значка приложения. Лучше квадратная или 16:9.'),
+                style: TextStyle(color: AppColors.fgMuted, fontSize: 12, height: 1.4)),
+          ),
+          ListTile(
+            leading: const Icon(Icons.photo_library_rounded),
+            title: Text(tr('Выбрать фото')),
+            onTap: () => Navigator.pop(ctx, 'pick'),
+          ),
+          if (has)
+            ListTile(
+              leading: const Icon(Icons.restore_rounded),
+              title: Text(tr('Вернуть стандартную картинку')),
+              onTap: () => Navigator.pop(ctx, 'reset'),
+            ),
+          // another app's shortcut (launcher 3.12): removed from the TV here as in the tile's menu there
+          if (key.startsWith('tvc.sc.'))
+            ListTile(
+              leading: Icon(Icons.delete_outline_rounded, color: AppColors.danger),
+              title: Text(tr('Удалить ярлык')),
+              onTap: () => Navigator.pop(ctx, 'delsc'),
+            ),
+          const Gap(8),
+        ]),
+      ),
+    );
+    if (pick == 'delsc') {
+      await _run(tr('Ярлык «{0}» удалён с телевизора', [_label(key)]), () async {
+        await ref.read(adbServiceProvider).removeShortcut(widget.tv, key);
+        if (mounted) setState(() { _favs.remove(key); _art.remove(key); });
+        await _load();
+      });
+      return;
+    }
+    if (pick == 'reset') {
+      await _run(tr('Картинка плитки «{0}» стала стандартной', [_label(key)]), () async {
+        await ref.read(adbServiceProvider).clearTileArt(widget.tv, key);
+        if (mounted) setState(() => _art.remove(key));
+      });
+      return;
+    }
+    if (pick != 'pick') return;
+    final XFile? img;
+    try {
+      // a tile is never wider than 720 px on a 4K TV: a bigger photo would only be decoded down
+      img = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 720, maxHeight: 720, imageQuality: 90);
+    } catch (e) {
+      AppLog.error('pick tile art', e);
+      _snack(tr('Нет доступа к фото. Разрешите его в настройках телефона.'));
+      return;
+    }
+    if (img == null) return;
+    final bytes = await img.readAsBytes();
+    if (bytes.isEmpty) {
+      _snack(tr('Не удалось прочитать фото. Выберите другое.'));
+      return;
+    }
+    await _run(tr('Картинка стоит на плитке «{0}»', [_label(key)]), () async {
+      await ref.read(adbServiceProvider).setTileArt(widget.tv, key, bytes);
+      if (mounted) setState(() => _art.add(key));
+    });
   }
 
   Future<void> _pickPhoto() async {

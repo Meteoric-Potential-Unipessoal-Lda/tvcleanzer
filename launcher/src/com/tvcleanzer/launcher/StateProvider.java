@@ -182,6 +182,12 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"prevDream", p.prevDream().isEmpty() ? "-" : p.prevDream()});
             return c;
         }
+        if ("tileart".equals(path)) {
+            // 3.12: tiles with the owner's own picture, for the phone's «Своя картинка»
+            MatrixCursor c = new MatrixCursor(new String[]{"key"});
+            for (String k : TileArt.keys(getContext())) c.addRow(new Object[]{k});
+            return c;
+        }
         if ("photos".equals(path)) {
             // 2.29: the photo frame's photos, for the phone's «Выбрать фото» (thumbnails: openFile thumb/<name>)
             MatrixCursor c = new MatrixCursor(new String[]{"name", "size"});
@@ -239,6 +245,12 @@ public class StateProvider extends ContentProvider {
             // 2.08: the owner's azan for «Время намаза»: .../azan/<ext>, one file, the old one goes
             File f = Prayer.newAzanFile(getContext(), parts.size() > 1 ? parts.get(1) : "mp3");
             return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_WRITE_ONLY
+                    | ParcelFileDescriptor.MODE_CREATE | ParcelFileDescriptor.MODE_TRUNCATE);
+        }
+        if (getContext() != null && mode.contains("w") && parts.size() == 2 && "tileart".equals(parts.get(0))
+                && parts.get(1).matches("[A-Za-z0-9_.]+")) {
+            // 3.12: a tile's own picture; ConfigReceiver --es tileArt <key> then draws it
+            return ParcelFileDescriptor.open(TileArt.file(getContext(), parts.get(1)), ParcelFileDescriptor.MODE_WRITE_ONLY
                     | ParcelFileDescriptor.MODE_CREATE | ParcelFileDescriptor.MODE_TRUNCATE);
         }
         if (getContext() != null && mode.contains("w") && "cast".equals(seg)) {

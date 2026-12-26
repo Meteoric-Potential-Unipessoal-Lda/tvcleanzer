@@ -1684,5 +1684,17 @@
 "Tidszon",
 "Tid på TV:n: {0}",
 "Språket ändras direkt, på vissa TV efter omstart.",
-"TV:ns systemspråk, tidszon och tidsserver — från telefonen"
+"TV:ns systemspråk, tidszon och tidsserver — från telefonen",
+"Egen bild",
+"Din egen bild på rutan i stället för appens ikon. Kvadratisk eller 16:9 blir bäst.",
+"Återställ originalbilden",
+"Rutan «{0}» har sin originalbild igen",
+"Bilden finns på rutan «{0}»",
+"Ta bort genväg",
+"Genvägen «{0}» togs bort från TV:n",
+"Stäng av bilden",
+"Sätt på bilden",
+"Bilden är av, ljudet fortsätter. Valfri knapp på fjärrkontrollen eller den här knappen tar tillbaka den.",
+"Genvägar från andra appar och egen bild på valfri ruta",
+"Stäng av bilden: svart skärm, ljudet fortsätter"
 ]

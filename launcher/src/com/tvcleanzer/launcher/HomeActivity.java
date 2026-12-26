@@ -1610,6 +1610,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             return;
         }
         if (quietOrder && (Prefs.ORDER.equals(key) || Prefs.FAVORITES.equals(key))) return;
+        // 3.12: a shortcut came or went: the app list is read again (it builds the home itself)
+        if (Shortcuts.PREF.equals(key)) { if (live()) main.post(this::reloadApps); else inputsStale = true; return; }
         // 2.08: «Время намаза» — the service wakes at the next prayer with the new settings
         if (key != null && key.startsWith("prayer") && main != null) main.post(this::placePrayer);
         if (key != null && (key.startsWith("prayer") || Prefs.W_CITY.equals(key) || Prefs.W_LAT.equals(key))) {
@@ -4375,8 +4377,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final int plateC = prefs.iconPlateColor(), plateA = prefs.iconPlateAlpha();
         final boolean glass = prefs.iconPlate() == Prefs.PLATE_GLASS;
         final int tintC = prefs.skin().accent;
-        final String sig = istyle == Prefs.ISTYLE_ORIGINAL ? "" : istyle + ":" + Integer.toHexString(plateC) + ":"
-                + plateA + ":" + glass + ":" + Integer.toHexString(tintC);
+        // 3.12: + the owner's own tile pictures (TileArt): a new one draws every tile anew
+        final String sig = (istyle == Prefs.ISTYLE_ORIGINAL ? "" : istyle + ":" + Integer.toHexString(plateC) + ":"
+                + plateA + ":" + glass + ":" + Integer.toHexString(tintC)) + "|" + TileArt.rev(prefs);
         if (!sig.equals(artSig)) {
             // the old pictures would only take memory (boxes with 1 GB)
             artCache.clear();
@@ -4882,20 +4885,34 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final List<String> items = new ArrayList<>();
         // actions by position: the labels are translated ([T])
         final List<String> acts = new ArrayList<>();
+        // 3.12: a shortcut of another app (Shortcuts): no autostart, no app info, its own «Удалить ярлык»
+        final boolean sc = Shortcuts.isKey(a.pkg);
         acts.add(fav ? "unfav" : "fav");
         acts.add("move");
         final boolean auto = a.pkg.equals(prefs.autostart());
-        acts.add(auto ? "noauto" : "auto");
+        if (!sc) acts.add(auto ? "noauto" : "auto");
         acts.add("hide");
-        acts.add("info");
+        if (!sc) acts.add("info");
         items.add(fav ? T.t("Убрать из избранного") : T.t("Добавить в избранное"));
         items.add(T.t("Переместить"));
-        items.add(auto ? T.t("Не открывать при включении ТВ") : T.t("Открывать при включении ТВ"));
+        if (!sc) items.add(auto ? T.t("Не открывать при включении ТВ") : T.t("Открывать при включении ТВ"));
         items.add(T.t("Скрыть с главного экрана"));
-        items.add(T.t("О приложении"));
+        if (!sc) items.add(T.t("О приложении"));
+        if (sc) {
+            acts.add("delshortcut");
+            items.add(T.t("Удалить ярлык"));
+        }
+        // 3.12: the owner's own picture on this tile, chosen here from a flash drive or the TV's
+        // memory (the phone app has the same in «Лаунчер на ТВ» → Избранное)
+        acts.add("art");
+        items.add(T.t("Своя картинка"));
+        if (TileArt.has(this, a.pkg)) {
+            acts.add("artreset");
+            items.add(T.t("Вернуть стандартную картинку"));
+        }
         // 2.99 «Удалить» on the tile (a tester: «при зажатии кнопки на значке приложения пункт удалить»):
         // only for apps the owner installed — the firmware's own apps the TV's dialog refuses anyway
-        if (!userApp(a.pkg).isEmpty()) {
+        if (!sc && !userApp(a.pkg).isEmpty()) {
             acts.add("uninstall");
             items.add(T.t("Удалить"));
         }
@@ -4948,6 +4965,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                             break;
                         case "noauto":
                             prefs.setAutostart("");
+                            break;
+                        case "delshortcut":
+                            Shortcuts.remove(this, a.pkg);
+                            break;
+                        case "art":
+                            try {
+                                startActivity(new Intent(this, FilesActivity.class).putExtra(FilesActivity.MODE, FilesActivity.TILE)
+                                        .putExtra(FilesActivity.KEY, a.pkg));
+                            } catch (Throwable ignored) {}
+                            break;
+                        case "artreset":
+                            TileArt.clear(this, a.pkg);
                             break;
                         case "hide": {
                             Set<String> h = prefs.hidden();

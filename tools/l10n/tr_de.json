@@ -1684,5 +1684,17 @@
 "Zeitzone",
 "Zeit am TV: {0}",
 "Die Sprache wechselt sofort, bei manchen TVs nach einem Neustart.",
-"Systemsprache, Zeitzone und Zeitserver des TV — vom Handy aus"
+"Systemsprache, Zeitzone und Zeitserver des TV — vom Handy aus",
+"Eigenes Bild",
+"Ihr eigenes Bild auf der Kachel statt des App-Symbols. Am besten quadratisch oder 16:9.",
+"Originalbild wiederherstellen",
+"Die Kachel «{0}» hat wieder ihr Originalbild",
+"Das Bild ist auf der Kachel «{0}»",
+"Verknüpfung entfernen",
+"Verknüpfung «{0}» vom TV entfernt",
+"Bild ausschalten",
+"Bild einschalten",
+"Bild aus, Ton läuft. Jede Taste der Fernbedienung oder diese Taste holt es zurück.",
+"Verknüpfungen anderer Apps und eigenes Bild auf jeder Kachel",
+"Bild ausschalten: schwarzer Bildschirm, Ton läuft"
 ]

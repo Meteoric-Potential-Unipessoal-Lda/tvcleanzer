@@ -646,5 +646,18 @@
 "Успение Девы Марии": "Jungfru Marie upptagning",
 "День всех святых": "Alla helgons dag",
 "Непорочное зачатие Девы Марии": "Jungfru Marie obefläckade avlelse",
-"Сочельник": "Julafton"
+"Сочельник": "Julafton",
+"Этот ярлык открывается, только когда лаунчер TVCleanzer — главный экран ТВ": "Den här genvägen öppnas bara när TVCleanzer Launcher är TV:ns startskärm",
+"Ярлык больше не открывается: удалите его и добавьте снова": "Genvägen öppnas inte längre: ta bort den och lägg till den igen",
+"«{0}» на главном экране": "«{0}» finns på startskärmen",
+"Ярлык": "Genväg",
+"Удалить ярлык": "Ta bort genväg",
+"Вернуть стандартную картинку": "Återställ originalbilden",
+"Своя картинка": "Egen bild",
+"Своя картинка на плитке": "Egen bild på rutan",
+"Выберите картинку для плитки: лучше квадратную или 16:9.": "Välj en bild för rutan: kvadratisk eller 16:9 blir bäst.",
+"Ставим картинку…": "Sätter bilden…",
+"Картинка поставлена": "Bilden är satt",
+"Выключить изображение": "Stäng av bilden",
+"Экран чёрный, звук идёт; любая кнопка — обратно": "Svart skärm, ljudet fortsätter; valfri knapp tar tillbaka den"
 }

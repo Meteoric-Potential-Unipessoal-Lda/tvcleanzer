@@ -22,6 +22,10 @@ final class AppEntry {
     final ActivityInfo info;
     /** A firmware app without a menu icon, started by its exact screen (see FIRMWARE_APPS). */
     boolean plain;
+    /** 3.12: another app's shortcut on the home (Shortcuts); pkg is its key «tvc.sc.<id>». */
+    Shortcuts.Item sc;
+    /** 3.12: the launcher's context, for the owner's tile pictures (TileArt) and shortcut icons. */
+    static Context app;
 
     private AppEntry(String pkg, String cls, String label, boolean leanback, ActivityInfo info) {
         this.pkg = pkg; this.cls = cls; this.label = label; this.leanback = leanback; this.info = info;
@@ -30,6 +34,21 @@ final class AppEntry {
     /** A dock button that is not an app (all apps, the gear, inputs): only a name for its tile. */
     static AppEntry special(String key, String label) {
         return new AppEntry(key, "", label, false, null);
+    }
+
+    static AppEntry shortcut(Shortcuts.Item it) {
+        AppEntry e = new AppEntry(it.key(), "", it.label, false, null);
+        e.sc = it;
+        return e;
+    }
+
+    /** The owner's own picture for this tile, else a shortcut's icon; null: the app's own art. */
+    Drawable ownArt() {
+        Context c = app;
+        if (c == null) return null;
+        Drawable d = TileArt.load(c, pkg);
+        if (d == null && sc != null) d = Shortcuts.icon(c, sc);
+        return d;
     }
 
     /**
@@ -44,6 +63,11 @@ final class AppEntry {
     };
 
     Intent launchIntent() {
+        if (sc != null) {
+            return new Intent().setClassName(app != null ? app.getPackageName() : "com.tvcleanzer.launcher",
+                    ShortcutActivity.class.getName()).putExtra(ShortcutActivity.KEY, pkg)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        }
         if (plain) {
             return new Intent(Intent.ACTION_MAIN).setClassName(pkg, cls)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
@@ -56,6 +80,9 @@ final class AppEntry {
 
     /** TV banner (16:9) if the app has one, otherwise null. */
     Drawable loadBanner(PackageManager pm) {
+        Drawable own = app == null ? null : TileArt.load(app, pkg);
+        if (own != null) return own;
+        if (sc != null) return null;
         try {
             Drawable d = info.loadBanner(pm);
             if (d == null) d = info.applicationInfo.loadBanner(pm);
@@ -66,6 +93,8 @@ final class AppEntry {
     }
 
     Drawable loadIcon(PackageManager pm) {
+        Drawable own = ownArt();
+        if (own != null) return own;
         try {
             return info.loadIcon(pm);
         } catch (Throwable t) {
@@ -76,6 +105,7 @@ final class AppEntry {
     /** TV apps first (LEANBACK_LAUNCHER), then phone-style apps; one entry per package. */
     static List<AppEntry> loadAll(Context c) {
         PackageManager pm = c.getPackageManager();
+        if (app == null) app = c.getApplicationContext();
         Map<String, AppEntry> byPkg = new LinkedHashMap<>();
         collect(pm, byPkg, Intent.CATEGORY_LEANBACK_LAUNCHER, true);
         collect(pm, byPkg, Intent.CATEGORY_LAUNCHER, false);
@@ -93,6 +123,7 @@ final class AppEntry {
         }
         byPkg.remove(c.getPackageName());
         List<AppEntry> out = new ArrayList<>(byPkg.values());
+        out.addAll(Shortcuts.entries(c)); // 3.12
         final Collator col = Collator.getInstance(Locale.getDefault());
         Collections.sort(out, (a, b) -> col.compare(a.label, b.label));
         return out;

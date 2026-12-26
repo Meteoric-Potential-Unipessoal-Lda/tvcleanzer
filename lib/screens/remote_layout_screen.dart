@@ -60,6 +60,7 @@ class _RemoteLayoutScreenState extends State<RemoteLayoutScreen> {
         'shot' => (Icons.screenshot_monitor_rounded, tr('Снимок')),
         'voice' => (Icons.mic_rounded, tr('Голос')),
         'gamepad' => (Icons.sports_esports_rounded, tr('Геймпад')),
+        'screenoff' => (Icons.tv_off_rounded, tr('Выключить изображение')),
         _ => (Icons.circle_outlined, id),
       };
 

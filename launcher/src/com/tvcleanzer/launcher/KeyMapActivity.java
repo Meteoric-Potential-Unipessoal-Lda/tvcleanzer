@@ -158,6 +158,14 @@ public class KeyMapActivity extends Activity {
             if (s != null) s.updateKeyFilter();
             showMappings();
         });
+        // 3.12: the picture off, the sound on (proninmkb, 4PDA: «повесить на кнопку отключение
+        // изображения»); any key brings it back. The phone's remote has the same button.
+        row(T.t("Выключить изображение"), T.t("Экран чёрный, звук идёт; любая кнопка — обратно"), () -> {
+            prefs.putKey(code, "screenoff:");
+            HomeKeyService s = HomeKeyService.running;
+            if (s != null) s.updateKeyFilter();
+            showMappings();
+        });
         // 2.53: running apps — one key to jump between them (Ragimov, chat)
         row(T.t("Запущенные"), T.t("Переключение между приложениями"), () -> {
             prefs.putKey(code, "recents:");
@@ -203,6 +211,7 @@ public class KeyMapActivity extends Activity {
     private String appName(String pkg) {
         if (pkg.startsWith("voice:")) return T.t("Голос");
         if (pkg.startsWith("recents:")) return T.t("Запущенные");
+        if (pkg.startsWith("screenoff:")) return T.t("Выключить изображение");
         if (pkg.startsWith("input:")) {
             String id = pkg.substring(6);
             try {

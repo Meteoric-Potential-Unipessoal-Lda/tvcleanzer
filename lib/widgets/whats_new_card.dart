@@ -33,6 +33,10 @@ class WhatsNewEntry {
 
 /// Newest first. At most three lines an entry: the card must not push the TV search down.
 const whatsNewLog = [
+  WhatsNewEntry(379, '1.3.348', '26.12.2026', [
+    WhatsNewItem(Icons.add_photo_alternate_rounded, 'Ярлыки других приложений и своя картинка на любой плитке', tab: 1),
+    WhatsNewItem(Icons.tv_off_rounded, 'Выключить изображение: экран чёрный, звук идёт', tab: 0),
+  ], launcher: '3.12'),
   WhatsNewEntry(378, '1.3.347', '26.12.2026', [
     WhatsNewItem(Icons.auto_stories_rounded, 'Религии: христианские и католические праздники над часами', tab: 1),
     WhatsNewItem(Icons.translate_rounded, 'Язык системы, часовой пояс и сервер времени ТВ — с телефона', tab: 2),

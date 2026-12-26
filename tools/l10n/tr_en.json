@@ -1684,5 +1684,17 @@
 "Time zone",
 "Time on the TV: {0}",
 "The language changes at once, on some TVs after a restart.",
-"TV system language, time zone and time server — from the phone"
+"TV system language, time zone and time server — from the phone",
+"Own picture",
+"Your own picture on the tile instead of the app icon. Square or 16:9 works best.",
+"Restore the original picture",
+"The «{0}» tile has its original picture again",
+"The picture is on the «{0}» tile",
+"Remove shortcut",
+"Shortcut «{0}» removed from the TV",
+"Turn off the picture",
+"Turn on the picture",
+"Picture off, sound on. Any remote key or this button brings it back.",
+"Other apps’ shortcuts and your own picture on any tile",
+"Turn off the picture: black screen, sound on"
 ]

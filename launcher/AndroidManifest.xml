@@ -208,6 +208,34 @@
             android:exported="true"
             android:screenOrientation="landscape" />
 
+        <!-- 3.12: shortcuts other apps put on the home («Добавить на домашний экран»), see Shortcuts -->
+        <activity
+            android:name=".ShortcutActivity"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity="" />
+        <activity
+            android:name=".PinShortcutActivity"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.content.pm.action.CONFIRM_PIN_SHORTCUT" />
+            </intent-filter>
+        </activity>
+        <receiver
+            android:name=".InstallShortcutReceiver"
+            android:exported="true"
+            android:permission="com.android.launcher.permission.INSTALL_SHORTCUT">
+            <intent-filter>
+                <action android:name="com.android.launcher.action.INSTALL_SHORTCUT" />
+            </intent-filter>
+        </receiver>
+
         <!-- 2.25: «Голос с пульта: проверка» — what this TV allows (key, microphone, recognizer) -->
         <!-- 2.39: the kids' time is over / bedtime: over everything until the parent's PIN -->
         <activity

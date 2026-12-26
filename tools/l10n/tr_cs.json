@@ -1684,5 +1684,17 @@
 "Časové pásmo",
 "Čas na TV: {0}",
 "Jazyk se změní hned, u některých TV po restartu.",
-"Jazyk systému, časové pásmo a server času TV — z telefonu"
+"Jazyk systému, časové pásmo a server času TV — z telefonu",
+"Vlastní obrázek",
+"Váš obrázek na dlaždici místo ikony aplikace. Nejlépe čtvercový nebo 16:9.",
+"Vrátit původní obrázek",
+"Dlaždice «{0}» má zase původní obrázek",
+"Obrázek je na dlaždici «{0}»",
+"Odstranit zkratku",
+"Zkratka «{0}» odstraněna z TV",
+"Vypnout obraz",
+"Zapnout obraz",
+"Obraz vypnut, zvuk hraje. Jakékoli tlačítko ovladače nebo toto tlačítko vrátí obraz.",
+"Zkratky jiných aplikací a vlastní obrázek na libovolné dlaždici",
+"Vypnout obraz: černá obrazovka, zvuk hraje"
 ]

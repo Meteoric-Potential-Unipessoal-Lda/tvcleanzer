@@ -292,6 +292,19 @@ public class ConfigReceiver extends BroadcastReceiver {
         String[] hid = intent.getStringArrayExtra("hidden");
         if (hid != null) p.setHidden(new HashSet<>(clean(hid)));
 
+        // 3.12 «Своя картинка» on a tile: the phone wrote it (tileart/<key>), or takes it away
+        String ta = intent.getStringExtra("tileArt");
+        if (ta != null && ta.matches("[A-Za-z0-9_.]+")) TileArt.taken(context, ta);
+        String tac = intent.getStringExtra("tileArtClear");
+        if (tac != null && tac.matches("[A-Za-z0-9_.]+")) TileArt.clear(context, tac);
+        // 3.12 «Выключить изображение» from the phone's remote (the TV has it on a remote key)
+        String scr0 = intent.getStringExtra("screen");
+        if ("off".equals(scr0)) Blackout.show(HomeKeyService.running, false);
+        if ("on".equals(scr0)) Blackout.off();
+        // 3.12: a shortcut removed from the phone (the TV has «Удалить ярлык» in the tile's menu)
+        String scr = intent.getStringExtra("shortcutRemove");
+        if (Shortcuts.isKey(scr)) Shortcuts.remove(context, scr);
+
         if (intent.hasExtra("wallpaper")) {
             if ("none".equals(intent.getStringExtra("wallpaper"))) Wallpaper.delete(context);
             p.bumpWallpaper(); // the phone wrote a new file (or removed it)

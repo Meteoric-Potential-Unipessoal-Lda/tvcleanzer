@@ -80,7 +80,7 @@ public class HomeKeyService extends AccessibilityService {
             Prefs p = new Prefs(this);
             keyMap = p.keyMap();
             // 2.14: while the prayer plate is up — Back must reach us to close it (a tester: «назад не действует»)
-            boolean want = !keyMap.isEmpty() || learn != null || volumeFiltered(this, p) || prayerView != null;
+            boolean want = !keyMap.isEmpty() || learn != null || volumeFiltered(this, p) || prayerView != null || Blackout.on();
             int nf = want ? info.flags | flag : info.flags & ~flag;
 
             if (nf != info.flags) {
@@ -299,6 +299,7 @@ public class HomeKeyService extends AccessibilityService {
     @Override
     public void onDestroy() {
         ClockOver.hide();
+        Blackout.off(); // never a black screen left with nothing to take it away
         if (mouse != null) mouse.stop();
         if (running == this) running = null;
         handler.removeCallbacksAndMessages(null);
@@ -1112,11 +1113,26 @@ public class HomeKeyService extends AccessibilityService {
             }
             return true;
         }
+        // 3.12: the picture is off (Blackout): any key brings it back and does nothing else
+        if (Blackout.on()) {
+            if (e.getAction() == KeyEvent.ACTION_UP) {
+                if (Blackout.skipUp) Blackout.skipUp = false; else Blackout.off();
+            }
+            return true;
+        }
         String app = keyMap.get(id);
         // 1.41: in kids mode a key mapped to an app opens only the kids' apps
-        if (app != null && !app.startsWith("voice:") && !app.startsWith("recents:") && kidsLocked(app)) app = null;
+        if (app != null && !app.startsWith("voice:") && !app.startsWith("recents:") && !app.startsWith("screenoff:") && kidsLocked(app)) app = null;
         if (app != null) {
-            if (app.startsWith("recents:")) {
+            if (app.startsWith("screenoff:")) {
+                if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) Blackout.show(this);
+            } else if (Shortcuts.isKey(app)) {
+                // 3.12: a key mapped to another app's shortcut
+                if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
+                    Shortcuts.Item it = Shortcuts.find(this, app);
+                    if (it != null) Shortcuts.open(this, it);
+                }
+            } else if (app.startsWith("recents:")) {
                 // 2.53: a key mapped to «Запущенные» — jump between running apps (Ragimov, chat)
                 if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
                     recentsAt = SystemClock.uptimeMillis();

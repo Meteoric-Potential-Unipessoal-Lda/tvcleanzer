@@ -646,5 +646,18 @@
 "Успение Девы Марии": "Bibi Maryamning osmonga olinishi",
 "День всех святых": "Barcha avliyolar kuni",
 "Непорочное зачатие Девы Марии": "Bibi Maryamning beg‘ubor homiladorligi",
-"Сочельник": "Rojdestvo arafasi"
+"Сочельник": "Rojdestvo arafasi",
+"Этот ярлык открывается, только когда лаунчер TVCleanzer — главный экран ТВ": "Bu yorliq faqat TVCleanzer launcher TV bosh ekrani bo‘lganda ochiladi",
+"Ярлык больше не открывается: удалите его и добавьте снова": "Yorliq endi ochilmaydi: uni o‘chirib, qayta qo‘shing",
+"«{0}» на главном экране": "«{0}» bosh ekranda",
+"Ярлык": "Yorliq",
+"Удалить ярлык": "Yorliqni o‘chirish",
+"Вернуть стандартную картинку": "Standart rasmni qaytarish",
+"Своя картинка": "O‘z rasmim",
+"Своя картинка на плитке": "Plitkadagi o‘z rasm",
+"Выберите картинку для плитки: лучше квадратную или 16:9.": "Plitka uchun rasm tanlang: kvadrat yoki 16:9 yaxshi.",
+"Ставим картинку…": "Rasm qo‘yilmoqda…",
+"Картинка поставлена": "Rasm qo‘yildi",
+"Выключить изображение": "Tasvirni o‘chirish",
+"Экран чёрный, звук идёт; любая кнопка — обратно": "Ekran qora, ovoz bor; istalgan tugma — qaytarish"
 }

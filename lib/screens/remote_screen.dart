@@ -842,8 +842,32 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                 }),
             const Positioned(right: 2, top: 2, child: NewDot(mark: 'gamepad', size: 10)),
           ]),
+        // 1.3.348 (launcher 3.12): the picture off, the sound on (proninmkb, 4PDA); the TV has the
+        // same on a remote key («Кнопки пульта»), and any key there brings the picture back
+        'screenoff' => _RoundButton(
+            icon: _blackout ? Icons.tv_rounded : Icons.tv_off_rounded,
+            label: _blackout ? tr('Включить изображение') : tr('Выключить изображение'),
+            onTap: () => _screenOff(tv)),
         _ => const SizedBox.shrink(),
       };
+
+  bool _blackout = false;
+
+  Future<void> _screenOff(TvDevice tv) async {
+    final off = !_blackout;
+    try {
+      await ref.read(adbServiceProvider).setBlackout(tv, off);
+      if (mounted) setState(() => _blackout = off);
+      if (off && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(tr('Изображение выключено, звук идёт. Любая кнопка пульта или эта кнопка — обратно.'))));
+      }
+    } on AdbException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    } catch (e) {
+      AppLog.error('blackout', e);
+    }
+  }
 
   /// 1.3.305: one block of the remote with the gap above it; nothing when it has nothing to show.
   List<Widget> _block(String id, TvDevice tv, RemoteLayout lay) {

@@ -646,5 +646,18 @@
 "Успение Девы Марии": "Məryəmin göyə götürülməsi",
 "День всех святых": "Bütün müqəddəslər günü",
 "Непорочное зачатие Девы Марии": "Məryəmin pak hamiləliyi",
-"Сочельник": "Milad ərəfəsi"
+"Сочельник": "Milad ərəfəsi",
+"Этот ярлык открывается, только когда лаунчер TVCleanzer — главный экран ТВ": "Bu qısayol yalnız TVCleanzer launcher TV-nin əsas ekranı olduqda açılır",
+"Ярлык больше не открывается: удалите его и добавьте снова": "Qısayol artıq açılmır: silin və yenidən əlavə edin",
+"«{0}» на главном экране": "«{0}» əsas ekrandadır",
+"Ярлык": "Qısayol",
+"Удалить ярлык": "Qısayolu sil",
+"Вернуть стандартную картинку": "Standart şəkli qaytar",
+"Своя картинка": "Öz şəklim",
+"Своя картинка на плитке": "Plitkada öz şəklim",
+"Выберите картинку для плитки: лучше квадратную или 16:9.": "Plitka üçün şəkil seçin: kvadrat və ya 16:9 daha yaxşıdır.",
+"Ставим картинку…": "Şəkil qoyulur…",
+"Картинка поставлена": "Şəkil qoyuldu",
+"Выключить изображение": "Təsviri söndür",
+"Экран чёрный, звук идёт; любая кнопка — обратно": "Ekran qaradır, səs gedir; istənilən düymə — geri"
 }

@@ -646,5 +646,18 @@
 "Успение Девы Марии": "Meryem’in Göğe Alınışı",
 "День всех святых": "Azizler Günü",
 "Непорочное зачатие Девы Марии": "Lekesiz Gebelik",
-"Сочельник": "Noel Arifesi"
+"Сочельник": "Noel Arifesi",
+"Этот ярлык открывается, только когда лаунчер TVCleanzer — главный экран ТВ": "Bu kısayol yalnızca TVCleanzer Launcher TV’nin ana ekranıyken açılır",
+"Ярлык больше не открывается: удалите его и добавьте снова": "Kısayol artık açılmıyor: silip yeniden ekleyin",
+"«{0}» на главном экране": "«{0}» ana ekranda",
+"Ярлык": "Kısayol",
+"Удалить ярлык": "Kısayolu sil",
+"Вернуть стандартную картинку": "Orijinal resmi geri getir",
+"Своя картинка": "Kendi resmim",
+"Своя картинка на плитке": "Kutucukta kendi resmim",
+"Выберите картинку для плитки: лучше квадратную или 16:9.": "Kutucuk için bir resim seçin: kare veya 16:9 en iyisi.",
+"Ставим картинку…": "Resim ayarlanıyor…",
+"Картинка поставлена": "Resim ayarlandı",
+"Выключить изображение": "Görüntüyü kapat",
+"Экран чёрный, звук идёт; любая кнопка — обратно": "Ekran siyah, ses devam ediyor; herhangi bir tuş geri getirir"
 }

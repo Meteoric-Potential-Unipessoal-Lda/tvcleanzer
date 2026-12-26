@@ -1684,5 +1684,17 @@
 "Fuseau horaire",
 "Heure sur le TV : {0}",
 "La langue change tout de suite, sur certains TV après redémarrage.",
-"Langue, fuseau horaire et serveur de temps du TV — depuis le téléphone"
+"Langue, fuseau horaire et serveur de temps du TV — depuis le téléphone",
+"Image perso",
+"Votre image sur la tuile à la place de l’icône de l’app. Carrée ou 16:9 de préférence.",
+"Rétablir l’image d’origine",
+"La tuile «{0}» a retrouvé son image d’origine",
+"L’image est sur la tuile «{0}»",
+"Supprimer le raccourci",
+"Raccourci «{0}» supprimé du TV",
+"Éteindre l’image",
+"Rallumer l’image",
+"Image éteinte, le son continue. N’importe quelle touche de la télécommande ou ce bouton la rallume.",
+"Raccourcis d’autres apps et image perso sur n’importe quelle tuile",
+"Éteindre l’image : écran noir, le son continue"
 ]

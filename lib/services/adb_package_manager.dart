@@ -1988,6 +1988,96 @@ class AdbPackageManager {
     }
   }
 
+  /// 1.3.348 (launcher 3.12) «Своя картинка»: the owner's own picture on a tile, an app's or a
+  /// shortcut's (andrey7774, 4PDA). Sent like the wallpaper: content write on Android 10+, the
+  /// launcher's external folder otherwise; then the launcher takes it in and draws every tile anew.
+  Future<void> setTileArt(TvDevice device, String key, Uint8List jpeg) async {
+    if (!RegExp(r'^[A-Za-z0-9_.]+$').hasMatch(key)) throw AdbException(tr('Не получилось: телевизор не отвечает.'));
+    const tmp = '/data/local/tmp/tvcleanzer_tile.jpg';
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    try {
+      await adb.connect();
+      await _requireLauncher(adb);
+      var sent = false;
+      for (var attempt = 0; attempt < 2 && !sent; attempt++) {
+        await adb.execIn('cat > $tmp', jpeg);
+        final size = int.tryParse((await adb.shell('wc -c < $tmp')).trim().split(RegExp(r'\s+')).first);
+        sent = size == jpeg.length;
+      }
+      if (!sent) {
+        await adb.shell('rm -f $tmp');
+        throw AdbException(tr('Фото не дошло до телевизора целиком. Попробуйте ещё раз.'));
+      }
+      final sdk = int.tryParse((await adb.shell('getprop ro.build.version.sdk')).trim()) ?? 0;
+      var stored = false;
+      if (sdk >= 29) {
+        final out = await adb.shell('content write --uri content://$launcherPkg.state/tileart/$key < $tmp && echo TVC_OK');
+        stored = out.contains('TVC_OK');
+      }
+      if (!stored) {
+        final name = '${key.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_')}.img';
+        stored = await _storeFile(adb, tmp, '$_launcherFiles/tileart', name);
+      }
+      await adb.shell('rm -f $tmp');
+      if (!stored) throw AdbException(tr('Телевизор не дал сохранить фото. Обновите лаунчер на ТВ и попробуйте снова.'));
+      await adb.shell('am broadcast -n $launcherPkg/.ConfigReceiver -a com.tvcleanzer.launcher.APPLY --es tileArt $key');
+      AppLog.error('tile art', 'sent ${jpeg.length ~/ 1024} KB for $key, SDK $sdk');
+    } finally {
+      adb.close();
+    }
+  }
+
+  Future<void> clearTileArt(TvDevice device, String key) async {
+    if (!RegExp(r'^[A-Za-z0-9_.]+$').hasMatch(key)) return;
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    try {
+      await adb.connect();
+      await adb.shell('am broadcast -n $launcherPkg/.ConfigReceiver -a com.tvcleanzer.launcher.APPLY --es tileArtClear $key');
+    } finally {
+      adb.close();
+    }
+  }
+
+  /// Launcher 3.12 «Выключить изображение»: a black screen over everything, the sound on.
+  Future<void> setBlackout(TvDevice device, bool off) async {
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    try {
+      await adb.connect();
+      final v = (await adb.shell("dumpsys package $launcherPkg 2>/dev/null | grep -m1 versionCode")).trim();
+      final code = int.tryParse(RegExp(r'versionCode=(\d+)').firstMatch(v)?.group(1) ?? '') ?? 0;
+      if (code > 0 && code < 312) throw AdbException(tr('Эта настройка появилась в новой версии лаунчера: обновите его на вкладке «Лаунчер».'));
+      await adb.shell('am broadcast -n $launcherPkg/.ConfigReceiver -a com.tvcleanzer.launcher.APPLY --es screen ${off ? 'off' : 'on'}');
+    } finally {
+      adb.close();
+    }
+  }
+
+  /// Launcher 3.12: removes another app's shortcut (key «tvc.sc.<id>») from the TV's home.
+  Future<void> removeShortcut(TvDevice device, String key) async {
+    if (!RegExp(r'^tvc\.sc\.\d+$').hasMatch(key)) return;
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    try {
+      await adb.connect();
+      await adb.shell('am broadcast -n $launcherPkg/.ConfigReceiver -a com.tvcleanzer.launcher.APPLY --es shortcutRemove $key');
+    } finally {
+      adb.close();
+    }
+  }
+
+  /// Tiles that have the owner's own picture (launcher 3.12+; older ones answer without key=).
+  Future<Set<String>> tileArtKeys(TvDevice device) async {
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    try {
+      await adb.connect();
+      final out = await adb.shell('content query --uri content://$launcherPkg.state/tileart 2>/dev/null');
+      return {for (final m in RegExp(r'^Row: \d+ key=([A-Za-z0-9_.]+)\s*$', multiLine: true).allMatches(out)) m.group(1)!};
+    } catch (_) {
+      return {};
+    } finally {
+      adb.close();
+    }
+  }
+
   /// Photos and videos are shown by our launcher: without it they would land nowhere.
   Future<void> _requireLauncher(AdbClient adb) async {
     final out = await adb.shell('pm path $launcherPkg 2>/dev/null');
@@ -3250,6 +3340,11 @@ class AdbPackageManager {
     'flar2.homebutton': 'Button Mapper',
     'io.github.sds100.keymapper': 'Key Mapper',
     'com.remotemapper': 'Remote Mapper',
+    // 1.3.348: both take Home through their accessibility service (Александр, Xiaomi AFMU0:
+    // «torrserve перехватывал кнопку домой»; Projectivy on the same TV earlier)
+    'ru.yourok.torrserve': 'TorrServe',
+    'ru.yourok.torrserve.server': 'TorrServe',
+    'com.spocky.projengmenu': 'Projectivy Launcher',
   };
 
   /// TV players that show HDMI / the tuner: off or removed, the inputs open nothing.
