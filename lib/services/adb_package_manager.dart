@@ -764,9 +764,10 @@ class AdbPackageManager {
           .toList()
         ..sort();
       final locked = <String>[];
+      final said = <String, String>{};
       for (final p in todo) {
         try {
-          await adb.shell('pm install-existing $p 2>&1');
+          said[p] = (await adb.shell('pm install-existing $p 2>&1')).trim();
           if (oldAndroid(device.sdkVersion)) await adb.shell('pm unhide $p 2>&1');
           final en = await adb.shell('pm enable $p 2>&1');
           // Haier H55P751UG: Google services switched off by a factory app — only the TV's
@@ -778,8 +779,30 @@ class AdbPackageManager {
       }
       final enabled = _parsePackageList(await adb.shell('pm list packages -e')).toSet();
       final back = todo.where(enabled.contains).toList();
-      final failed = todo.where((p) => !enabled.contains(p)).toList();
-      if (failed.isNotEmpty) AppLog.error('restore all', 'not back: ${failed.join(', ')}');
+      var failed = todo.where((p) => !enabled.contains(p)).toList();
+      // 1.3.347: a KTC box (Android 8.0) got none of its 13 apps back and the report said only
+      // «not back». A second way for the same thing, with the user named, then what the TV
+      // answered for each one still missing.
+      if (failed.isNotEmpty) {
+        for (final p in failed) {
+          try {
+            final b = await adb.shell('cmd package install-existing --user 0 $p 2>&1; pm enable --user 0 $p 2>&1');
+            said[p] = '${said[p] ?? ''} | ${b.trim()}';
+          } catch (e) {
+            said[p] = '${said[p] ?? ''} | $e';
+          }
+        }
+        final now = _parsePackageList(await adb.shell('pm list packages -e')).toSet();
+        back.addAll(failed.where(now.contains));
+        failed = failed.where((p) => !now.contains(p)).toList();
+      }
+      if (failed.isNotEmpty) {
+        AppLog.error('restore all', 'not back: ${failed.join(', ')}');
+        for (final p in failed.take(6)) {
+          final s = said[p] ?? '';
+          AppLog.error('restore all $p', s.length > 200 ? s.substring(0, 200) : s);
+        }
+      }
 
       var anim = false;
       for (final k in _animKeys) {
@@ -849,7 +872,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 310;
+  static const bundledLauncherVersion = 311;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -952,7 +975,22 @@ class AdbPackageManager {
         }
       }
 
-      if (!keep) await adb.shell(_applyCommand(skin, look));
+      // 1.3.347: a KTC box (868 MB of memory) took longer than 30 s to answer the first broadcast
+      // right after the install, and the whole install was reported as failed («нет связи»)
+      // while the launcher was in and running. Waited longer, asked once more, never fatal.
+      if (!keep) {
+        try {
+          await adb.shell(_applyCommand(skin, look), timeout: const Duration(seconds: 60));
+        } catch (e) {
+          AppLog.error('launcher look', e);
+          await Future<void>.delayed(const Duration(seconds: 3));
+          try {
+            await adb.shell(_applyCommand(skin, look), timeout: const Duration(seconds: 60));
+          } catch (e2) {
+            AppLog.error('launcher look', e2);
+          }
+        }
+      }
       await _allowWatch(adb, look);
       final bind = await _bind(adb, sdk, onStep: onStep);
       if (saved != null) {
