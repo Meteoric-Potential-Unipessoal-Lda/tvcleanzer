@@ -1671,5 +1671,18 @@
 "Katolska högtider",
 "Ortodox kalender: jul, teofani, påsk, trefaldighet med flera. Ovanför klockan på dagen och dagen före.",
 "Katolsk kalender: jul, påsk, pingst med flera. Ovanför klockan på dagen och dagen före.",
-"Religioner: kristna och katolska högtider ovanför klockan"
+"Religioner: kristna och katolska högtider ovanför klockan",
+"TV:ns språk och tid",
+"Systemspråk, tidszon och tidsserver — för TV-apparater och projektorer där inställningarna inte låter dig ändra dem.",
+"ingen anslutning",
+"Klart: {0}",
+"TV:n tillät inte ändringen: {0}",
+"Tidsserver",
+"Serveradress",
+"som i firmware",
+"För TV-apparater och projektorer där språk och tidszon inte kan ändras i inställningarna.",
+"Tidszon",
+"Tid på TV:n: {0}",
+"Språket ändras direkt, på vissa TV efter omstart.",
+"TV:ns systemspråk, tidszon och tidsserver — från telefonen"
 ]

@@ -1671,5 +1671,18 @@
 "Feste cattoliche",
 "Calendario ortodosso: Natale, Teofania, Pasqua, Trinità e altre. Sopra l’orologio nel giorno della festa e la vigilia.",
 "Calendario cattolico: Natale, Pasqua, Pentecoste e altre. Sopra l’orologio nel giorno della festa e la vigilia.",
-"Religioni: feste cristiane e cattoliche sopra l’orologio"
+"Religioni: feste cristiane e cattoliche sopra l’orologio",
+"Lingua e ora della TV",
+"Lingua di sistema, fuso orario e server dell’ora — per TV e proiettori le cui impostazioni non lo consentono.",
+"nessuna connessione",
+"Fatto: {0}",
+"La TV non ha permesso la modifica: {0}",
+"Server dell’ora",
+"Indirizzo del server",
+"quello del firmware",
+"Per TV e proiettori le cui impostazioni non consentono di cambiare lingua e fuso orario.",
+"Fuso orario",
+"Ora sulla TV: {0}",
+"La lingua cambia subito, su alcune TV dopo il riavvio.",
+"Lingua di sistema, fuso orario e server dell’ora della TV — dal telefono"
 ]

@@ -1671,5 +1671,18 @@
 "Sărbători catolice",
 "Calendar ortodox: Crăciun, Bobotează, Paște, Sfânta Treime și altele. Deasupra ceasului în ziua sărbătorii și în ajun.",
 "Calendar catolic: Crăciun, Paște, Rusalii și altele. Deasupra ceasului în ziua sărbătorii și în ajun.",
-"Religii: sărbători creștine și catolice deasupra ceasului"
+"Religii: sărbători creștine și catolice deasupra ceasului",
+"Limba și ora televizorului",
+"Limba sistemului, fusul orar și serverul de timp — pentru TV-uri și proiectoare ale căror setări nu permit schimbarea.",
+"fără conexiune",
+"Gata: {0}",
+"Televizorul nu a permis schimbarea: {0}",
+"Server de timp",
+"Adresa serverului",
+"ca în firmware",
+"Pentru TV-uri și proiectoare ale căror setări nu permit schimbarea limbii și a fusului orar.",
+"Fus orar",
+"Ora pe TV: {0}",
+"Limba se schimbă imediat, pe unele TV-uri după repornire.",
+"Limba sistemului, fusul orar și serverul de timp ale TV-ului — din telefon"
 ]

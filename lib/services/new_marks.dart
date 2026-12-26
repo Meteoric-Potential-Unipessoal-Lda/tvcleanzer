@@ -15,6 +15,7 @@ class NewMarks extends ChangeNotifier {
   static const marks = <String, int>{
     'religion': 1, // «Лаунчер» → «Религии» (holidays + prayer times), 1.3.346
     'gamepad': 4, // «Пульт» → «Геймпад», 1.3.342
+    'tvsystem': 2, // «Приложения» → «Язык и время телевизора», 1.3.346
   };
 
   static const _key = 'newMarksSeen';

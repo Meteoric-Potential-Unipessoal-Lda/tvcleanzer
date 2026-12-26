@@ -1671,5 +1671,18 @@
 "Katholische Feiertage",
 "Orthodoxer Kalender: Weihnachten, Theophanie, Ostern, Dreifaltigkeit und mehr. Über der Uhr am Feiertag und am Vortag.",
 "Katholischer Kalender: Weihnachten, Ostern, Pfingsten und mehr. Über der Uhr am Feiertag und am Vortag.",
-"Religionen: christliche und katholische Feiertage über der Uhr"
+"Religionen: christliche und katholische Feiertage über der Uhr",
+"Sprache und Zeit des TV",
+"Systemsprache, Zeitzone und Zeitserver — für TVs und Beamer, deren Einstellungen das nicht erlauben.",
+"keine Verbindung",
+"Erledigt: {0}",
+"Der TV hat die Änderung abgelehnt: {0}",
+"Zeitserver",
+"Serveradresse",
+"wie in der Firmware",
+"Für TVs und Beamer, deren Einstellungen Sprache und Zeitzone nicht ändern lassen.",
+"Zeitzone",
+"Zeit am TV: {0}",
+"Die Sprache wechselt sofort, bei manchen TVs nach einem Neustart.",
+"Systemsprache, Zeitzone und Zeitserver des TV — vom Handy aus"
 ]

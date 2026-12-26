@@ -1671,5 +1671,18 @@
 "Katolikus ünnepek",
 "Ortodox naptár: karácsony, vízkereszt, húsvét, Szentháromság és mások. Az óra felett az ünnep napján és előtte.",
 "Katolikus naptár: karácsony, húsvét, pünkösd és mások. Az óra felett az ünnep napján és előtte.",
-"Vallások: keresztény és katolikus ünnepek az óra felett"
+"Vallások: keresztény és katolikus ünnepek az óra felett",
+"A tévé nyelve és ideje",
+"Rendszernyelv, időzóna és időszerver — olyan tévékhez és projektorokhoz, ahol a beállításokban nem módosíthatók.",
+"nincs kapcsolat",
+"Kész: {0}",
+"A tévé nem engedte a módosítást: {0}",
+"Időszerver",
+"Szerver címe",
+"a firmware szerinti",
+"Olyan tévékhez és projektorokhoz, ahol a nyelv és az időzóna a beállításokban nem módosítható.",
+"Időzóna",
+"Idő a tévén: {0}",
+"A nyelv azonnal változik, egyes tévéken újraindítás után.",
+"A tévé rendszernyelve, időzónája és időszervere — a telefonról"
 ]

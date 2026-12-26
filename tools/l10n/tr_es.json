@@ -1671,5 +1671,18 @@
 "Fiestas católicas",
 "Calendario ortodoxo: Navidad, Teofanía, Pascua, Trinidad y más. Sobre el reloj el día de la fiesta y la víspera.",
 "Calendario católico: Navidad, Pascua, Pentecostés y más. Sobre el reloj el día de la fiesta y la víspera.",
-"Religiones: fiestas cristianas y católicas sobre el reloj"
+"Religiones: fiestas cristianas y católicas sobre el reloj",
+"Idioma y hora del TV",
+"Idioma del sistema, zona horaria y servidor de hora — para TV y proyectores cuyos ajustes no permiten cambiarlos.",
+"sin conexión",
+"Hecho: {0}",
+"El TV no permitió el cambio: {0}",
+"Servidor de hora",
+"Dirección del servidor",
+"el del firmware",
+"Para TV y proyectores cuyos ajustes no permiten cambiar el idioma y la zona horaria.",
+"Zona horaria",
+"Hora en el TV: {0}",
+"El idioma cambia al instante; en algunos TV, tras reiniciar.",
+"Idioma del sistema, zona horaria y servidor de hora del TV — desde el teléfono"
 ]

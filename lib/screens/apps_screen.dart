@@ -20,6 +20,8 @@ import '../l10n/l10n.dart';
 import '../widgets/tv_switcher.dart';
 import '../services/file_pick.dart';
 import 'storage_screen.dart';
+import 'tv_system_screen.dart';
+import '../services/new_marks.dart';
 import 'vpn_screen.dart';
 
 /// Apps on the TV: install an APK from the phone (Yandex TV, Sber and other
@@ -360,6 +362,8 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
                   _sendCard(),
                   const Gap(14),
                   _storageCard(),
+                  const Gap(12),
+                  _systemCard(),
                   if (PartnerVpn.supported) ...[const Gap(14), _vpnCard()],
                   const Gap(20),
                   Text(tr('НА ТЕЛЕВИЗОРЕ'),
@@ -421,6 +425,43 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
         : tr('Не получилось включить Google Play: прошивка не даёт. Подробности — в отчёте «?».'));
     if (ok) await _load();
   }
+
+  /// 1.3.346: «Язык и время телевизора», see [TvSystemScreen].
+  Widget _systemCard() => InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () {
+          NewMarks.instance.seen('tvsystem');
+          Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TvSystemScreen()));
+        },
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.bgCard,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.cardBd),
+          ),
+          child: Row(children: [
+            Icon(Icons.translate_rounded, color: AppColors.accent),
+            const Gap(14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Flexible(
+                    child: Text(tr('Язык и время телевизора'),
+                        style: AppFonts.syne(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.fg)),
+                  ),
+                  const Gap(6),
+                  const NewDot(mark: 'tvsystem'),
+                ]),
+                const Gap(4),
+                Text(tr('Язык системы, часовой пояс и сервер точного времени — для ТВ и проекторов, где их нельзя поменять в настройках.'),
+                    style: TextStyle(fontSize: 13, height: 1.4, color: AppColors.fgMid)),
+              ]),
+            ),
+            Icon(Icons.chevron_right_rounded, color: AppColors.fgMuted),
+          ]),
+        ),
+      );
 
   /// 1.3.322: «Память телевизора», see [StorageScreen].
   Widget _storageCard() => InkWell(

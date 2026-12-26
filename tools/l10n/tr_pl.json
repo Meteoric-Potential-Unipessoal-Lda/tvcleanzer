@@ -1671,5 +1671,18 @@
 "Święta katolickie",
 "Kalendarz prawosławny: Boże Narodzenie, Teofania, Wielkanoc, Trójca i inne. Nad zegarem w dniu święta i w przeddzień.",
 "Kalendarz katolicki: Boże Narodzenie, Wielkanoc, Zesłanie Ducha Świętego i inne. Nad zegarem w dniu święta i w przeddzień.",
-"Religie: święta chrześcijańskie i katolickie nad zegarem"
+"Religie: święta chrześcijańskie i katolickie nad zegarem",
+"Język i czas telewizora",
+"Język systemu, strefa czasowa i serwer czasu — dla TV i projektorów, w których ustawieniach nie da się ich zmienić.",
+"brak połączenia",
+"Gotowe: {0}",
+"Telewizor nie pozwolił zmienić: {0}",
+"Serwer czasu",
+"Adres serwera",
+"jak w firmware",
+"Dla TV i projektorów, w których ustawieniach nie da się zmienić języka i strefy czasowej.",
+"Strefa czasowa",
+"Czas na TV: {0}",
+"Język zmienia się od razu, w niektórych TV po restarcie.",
+"Język systemu, strefa czasowa i serwer czasu TV — z telefonu"
 ]

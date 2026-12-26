@@ -35,6 +35,7 @@ class WhatsNewEntry {
 const whatsNewLog = [
   WhatsNewEntry(377, '1.3.346', '26.12.2026', [
     WhatsNewItem(Icons.auto_stories_rounded, 'Религии: христианские и католические праздники над часами', tab: 1),
+    WhatsNewItem(Icons.translate_rounded, 'Язык системы, часовой пояс и сервер времени ТВ — с телефона', tab: 2),
     WhatsNewItem(Icons.power_settings_new_rounded, 'После включения ТВ открывается главный экран, а не тюнер', tab: 1),
   ], launcher: '3.10'),
   WhatsNewEntry(375, '1.3.344', '25.12.2026', [

@@ -1671,5 +1671,18 @@
 "Katolické svátky",
 "Pravoslavný kalendář: Vánoce, Teofanie, Velikonoce, Trojice a další. Nad hodinami v den svátku a den předem.",
 "Katolický kalendář: Vánoce, Velikonoce, Letnice a další. Nad hodinami v den svátku a den předem.",
-"Náboženství: křesťanské a katolické svátky nad hodinami"
+"Náboženství: křesťanské a katolické svátky nad hodinami",
+"Jazyk a čas televize",
+"Jazyk systému, časové pásmo a server času — pro TV a projektory, kde je nastavení nedovolí změnit.",
+"bez spojení",
+"Hotovo: {0}",
+"Televize změnu nepovolila: {0}",
+"Server času",
+"Adresa serveru",
+"podle firmwaru",
+"Pro TV a projektory, kde nastavení nedovolí změnit jazyk a časové pásmo.",
+"Časové pásmo",
+"Čas na TV: {0}",
+"Jazyk se změní hned, u některých TV po restartu.",
+"Jazyk systému, časové pásmo a server času TV — z telefonu"
 ]

@@ -1671,5 +1671,18 @@
 "Catholic holidays",
 "Orthodox calendar: Christmas, Theophany, Easter, Trinity and more. Over the clock on the day and the day before.",
 "Catholic calendar: Christmas, Easter, Pentecost and more. Over the clock on the day and the day before.",
-"Religion: Christian and Catholic holidays over the clock"
+"Religion: Christian and Catholic holidays over the clock",
+"TV language and time",
+"System language, time zone and time server — for TVs and projectors whose settings don’t let you change them.",
+"no connection",
+"Done: {0}",
+"The TV refused the change: {0}",
+"Time server",
+"Server address",
+"firmware default",
+"For TVs and projectors whose settings don’t let you change the language and time zone.",
+"Time zone",
+"Time on the TV: {0}",
+"The language changes at once, on some TVs after a restart.",
+"TV system language, time zone and time server — from the phone"
 ]
