@@ -231,16 +231,18 @@ final class LiveWall extends FrameLayout {
     private boolean covered;
     private final Runnable uncover = () -> uncover(true);
 
+    // 3.20: dark only for a moment, once the next video is ready: until then the last frame stays.
+    // Black from the start of loading lasted a second or two (MiTV-AFKR0: «раньше менялось плавнее»).
     private void coverThen(final Runnable then) {
         covered = true;
         cover.animate().cancel();
         cover.setVisibility(VISIBLE);
         removeCallbacks(uncover);
         postDelayed(uncover, 12_000); // whatever happens, never black for good
-        cover.animate().alpha(1f).setDuration(250).start();
+        cover.animate().alpha(1f).setDuration(150).start();
         removeCallbacks(coverNext);
         coverNext = then;
-        postDelayed(then, 280);
+        postDelayed(then, 170);
     }
 
     private Runnable coverNext = () -> {};
@@ -255,7 +257,7 @@ final class LiveWall extends FrameLayout {
             cover.setVisibility(INVISIBLE);
             return;
         }
-        cover.animate().alpha(0f).setDuration(350).withEndAction(() -> {
+        cover.animate().alpha(0f).setDuration(250).withEndAction(() -> {
             if (!covered) cover.setVisibility(INVISIBLE);
         }).start();
     }
@@ -378,7 +380,7 @@ final class LiveWall extends FrameLayout {
             p.setLiveIndex(p.liveIndex() + 1);
             HomeKeyService.log("live wallpaper: next in turn (" + (p.liveIndex() % count(getContext()) + 1)
                     + " of " + count(getContext()) + ")");
-            coverThen(this::reload);
+            reload();
         }
     };
 
@@ -395,7 +397,7 @@ final class LiveWall extends FrameLayout {
         wanted = true;
         listenPlayers(true);
         if (player == null) open();
-        else if (prepared) {
+        else if (prepared && !covered) { // covered: the change starts it itself in a moment
             volume(player);
             if (!player.isPlaying()) player.start();
         }
@@ -406,6 +408,8 @@ final class LiveWall extends FrameLayout {
 
     private android.media.AudioManager am;
     private Object playCallback; // AudioManager.AudioPlaybackCallback, Android 8+
+    private boolean quiet;              // 3.20: the next video opens while an app plays
+    private static boolean silentFailed; // SilentVideo does not work on this TV
     private boolean musicBefore; // Android 7 and older: known only before our own player starts
 
     private android.media.AudioManager audio() {
@@ -426,7 +430,7 @@ final class LiveWall extends FrameLayout {
             }
             MediaPlayer m = player;
             boolean ours = false;
-            try { ours = m != null && prepared && m.isPlaying(); } catch (Throwable ignored) {}
+            try { ours = m != null && !(m instanceof SilentVideo) && prepared && m.isPlaying(); } catch (Throwable ignored) {}
             return n > (ours ? 1 : 0) && audio().isMusicActive();
         } catch (Throwable t) {
             return false;
@@ -477,15 +481,21 @@ final class LiveWall extends FrameLayout {
 
     /** A new video came from the phone. */
     void reload() {
+        quiet = othersPlay(); // asked while our own player can still be told from the others
         release();
         if (wanted) open();
     }
 
     private void open() {
         if (surface == null || !exists(getContext())) return;
+        boolean had = player != null;
+        if (had) quiet = othersPlay();
         release();
         try { musicBefore = audio().isMusicActive(); } catch (Throwable t) { musicBefore = false; }
-        MediaPlayer m = new MediaPlayer();
+        // 3.20: an app plays: no sound output of ours at all (SilentVideo)
+        boolean alone = (quiet || othersPlay()) && !silentFailed;
+        quiet = false;
+        final MediaPlayer m = alone ? new SilentVideo() : new MediaPlayer();
         try {
             m.setDataSource(current(getContext()).getPath());
             if (useSurface) m.setDisplay(sv.getHolder());
@@ -499,25 +509,24 @@ final class LiveWall extends FrameLayout {
                 everPlayed = true;
                 nextW = mp.getVideoWidth();
                 nextH = mp.getVideoHeight();
-                HomeKeyService.log("live wallpaper: playing " + nextW + "x" + nextH + (useSurface ? " (surface)" : ""));
-                // the first video since the home was built: nothing old on screen
-                // 3.19: under the cover the surface takes its new size at once, before the first frame
-                if (videoW == 0 || videoH == 0 || (useSurface && covered)) newShape();
-                else postDelayed(shapeLate, 1500); // a TV that never tells about the first frame
-                uncoverSoon(1500); // the first frame does it sooner, where the TV tells about it
-                if (wanted) {
-                    mp.start();
-                    scheduleRotate();
-                    gotFrame = false;
-                    removeCallbacks(noPicture);
-                    // a SurfaceView can't tell whether it drew: no check there
-                    if (!useSurface) postDelayed(noPicture, 8000);
-                }
+                HomeKeyService.log("live wallpaper: playing " + nextW + "x" + nextH + (useSurface ? " (surface)" : "")
+                        + (mp instanceof SilentVideo ? ", picture only: an app plays" : ""));
+                boolean first = videoW == 0 || videoH == 0; // nothing old on screen
+                // the same shape: one picture simply follows the other
+                if (first || (nextW == videoW && nextH == videoH)) {
+                    newShape();
+                    begin(mp);
+                } else coverThen(() -> {
+                    if (player != mp) return;
+                    // on a surface at once, under the cover; a TextureView at the first frame itself
+                    if (useSurface) newShape(); else postDelayed(shapeLate, 1500);
+                    begin(mp);
+                });
             });
             m.setOnInfoListener((mp, what, extra) -> {
                 if (player == mp && useSurface && what == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) {
                     newShape();
-                    uncoverSoon(150);
+                    uncoverSoon(80);
                 }
                 return false;
             });
@@ -533,6 +542,13 @@ final class LiveWall extends FrameLayout {
                 try { mp.setLooping(true); mp.seekTo(0); mp.start(); } catch (Exception ignored) {}
             });
             m.setOnErrorListener((mp, what, extra) -> {
+                if (player == mp && mp instanceof SilentVideo) { // this TV's decoder wants the usual player
+                    silentFailed = true;
+                    removeCallbacks(stuck);
+                    release();
+                    if (wanted) open();
+                    return true;
+                }
                 if (player == mp) fail("error " + what + "/" + extra);
                 return true;
             });
@@ -544,6 +560,17 @@ final class LiveWall extends FrameLayout {
             player = null;
             fail(String.valueOf(e));
         }
+    }
+
+    private void begin(MediaPlayer mp) {
+        uncoverSoon(1500); // the first frame does it sooner, where the TV tells about it
+        if (!wanted) return;
+        try { mp.start(); } catch (Exception e) { fail(String.valueOf(e)); return; }
+        scheduleRotate();
+        gotFrame = false;
+        removeCallbacks(noPicture);
+        // a SurfaceView can't tell whether it drew: no check there
+        if (!useSurface) postDelayed(noPicture, 8000);
     }
 
     private void fail(String why) {

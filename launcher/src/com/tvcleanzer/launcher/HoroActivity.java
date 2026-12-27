@@ -149,6 +149,9 @@ public class HoroActivity extends Activity {
 
     private TextView line(String s, float sp, int color, int above) {
         TextView t = Ui.text(this, sp, color, "sans-serif");
+        t.setSingleLine(false); // large letters or a font of the owner's: a second line, not «Наведите камеру те…»
+        t.setMaxLines(2);
+        t.setGravity(Gravity.CENTER_HORIZONTAL);
         t.setText(s);
         t.setPadding(0, dp(above), 0, 0);
         return t;
