@@ -1808,5 +1808,12 @@
 "Podwójny «Ekran główny», «Źródło» i ⚙",
 "Podwójne naciśnięcie i przytrzymanie «Ekranu głównego» otwiera uruchomione aplikacje. Launcher przechwytuje w tym celu przyciski pilota, a głośność przy przytrzymaniu zmienia się skokami.",
 "Ukryj telewizor przed obcym Bluetooth",
-"Gdy obcy telefon lub głośnik ciągle prosi o połączenie z kodem. Twój pilot pozostanie połączony."
+"Gdy obcy telefon lub głośnik ciągle prosi o połączenie z kodem. Twój pilot pozostanie połączony.",
+"Po włączeniu telewizora pendrive nie jest jeszcze gotowy, więc launcher się nie uruchamia i otwiera się inny ekran.",
+"Launcher jest na pendrivie, a nie w pamięci telewizora",
+"Przenieś do pamięci telewizora",
+"Włączone: widoczne na ekranie głównym. Wyłącz, aby ukryć: sama aplikacja zostanie na telewizorze.",
+"Chińskie Xiaomi: launcher pozostaje główny także po trybie czuwania",
+"Ukryte aplikacje można przywrócić z telefonu",
+"Mysz powietrzna przewija ekran launchera przy krawędzi"
 ]

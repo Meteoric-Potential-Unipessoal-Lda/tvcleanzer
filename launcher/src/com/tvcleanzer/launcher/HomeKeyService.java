@@ -245,8 +245,15 @@ public class HomeKeyService extends AccessibilityService {
         refreshStockHomes();
         if (SystemClock.elapsedRealtime() < BOOT_WINDOW_MS) { arm(90_000); checkFrontSoon(); }
         if (SystemClock.elapsedRealtime() < BOOT_WINDOW_MS) bootAudioWatch();
+        else if (Healer.justWoke()) {
+            // back a moment after the TV woke up: its own home may be up already
+            Prefs wp = new Prefs(this);
+            arm(60_000);
+            if (wp.autostart().isEmpty() || wp.kids()) checkFrontSoon();
+        }
         screenOn = new BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) {
+                Healer.woke(c);
                 refreshStockHomes();
                 arm(60_000);
                 Prefs p = new Prefs(HomeKeyService.this);
@@ -279,12 +286,27 @@ public class HomeKeyService extends AccessibilityService {
     public boolean onUnbind(Intent intent) {
         boolean booting = SystemClock.elapsedRealtime() < BOOT_WINDOW_MS;
         log("unbound" + (booting ? " right after boot" : ""));
-        if (!booting) new Prefs(this).setServiceWanted(false);
+        // 3.16: «the owner switched it off» only with the TV's settings on screen. A TV that drops the
+        // service by itself (standby, memory) was taken for the owner too, and then nothing put it
+        // back at the next boot (CHiQ AI PONT, 27.12.2026: service off, the TV stays on the tuner)
+        // the TV going to sleep or just awake is not the owner either, whatever was on screen
+        boolean asleep = Healer.justWoke();
+        try {
+            android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+            if (pm != null && !pm.isInteractive()) asleep = true;
+        } catch (Throwable ignored) {}
+        boolean owner = !booting && !asleep && (TV_SETTINGS.contains(lastPkg) || settingsPkg(lastPkg));
+        log("unbound over " + lastPkg + (owner ? ": the owner's choice" : ": not the owner's doing, to be put back"));
+        if (owner) new Prefs(this).setServiceWanted(false);
         // 1.04: an unbound service can't touch the screen any more (a TCL: the pointer moved, no
         // click worked, «running false»); dropping the mouse makes the phone connect again, and
         // then it gets the plain pointer
         if (running == this) running = null;
         if (mouse != null) mouse.stop();
+        if (!owner) {
+            HomeWatch.ensure(getApplicationContext()); // keeps us awake meanwhile
+            Healer.dropped(getApplicationContext(), SystemClock.elapsedRealtime() - connectedAt);
+        }
         return super.onUnbind(intent);
     }
 
@@ -393,7 +415,7 @@ public class HomeKeyService extends AccessibilityService {
             if (pkg.equals(getPackageName()) || notAnApp(pkg, cls)) return;
             Prefs p = new Prefs(this);
             if (!p.kids()) return;
-            if (TV_SETTINGS.contains(pkg)) {
+            if (TV_SETTINGS.contains(pkg) || settingsPkg(pkg)) {
                 log("kids: the TV's settings closed (" + pkg + ")");
                 openHome();
                 android.widget.Toast.makeText(this, T.t("Настройки телевизора — только после выхода из детского режима (по PIN)"),
@@ -604,8 +626,23 @@ public class HomeKeyService extends AccessibilityService {
         // update notes. On a Xiaomi China TV (MiTV-MFFU0, Ruslan, 23.12.2026) we kept covering
         // com.mitv.tvhome's UpdateGuideActivity in a loop, and the remote kept coming off.
         if (cls != null && GUIDE.matcher(cls).find()) return false;
+        if (settingsPkg(pkg)) return settingsHome(cls) && homeClasses.contains(cls);
+        if (pkg.equals(operatorHome)) return cls != null && homeClasses.contains(cls);
         if (!CLASS_STRICT.contains(pkg)) return true;
         return cls != null && homeClasses.contains(cls) && !tvPlayerClasses.contains(cls);
+    }
+
+    /** 3.16: a settings package. Some answer HOME too, with a fallback home inside (Fire OS
+     *  com.amazon.tv.settings.v2, Xiaomi com.xiaomi.mitv.settings): on an AFTKRT every page of the
+     *  stick's own settings was taken for the stock home and covered by ours (26.12.2026). */
+    static boolean settingsPkg(String p) {
+        return p != null && ("." + p + ".").contains(".settings.");
+    }
+
+    /** Of a settings package only the fallback home itself is a home screen. */
+    static boolean settingsHome(String cls) {
+        if (cls == null) return false;
+        return cls.substring(cls.lastIndexOf('.') + 1).toLowerCase(java.util.Locale.US).contains("home");
     }
 
     /** 3.04: the active window takes (nearly) the whole screen, not a side panel. */
@@ -627,6 +664,9 @@ public class HomeKeyService extends AccessibilityService {
 
     private static final java.util.regex.Pattern GUIDE = java.util.regex.Pattern.compile(
             "(?i)(guide|pair|remote|bluetooth|\\bbt|rcu|wizard|oobe|setup|upgrade|updat|tutorial)");
+
+    /** 3.16: a TV operator's home that is also its TV player, or "" (see refreshStockHomes). */
+    private String operatorHome = "";
 
     /** The HOME activities of the stock launchers. Google TV draws its Inputs and Settings
      *  panels from the same package: only its home screen itself is replaced. */
@@ -673,11 +713,14 @@ public class HomeKeyService extends AccessibilityService {
                 }
             } catch (Throwable ignored) {}
         }
-        tvPlayers.addAll(Arrays.asList("com.tcl.tv", "com.tcl.sourcemenu", "com.android.tv", "com.google.android.tv",
-                "com.mediatek.wwtv.tvcenter", "com.droidlogic.tvsource", "com.xiaomi.mitv.tvplayer",
-                "org.droidtv.playtv", "com.sony.dtv.tvx"));
+        tvPlayers.addAll(TV_PLAYERS);
         tvPlayers.remove(getPackageName());
     }
+
+    /** The TVs' own players, by name. */
+    static final List<String> TV_PLAYERS = Arrays.asList("com.tcl.tv", "com.tcl.sourcemenu", "com.android.tv", "com.google.android.tv",
+                "com.mediatek.wwtv.tvcenter", "com.droidlogic.tvsource", "com.xiaomi.mitv.tvplayer",
+                "org.droidtv.playtv", "com.sony.dtv.tvx");
 
     private void refreshStockHomes() {
         refreshTvPlayers();
@@ -698,6 +741,19 @@ public class HomeKeyService extends AccessibilityService {
                     homeClasses.add(ri.activityInfo.name);
                     if (ri.activityInfo.targetActivity != null) homeClasses.add(ri.activityInfo.targetActivity);
                 }
+            }
+        } catch (Throwable ignored) {}
+        // 3.16: the TV's own home that plays channels too (MTS B866, ru.mts.mtstv, 27.12.2026: «a TV
+        // player, left» on every Home and power-on, ours never came up). Only the one Android itself
+        // opens on Home: TCL's player answers HOME as well, but is not the home there. Opened from
+        // our launcher it stays (allowedStockPkg), as any stock home.
+        operatorHome = "";
+        try {
+            ResolveInfo def = getPackageManager().resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY);
+            String d = def == null || def.activityInfo == null ? "" : def.activityInfo.packageName;
+            if (stockHomes.contains(d) && tvPlayers.contains(d) && !settingsPkg(d)) {
+                operatorHome = d;
+                tvPlayers.remove(d);
             }
         } catch (Throwable ignored) {}
         // in case the system hides them from the HOME query (package visibility)
@@ -1661,7 +1717,18 @@ public class HomeKeyService extends AccessibilityService {
                     && (lastCls.startsWith("android.widget.") || lastCls.startsWith("android.view."))) {
                 final String genericCls = lastCls;
                 handler.postDelayed(() -> {
-                    if (!pkg.equals(lastPkg) || !genericCls.equals(lastCls) || !pkg.equals(frontPackage())) return;
+                    if (!pkg.equals(lastPkg) || !genericCls.equals(lastCls)) return;
+                    String front = frontPackage();
+                    if (getPackageName().equals(front)) {
+                        // 3.16: a late window of launcherx, told after ours had already replaced it. It
+                        // was remembered as the screen in front, so the next Home, when launcherx names
+                        // only such a plain window again, was «still in it» and was never looked at
+                        // (Xiaomi MiTV-AFMU0, 27.12.2026: «через раз вылазит родной лаунчер»)
+                        lastPkg = getPackageName();
+                        lastCls = "";
+                        return;
+                    }
+                    if (!pkg.equals(front)) return;
                     if (pkg.equals(allowedStockPkg) || inVoice() || SystemClock.uptimeMillis() - recentsAt < 4000) return;
                     if (!coversScreen()) { log(pkg + ": a panel, left"); return; }
                     if (fighting(pkg)) return;

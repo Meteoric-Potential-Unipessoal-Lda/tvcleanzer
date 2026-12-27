@@ -176,17 +176,25 @@ public class HomeWatch extends Service {
             @Override public void onReceive(Context c, Intent i) {
                 screenOnTs = System.currentTimeMillis();
                 if (HomeKeyService.running != null) return; // it opens the autostart itself
+                Healer.woke(c);
                 Prefs p = new Prefs(HomeWatch.this);
                 final String auto = p.autostart();
                 if (auto.isEmpty() || p.kids()) return;
                 h.postDelayed(() -> {
-                    if (HomeKeyService.running != null) return;
+                    if (HomeKeyService.running != null && !Healer.justPut()) return;
                     boolean ok = HomeActivity.openAutostart(HomeWatch.this, auto);
                     HomeKeyService.log("watch: the TV woke up, autostart " + auto + (ok ? "" : " — not opened"));
                 }, 2500);
             }
         };
         try { registerReceiver(screenOn, new android.content.IntentFilter(Intent.ACTION_SCREEN_ON)); } catch (Throwable ignored) {}
+        services = new android.database.ContentObserver(h) {
+            @Override public void onChange(boolean self) { Healer.changed(HomeWatch.this); }
+        };
+        try {
+            getContentResolver().registerContentObserver(android.provider.Settings.Secure.getUriFor(
+                    android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES), false, services);
+        } catch (Throwable ignored) {}
         // 2.62: Android tells every app that the remote's Home key was pressed («homekey»). With
         // it the watch can tell Home from the other ways the stock home comes up: on a Yandex TV
         // (magritte, Дмитрий Хижов) Alice shows the videos she found inside Yandex's home screen,
@@ -216,6 +224,7 @@ public class HomeWatch extends Service {
         }
     }
     private android.content.BroadcastReceiver screenOn;
+    private android.database.ContentObserver services;
     private android.content.BroadcastReceiver homeKey;
     /** 2.62: when the remote's Home key was last pressed (wall clock, as the usage events), whether
      *  this TV reports it at all, and the stock home left alone because it came up without it. */
@@ -283,7 +292,8 @@ public class HomeWatch extends Service {
             HomeKeyService.log("watch: " + lastPkg + " came up after an input was opened from us, left");
             return;
         }
-        if (lastCls != null && !homeClasses.isEmpty() && !homeClasses.contains(lastCls)) {
+        if (lastCls != null && (!homeClasses.isEmpty() && !homeClasses.contains(lastCls)
+                || HomeKeyService.settingsPkg(lastPkg) && !HomeKeyService.settingsHome(lastCls))) {
             // its settings, search etc.: left alone; named once, to learn the home's other screens
             if (skipped.add(lastCls)) HomeKeyService.log("watch: " + lastPkg + "/" + lastCls + " is not its home screen, left");
             return;
@@ -456,6 +466,7 @@ public class HomeWatch extends Service {
         on = false;
         self = null;
         if (screenOn != null) try { unregisterReceiver(screenOn); } catch (Throwable ignored) {}
+        if (services != null) try { getContentResolver().unregisterContentObserver(services); } catch (Throwable ignored) {}
         if (homeKey != null) try { unregisterReceiver(homeKey); } catch (Throwable ignored) {}
         hideCover.run();
         h.removeCallbacksAndMessages(null);

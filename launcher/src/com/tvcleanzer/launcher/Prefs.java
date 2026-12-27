@@ -652,8 +652,10 @@ final class Prefs {
     boolean volSmoothSet()   { return sp.contains(VOL_SMOOTH); }
     /** The Home-key service has run and the owner has not switched it off since (BootReceiver
      *  puts it back after a reboot only then). */
-    boolean serviceWanted()  { return sp.getBoolean("serviceWanted", false); }
-    void setServiceWanted(boolean v) { sp.edit().putBoolean("serviceWanted", v).apply(); }
+    // 3.16: a new key: the old «no» was often the TV's doing, not the owner's (see onUnbind). Where
+    // the service has ever run it is wanted again, once.
+    boolean serviceWanted()  { return sp.getBoolean("serviceWanted316", sp.contains("serviceWanted")); }
+    void setServiceWanted(boolean v) { sp.edit().putBoolean("serviceWanted316", v).apply(); }
     boolean volSmooth()      { return sp.getBoolean(VOL_SMOOTH, false); }
     /** 1.75: the TV changes the volume itself before our key filter sees the key, and again
      *  when the filter passes it on (TCL 55C745: «два деления»): -1 not known, 0 no, 1 yes,

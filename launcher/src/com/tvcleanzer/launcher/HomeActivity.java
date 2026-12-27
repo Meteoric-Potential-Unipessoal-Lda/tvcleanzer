@@ -241,6 +241,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (nowPlaying != null) nowPlaying.resume();
         showBattery();
         HomeWatch.ensure(this); // 1.39: be311 / com.master.t972 — the box drops the Home-key service
+        bootKeep();
         // 1.85: said once where the default went back to the TV's own volume
         if (!prefs.keysHintShown()) {
             prefs.setKeysHintShown();
@@ -524,6 +525,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     @Override
     public void onUserInteraction() {
         super.onUserInteraction();
+        bootTouched = true;
         if (aside) return;
         if (resumed) armFrame(); // a key pressed: the idle time starts again
     }
@@ -1624,6 +1626,77 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         main.removeCallbacks(liveStop);
         main.postDelayed(liveStop, 700); // then the decoder goes back to the app in front
         super.onPause();
+        bootTuner();
+    }
+
+    // ── 3.16: a boot where the TV has dropped the Home-key service ──
+    // CHiQ AI PONT (Sergo, 27.12.2026, launcher 3.15): the service was off after a restart, and with
+    // it the rule that brings our home over the tuner (3.10). The boot broadcast comes late or never
+    // on some firmwares; our home itself is started by Android.
+
+    private static boolean bootKept, bootReopened, bootTouched;
+
+    private static boolean booting() {
+        return android.os.SystemClock.elapsedRealtime() < HomeKeyService.BOOT_WINDOW_MS;
+    }
+
+    /** The service put back from our home, a moment after it is up. */
+    private void bootKeep() {
+        // at any time, not only at boot: a CHiQ AI PONT starts nothing of ours by itself (no boot
+        // broadcast, an empty log two minutes in, 27.12.2026): the first Home brings the service back
+        if (bootKept || HomeKeyService.running != null) return;
+        bootKept = true;
+        final android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            try {
+                Thread.sleep(4000);
+                HomeKeyService.log("boot: from our home");
+                BootReceiver.keep(app);
+            } catch (Throwable t) {
+                HomeKeyService.log("boot: " + t);
+            }
+        }).start();
+    }
+
+    /** The TV put its own player over our home at boot, no key pressed, no service: ours again, once.
+     *  With «При включении ТВ» set to anything else, or in the kids mode, nothing is done. */
+    private void bootTuner() {
+        if (bootReopened || bootTouched || HomeKeyService.running != null || !booting()
+                || !prefs.autostart().isEmpty() || prefs.kids()) return;
+        final android.content.Context app = getApplicationContext();
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+            if (bootReopened || bootTouched || resumed || HomeKeyService.running != null) return;
+            String top = lastForeground(app);
+            boolean tv = top != null && HomeKeyService.TV_PLAYERS.contains(top);
+            HomeKeyService.log("boot: " + top + " over our home, no service" + (tv ? ": opening ours" : ", left"));
+            if (!tv) return;
+            bootReopened = true;
+            try {
+                app.startActivity(new Intent(app, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (Throwable t) {
+                HomeKeyService.log("boot: " + t);
+            }
+        }, 3000);
+    }
+
+    /** The app that came to the front last (usage events), null when not known. */
+    private static String lastForeground(android.content.Context c) {
+        if (!HomeKeyService.usageAccess(c)) return null;
+        String last = null;
+        try {
+            android.app.usage.UsageStatsManager u =
+                    (android.app.usage.UsageStatsManager) c.getSystemService("usagestats");
+            long now = System.currentTimeMillis();
+            android.app.usage.UsageEvents ev = u.queryEvents(now - 180_000, now);
+            android.app.usage.UsageEvents.Event e = new android.app.usage.UsageEvents.Event();
+            while (ev.hasNextEvent()) {
+                ev.getNextEvent(e);
+                if (e.getEventType() == android.app.usage.UsageEvents.Event.MOVE_TO_FOREGROUND) last = e.getPackageName();
+            }
+        } catch (Throwable t) {
+            HomeKeyService.log("boot: " + t);
+        }
+        return last;
     }
 
     @Override
@@ -1651,7 +1724,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // rebuild was lost (MiTV-MOEU1: «OK не срабатывает с первого нажатия», three rebuilds a
         // minute in the report; the same on a Xiaomi A50, «чаще всего на главном экране»).
         if (key != null && (key.equals("volTwice") || key.equals("volTwice185") || key.equals("keysHint185") || key.equals("freeOnHome") || key.equals("panelDim")
-                || key.equals("serviceWanted") || key.equals(Prefs.PREV_DREAM) || Detector.own(key))) return;
+                || key.equals("serviceWanted") || key.equals("serviceWanted316") || key.equals(Prefs.PREV_DREAM) || Detector.own(key))) return;
         { rebuildsTold++; HomeKeyService.log("home rebuilt: setting " + key + (resumed ? "" : " (on return)")); }
         // A new city: fetch its weather right away.
         if (Prefs.W_CITY.equals(key) && resumed) main.post(this::refreshWeather);
@@ -1696,8 +1769,21 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
     }
 
+    /** 3.16: the pointer of an air mouse at the edge scrolls (EdgeScroll). */
+    private EdgeScroll edge;
+
+    @Override
+    public boolean dispatchGenericMotionEvent(android.view.MotionEvent e) {
+        if (!aside && (e.getSource() & android.view.InputDevice.SOURCE_CLASS_POINTER) != 0) {
+            if (edge == null) edge = new EdgeScroll(this);
+            edge.event(e);
+        }
+        return super.dispatchGenericMotionEvent(e);
+    }
+
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
+        if (edge != null) edge.stop();
         if (aside) return super.dispatchKeyEvent(e);
         // 1.43: the remote's Search key (TCL, Android 11: it reached the home and nothing happened)
         // opens the TV's assistant, as the stock home does (the idea from couch-tv, VoiceKeys)
@@ -2785,7 +2871,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         LinearLayout.LayoutParams trp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         // 1.71: none in one line — the 4 dp pushed the whole line below the glass's middle (Sergey: «криво»)
-        trp.topMargin = oneLine && !prefs.greeting() ? 0 : Ui.dp(this, 4);
+        // 3.16: a line above (the New Year countdown, a holiday) is often wider than the clock and runs
+        // over the weather block; its plate reaches 10 dp up and grows a little: room for it (a tester's
+        // photo, 27.12.2026: «ДО НОВОГО ГОДА: 4 ДН 16 Ч» half covered)
+        boolean over = !oneLine && greetLine && !greetOnClock && greet.getVisibility() == View.VISIBLE;
+        trp.topMargin = oneLine && !prefs.greeting() ? 0 : Ui.dp(this, over ? 18 : 4);
         // 1.22: «Часы, дата и погода» off: no clock, date or weather up top, only the icons
         if (prefs.showClock()) left.addView(timeRow, trp); else weatherView = null;
         clockGlassView = null;

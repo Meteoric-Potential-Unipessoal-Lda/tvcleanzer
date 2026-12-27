@@ -1808,5 +1808,12 @@
 "Double « Accueil », « Source » et ⚙",
 "Un double appui ou un appui long sur « Accueil » ouvre les apps ouvertes. Pour cela le launcher capte les touches de la télécommande, et le volume maintenu avance par paliers.",
 "Masquer le téléviseur au Bluetooth des autres",
-"Si le téléphone ou l'enceinte de quelqu'un d'autre demande sans cesse à se connecter avec un code. Votre télécommande restera connectée."
+"Si le téléphone ou l'enceinte de quelqu'un d'autre demande sans cesse à se connecter avec un code. Votre télécommande restera connectée.",
+"À l’allumage de la TV, la clé USB n’est pas encore prête : le launcher ne démarre pas et un autre écran s’ouvre.",
+"Le launcher est sur une clé USB, pas dans la mémoire de la TV",
+"Déplacer vers la mémoire de la TV",
+"Activé : visible sur l’écran d’accueil. Désactivez pour masquer : l’application reste sur la TV.",
+"Xiaomi chinoises : le launcher reste l’écran principal après la mise en veille",
+"Les applications masquées peuvent être rétablies depuis le téléphone",
+"La souris gyroscopique fait défiler le launcher au bord de l’écran"
 ]

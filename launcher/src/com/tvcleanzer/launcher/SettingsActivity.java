@@ -126,8 +126,21 @@ public class SettingsActivity extends Activity {
         }
     }
 
+    /** 3.16: the pointer of an air mouse at the edge scrolls (EdgeScroll). */
+    private EdgeScroll edge;
+
+    @Override
+    public boolean dispatchGenericMotionEvent(android.view.MotionEvent e) {
+        if ((e.getSource() & android.view.InputDevice.SOURCE_CLASS_POINTER) != 0) {
+            if (edge == null) edge = new EdgeScroll(this);
+            edge.event(e);
+        }
+        return super.dispatchGenericMotionEvent(e);
+    }
+
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
+        if (edge != null) edge.stop();
         if (peek) {
             if (e.getAction() == KeyEvent.ACTION_DOWN) peekClose = true;
             else if (e.getAction() == KeyEvent.ACTION_UP && peekClose) setPeek(false);

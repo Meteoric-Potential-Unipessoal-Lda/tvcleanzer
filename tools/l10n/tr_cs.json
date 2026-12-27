@@ -1808,5 +1808,12 @@
 "Dvojité «Domů», «Zdroj» a ⚙",
 "Dvojí stisk a podržení «Domů» otevře spuštěné aplikace. Launcher kvůli tomu zachytává tlačítka ovladače a hlasitost se při podržení mění po krocích.",
 "Skrýt televizi před cizími Bluetooth zařízeními",
-"Když se cizí telefon nebo reproduktor pořád snaží spárovat kódem. Váš ovladač zůstane připojený."
+"Když se cizí telefon nebo reproduktor pořád snaží spárovat kódem. Váš ovladač zůstane připojený.",
+"Při zapnutí TV ještě není flash disk připraven, takže se launcher nespustí a otevře se jiná obrazovka.",
+"Launcher je na flash disku, ne v paměti TV",
+"Přesunout do paměti TV",
+"Zapnuto: viditelné na domovské obrazovce. Vypnutím skryjete: samotná aplikace v TV zůstane.",
+"Čínské Xiaomi: launcher zůstává hlavní i po pohotovostním režimu",
+"Skryté aplikace lze vrátit z telefonu",
+"Vzdušná myš posouvá obrazovku launcheru u okraje"
 ]

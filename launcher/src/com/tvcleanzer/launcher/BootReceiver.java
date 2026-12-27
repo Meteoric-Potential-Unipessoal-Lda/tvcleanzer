@@ -83,8 +83,10 @@ public class BootReceiver extends BroadcastReceiver {
 
     /** The service should run and does not: listed back (or off and on, when listed but not
      *  started — a TCL Google TV kept it «enabled» but never bound it). */
-    static void keep(Context c) {
+    static synchronized void keep(Context c) {
         if (HomeKeyService.running != null) { HomeKeyService.log("boot: service up"); return; }
+        // put back a moment ago, still starting: «off and on» would only throw it out again
+        if (android.os.SystemClock.elapsedRealtime() - putAt < 8000) return;
         if (!new Prefs(c).serviceWanted()) { HomeKeyService.log("boot: the owner switched it off, left"); return; }
         if (!canWrite(c)) { HomeKeyService.log("boot: service down, no WRITE_SECURE_SETTINGS"); return; }
         final ContentResolver cr = c.getContentResolver();
@@ -102,7 +104,10 @@ public class BootReceiver extends BroadcastReceiver {
         }
     }
 
+    private static volatile long putAt = -8000;
+
     private static void on(ContentResolver cr, String others) {
+        putAt = android.os.SystemClock.elapsedRealtime();
         try {
             // 3.01: services listed while accessibility as a whole was off were not running; turning
             // it on for ours woke them too — a screen reader then spoke the volume («иногда идёт

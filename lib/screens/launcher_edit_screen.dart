@@ -14,6 +14,7 @@ import '../models/tv_device.dart';
 import '../services/adb_client.dart';
 import '../services/adb_package_manager.dart';
 import '../services/app_log.dart';
+import '../services/new_marks.dart';
 import '../state/launcher_look_state.dart';
 import '../theme/app_theme.dart';
 import 'photo_frame_edit_screen.dart';
@@ -34,6 +35,8 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
   bool _saving = false;
 
   List<String> _favs = [];
+  /// 1.3.352: the apps hidden from the launcher's screen (Viktor K: could be brought back only on the TV)
+  Set<String> _hidden = {};
   Set<String> _kidsApps = {};
   /// launcher 2.88: minutes a day for single apps (Евгений Маркевич)
   Map<String, int> _appLimits = {};
@@ -96,6 +99,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
       setState(() {
         _state = st;
         _favs = favs.map((a) => a.pkg).toList();
+        _hidden = st.apps.where((a) => a.hidden).map((a) => a.pkg).toSet();
         _kidsApps = st.apps.where((a) => a.kids).map((a) => a.pkg).toSet();
         _art = art;
         _appLimits = {
@@ -215,6 +219,8 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 _autostartRow(),
                 const Gap(8),
+                _hiddenRow(),
+                const Gap(8),
                 Row(children: [
                 Expanded(
                   child: Text(tr('Потяните за ручку, чтобы поменять порядок. Первые четыре видны сразу.'),
@@ -319,6 +325,87 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
           style: TextStyle(color: AppColors.fgMuted, fontSize: 12, height: 1.4),
         ),
       ]),
+    );
+  }
+
+  /// «Скрытые приложения»: the same list as in the launcher's own settings on the TV.
+  Widget _hiddenRow() => Container(
+        decoration: BoxDecoration(
+          color: AppColors.bgCard,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.cardBd),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: ListTile(
+            leading: Icon(Icons.visibility_off_rounded, color: AppColors.fgMid),
+            title: Row(children: [
+              Flexible(child: Text(tr('Скрытые приложения'))),
+              const Gap(6),
+              const NewDot(mark: 'hiddenapps'),
+            ]),
+            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text('${_hidden.length}', style: TextStyle(color: AppColors.fgMid, fontSize: 14)),
+              Icon(Icons.chevron_right_rounded, color: AppColors.fgMuted),
+            ]),
+            onTap: _saving ? null : _hiddenSheet,
+          ),
+        ),
+      );
+
+  void _hiddenSheet() {
+    NewMarks.instance.seen('hiddenapps');
+    // the hidden ones first; the order stays while the sheet is open
+    final apps = [..._state!.apps]..sort((a, b) {
+        final h = (_hidden.contains(a.pkg) ? 0 : 1) - (_hidden.contains(b.pkg) ? 0 : 1);
+        return h != 0 ? h : a.label.toLowerCase().compareTo(b.label.toLowerCase());
+      });
+    var busy = false;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.bgCard,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, redraw) => DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: .7,
+          builder: (_, sc) => Material(
+            type: MaterialType.transparency,
+            child: ListView(controller: sc, padding: const EdgeInsets.all(12), children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+                child: Text(tr('Скрытые приложения'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                child: Text(tr('Включено — видно на главном экране. Выключите, чтобы скрыть: само приложение останется на телевизоре.'),
+                    style: TextStyle(color: AppColors.fgMuted, fontSize: 12, height: 1.4)),
+              ),
+              for (final a in apps)
+                SwitchListTile(
+                  value: !_hidden.contains(a.pkg),
+                  activeThumbColor: AppColors.accent,
+                  title: Text(a.label),
+                  subtitle: Text(a.pkg, style: TextStyle(fontSize: 11, color: AppColors.fgMuted)),
+                  onChanged: busy
+                      ? null
+                      : (show) async {
+                          final next = {..._hidden};
+                          show ? next.remove(a.pkg) : next.add(a.pkg);
+                          redraw(() => busy = true);
+                          await _run(tr('Сохранено'), () async {
+                            await ref.read(adbServiceProvider).applyLauncher(widget.tv, hidden: next);
+                            _hidden = next;
+                          });
+                          busy = false;
+                          if (ctx.mounted) redraw(() {});
+                        },
+                ),
+            ]),
+          ),
+        ),
+      ),
     );
   }
 

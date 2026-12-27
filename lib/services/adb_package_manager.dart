@@ -872,7 +872,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 315;
+  static const bundledLauncherVersion = 316;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -917,7 +917,8 @@ class AdbPackageManager {
       // of 4.3 GB, our check passed, and the TV itself answered INSUFFICIENT_STORAGE every time.
       var space = await _dataSpace(adb);
       final reserve = space == null ? 0 : await _storageReserve(adb, space.total);
-      final need = apk.length * 3 + 30 * 1024 * 1024 + reserve;
+      // 1.3.352: the reserve counts as at most [_lowReserve]: [_installOne] lowers it for the install
+      final need = apk.length * 3 + 30 * 1024 * 1024 + (reserve < _lowReserve ? reserve : _lowReserve);
       if (space != null && space.free < need) {
         onStep?.call(tr('Мало места на телевизоре — чистим кэш приложений…'));
         await adb.shell('pm trim-caches 1000000000000 2>&1', timeout: const Duration(seconds: 90));
@@ -957,6 +958,11 @@ class AdbPackageManager {
         }
       }
       if (!res.contains('Success')) throw AdbException(_installError(res, launcher: true));
+      try {
+        await _moveInside(adb);
+      } catch (e) {
+        AppLog.error('launcher', 'move inside: $e');
+      }
 
       // 1.3.301: the launcher removed on the TV itself (a file manager, the TV's settings) can stay
       // as a package that is «not installed» for the TV's user. `install -r` then answers Success
@@ -1200,6 +1206,45 @@ class AdbPackageManager {
     }
   }
 
+  static const _miSleepKey = 'disable_back_home_whitelist';
+  static const _miStrKey = 'str_killbackgroud_pkg_white_list'; // Xiaomi's own spelling
+
+  /// 1.3.352: a Chinese Xiaomi TV (com.mitv.tvhome) force-stops every third-party app two seconds
+  /// after it goes to standby; Android then drops our Home-key service from its list, and none of
+  /// our code can run (Денис Стародубцев, MiTV-MFFU0 «finch», 27.12.2026: «Force stopping
+  /// com.tvcleanzer.launcher … from pid 837», the system itself). The firmware has two settings of
+  /// its own for this: a switch for the ordinary standby, and a list of packages left alone in the
+  /// deep one (STR), read once at boot. The owner's list is kept, ours is added to it or taken out.
+  /// The switch is taken back only where we set it (its other values are not known to exist).
+  Future<void> _miStandby(AdbClient adb, bool on) async {
+    try {
+      if (!(await adb.shell('pm path com.mitv.tvhome 2>/dev/null')).contains('package:')) return;
+      final list = (await adb.shell('settings get system $_miStrKey'))
+          .trim()
+          .split(',')
+          .map((s) => s.trim())
+          .where((s) => RegExp(r'^[A-Za-z0-9_.]+$').hasMatch(s) && s != 'null')
+          .toList();
+      final sleep = (await adb.shell('settings get global $_miSleepKey')).trim();
+      if (on) {
+        if (sleep != 'disable') await adb.shell('settings put global $_miSleepKey disable 2>&1');
+        if (!list.contains(launcherPkg)) {
+          await adb.shell('settings put system $_miStrKey ${[...list, launcherPkg].join(',')} 2>&1');
+        }
+      } else if (list.contains(launcherPkg)) {
+        if (sleep == 'disable') await adb.shell('settings delete global $_miSleepKey');
+        list.remove(launcherPkg);
+        await adb.shell(list.isEmpty
+            ? 'settings delete system $_miStrKey'
+            : 'settings put system $_miStrKey ${list.join(',')}');
+      }
+      AppLog.error('pin', 'mi standby $on: ${(await adb.shell('settings get global $_miSleepKey')).trim()}; '
+          '${(await adb.shell('settings get system $_miStrKey')).trim()}');
+    } catch (e) {
+      AppLog.error('pin', 'mi standby: $e');
+    }
+  }
+
   /// For «?» reports: what the TV did with Home and whether our Home-key service runs.
   Future<void> _logHomeState(AdbClient adb) async {
     try {
@@ -1292,6 +1337,7 @@ class AdbPackageManager {
     if (miOps.trim().isNotEmpty && !RegExp('Unknown|Bad operation|not found').hasMatch(miOps)) {
       AppLog.error('pin', 'miui ops: ${miOps.trim()}');
     }
+    await _miStandby(adb, true);
     // Bluetooth pill (0.63): what is connected needs BLUETOOTH_CONNECT on Android 12+
     if (sdk >= 31) {
       await adb.shell('pm grant $launcherPkg android.permission.BLUETOOTH_CONNECT 2>&1; '
@@ -1496,6 +1542,7 @@ class AdbPackageManager {
     await adb.shell('input keyevent 3');
     await Future<void>.delayed(const Duration(milliseconds: 2500));
     if (await _frontPackage(adb) == launcherPkg) return LauncherBind.service;
+    if (!googleTv && !gentle && await _catchHome(adb)) return LauncherBind.service;
     if (googleTv && !googleTvHard) {
       AppLog.error('google tv home', 'Home stays on launcherx (service bound: ${await _homeKeyBound(adb)})');
       await _logHomeService(adb);
@@ -1532,7 +1579,9 @@ class AdbPackageManager {
 
   /// Homes that are never switched off this way: Google TV (Home falls to a recovery screen),
   /// Yandex and Sber (their apps live there), settings and the system itself.
-  static bool _neverOff(String p) =>
+  static bool _settingsPkg(String p) => '.$p.'.contains('.settings.');
+
+  static bool _neverOff(String p) => _settingsPkg(p) ||
       p == launcherPkg || p == 'android' || p == 'com.android.systemui' ||
       p == 'com.android.tv.settings' || p == 'com.android.settings' ||
       _googleTvHomes.contains(p) || p.startsWith('com.yandex.') || p.startsWith('ru.sberdevices.') ||
@@ -1830,13 +1879,14 @@ class AdbPackageManager {
       final saved = (await adb.shell('cat $_firmwareHomesFile 2>/dev/null')).split(RegExp(r'\s+'));
       final others = {...homes, ...saved.where(_knownFirmwareHomes.contains)}
           .where((p) => p != launcherPkg && enabled.contains(p)
-              && p != 'com.android.tv.settings' && p != 'com.android.settings').toList();
+              && !_settingsPkg(p)).toList(); // Fire OS: com.amazon.tv.settings.v2 answers HOME too
       if (others.isEmpty) {
         AppLog.error('uninstall launcher', 'no other home: ${homes.join(', ')}');
         throw AdbException(tr('Не удалось включить родной главный экран телевизора, поэтому наш лаунчер оставлен (иначе остался бы чёрный экран). Пришлите отчёт через «?».'));
       }
       await _setHomeKeyService(adb, enabled: false);
       await adb.shell('rm -f $_firmwareHomesFile');
+      await _miStandby(adb, false);
       await adb.shell('pm uninstall $launcherPkg');
       await adb.shell('input keyevent 3');
     } finally {
@@ -2843,7 +2893,14 @@ class AdbPackageManager {
           ?.group(1);
       if (v == null) return '--- launcher: not installed ---\n';
       // is the Home-key service on and really running, and how long since the TV booted
-      final acc = (await sh('settings get secure enabled_accessibility_services')).contains('tvcleanzer');
+      final accList = (await sh('settings get secure enabled_accessibility_services')).trim();
+      final acc = accList.contains('tvcleanzer');
+      // 1.3.352: other apps' services: one that catches keys takes Home before ours (torrserve)
+      final others = accList
+          .split(':')
+          .map((s) => s.trim())
+          .where((s) => s.isNotEmpty && s != 'null' && !s.contains('tvcleanzer'))
+          .join(', ');
       final bound = (await sh('dumpsys accessibility 2>/dev/null | grep -i "bound services"'))
           .toLowerCase()
           .contains('tvcleanzer');
@@ -2856,7 +2913,14 @@ class AdbPackageManager {
               .firstMatch(await sh('dumpsys package $launcherPkg 2>/dev/null | grep -m1 "stopped="'))
               ?.group(1) ??
           '?';
-      final out = await sh('logcat -d -s TVCleanzerHome:I 2>/dev/null | grep -v "^-" | tail -12');
+      final tail = await sh('logcat -d -s TVCleanzerHome:I 2>/dev/null | grep -v "^-" | tail -12');
+      // 1.3.352: how the service came through the boot: the last 12 lines never held it (CHiQ, 27.12.2026)
+      final boot = (await sh('logcat -d -s TVCleanzerHome:I 2>/dev/null | '
+              'grep -E "boot: |heal: |updated: |unbound|connected, |keeper job|power-on" | tail -12'))
+          .split('\n')
+          .where((l) => l.trim().isNotEmpty && !tail.contains(l.trim()))
+          .join('\n');
+      final out = '$boot\n$tail';
       final lines = out
           .split('\n')
           .map((l) => l.trim())
@@ -2883,6 +2947,29 @@ class AdbPackageManager {
           .where((l) => l.isNotEmpty)
           .map((l) => l.length > 300 ? '${l.substring(0, 300)}…' : l)
           .toList();
+      // 1.3.352: why Android ended the launcher the last times, and which process asked for it
+      // (Android 11+; a China MiTV-MFFU0 stops it two minutes after every boot)
+      final ends = <String>[];
+      try {
+        final info = await sh('dumpsys activity exit-info $launcherPkg 2>/dev/null | '
+            'grep -E "timestamp=|reason=|description=" | head -15', 8);
+        ends.addAll(info.split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty)
+            .map((l) => l.length > 220 ? '${l.substring(0, 220)}…' : l));
+        // «finch» (HyperOS TV, Android 14): exit-info is empty after a force stop in the standby;
+        // the system log still names the process that asked for it
+        final log = await sh('logcat -d -b all 2>/dev/null | grep -i "force stopping $launcherPkg" | tail -4', 12);
+        ends.addAll(log.split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty)
+            .map((l) => l.length > 220 ? '${l.substring(0, 220)}…' : l));
+        final pids = RegExp(r'from pid (\d+)').allMatches('$info\n$log').map((m) => m.group(1)!).toSet().take(3);
+        for (final pid in pids) {
+          final who = (await sh('ps -A -o PID,USER,NAME 2>/dev/null | grep -E "^ *$pid "')).trim();
+          ends.add('pid $pid now: ${who.isEmpty ? 'gone' : who}');
+        }
+      } catch (_) {}
+      // 1.3.352: Chinese Xiaomi: is the launcher left alone in the standby (see [_miStandby])
+      final miStandby = (await sh('if pm path com.mitv.tvhome >/dev/null 2>&1; then '
+              'echo \$(settings get global $_miSleepKey) / \$(settings get system $_miStrKey); fi', 8))
+          .trim();
       // 1.3.101: wallpapers «gone» — has the launcher got them, and is it the screen the owner sees
       final st = await _launcherSettings(adb);
       final home = (await sh('cmd package resolve-activity --brief -a android.intent.action.MAIN '
@@ -2933,6 +3020,7 @@ class AdbPackageManager {
         ..sort();
       return '--- launcher $v ---\nservice: on $acc, running $running, boot ${up ~/ 60} min ago, keeper ${grant == '0' ? 'no' : 'yes'}, '
           'accessibility $accOn, stopped $stopped\n'
+          '${others.isEmpty ? '' : 'other accessibility services: $others\n'}'
           'wall: photo ${st['wallpaper'] ?? '?'}, video ${st['liveWall'] ?? '?'} (on ${st['liveWallOn'] ?? '?'}), '
           'dim ${st['wallDim'] ?? '?'}, style ${st['style'] ?? '?'}\n'
           'home: ${home.isEmpty ? '?' : home}; on screen: $front$winNote\n'
@@ -2942,6 +3030,9 @@ class AdbPackageManager {
           '${off.isEmpty ? '' : 'switched off (${off.length}): ${off.join(', ')}\n'}'
           '${gone.isEmpty ? '' : 'removed (${gone.length}): ${gone.join(', ')}\n'}'
           '${lines.join('\n')}\n'
+          '${await _onDrive(adb).catchError((_) => false) ? 'STORAGE: the launcher is on an external drive\n' : ''}'
+          '${ends.isEmpty ? '' : '--- ended by ---\n${ends.join('\n')}\n'}'
+          '${miStandby.isEmpty ? '' : 'mi standby: $miStandby\n'}'
           '${crash.isEmpty ? '' : '--- system ---\n${crash.join('\n')}\n'}';
     } catch (e) {
       var m = '$e'.replaceAll(RegExp(r'\s+'), ' ');
@@ -3403,6 +3494,11 @@ class AdbPackageManager {
           : DiagCase('version', false, tr('Лаунчер на ТВ устарел'),
               tr('На телевизоре {0}, в приложении {1}.', [_verName(v), _verName(bundledLauncherVersion)]),
               fix: tr('Обновить лаунчер')));
+      if (await _onDrive(adb)) {
+        out.add(DiagCase('drive', false, tr('Лаунчер стоит на флешке, а не в памяти ТВ'),
+            tr('При включении ТВ флешка ещё не готова, поэтому лаунчер не запускается и открывается другой экран.'),
+            fix: tr('Перенести в память ТВ')));
+      }
       final stopped = RegExp(r'User 0:[^\n]*stopped=true').hasMatch(pkgDump);
       out.add(stopped
           ? DiagCase('stopped', false, tr('Система остановила лаунчер'),
@@ -3482,6 +3578,22 @@ class AdbPackageManager {
     }
   }
 
+  /// 1.3.352: the launcher on a drive the TV uses as its internal storage. Android puts an app where
+  /// there is more room, and that can be a USB stick. At power-on the stick is not there yet: no
+  /// launcher, no boot broadcast, the Home-key service thrown off the list, and the TV opened its
+  /// tuner; Android's own word was «stop com.tvcleanzer.launcher due to storage unmount».
+  Future<bool> _onDrive(AdbClient adb) async =>
+      (await adb.shell('pm path $launcherPkg 2>/dev/null')).contains('/mnt/expand/');
+
+  /// Moves it to the TV's own memory; the launcher's settings go with it. True = it is there now.
+  Future<bool> _moveInside(AdbClient adb) async {
+    if (!await _onDrive(adb)) return true;
+    final out = await adb.shell('pm move-package $launcherPkg internal 2>&1', timeout: const Duration(minutes: 3));
+    final ok = !await _onDrive(adb);
+    AppLog.error('launcher', 'was on an external drive; moved inside: $ok (${out.trim()})');
+    return ok;
+  }
+
   static String _verName(int v) => v <= 0 ? '?' : '${v ~/ 100}.${(v % 100).toString().padLeft(2, '0')}';
 
   /// One fix by its case id. True when it went through.
@@ -3491,7 +3603,14 @@ class AdbPackageManager {
       await adb.connect();
       AppLog.error('diagnose', 'fix $id');
       switch (id) {
+        case 'drive':
+          if (!await _moveInside(adb)) return false;
+          await adb.shell('am start -n $launcherHome >/dev/null 2>&1');
+          await Future<void>.delayed(const Duration(milliseconds: 1500));
+          await _setHomeKeyService(adb, enabled: true);
+          return true;
         case 'stopped':
+          await _miStandby(adb, true);
           await adb.shell('am start -n $launcherHome >/dev/null 2>&1');
           await adb.shell('dumpsys deviceidle whitelist +$launcherPkg >/dev/null 2>&1');
           return true;
@@ -3543,6 +3662,24 @@ class AdbPackageManager {
     }
   }
 
+  /// 1.3.352: the service runs, yet Home stays on the TV's own screen (Xiaomi China MiTV-MTTP0,
+  /// Android 9: «smooth volume», keys not caught, PatchWall on every Home). Keys are caught for a
+  /// try; kept only when Home then opens ours, else the TV's own volume comes back (a MiTV4-ANSM0
+  /// takes Home below accessibility, and catching there only cost the smooth volume).
+  Future<bool> _catchHome(AdbClient adb) async {
+    if (!await _homeKeyBound(adb)) return false;
+    final st = await _launcherSettings(adb);
+    if (!'${st['passport']}'.contains('keys caught false')) return false;
+    const apply = 'am broadcast -n $launcherPkg/.ConfigReceiver -a com.tvcleanzer.launcher.APPLY';
+    await adb.shell('$apply --ez volSmooth false >/dev/null 2>&1');
+    await adb.shell('am start -n $launcherHome >/dev/null 2>&1');
+    await Future<void>.delayed(const Duration(milliseconds: 1500));
+    final ok = await _homeOpensOurs(adb);
+    AppLog.error('home', 'keys caught for a try: ${ok ? 'Home opens ours, kept' : 'no help, volume back to the TV'}');
+    if (!ok) await adb.shell('$apply --ez volSmooth true >/dev/null 2>&1');
+    return ok;
+  }
+
   /// «Нажмите «Домой»»: Home pressed for the owner, then who is in front. True = ours.
   Future<bool> diagHomeCheck(TvDevice device) async {
     final adb = AdbClient.open(host: device.ipAddress, port: device.port);
@@ -3552,7 +3689,7 @@ class AdbPackageManager {
       await Future<void>.delayed(const Duration(milliseconds: 2500));
       final front = await _frontPackage(adb);
       AppLog.error('diagnose', 'Home check: $front');
-      return front == launcherPkg;
+      return front == launcherPkg || await _catchHome(adb);
     } finally {
       adb.close();
     }
@@ -4041,7 +4178,35 @@ class AdbPackageManager {
   /// One APK: streamed straight into the package manager; when the TV refuses that
   /// (some firmwares: "-116: Failed to prepare for install"), the old way, like
   /// `adb install` on a computer: copy to /data/local/tmp, then `pm install` the file.
+  static const _lowReserve = 50 * 1024 * 1024;
+
+  /// 1.3.352: Android refuses every install once the free room is under its own reserve (5 % of
+  /// /data, up to 500 MB), however small the app. An R69-1 box (3.8 GB of /data, 137 MB free, the
+  /// reserve 192 MB, 27.12.2026) could not take a 13 MB launcher update. Where the app itself fits,
+  /// the reserve goes down to 50 MB for this one install and is put back as it was.
   Future<String> _installOne(AdbClient adb, Uint8List apk, Duration t,
+      {String flags = '-r -t', void Function(int sent)? onProgress}) async {
+    final res = await _installRaw(adb, apk, t, flags: flags, onProgress: onProgress);
+    if (!res.contains('INSUFFICIENT_STORAGE')) return res;
+    final space = await _dataSpace(adb);
+    if (space == null || space.free < apk.length * 3 + _lowReserve) return res;
+    if (await _storageReserve(adb, space.total) <= _lowReserve) return res;
+    const key = 'sys_storage_threshold_max_bytes';
+    final was = (await adb.shell('settings get global $key')).trim();
+    AppLog.error('install', 'room: Android\'s reserve down to 50 MB for this install (it was $was)');
+    try {
+      await adb.shell('settings put global $key $_lowReserve');
+      return await _installRaw(adb, apk, t, flags: flags, onProgress: onProgress);
+    } finally {
+      try {
+        await adb.shell(int.tryParse(was) == null ? 'settings delete global $key' : 'settings put global $key $was');
+      } catch (e) {
+        AppLog.error('install', 'reserve not put back: $e');
+      }
+    }
+  }
+
+  Future<String> _installRaw(AdbClient adb, Uint8List apk, Duration t,
       {String flags = '-r -t', void Function(int sent)? onProgress}) async {
     await _wifiGuard(adb);
     final res = await adb.execWithInput('cmd package install $flags -S ${apk.length}', apk,

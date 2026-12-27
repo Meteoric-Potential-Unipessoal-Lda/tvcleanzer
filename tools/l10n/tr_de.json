@@ -1808,5 +1808,12 @@
 "Doppeltes „Home“, „Eingang“ und ⚙",
 "Doppeltes Drücken und Halten von „Home“ öffnen die laufenden Apps. Dafür fängt der Launcher die Tasten der Fernbedienung ab, und die Lautstärke ändert sich beim Halten in Schritten.",
 "Fernseher vor fremdem Bluetooth verbergen",
-"Wenn ein fremdes Telefon oder ein Lautsprecher ständig mit einem Code koppeln will. Ihre Fernbedienung bleibt verbunden."
+"Wenn ein fremdes Telefon oder ein Lautsprecher ständig mit einem Code koppeln will. Ihre Fernbedienung bleibt verbunden.",
+"Beim Einschalten des TVs ist der USB-Stick noch nicht bereit, daher startet der Launcher nicht und ein anderer Bildschirm öffnet sich.",
+"Der Launcher liegt auf einem USB-Stick, nicht im TV-Speicher",
+"In den TV-Speicher verschieben",
+"An: auf dem Startbildschirm sichtbar. Zum Ausblenden ausschalten: Die App selbst bleibt auf dem TV.",
+"Chinesische Xiaomi-TVs: Der Launcher bleibt auch nach dem Standby der Startbildschirm",
+"Ausgeblendete Apps lassen sich vom Handy aus zurückholen",
+"Die Air Mouse scrollt den Launcher am Bildschirmrand"
 ]

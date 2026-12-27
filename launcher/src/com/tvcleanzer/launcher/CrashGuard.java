@@ -128,7 +128,8 @@ final class CrashGuard {
             ActivityInfo pick = null;
             for (ResolveInfo r : pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)) {
                 ActivityInfo a = r.activityInfo;
-                if (a.packageName.equals(c.getPackageName()) || a.name.endsWith("FallbackHome")
+                if (a.packageName.equals(c.getPackageName()) || HomeKeyService.settingsPkg(a.packageName)
+                        || a.name.endsWith("FallbackHome")
                         || a.name.endsWith("ResolverActivity") || a.name.endsWith("RecoveryActivity")) continue;
                 if (pick == null || a.packageName.contains("tvlauncher") || a.packageName.contains("launcherx")) pick = a;
             }

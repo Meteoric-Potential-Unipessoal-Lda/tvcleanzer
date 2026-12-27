@@ -1808,5 +1808,12 @@
 "Double Home, Input and ⚙",
 "Double press and hold of Home open running apps. For this the launcher catches the remote's keys, and held volume moves in steps.",
 "Hide the TV from other Bluetooth devices",
-"When someone else's phone or speaker keeps asking to pair with a code. Your remote stays connected."
+"When someone else's phone or speaker keeps asking to pair with a code. Your remote stays connected.",
+"When the TV starts, the USB drive is not ready yet, so the launcher does not start and another screen opens.",
+"The launcher is on a USB drive, not in the TV’s memory",
+"Move to the TV’s memory",
+"On: shown on the home screen. Turn off to hide it: the app itself stays on the TV.",
+"Chinese Xiaomi TVs: the launcher stays your home screen after standby",
+"Hidden apps can be brought back from the phone",
+"An air mouse scrolls the launcher at the screen edge"
 ]

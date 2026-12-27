@@ -1808,5 +1808,12 @@
 "Doble «Inicio», «Entrada» y ⚙",
 "Pulsar dos veces o mantener «Inicio» abre las apps abiertas. Para ello el launcher captura los botones del mando y el volumen, al mantenerlo, avanza por pasos.",
 "Ocultar el televisor al Bluetooth ajeno",
-"Si un teléfono o altavoz ajeno pide conectarse con un código una y otra vez. Tu mando seguirá conectado."
+"Si un teléfono o altavoz ajeno pide conectarse con un código una y otra vez. Tu mando seguirá conectado.",
+"Al encender la TV, la memoria USB aún no está lista, por eso el launcher no arranca y se abre otra pantalla.",
+"El launcher está en una memoria USB, no en la memoria de la TV",
+"Mover a la memoria de la TV",
+"Activado: se ve en la pantalla de inicio. Desactívalo para ocultarla: la aplicación sigue en la TV.",
+"Xiaomi chinos: el launcher sigue siendo el principal tras el modo de espera",
+"Las aplicaciones ocultas se pueden recuperar desde el teléfono",
+"El ratón aéreo desplaza la pantalla del launcher en el borde"
 ]

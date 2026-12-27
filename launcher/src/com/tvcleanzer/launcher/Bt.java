@@ -236,12 +236,12 @@ final class Bt {
     }
 
     /** Reads the battery service of the connected LE remotes (Android 7–12), at most every
-     *  10 minutes; [done] on the main thread when a level came. */
+     *  6 hours (3.16, was 10 minutes: a remote that drops off, not proven to be this); [done] on the main thread when a level came. */
     @SuppressWarnings("MissingPermission")
     static void refreshLegacy(Context c, final Runnable done) {
         if (gattBusy) return;
         long now = System.currentTimeMillis();
-        if (now - gattAt < 10 * 60_000L) return;
+        if (now - gattAt < 6 * 3600_000L) return;
         gattAt = now;
         if (sysfsBattery() >= 0) return;
         final BluetoothAdapter a = adapter(c);

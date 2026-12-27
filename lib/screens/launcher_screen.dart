@@ -1793,7 +1793,10 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
                           FilledButton.icon(
                             style: FilledButton.styleFrom(padding: bigPad),
                             icon: const Icon(Icons.tune_rounded),
-                            label: Text(tr('Настроить: избранное, детям, обои')),
+                            label: Row(mainAxisSize: MainAxisSize.min, children: [
+                              Flexible(child: Text(tr('Настроить: избранное, детям, обои'), textAlign: TextAlign.center)),
+                              const NewDot(mark: 'hiddenapps', size: 10),
+                            ]),
                             onPressed: tv == null
                                 ? null
                                 : () => Navigator.push(

@@ -1808,5 +1808,12 @@
 "Dupla «Kezdőlap», «Forrás» és ⚙",
 "A «Kezdőlap» dupla megnyomása és nyomva tartása megnyitja a futó alkalmazásokat. Ehhez a launcher elkapja a távirányító gombjait, a hangerő pedig nyomva tartva lépésenként változik.",
 "A tévé elrejtése más Bluetooth-eszközök elől",
-"Ha valaki más telefonja vagy hangszórója folyton kóddal akar párosítani. Az ön távirányítója csatlakoztatva marad."
+"Ha valaki más telefonja vagy hangszórója folyton kóddal akar párosítani. Az ön távirányítója csatlakoztatva marad.",
+"A TV bekapcsolásakor a pendrive még nem áll készen, ezért a launcher nem indul el, és másik képernyő nyílik meg.",
+"A launcher pendrive-on van, nem a TV memóriájában",
+"Áthelyezés a TV memóriájába",
+"Bekapcsolva: látszik a kezdőképernyőn. Kapcsolja ki az elrejtéshez: maga az alkalmazás a TV-n marad.",
+"Kínai Xiaomi: a launcher készenlét után is a fő képernyő marad",
+"Az elrejtett alkalmazások visszahozhatók a telefonról",
+"A légegér a képernyő szélén görgeti a launchert"
 ]
