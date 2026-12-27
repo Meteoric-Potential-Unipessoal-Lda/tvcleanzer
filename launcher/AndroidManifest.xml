@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.tvcleanzer.launcher"
-    android:versionCode="318"
-    android:versionName="3.18">
+    android:versionCode="319"
+    android:versionName="3.19">
 
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
 
@@ -151,6 +151,11 @@
             android:name=".SecureActivity"
             android:exported="false"
             android:theme="@style/PanelTheme" />
+
+        <activity
+            android:name=".HoroActivity"
+            android:exported="false"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|uiMode|density|fontScale" />
 
         <activity
             android:name=".SettingsActivity"

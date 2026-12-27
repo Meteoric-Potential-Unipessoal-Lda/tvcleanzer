@@ -1846,5 +1846,8 @@
 "Eigenes Bild für jede App, nicht nur für Favoriten",
 "Video {0} von {1} wird gesendet: {2}%",
 "Videos hinzugefügt: {0}. Sie wechseln sich ab.",
-"Videos über {0} MB übersprungen: {1}"
+"Videos über {0} MB übersprungen: {1}",
+"Live-Hintergründe wechseln mit sanfter Abblendung, ohne Verzerrung",
+"Hintergründe mit Ton verstummen, solange eine andere App spielt",
+"Bildschirmschoner: Fotos ohne dunklen Streifen unten"
 ]

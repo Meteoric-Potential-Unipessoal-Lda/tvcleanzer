@@ -1846,5 +1846,8 @@
 "Egen bild för vilken app som helst, inte bara favoriter",
 "Skickar video {0} av {1}: {2}%",
 "Tillagda videor: {0}. De turas om.",
-"Videor över {0} MB hoppades över: {1}"
+"Videor över {0} MB hoppades över: {1}",
+"Levande bakgrunder byts med mjuk nedtoning, utan förvrängning",
+"Bakgrunder med ljud tystnar medan en annan app spelar",
+"Skärmsläckare: foton utan det mörka fältet längst ned"
 ]

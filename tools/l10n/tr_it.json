@@ -1846,5 +1846,8 @@
 "La tua immagine per qualsiasi app, non solo le preferite",
 "Invio del video {0} di {1}: {2}%",
 "Video aggiunti: {0}. Si alternano.",
-"Video oltre {0} MB saltati: {1}"
+"Video oltre {0} MB saltati: {1}",
+"Gli sfondi animati cambiano con una dissolvenza graduale, senza distorsioni",
+"Gli sfondi con audio tacciono mentre un'altra app riproduce",
+"Salvaschermo: foto senza la fascia scura in basso"
 ]

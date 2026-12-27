@@ -1846,5 +1846,8 @@
 "Hình riêng cho mọi ứng dụng, không chỉ mục yêu thích",
 "Đang gửi video {0}/{1}: {2}%",
 "Đã thêm video: {0}. Chúng thay phiên nhau.",
-"Đã bỏ qua video trên {0} MB: {1}"
+"Đã bỏ qua video trên {0} MB: {1}",
+"Hình nền động chuyển bằng hiệu ứng mờ dần, không bị méo",
+"Hình nền có tiếng sẽ im khi ứng dụng khác đang phát",
+"Trình bảo vệ màn hình: ảnh không còn dải tối phía dưới"
 ]

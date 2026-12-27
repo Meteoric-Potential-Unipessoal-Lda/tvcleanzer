@@ -2,7 +2,6 @@ package com.tvcleanzer.launcher;
 
 import android.graphics.Bitmap;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.content.Context;
@@ -42,7 +41,6 @@ final class PhotoFrame {
     private int index;
     private LinearLayout info;
     private TextView weather;
-    private View shade;
     private boolean clockOnly;
     private boolean started;
     /** 2.23: «Живые обои в заставке» — the home screen's video instead of the photos. */
@@ -179,14 +177,8 @@ final class PhotoFrame {
 
         int screenW = ctx.getResources().getDisplayMetrics().widthPixels;
         int screenH = ctx.getResources().getDisplayMetrics().heightPixels;
-        if (!clockOnly) {
-            // a soft shade at the bottom keeps the time readable on bright photos
-            shade = new View(ctx);
-            shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
-                    new int[]{0x99000000, 0x00000000}));
-            root.addView(shade, new FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT, Math.round(screenH * 0.4f), Gravity.BOTTOM));
-        }
+        // 3.19: no shade over the lower 40 % any more: it took the brightness of the picture itself
+        // («вся нижняя часть теряет яркость», MiTV-AFKR0). The words carry a darker shadow instead.
 
         info = new LinearLayout(ctx);
         // 2.27: never cut the words at the corner's edge (time and date were cut on the right on a
@@ -195,7 +187,7 @@ final class PhotoFrame {
         info.setClipToPadding(false);
         root.setClipChildren(false);
         info.setOrientation(LinearLayout.VERTICAL);
-        TextClock clock = new TextClock(ctx);
+        TextClock clock = clockOnly ? new TextClock(ctx) : new Shadowed(ctx);
         String fmt = prefs.clock24() ? "HH:mm" : "h:mm";
         clock.setFormat24Hour(fmt);
         clock.setFormat12Hour(fmt);
@@ -203,27 +195,27 @@ final class PhotoFrame {
         clock.setTextColor(clockOnly ? 0xCCFFFFFF : 0xFFFFFFFF);
         clock.setIncludeFontPadding(false);
         clock.setSingleLine(true);
-        clock.setShadowLayer(16, 0, 2, 0x99000000);
+        if (clockOnly) clock.setShadowLayer(16, 0, 2, 0x99000000); else clock.setShadowLayer(14, 0, 2, 0xFF000000);
         clock.setTypeface(Prefs.clockFace(prefs.clockFont()));
         // 2.27: room for the widest time in this font, measured now: the corner was sized before
         // TextClock had its text and «19:07» / «4 декабря» were cut on the right (MiTV-MOOQ1)
         clock.setMinWidth(Math.round(clock.getPaint().measureText(prefs.clock24() ? "88:88" : "18:88") * 1.12f));
         clock.setPadding(0, 0, Ui.dp(ctx, 8), 0);
         info.addView(clock);
-        TextClock date = new TextClock(ctx);
+        TextClock date = clockOnly ? new TextClock(ctx) : new Shadowed(ctx);
         date.setFormat12Hour("EEEE, d MMMM");
         date.setFormat24Hour("EEEE, d MMMM");
         date.setTextSize(20);
         date.setTextColor(0xD9FFFFFF);
         date.setSingleLine(true);
-        date.setShadowLayer(10, 0, 0, 0x99000000);
+        if (clockOnly) date.setShadowLayer(10, 0, 0, 0x99000000); else date.setShadowLayer(9, 0, 1, 0xFF000000);
         date.setPadding(0, 0, Ui.dp(ctx, 6), 0);
         // The corner is sized before TextClock fills in its text, so the date got cut
         // ("понедельник, 16 ноя"): reserve room for the longest day name of the week ahead.
         date.setMinWidth(longestDate(date) + Ui.dp(ctx, 12));
         info.addView(date);
         weather = Ui.text(ctx, 18, 0xD9FFFFFF, "sans-serif-medium");
-        weather.setShadowLayer(10, 0, 0, 0x99000000);
+        if (clockOnly) weather.setShadowLayer(10, 0, 0, 0x99000000); else weather.setShadowLayer(9, 0, 1, 0xFF000000);
         LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         wl.topMargin = Ui.dp(ctx, 4);
@@ -248,6 +240,15 @@ final class PhotoFrame {
         }
         root.addView(info, ilp);
         return root;
+    }
+
+    /** 3.19: white words on snow or sky: drawn twice, so the shadow round them is twice as dense. */
+    private static final class Shadowed extends TextClock {
+        Shadowed(Context c) { super(c); }
+        @Override protected void onDraw(android.graphics.Canvas canvas) {
+            super.onDraw(canvas);
+            super.onDraw(canvas);
+        }
     }
 
     private static int longestDate(TextView v) {
@@ -397,7 +398,6 @@ final class PhotoFrame {
                 zoomView = in;
                 zoomStart = fadeStart;
                 zoomMs = prefs.photoSec() * 1000L + FADE_MS;
-                if (shade != null) shade.bringToFront();
                 if (info != null) info.bringToFront();
                 handler.removeCallbacks(tick);
                 handler.post(tick);

@@ -1846,5 +1846,8 @@
 "Istalgan ilova uchun o‘z rasmingiz, faqat sevimlilar uchun emas",
 "Video yuborilmoqda {0}/{1}: {2}%",
 "Qo‘shilgan videolar: {0}. Ular navbat bilan almashadi.",
-"{0} MB dan katta videolar o‘tkazib yuborildi: {1}"
+"{0} MB dan katta videolar o‘tkazib yuborildi: {1}",
+"Jonli fonlar silliq qorayish orqali, buzilishsiz almashadi",
+"Ovozli fon boshqa ilova ijro etayotganda jim turadi",
+"Ekran lavhasi: pastida qora chiziqsiz suratlar"
 ]

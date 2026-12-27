@@ -191,6 +191,15 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("prayerBg")) p.setPrayerBg(intent.getIntExtra("prayerBg", 3));
         if (intent.hasExtra("prayerSize")) p.setPrayerSize(intent.getIntExtra("prayerSize", 1));
         if (intent.hasExtra("prayerShift")) p.setPrayerShift(intent.getIntExtra("prayerShift", 0));
+        // 3.19: «Гороскоп» (the place first: it sets the small steps back to zero)
+        if (intent.hasExtra("horoOn")) p.setHoroOn(intent.getBooleanExtra("horoOn", false));
+        if (intent.hasExtra("horoSigns")) p.setHoroSigns(String.valueOf(intent.getStringExtra("horoSigns")));
+        if (intent.hasExtra("horoTopics")) p.setHoroTopics(String.valueOf(intent.getStringExtra("horoTopics")));
+        if (intent.hasExtra("horoSize")) p.setHoroSize(intent.getIntExtra("horoSize", 1));
+        if (intent.hasExtra("horoPlace")) p.setHoroPlace(intent.getIntExtra("horoPlace", 2));
+        if (intent.hasExtra("horoDx")) p.setHoroDx(intent.getIntExtra("horoDx", 0));
+        if (intent.hasExtra("horoDy")) p.setHoroDy(intent.getIntExtra("horoDy", 0));
+        if (intent.hasExtra("horoBg")) p.setHoroBg(intent.getIntExtra("horoBg", 3));
         if (intent.hasExtra("prayerFix")) p.setPrayerFix(intent.getIntExtra("prayerFix", 0));
         if (intent.hasExtra("prayerAdj")) {
             String[] s = String.valueOf(intent.getStringExtra("prayerAdj")).split(",");

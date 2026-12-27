@@ -1846,5 +1846,8 @@
 "Vlastní obrázek pro každou aplikaci, nejen oblíbené",
 "Odesílání videa {0} z {1}: {2}%",
 "Přidaná videa: {0}. Střídají se.",
-"Přeskočená videa nad {0} MB: {1}"
+"Přeskočená videa nad {0} MB: {1}",
+"Živé tapety se střídají plynulým ztmavením, bez zkreslení",
+"Tapety se zvukem ztichnou, když hraje jiná aplikace",
+"Spořič: fotky bez tmavého pruhu dole"
 ]

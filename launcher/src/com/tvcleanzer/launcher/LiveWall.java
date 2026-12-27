@@ -207,6 +207,7 @@ final class LiveWall extends FrameLayout {
                     if (!gotFrame) {
                         gotFrame = true;
                         newShape(); // before this very frame is drawn
+                        uncoverSoon(60);
                         removeCallbacks(noPicture);
                         removeCallbacks(frostTick);
                         post(frostTick);
@@ -215,6 +216,55 @@ final class LiveWall extends FrameLayout {
             });
             addView(texture, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
         }
+        cover = new android.view.View(c);
+        cover.setBackgroundColor(0xFF000000);
+        cover.setAlpha(0f);
+        cover.setVisibility(INVISIBLE);
+        addView(cover, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+    }
+
+    // ── 3.19: the change goes through black. On a SurfaceView the new shape and the new picture never
+    // come in the same moment (the system moves the surface on its own), so the old frame was still
+    // stretched for a blink («в некоторых видео переход с искажением»): nobody sees it under the cover. ──
+
+    private final android.view.View cover;
+    private boolean covered;
+    private final Runnable uncover = () -> uncover(true);
+
+    private void coverThen(final Runnable then) {
+        covered = true;
+        cover.animate().cancel();
+        cover.setVisibility(VISIBLE);
+        removeCallbacks(uncover);
+        postDelayed(uncover, 12_000); // whatever happens, never black for good
+        cover.animate().alpha(1f).setDuration(250).start();
+        removeCallbacks(coverNext);
+        coverNext = then;
+        postDelayed(then, 280);
+    }
+
+    private Runnable coverNext = () -> {};
+
+    private void uncover(boolean soft) {
+        removeCallbacks(uncover);
+        if (!covered) return;
+        covered = false;
+        cover.animate().cancel();
+        if (!soft) {
+            cover.setAlpha(0f);
+            cover.setVisibility(INVISIBLE);
+            return;
+        }
+        cover.animate().alpha(0f).setDuration(350).withEndAction(() -> {
+            if (!covered) cover.setVisibility(INVISIBLE);
+        }).start();
+    }
+
+    /** The new video's first frame is there: a moment for the surface to take its place, then light. */
+    private void uncoverSoon(long ms) {
+        if (!covered) return;
+        removeCallbacks(uncover);
+        postDelayed(uncover, ms);
     }
 
     private boolean gotFrame;
@@ -328,7 +378,7 @@ final class LiveWall extends FrameLayout {
             p.setLiveIndex(p.liveIndex() + 1);
             HomeKeyService.log("live wallpaper: next in turn (" + (p.liveIndex() % count(getContext()) + 1)
                     + " of " + count(getContext()) + ")");
-            reload();
+            coverThen(this::reload);
         }
     };
 
@@ -343,6 +393,7 @@ final class LiveWall extends FrameLayout {
     /** The home screen is in front: play (opens the file again if it was let go). */
     void play() {
         wanted = true;
+        listenPlayers(true);
         if (player == null) open();
         else if (prepared) {
             volume(player);
@@ -350,15 +401,72 @@ final class LiveWall extends FrameLayout {
         }
     }
 
+    // ── 3.19: music from an app goes first: while it plays, the wallpaper is silent
+    // (MiTV-AFKR0: «обои со звуком выключают звук приложения»). ──
+
+    private android.media.AudioManager am;
+    private Object playCallback; // AudioManager.AudioPlaybackCallback, Android 8+
+    private boolean musicBefore; // Android 7 and older: known only before our own player starts
+
+    private android.media.AudioManager audio() {
+        if (am == null) am = (android.media.AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+        return am;
+    }
+
+    /** Another app is playing. The list has no names, only every player that sounds now: ours is
+     *  one of them while it plays (muted too), any other media player is somebody else's. */
+    private boolean othersPlay() {
+        try {
+            if (android.os.Build.VERSION.SDK_INT < 26) return musicBefore;
+            int n = 0;
+            for (android.media.AudioPlaybackConfiguration c : audio().getActivePlaybackConfigurations()) {
+                int u = c.getAudioAttributes().getUsage();
+                if (u == android.media.AudioAttributes.USAGE_MEDIA || u == android.media.AudioAttributes.USAGE_UNKNOWN
+                        || u == android.media.AudioAttributes.USAGE_GAME) n++;
+            }
+            MediaPlayer m = player;
+            boolean ours = false;
+            try { ours = m != null && prepared && m.isPlaying(); } catch (Throwable ignored) {}
+            return n > (ours ? 1 : 0) && audio().isMusicActive();
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private final Runnable volumeSoon = () -> { if (wanted && player != null && prepared) volume(player); };
+
+    private void listenPlayers(boolean on) {
+        if (android.os.Build.VERSION.SDK_INT < 26) return;
+        try {
+            if (on && playCallback == null) {
+                android.media.AudioManager.AudioPlaybackCallback cb = new android.media.AudioManager.AudioPlaybackCallback() {
+                    @Override public void onPlaybackConfigChanged(java.util.List<android.media.AudioPlaybackConfiguration> l) {
+                        removeCallbacks(volumeSoon);
+                        postDelayed(volumeSoon, 300); // our own start is in the list a moment later
+                    }
+                };
+                audio().registerAudioPlaybackCallback(cb, new android.os.Handler(android.os.Looper.getMainLooper()));
+                playCallback = cb;
+            } else if (!on && playCallback != null) {
+                audio().unregisterAudioPlaybackCallback((android.media.AudioManager.AudioPlaybackCallback) playCallback);
+                playCallback = null;
+            }
+        } catch (Throwable ignored) {}
+    }
+
     /** Silent unless the owner turned the sound on (1.05); 2.29: at the level picked in the settings. */
     private void volume(MediaPlayer m) {
-        float v = new Prefs(getContext()).liveVol() / 100f; // 2.29: 10…100 %, 25 % by default
+        float v = othersPlay() ? 0f : new Prefs(getContext()).liveVol() / 100f; // 2.29: 10…100 %, 25 % by default
         try { m.setVolume(v, v); } catch (Exception ignored) {}
     }
 
     /** The home screen is covered: give the decoder back. */
     void stop() {
         wanted = false;
+        removeCallbacks(coverNext);
+        uncover(false);
+        listenPlayers(false);
+        removeCallbacks(volumeSoon);
         removeCallbacks(stuck);
         removeCallbacks(noPicture);
         removeCallbacks(frostTick);
@@ -376,6 +484,7 @@ final class LiveWall extends FrameLayout {
     private void open() {
         if (surface == null || !exists(getContext())) return;
         release();
+        try { musicBefore = audio().isMusicActive(); } catch (Throwable t) { musicBefore = false; }
         MediaPlayer m = new MediaPlayer();
         try {
             m.setDataSource(current(getContext()).getPath());
@@ -392,8 +501,10 @@ final class LiveWall extends FrameLayout {
                 nextH = mp.getVideoHeight();
                 HomeKeyService.log("live wallpaper: playing " + nextW + "x" + nextH + (useSurface ? " (surface)" : ""));
                 // the first video since the home was built: nothing old on screen
-                if (videoW == 0 || videoH == 0) newShape();
+                // 3.19: under the cover the surface takes its new size at once, before the first frame
+                if (videoW == 0 || videoH == 0 || (useSurface && covered)) newShape();
                 else postDelayed(shapeLate, 1500); // a TV that never tells about the first frame
+                uncoverSoon(1500); // the first frame does it sooner, where the TV tells about it
                 if (wanted) {
                     mp.start();
                     scheduleRotate();
@@ -404,7 +515,10 @@ final class LiveWall extends FrameLayout {
                 }
             });
             m.setOnInfoListener((mp, what, extra) -> {
-                if (player == mp && useSurface && what == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) newShape();
+                if (player == mp && useSurface && what == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) {
+                    newShape();
+                    uncoverSoon(150);
+                }
                 return false;
             });
             // 1.66: some MediaTek players ignore setLooping and stop on the last frame (Xiaomi A2,
@@ -435,6 +549,7 @@ final class LiveWall extends FrameLayout {
     private void fail(String why) {
         removeCallbacks(stuck);
         removeCallbacks(noPicture);
+        uncover(false);
         if (!useSurface && why.startsWith("no picture") && retry != null) {
             HomeKeyService.log("live wallpaper: no picture through TextureView, trying SurfaceView");
             try { getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("surface", true).commit(); } catch (Throwable ignored) {}

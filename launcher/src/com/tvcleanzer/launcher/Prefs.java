@@ -187,6 +187,37 @@ final class Prefs {
     void setPrayerShift(int v) { sp.edit().putInt("prayerShift", clamp(v, -6, 6)).apply(); }
     int prayerFix()          { return clamp(sp.getInt("prayerFix", 0), -15, 15); }
     void setPrayerFix(int v) { sp.edit().putInt("prayerFix", clamp(v, -15, 15)).apply(); }
+
+    // ── 3.19: «Гороскоп» (Horoscope) ──
+    boolean horoOn()         { return sp.getBoolean("horoOn", false); }
+    void setHoroOn(boolean v) { sp.edit().putBoolean("horoOn", v).apply(); }
+    /** A test TV: the section on trial texts, before the service exists. */
+    boolean horoTest()       { return sp.getBoolean("horoTest", false); }
+    void setHoroTest(boolean v) { sp.edit().putBoolean("horoTest", v).apply(); }
+    /** Up to four signs, always one at least. */
+    List<String> horoSigns() { return horoList("horoSigns", Horoscope.SIGNS, Horoscope.MAX_SIGNS); }
+    void setHoroSigns(String csv) { sp.edit().putString("horoSigns", csv).apply(); }
+    List<String> horoTopics() { return horoList("horoTopics", Horoscope.TOPICS, Horoscope.TOPICS.length); }
+    void setHoroTopics(String csv) { sp.edit().putString("horoTopics", csv).apply(); }
+    private List<String> horoList(String key, String[] known, int max) {
+        List<String> out = new ArrayList<>(), all = java.util.Arrays.asList(known);
+        for (String s : sp.getString(key, "").split(","))
+            if (all.contains(s) && !out.contains(s) && out.size() < max) out.add(s);
+        if (out.isEmpty()) out.add(known[0]);
+        return out;
+    }
+    /** 0 one line, 1 short, 2 the whole text. */
+    int horoSize()           { return clamp(sp.getInt("horoSize", 1), 0, 2); }
+    void setHoroSize(int v)  { sp.edit().putInt("horoSize", clamp(v, 0, 2)).apply(); }
+    /** Nine places, row by row from the top left; then small steps from there. */
+    int horoPlace()          { return clamp(sp.getInt("horoPlace", 2), 0, 8); }
+    void setHoroPlace(int v) { sp.edit().putInt("horoPlace", clamp(v, 0, 8)).putInt("horoDx", 0).putInt("horoDy", 0).apply(); }
+    int horoDx()             { return clamp(sp.getInt("horoDx", 0), -12, 12); }
+    void setHoroDx(int v)    { sp.edit().putInt("horoDx", clamp(v, -12, 12)).apply(); }
+    int horoDy()             { return clamp(sp.getInt("horoDy", 0), -12, 12); }
+    void setHoroDy(int v)    { sp.edit().putInt("horoDy", clamp(v, -12, 12)).apply(); }
+    int horoBg()             { return clamp(sp.getInt("horoBg", 3), 0, 5); }
+    void setHoroBg(int v)    { sp.edit().putInt("horoBg", clamp(v, 0, 5)).apply(); }
     /** 2.23: minutes added to each of the six times on its own (Prayer index order), as the
      *  owner's mosque or app has it (a tester in Nazran: Zuhr 12:20 there, 11:55 here). */
     static final int ADJ_MAX = 90;

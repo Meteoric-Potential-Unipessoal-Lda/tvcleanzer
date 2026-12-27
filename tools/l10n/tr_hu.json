@@ -1846,5 +1846,8 @@
 "Saját kép bármely alkalmazáshoz, nem csak a kedvencekhez",
 "Videó küldése {0}/{1}: {2}%",
 "Hozzáadott videók: {0}. Felváltva következnek.",
-"{0} MB feletti videók kihagyva: {1}"
+"{0} MB feletti videók kihagyva: {1}",
+"Az élő háttérképek lágy elsötétüléssel, torzítás nélkül váltanak",
+"A hangos háttérkép elnémul, amíg más alkalmazás játszik le",
+"Képernyővédő: fotók az alsó sötét sáv nélkül"
 ]

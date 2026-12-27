@@ -1846,5 +1846,8 @@
 "Votre propre image pour toute appli, pas seulement les favoris",
 "Envoi de la vidéo {0} sur {1} : {2}%",
 "Vidéos ajoutées : {0}. Elles se succèdent.",
-"Vidéos de plus de {0} Mo ignorées : {1}"
+"Vidéos de plus de {0} Mo ignorées : {1}",
+"Les fonds animés changent avec un fondu doux, sans déformation",
+"Les fonds avec son se taisent quand une autre appli joue",
+"Écran de veille : photos sans bande sombre en bas"
 ]

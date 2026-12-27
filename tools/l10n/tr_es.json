@@ -1846,5 +1846,8 @@
 "Tu propia imagen para cualquier app, no solo las favoritas",
 "Enviando vídeo {0} de {1}: {2}%",
 "Vídeos añadidos: {0}. Se van turnando.",
-"Vídeos de más de {0} MB omitidos: {1}"
+"Vídeos de más de {0} MB omitidos: {1}",
+"Los fondos animados cambian con un fundido suave, sin distorsión",
+"Los fondos con sonido se silencian mientras suena otra aplicación",
+"Salvapantallas: fotos sin la franja oscura de abajo"
 ]

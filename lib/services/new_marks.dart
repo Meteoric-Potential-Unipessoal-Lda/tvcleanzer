@@ -19,6 +19,7 @@ class NewMarks extends ChangeNotifier {
     'clockskip': 1, // «Лаунчер» → «Верхняя строка» → «Не показывать в приложениях», 1.3.353 (was 'clockover', 1.3.350)
     'anyart': 1, // «Лаунчер» → «Настроить…» → «Избранное» → «Своя картинка», 1.3.354
     'manylive': 1, // «Лаунчер» → «Настроить…» → «Обои»: several videos at once, 1.3.354
+    'horoscope': 1, // «Лаунчер» → «Гороскоп», 1.3.355; only where the TV offers it (see [offer])
     'gamepad': 4, // «Пульт» → «Геймпад», 1.3.342
     'tvsystem': 2, // «Приложения» → «Язык и время телевизора», 1.3.346
   };
@@ -37,7 +38,16 @@ class NewMarks extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool isNew(String id) => _loaded && marks.containsKey(id) && !_seen.contains(id);
+  /// Not on every TV: no dot (nor one on the tab, with nothing behind it) until it is on screen.
+  static const _some = {'horoscope'};
+  final Set<String> _offered = {};
+
+  void offer(String id) {
+    if (_offered.add(id)) WidgetsBinding.instance.addPostFrameCallback((_) => notifyListeners());
+  }
+
+  bool isNew(String id) =>
+      _loaded && marks.containsKey(id) && !_seen.contains(id) && (!_some.contains(id) || _offered.contains(id));
 
   bool tabHasNew(int tab) => marks.entries.any((e) => e.value == tab && isNew(e.key));
 

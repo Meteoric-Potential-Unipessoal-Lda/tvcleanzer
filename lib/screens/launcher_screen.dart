@@ -26,6 +26,7 @@ import 'help_screen.dart';
 import 'diagnostics_screen.dart';
 import '../theme/app_theme.dart';
 import 'launcher_edit_screen.dart';
+import '../widgets/horoscope_settings.dart';
 import '../widgets/support_card.dart';
 import '../widgets/support_sheet.dart';
 import '../services/new_marks.dart';
@@ -1707,6 +1708,15 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         ]),
       ]),
       _prayerGroup(look),
+      // 1.3.355 (launcher 3.19): only where the launcher offers it: a TV in Russian
+      if (_tb('horoAvail', false))
+        _group('horo', Icons.nights_stay_rounded, 'Гороскоп', HoroscopeSettings.summary(_tv), [
+          HoroscopeSettings(tv: _tv, send: (t, k, v) {
+            // a new place starts with no small steps, as on the TV
+            if (k == 'horoPlace') setState(() => _tv = {..._tv, 'horoDx': '0', 'horoDy': '0'});
+            _tvOne(t, k, v);
+          }),
+        ], mark: 'horoscope'),
       _group('system', Icons.memory_rounded, tr('Память и система'),
           '${tr('Освобождать память по «Домой»')}: ${_tb('freeOnHome', false) ? tr('Включено') : tr('Выключено')}', [
         _sw(tr('Освобождать память по «Домой»'),

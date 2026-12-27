@@ -1846,5 +1846,8 @@
 "Your own picture for any app, not only favourites",
 "Sending video {0} of {1}: {2}%",
 "Videos added: {0}. They take turns.",
-"Videos over {0} MB skipped: {1}"
+"Videos over {0} MB skipped: {1}",
+"Live wallpapers change through a smooth fade, without distortion",
+"Wallpapers with sound go silent while another app is playing",
+"Screensaver: photos without the dark band at the bottom"
 ]

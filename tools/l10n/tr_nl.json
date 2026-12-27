@@ -1846,5 +1846,8 @@
 "Eigen afbeelding voor elke app, niet alleen favorieten",
 "Video {0} van {1} verzenden: {2}%",
 "Toegevoegde video’s: {0}. Ze wisselen elkaar af.",
-"Video’s boven {0} MB overgeslagen: {1}"
+"Video’s boven {0} MB overgeslagen: {1}",
+"Live-achtergronden wisselen met een vloeiende overgang, zonder vervorming",
+"Achtergronden met geluid zwijgen zolang een andere app speelt",
+"Screensaver: foto's zonder donkere balk onderaan"
 ]

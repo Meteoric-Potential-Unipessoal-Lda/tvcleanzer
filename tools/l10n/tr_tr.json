@@ -1846,5 +1846,8 @@
 "Yalnızca favoriler değil, her uygulama için kendi resminiz",
 "Video gönderiliyor {0}/{1}: {2}%",
 "Eklenen video: {0}. Sırayla değişirler.",
-"{0} MB üzeri videolar atlandı: {1}"
+"{0} MB üzeri videolar atlandı: {1}",
+"Canlı duvar kağıtları yumuşak bir kararmayla, bozulma olmadan değişir",
+"Sesli duvar kağıdı, başka bir uygulama çalarken susar",
+"Ekran koruyucu: altta koyu şerit olmadan fotoğraflar"
 ]

@@ -48,7 +48,7 @@ public class SettingsActivity extends Activity {
      *  values change); the sections first, OK opens one, Back returns. The same sections, in the
      *  same order, as in the phone app. */
     static volatile boolean showing;
-    private static final String[] SECTIONS = {"look", "home", "watch", "top", "bg", "remote", "power", "kids", "prayer", "mem", "tv"};
+    private static final String[] SECTIONS = {"look", "home", "watch", "top", "bg", "remote", "power", "kids", "prayer", "horo", "mem", "tv"};
     private String section;       // null: the list of sections
     private int sectionFocus;
     private boolean peek, peekClose;
@@ -204,7 +204,7 @@ public class SettingsActivity extends Activity {
         } else if (pickLabels != null) {
             pickRows(skin);
         } else if (section == null) {
-            for (String id : SECTIONS) addSection(skin, id);
+            for (String id : SECTIONS) if (!"horo".equals(id) || Horoscope.available(prefs)) addSection(skin, id);
         } else {
             rows(skin, section);
         }
@@ -272,6 +272,7 @@ public class SettingsActivity extends Activity {
             case "power": return T.t("Включение и сон");
             case "kids": return T.t("Детский режим");
             case "mem": return T.t("Память и система");
+            case "horo": return "Гороскоп"; // 3.19: Russian only, so not in the translations
             case "prayer": return T.t("Религии"); // 3.10: prayer times and the holidays
             default: return T.t("Телевизор");
         }
@@ -312,6 +313,12 @@ public class SettingsActivity extends Activity {
                 return T.t("Включён") + (lim > 0 ? " · " + T.f("{0} в день", KidsTime.dur(lim * 60_000L)) : "")
                         + (bed >= 0 ? " · " + T.f("отбой {0}", KidsTime.hhmm(bed)) : "");
             }
+            case "horo": {
+                if (!prefs.horoOn()) return T.t("Выключено");
+                StringBuilder s = new StringBuilder();
+                for (String x : prefs.horoSigns()) s.append(s.length() > 0 ? ", " : "").append(Horoscope.SIGN_NAMES[Horoscope.signIndex(x)]);
+                return s.toString();
+            }
             case "prayer": {
                 String r = (prefs.holOrth() ? T.t("Христианские праздники") + " · " : "") + (prefs.holCath() ? T.t("Католические праздники") + " · " : "")
                         + (prefs.holEk() ? T.t("Экадаши") + " · " : "") + (prefs.prayerOn() ? T.t("Время намаза") + " · " : "");
@@ -340,6 +347,7 @@ public class SettingsActivity extends Activity {
             case "kids": rowsKids(skin); break;
             case "mem": rowsMem(skin); break;
             case "prayer": rowsPrayer(skin); break;
+            case "horo": rowsHoro(skin); break;
             default: rowsTv(skin); break;
         }
     }
@@ -1063,6 +1071,66 @@ public class SettingsActivity extends Activity {
         });
     }
 
+    /** 3.19: «Гороскоп», the same settings as in the phone. */
+    private void rowsHoro(Skin skin) {
+        pendingHint = "Новый прогноз каждый день.";
+        addToggle(skin, "Показывать на главном экране", prefs.horoOn(), T.t("Показывать"), T.t("Скрыто"), prefs::setHoroOn);
+        pendingHint = "До 4 знаков: виджет показывает их по очереди.";
+        addRow(skin, "Знаки", horoNames(prefs.horoSigns(), Horoscope.SIGNS, Horoscope.SIGN_NAMES),
+                () -> pickHoro("Знаки", Horoscope.SIGNS, Horoscope.SIGN_NAMES, prefs.horoSigns(), Horoscope.MAX_SIGNS, prefs::setHoroSigns));
+        addRow(skin, "Темы", horoNames(prefs.horoTopics(), Horoscope.TOPICS, Horoscope.TOPIC_NAMES),
+                () -> pickHoro("Темы", Horoscope.TOPICS, Horoscope.TOPIC_NAMES, prefs.horoTopics(), Horoscope.TOPICS.length, prefs::setHoroTopics));
+        addChoice(skin, "Сколько текста", new String[]{"Одна строка", "Кратко", "Полностью"}, prefs.horoSize(), prefs::setHoroSize);
+        addChoice(skin, "Место на экране", new String[]{"Слева вверху", "По центру вверху", "Справа вверху", "Слева", "По центру", "Справа",
+                "Слева внизу", "По центру внизу", "Справа внизу"}, prefs.horoPlace(), prefs::setHoroPlace);
+        final int[] steps = {-12, -8, -5, -3, -2, -1, 0, 1, 2, 3, 5, 8, 12};
+        String[] across = new String[steps.length], down = new String[steps.length];
+        for (int i = 0; i < steps.length; i++) {
+            int n = Math.abs(steps[i]);
+            across[i] = steps[i] == 0 ? "Без сдвига" : (steps[i] < 0 ? "Левее на " : "Правее на ") + n;
+            down[i] = steps[i] == 0 ? "Без сдвига" : (steps[i] < 0 ? "Выше на " : "Ниже на ") + n;
+        }
+        addChoice(skin, "Сдвиг влево и вправо", across, near(steps, prefs.horoDx()), i -> prefs.setHoroDx(steps[i]));
+        addChoice(skin, "Сдвиг вверх и вниз", down, near(steps, prefs.horoDy()), i -> prefs.setHoroDy(steps[i]));
+        addChoice(skin, T.t("Затемнение фона виджета"), new String[]{T.t("Стекло"), "20%", "40%", "60%", "80%", "95%"},
+                prefs.horoBg(), prefs::setHoroBg);
+        pendingHint = "То же по кнопке ОК на виджете.";
+        addRow(skin, "Открыть прогноз", "›", () -> {
+            if (Horoscope.today(this) == null) Toast.makeText(this, "Прогноза на сегодня пока нет", Toast.LENGTH_SHORT).show();
+            else startActivity(new Intent(this, HoroActivity.class));
+        });
+    }
+
+    private static String horoNames(java.util.List<String> on, String[] ids, String[] names) {
+        StringBuilder s = new StringBuilder();
+        for (int i = 0; i < ids.length; i++) if (on.contains(ids[i])) s.append(s.length() > 0 ? ", " : "").append(names[i]);
+        return s.toString();
+    }
+
+    private interface Csv { void set(String csv); }
+
+    private void pickHoro(String title, String[] ids, String[] names, java.util.List<String> on, int max, Csv save) {
+        boolean[] cur = new boolean[ids.length];
+        for (int i = 0; i < ids.length; i++) cur[i] = on.contains(ids[i]);
+        openMulti(title, names, cur, new String[]{T.t("Готово")}, new MultiDone[]{sel -> {
+            StringBuilder s = new StringBuilder();
+            int n = 0;
+            for (int i = 0; i < ids.length; i++) if (sel[i] && n++ < max) s.append(s.length() > 0 ? "," : "").append(ids[i]);
+            if (n > max) Toast.makeText(this, "Можно не больше " + max + ": взяли первые", Toast.LENGTH_LONG).show();
+            if (n == 0) Toast.makeText(this, "Выберите хотя бы один вариант", Toast.LENGTH_LONG).show();
+            else save.set(s.toString());
+        }});
+    }
+
+    /** The step in the list closest to a value set from the phone. */
+    private static int near(int[] a, int v) {
+        int best = 0;
+        for (int i = 1; i < a.length; i++) if (Math.abs(a[i] - v) < Math.abs(a[best] - v)) best = i;
+        return best;
+    }
+
+    private int aboutTaps;
+
     /** 2.23: the six prayers with their own minutes; a prayer → steps of 1 and 5 minutes. */
     private void openPrayerAdj() {
         final int[] adj = prefs.prayerAdj();
@@ -1159,7 +1227,16 @@ public class SettingsActivity extends Activity {
         addRow(skin, T.t("Главный экран"), isDefaultHome() ? T.t("Этот лаунчер") : T.t("Выбрать этот лаунчер"),
                 () -> openSettings(Settings.ACTION_HOME_SETTINGS));
         addRow(skin, T.t("Настройки телевизора"), T.t("Открыть"), () -> openSettings(Settings.ACTION_SETTINGS));
-        addRow(skin, T.t("О лаунчере"), "TVCleanzer Launcher " + version() + " · " + AUTHOR_LINK, this::showAuthor);
+        addRow(skin, T.t("О лаунчере"), "TVCleanzer Launcher " + version() + " · " + AUTHOR_LINK, () -> {
+            // 3.19: a test TV: «Гороскоп» before its service is there (Horoscope.BASE)
+            if (++aboutTaps == 5 && Horoscope.BASE.isEmpty() && "ru".equals(T.lang())) {
+                aboutTaps = 0;
+                prefs.setHoroTest(!prefs.horoTest());
+                Toast.makeText(this, prefs.horoTest() ? "Раздел «Гороскоп» открыт для проверки" : "Раздел «Гороскоп» скрыт", Toast.LENGTH_LONG).show();
+                return;
+            }
+            showAuthor();
+        });
     }
 
     private static String offLabel(int m) {

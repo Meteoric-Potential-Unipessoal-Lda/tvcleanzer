@@ -1846,5 +1846,8 @@
 "İstənilən tətbiq üçün öz şəkliniz, təkcə seçilmişlər üçün yox",
 "Video göndərilir {0}/{1}: {2}%",
 "Əlavə edilən videolar: {0}. Növbə ilə dəyişirlər.",
-"{0} MB-dan böyük videolar ötürüldü: {1}"
+"{0} MB-dan böyük videolar ötürüldü: {1}",
+"Canlı divar kağızları hamar qaralma ilə, təhrifsiz dəyişir",
+"Səsli divar kağızı başqa tətbiq səsləndirərkən susur",
+"Ekran qoruyucusu: aşağıda tünd zolaq olmayan şəkillər"
 ]

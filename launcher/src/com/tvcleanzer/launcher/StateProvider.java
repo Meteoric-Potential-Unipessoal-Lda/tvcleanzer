@@ -143,6 +143,16 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"prayerBg", p.prayerBg()});
             c.addRow(new Object[]{"prayerSize", p.prayerSize()});
             c.addRow(new Object[]{"prayerShift", p.prayerShift()});
+            // 3.19: the phone shows «Гороскоп» only where this says so (Russian, and the service is there)
+            c.addRow(new Object[]{"horoAvail", Horoscope.available(p) ? 1 : 0});
+            c.addRow(new Object[]{"horoOn", p.horoOn() ? 1 : 0});
+            c.addRow(new Object[]{"horoSigns", android.text.TextUtils.join("+", p.horoSigns())});
+            c.addRow(new Object[]{"horoTopics", android.text.TextUtils.join("+", p.horoTopics())});
+            c.addRow(new Object[]{"horoSize", p.horoSize()});
+            c.addRow(new Object[]{"horoPlace", p.horoPlace()});
+            c.addRow(new Object[]{"horoDx", p.horoDx()});
+            c.addRow(new Object[]{"horoDy", p.horoDy()});
+            c.addRow(new Object[]{"horoBg", p.horoBg()});
             c.addRow(new Object[]{"azan", Prayer.azanFile(getContext()) != null ? 1 : 0});
             c.addRow(new Object[]{"ambient", p.ambient() ? 1 : 0});
             c.addRow(new Object[]{"clock24", p.clock24() ? 1 : 0});

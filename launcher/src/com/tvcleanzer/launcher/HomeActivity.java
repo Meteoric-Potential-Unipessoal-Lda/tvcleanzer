@@ -299,6 +299,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         main.removeCallbacks(liveStop);
         if (liveWall != null) liveWall.play();
         if (prayerCard != null) { main.removeCallbacks(prayerTick); main.post(prayerTick); }
+        main.removeCallbacks(horoTick);
+        main.post(this::placeHoro);
         maybeAutostart();
         main.removeCallbacks(weatherTick);
         main.post(weatherTick);
@@ -1620,6 +1622,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         main.removeCallbacks(memTick);
         main.removeCallbacks(homePhotoTick);
         main.removeCallbacks(prayerTick);
+        main.removeCallbacks(horoTick);
         stopAmbient();
         // 2.54: a moment later, not at once — Home on our own home pauses and resumes us, and the
         // video went black for a second and started over (Андрей, Philips Google TV)
@@ -1713,6 +1716,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (quietOrder && (Prefs.ORDER.equals(key) || Prefs.FAVORITES.equals(key))) return;
         // 3.12: a shortcut came or went: the app list is read again (it builds the home itself)
         if (Shortcuts.PREF.equals(key)) { if (live()) main.post(this::reloadApps); else inputsStale = true; return; }
+        // 3.19: «Гороскоп» is a card of its own over the home: nothing else is drawn anew
+        if (key != null && key.startsWith("horo")) { if (main != null) main.post(this::placeHoro); return; }
         // 2.08: «Время намаза» — the service wakes at the next prayer with the new settings
         if (key != null && key.startsWith("prayer") && main != null) main.post(this::placePrayer);
         if (key != null && (key.startsWith("prayer") || Prefs.W_CITY.equals(key) || Prefs.W_LAT.equals(key))) {
@@ -2366,7 +2371,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         // 2.15: after the page exists — called before it, «Сейчас играет» went into the last build's
         // (gone) place and vanished on every change (a tester: «постоянно пропадает»)
-        main.post(() -> { placeNowPlaying(); placePrayer(); });
+        main.post(() -> { placeNowPlaying(); placePrayer(); placeHoro(); });
 
         heroTitle = null;
         heroViews[0] = heroViews[1] = null;
@@ -3753,6 +3758,157 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
         });
         if (resumed) main.postDelayed(prayerTick, 30_000);
+    }
+
+    // ── 3.19: «Гороскоп»: a card at one of nine places, OK opens it on the whole screen ──
+
+    private FrameLayout horoCard;
+    private int horoTurn;
+    private boolean horoLoading, horoScroll;
+    private float horoY; // where the card stands with the home scrolled to the top
+    private final Runnable horoTick = () -> { horoTurn++; placeHoro(); };
+
+    private void placeHoro() {
+        main.removeCallbacks(horoTick);
+        Horoscope.Day day = Horoscope.shown(prefs) && !showGrid ? Horoscope.today(this) : null;
+        if (Horoscope.shown(prefs) && day == null && !horoLoading && Horoscope.due(this)) {
+            horoLoading = true;
+            io.execute(() -> {
+                final boolean ok = Horoscope.refresh(this);
+                main.post(() -> { horoLoading = false; if (ok) placeHoro(); });
+            });
+        }
+        if (resumed && Horoscope.shown(prefs)) main.postDelayed(horoTick, 20_000);
+        if (day == null) {
+            if (horoCard != null) {
+                boolean had = horoCard.isFocused();
+                frame.removeView(horoCard);
+                horoCard = null;
+                if (had) root.requestFocus();
+            }
+            return;
+        }
+        if (horoCard == null) {
+            horoCard = new FrameLayout(this);
+            final FrameLayout card = horoCard;
+            card.setFocusable(true);
+            card.setClickable(true);
+            card.setTranslationZ(Ui.dp(this, 29));
+            card.setOnFocusChangeListener((v, has) ->
+                    card.setForeground(has ? Ui.ring(Ui.sel(this), Ui.dp(this, 2), Ui.dp(this, 20)) : null));
+            frame.addView(card);
+        }
+        Skin skin = prefs.skin();
+        List<String> signs = prefs.horoSigns(), topics = day.pick(prefs.horoTopics());
+        int size = prefs.horoSize();
+        // the short looks have one topic at a time: they take turns too
+        int k = horoTurn % (signs.size() * (size == 2 ? 1 : topics.size()));
+        final String sign = signs.get(k % signs.size()), topic = topics.get(size == 2 ? 0 : k / signs.size());
+        int si = Horoscope.signIndex(sign);
+        String name = Horoscope.SIGN_NAMES[si];
+        int sw = getResources().getDisplayMetrics().widthPixels, sh = getResources().getDisplayMetrics().heightPixels;
+
+        LinearLayout box = new LinearLayout(this);
+        Horoscope.Glyph g = new Horoscope.Glyph(this, skin.accent);
+        g.sign(si);
+        LinearLayout words = new LinearLayout(this);
+        words.setOrientation(LinearLayout.VERTICAL);
+        if (size == 2) {
+            box.setOrientation(LinearLayout.VERTICAL);
+            box.setPadding(Ui.dp(this, 18), Ui.dp(this, 15), Ui.dp(this, 18), Ui.dp(this, 14));
+            LinearLayout head = new LinearLayout(this);
+            head.setGravity(Gravity.CENTER_VERTICAL);
+            head.addView(g, new LinearLayout.LayoutParams(Ui.dp(this, 36), Ui.dp(this, 36)));
+            words.setPadding(Ui.dp(this, 12), 0, 0, 0);
+            words.addView(horoText(name, 22, 0xFFFFFFFF, "sans-serif-medium", 1));
+            words.addView(horoText("Сегодня, " + new java.text.SimpleDateFormat("d MMMM", new java.util.Locale("ru")).format(new java.util.Date()),
+                    13, 0xCCFFFFFF, "sans-serif", 1));
+            head.addView(words);
+            box.addView(head);
+            // as many lines as the screen has room for; the rest is a press of OK away
+            int lines = new int[]{9, 5, 3, 2}[Math.min(topics.size(), 4) - 1];
+            for (String t : topics) {
+                TextView h = horoText(day.name(t), 13, skin.accent, "sans-serif-medium", 1);
+                h.setPadding(0, Ui.dp(this, 9), 0, Ui.dp(this, 2));
+                box.addView(h);
+                box.addView(horoText(day.text(t, sign), 15, 0xFFFFFFFF, "sans-serif", lines));
+            }
+            if (!day.by().isEmpty()) {
+                TextView by = horoText(day.by(), 12, 0xB3FFFFFF, "sans-serif", 1);
+                by.setPadding(0, Ui.dp(this, 9), 0, 0);
+                box.addView(by);
+            }
+        } else {
+            boolean one = size == 0;
+            box.setGravity(one ? Gravity.CENTER_VERTICAL : Gravity.TOP);
+            box.setPadding(Ui.dp(this, 14), Ui.dp(this, one ? 8 : 11), Ui.dp(this, 16), Ui.dp(this, one ? 8 : 11));
+            box.addView(g, new LinearLayout.LayoutParams(Ui.dp(this, one ? 20 : 28), Ui.dp(this, one ? 20 : 28)));
+            words.setPadding(Ui.dp(this, 10), 0, 0, 0);
+            String title = name + " · " + day.name(topic);
+            if (one) {
+                words.setOrientation(LinearLayout.HORIZONTAL);
+                TextView h = horoText(title, 14, 0xFFFFFFFF, "sans-serif-medium", 1);
+                h.setPadding(0, 0, Ui.dp(this, 10), 0);
+                words.addView(h);
+            } else words.addView(horoText(title, 15, 0xFFFFFFFF, "sans-serif-medium", 1));
+            TextView t = horoText(day.text(topic, sign), 14, 0xE6FFFFFF, "sans-serif", one ? 1 : 3);
+            if (one) words.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            else words.addView(t);
+            box.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        }
+        shadowAll(box);
+        float r = Ui.dp(this, 20);
+        int bg = prefs.horoBg();
+        horoCard.setBackground(bg == 0 ? glass(horoCard, r) : Ui.round(new int[]{0, 0x33, 0x66, 0x99, 0xCC, 0xF2}[bg] << 24, r));
+        horoCard.removeAllViews();
+        horoCard.addView(box, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        horoCard.setContentDescription("Гороскоп: " + name);
+        horoCard.setOnClickListener(v -> startActivity(new Intent(this, HoroActivity.class).putExtra("sign", sign).putExtra("topic", topic)));
+
+        int place = prefs.horoPlace(), col = place % 3, row = place / 3;
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Math.round(sw * new float[]{0.46f, 0.30f, 0.34f}[size]),
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                (col == 0 ? Gravity.LEFT : col == 1 ? Gravity.CENTER_HORIZONTAL : Gravity.RIGHT)
+                        | (row == 0 ? Gravity.TOP : row == 1 ? Gravity.CENTER_VERTICAL : Gravity.BOTTOM));
+        int side = Math.max(Ui.dp(this, 16), Math.round(sw * 0.02f)), edge = Math.max(Ui.dp(this, 12), Math.round(sh * 0.028f));
+        lp.leftMargin = lp.rightMargin = side;
+        lp.bottomMargin = edge;
+        boolean playing = nowPlaying != null && nowPlaying.getParent() == frame && nowPlaying.getVisibility() == View.VISIBLE;
+        lp.topMargin = row == 0 ? edge + Ui.dp(this, 50) + (col == 2 && playing ? Ui.dp(this, 96) : 0) : edge;
+        horoCard.setLayoutParams(lp);
+        final FrameLayout card = horoCard;
+        card.setTranslationX(prefs.horoDx() * Ui.dp(this, 16));
+        horoY = prefs.horoDy() * Ui.dp(this, 16);
+        horoScrolled();
+        // the prayer times stand at the top right too: under them, not over
+        if (place == 2 && prayerCard != null) card.post(() -> {
+            if (card != horoCard || prayerCard == null) return;
+            float end = prayerCard.getTop() + prayerCard.getHeight() * prayerCard.getScaleY() + Ui.dp(this, 10);
+            if (card.getTop() < end) { horoY += end - card.getTop(); horoScrolled(); }
+        });
+        if (!horoScroll) {
+            horoScroll = true;
+            frame.getViewTreeObserver().addOnScrollChangedListener(this::horoScrolled);
+        }
+    }
+
+    /** The card goes up with the tiles, or it would lie over them. */
+    private void horoScrolled() {
+        if (horoCard == null) return;
+        boolean tiles = scroll != null && scroll.getParent() == root;
+        float y = horoY - (tiles ? scroll.getScrollY() : 0);
+        if (horoCard.getTranslationY() != y) horoCard.setTranslationY(y);
+    }
+
+    private TextView horoText(String s, float sp, int color, String family, int lines) {
+        TextView t = Ui.text(this, sp, color, family);
+        if (lines > 1) {
+            t.setSingleLine(false);
+            t.setMaxLines(lines);
+            t.setLineSpacing(0, 1.18f);
+        }
+        t.setText(s);
+        return t;
     }
 
     private void shadowAll(View v) {
