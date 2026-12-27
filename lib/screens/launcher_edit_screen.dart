@@ -53,6 +53,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
   int _dreamDelay = 0; // minutes before the screensaver starts (0 = unknown)
   String? _photoStep; // photo upload progress
   String? _musicStep; // music upload progress
+  bool _liveStop = false, _liveMany = false; // several videos: stop after the current one
   String? _liveStep;  // «Живые обои» upload progress
 
   @override
@@ -223,6 +224,8 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
                 _autostartRow(),
                 const Gap(8),
                 _hiddenRow(),
+                const Gap(8),
+                _anyArtRow(),
                 const Gap(8),
                 Row(children: [
                 Expanded(
@@ -410,6 +413,74 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
         ),
       ),
     );
+  }
+
+  /// 1.3.354 «Своя картинка» for any app, not only a favourite (as a held OK does on the TV).
+  Widget _anyArtRow() => Container(
+        decoration: BoxDecoration(
+          color: AppColors.bgCard,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.cardBd),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: ListTile(
+            leading: Icon(Icons.add_photo_alternate_rounded, color: AppColors.fgMid),
+            title: Row(children: [
+              Flexible(child: Text(tr('Своя картинка'))),
+              const Gap(6),
+              const NewDot(mark: 'anyart'),
+            ]),
+            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text('${_art.length}', style: TextStyle(color: AppColors.fgMid, fontSize: 14)),
+              Icon(Icons.chevron_right_rounded, color: AppColors.fgMuted),
+            ]),
+            onTap: _saving ? null : _anyArtSheet,
+          ),
+        ),
+      );
+
+  Future<void> _anyArtSheet() async {
+    NewMarks.instance.seen('anyart');
+    // the ones with a picture of their own first
+    final apps = [..._state!.apps]..sort((a, b) {
+        final h = (_art.contains(a.pkg) ? 0 : 1) - (_art.contains(b.pkg) ? 0 : 1);
+        return h != 0 ? h : a.label.toLowerCase().compareTo(b.label.toLowerCase());
+      });
+    final key = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: AppColors.bgCard,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (ctx) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: .7,
+        builder: (_, sc) => Material(
+          type: MaterialType.transparency,
+          child: ListView(controller: sc, padding: const EdgeInsets.all(12), children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+              child: Text(tr('Своя картинка'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+              child: Text(tr('Своя картинка на плитке вместо значка приложения. Лучше квадратная или 16:9.'),
+                  style: TextStyle(color: AppColors.fgMuted, fontSize: 12, height: 1.4)),
+            ),
+            for (final a in apps)
+              ListTile(
+                title: Text(a.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+                subtitle: Text(a.pkg, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11, color: AppColors.fgMuted)),
+                trailing: Icon(_art.contains(a.pkg) ? Icons.image_rounded : Icons.add_photo_alternate_outlined,
+                    color: _art.contains(a.pkg) ? AppColors.accent : AppColors.fgMuted),
+                onTap: () => Navigator.pop(ctx, a.pkg),
+              ),
+          ]),
+        ),
+      ),
+    );
+    if (key != null && mounted) await _tileArt(key);
   }
 
   void _addFav() {
@@ -686,7 +757,11 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
     final on = st.settings['liveWallOn'] != '0';
     final busy = _saving || _liveStep != null;
     return [
-      Text(tr('Живые обои'), style: TextStyle(color: AppColors.fg, fontSize: 17, fontWeight: FontWeight.w700)),
+      Row(children: [
+        Flexible(child: Text(tr('Живые обои'), style: TextStyle(color: AppColors.fg, fontSize: 17, fontWeight: FontWeight.w700))),
+        const Gap(6),
+        const NewDot(mark: 'manylive'),
+      ]),
       const Gap(6),
       Text(tr('Короткое видео без звука вместо фона главного экрана: 10–30 секунд, по кругу. На слабых телевизорах (1 ГБ памяти) может подтормаживать — тогда выключите.'),
           style: TextStyle(color: AppColors.fgMid, fontSize: 13, height: 1.4)),
@@ -700,6 +775,11 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
             const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
             const Gap(10),
             Expanded(child: Text(_liveStep!, style: TextStyle(color: AppColors.fgMid, fontSize: 13))),
+            if (_liveMany)
+              TextButton(
+                onPressed: _liveStop ? null : () => setState(() => _liveStop = true),
+                child: Text(tr('Остановить')),
+              ),
           ]),
           const Gap(10),
         ],
@@ -803,6 +883,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
     final n = int.tryParse(st.settings['liveWalls'] ?? '') ?? 1;
     final rotate = st.settings['liveRotate'] == '1';
     final mins = int.tryParse(st.settings['liveRotateMin'] ?? '') ?? 10;
+    final max = AdbPackageManager.liveWallsMax(st.version);
     return [
       const Gap(8),
       Row(children: [
@@ -810,8 +891,8 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
           child: OutlinedButton.icon(
             style: OutlinedButton.styleFrom(foregroundColor: AppColors.fg, side: BorderSide(color: AppColors.cardBd)),
             icon: const Icon(Icons.add_rounded),
-            label: Text(n > 1 ? tr('Добавить ещё видео ({0} из {1})', [n, AdbPackageManager.liveWallsMax]) : tr('Добавить ещё видео')),
-            onPressed: busy || n >= AdbPackageManager.liveWallsMax ? null : () => _pickLiveWall(more: true),
+            label: Text(n > 1 ? tr('Добавить ещё видео ({0} из {1})', [n, max]) : tr('Добавить ещё видео')),
+            onPressed: busy || n >= max ? null : () => _pickLiveWall(more: true),
           ),
         ),
         if (n > 1) ...[
@@ -896,36 +977,95 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
       );
       if (go != true || !mounted) return;
     }
-    XFile? v;
+    // 1.3.354: several at once, unless the one playing is being replaced
+    final st = _state;
+    final has = st?.settings['liveWall'] == '1';
+    final ver = st?.version ?? 0;
+    final n = has ? (int.tryParse(st?.settings['liveWalls'] ?? '') ?? 1) : 0;
+    final room = more || !has ? AdbPackageManager.liveWallsMax(ver) - n : 1;
+    if (room < 1) return;
+    var picked = <XFile>[];
     try {
-      v = await ImagePicker().pickVideo(source: ImageSource.gallery);
+      if (room == 1) {
+        final v = await ImagePicker().pickVideo(source: ImageSource.gallery);
+        if (v != null) picked = [v];
+      } else {
+        // some phones show no limit in their picker: the rest is left out here
+        picked = (await ImagePicker().pickMultiVideo(limit: room)).take(room).toList();
+      }
     } catch (e) {
       AppLog.error('pick live wall', e);
     }
-    if (v == null) return;
-    final len = await v.length();
-    if (len > AdbPackageManager.liveWallMaxMb * 1024 * 1024) {
-      _snack(tr('Видео слишком большое: до {0} МБ. Возьмите короткий ролик.', [AdbPackageManager.liveWallMaxMb]));
+    if (picked.isEmpty || !mounted) return;
+    NewMarks.instance.seen('manylive');
+    const maxMb = AdbPackageManager.liveWallMaxMb;
+    final files = <(XFile, int)>[];
+    for (final v in picked) {
+      final len = await v.length();
+      if (len <= maxMb * 1024 * 1024) files.add((v, len));
+    }
+    final big = picked.length - files.length;
+    if (files.isEmpty) {
+      _snack(tr('Видео слишком большое: до {0} МБ. Возьмите короткий ролик.', [maxMb]));
       return;
     }
-    setState(() => _liveStep = tr('Отправляем видео: {0}%', [0]));
-    try {
-      await ref.read(adbServiceProvider).setLiveWall(widget.tv, v.openRead(), len, more: more, onProgress: (sent) {
-        if (mounted) {
-          setState(() => _liveStep = tr('Отправляем видео: {0}%', [len == 0 ? 100 : (sent * 100 / len).floor().clamp(0, 100)]));
-        }
+    if (!mounted) return;
+    final total = files.length;
+    _liveStop = false;
+    var done = 0;
+    String? failed;
+    void step(int i, int pct) {
+      if (!mounted) return;
+      setState(() {
+        _liveMany = total > 1;
+        _liveStep = total == 1
+            ? tr('Отправляем видео: {0}%', [pct])
+            : tr('Отправляем видео {0} из {1}: {2}%', [i + 1, total, pct]);
       });
-      HapticFeedback.mediumImpact();
-      _snack(more ? tr('Видео добавлено. Включите «Менять живые обои по кругу».') : tr('Живые обои стоят: откройте главный экран телевизора'));
-    } on AdbException catch (e) {
-      AppLog.error('live wall', e);
-      _snack(e.message);
-    } catch (e) {
-      AppLog.error('live wall', e);
-      _snack(tr('Не получилось: телевизор не отвечает.'));
     }
+
+    final adb = ref.read(adbServiceProvider);
+    for (var i = 0; i < total && !_liveStop && mounted; i++) {
+      final (v, len) = files[i];
+      step(i, 0);
+      try {
+        await adb.setLiveWall(widget.tv, v.openRead(), len, more: n + done > 0 && (more || !has),
+            onProgress: (sent) => step(i, len == 0 ? 100 : (sent * 100 / len).floor().clamp(0, 100)));
+        done++;
+      } on AdbException catch (e) {
+        AppLog.error('live wall', e);
+        failed = e.message;
+        break;
+      } catch (e) {
+        AppLog.error('live wall', e);
+        failed = tr('Не получилось: телевизор не отвечает.');
+        break;
+      }
+    }
+    // several picked in one go are meant to take turns
+    var turns = false;
+    if (done > 0 && total > 1 && n + done > 1) {
+      try {
+        await adb.setLiveRotate(widget.tv, true);
+        turns = true;
+      } catch (e) {
+        AppLog.error('live wall', e);
+      }
+    }
+    if (done > 0) HapticFeedback.mediumImpact();
+    final said = [
+      if (done > 0)
+        turns
+            ? tr('Добавлено видео: {0}. Они меняются по кругу.', [done])
+            : more
+                ? tr('Видео добавлено. Включите «Менять живые обои по кругу».')
+                : tr('Живые обои стоят: откройте главный экран телевизора'),
+      if (failed != null) failed,
+      if (big > 0) tr('Пропущены видео больше {0} МБ: {1}', [maxMb, big]),
+    ];
+    if (said.isNotEmpty) _snack(said.join('\n'));
     if (mounted) setState(() => _liveStep = null);
-    await _load();
+    if (mounted) await _load();
   }
 
   // ── Photo frame (launcher 0.15+) ───────────────────────────────────────

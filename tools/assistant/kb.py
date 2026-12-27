@@ -11,7 +11,7 @@ FAQ — ways of asking for the long answers of faq_screen.dart (key = its Russia
 After a change: python3 tools/assistant/gen_kb.py
 """
 ON = [(1, 'Включить'), (0, 'Выключить')]
-L, C, A_, H_, R = 'Лаунчер', 'Очистка', 'Приложения', 'История', 'Пульт'
+L, C, A_, H_, R = 'Лаунчер', 'Очистка', 'Apps', 'История', 'Пульт'
 # 1.3.353: the phone has the TV's own sections and names, so a way is one for both
 HOME, BAR, WATCH, KIDS, SYS, REL = (
     'Главный экран', 'Верхняя строка', 'Плеер и история', 'Детский режим', 'Память и система', 'Религии')

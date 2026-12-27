@@ -1839,5 +1839,12 @@
 "Religions : section à part dans les réglages de la TV",
 "Onglet «Launcher» → «Barre supérieure»: «Salutation», «Horloge en haut», «Date et météo», «Mémoire sur l’écran d’accueil». Pareil sur la TV : roue dentée → réglages du launcher.",
 "Onglet «Launcher» → «Écran d’accueil» → «Forme des icônes» → «Rondes». En «Auto», seules les icônes du dock et de la «Vitrine» deviennent rondes ; pour partout, choisissez «Icônes» dans «Icônes des applis». Sur la TV : roue dentée → réglages du launcher → «Forme des icônes».",
-"Un ami saisit ce code dans TVCleanzer : Launcher → Apparence → «Saisir un code d’apparence». Le thème, l’horloge, les icônes et le fond deviennent comme les vôtres ; les applis, les favoris et la ville ne sont pas partagés."
+"Un ami saisit ce code dans TVCleanzer : Launcher → Apparence → «Saisir un code d’apparence». Le thème, l’horloge, les icônes et le fond deviennent comme les vôtres ; les applis, les favoris et la ville ne sont pas partagés.",
+"Chiffres en verre de l’horloge : contour net, sans lignes à l’intérieur",
+"Applis",
+"Fond animé : jusqu’à 30 vidéos, plusieurs à la fois depuis le téléphone",
+"Votre propre image pour toute appli, pas seulement les favoris",
+"Envoi de la vidéo {0} sur {1} : {2}%",
+"Vidéos ajoutées : {0}. Elles se succèdent.",
+"Vidéos de plus de {0} Mo ignorées : {1}"
 ]

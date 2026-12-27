@@ -1839,5 +1839,12 @@
 "Vallások: külön szakasz a TV beállításaiban",
 "«Launcher» lap → «Felső sáv»: «Üdvözlés», «Óra felül», «Dátum és időjárás», «Memória a kezdőképernyőn». A tévén ugyanígy: fogaskerék → launcher beállításai.",
 "«Launcher» lap → «Főképernyő» → «Ikonok alakja» → «Kerek». «Auto» módban csak a dokk és a «Kirakat» ikonjai lesznek kerekek; ha mindenhol kerek kell, az «Alkalmazásikonok» résznél válassza az «Ikonok» lehetőséget. A tévén: fogaskerék → launcher beállításai → «Ikonok alakja».",
-"A barátja beírja ezt a kódot a TVCleanzerbe: Launcher → Megjelenés → «Megjelenéskód megadása». A téma, az óra, az ikonok és a háttér olyan lesz, mint az öné; az alkalmazások, a kedvencek és a város nem kerülnek át."
+"A barátja beírja ezt a kódot a TVCleanzerbe: Launcher → Megjelenés → «Megjelenéskód megadása». A téma, az óra, az ikonok és a háttér olyan lesz, mint az öné; az alkalmazások, a kedvencek és a város nem kerülnek át.",
+"Az óra üvegszámjegyei: tiszta körvonal, felesleges belső vonalak nélkül",
+"Alkalmazások",
+"Élő háttérkép: legfeljebb 30 videó, a telefonon egyszerre több is választható",
+"Saját kép bármely alkalmazáshoz, nem csak a kedvencekhez",
+"Videó küldése {0}/{1}: {2}%",
+"Hozzáadott videók: {0}. Felváltva következnek.",
+"{0} MB feletti videók kihagyva: {1}"
 ]

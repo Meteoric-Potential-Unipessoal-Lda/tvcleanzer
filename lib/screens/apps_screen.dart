@@ -336,7 +336,7 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(tr('Приложения')),
+        title: Text(tr('Apps')),
         actions: [
           const HelpButton(),
           if (tv != null)

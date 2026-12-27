@@ -161,7 +161,7 @@ class _TvLanguageSheetState extends ConsumerState<_TvLanguageSheet> {
                         : null,
                 onTap: _busy != null || id == _current ? null : () => _setKeyboard(id),
               ),
-            Text(tr('Русской нет в списке? Поставьте клавиатуру с русским языком (например, Gboard) на вкладке «Приложения» → «Установить приложение из файла».'),
+            Text(tr('Русской нет в списке? Поставьте клавиатуру с русским языком (например, Gboard) на вкладке «Apps» → «Установить приложение из файла».'),
                 style: TextStyle(fontSize: 12, color: AppColors.fgMuted, height: 1.4)),
             const Gap(18),
             _header(tr('Язык системы')),

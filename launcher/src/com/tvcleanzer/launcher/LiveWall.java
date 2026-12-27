@@ -61,7 +61,7 @@ final class LiveWall extends FrameLayout {
     // «Менять по кругу» on (Prefs.liveRotate, off by default), so nobody else sees a change. ──
 
     /** At most this many extra videos besides the first one (each up to 150 MB). */
-    static final int MAX_EXTRA = 9;
+    static final int MAX_EXTRA = 29; // 3.18: 30 with the first one (was 10)
 
     static File wallsDir(Context c) {
         File d = new File(c.getFilesDir(), "walls");
@@ -206,6 +206,7 @@ final class LiveWall extends FrameLayout {
                 @Override public void onSurfaceTextureUpdated(SurfaceTexture st) {
                     if (!gotFrame) {
                         gotFrame = true;
+                        newShape(); // before this very frame is drawn
                         removeCallbacks(noPicture);
                         removeCallbacks(frostTick);
                         post(frostTick);
@@ -217,6 +218,21 @@ final class LiveWall extends FrameLayout {
     }
 
     private boolean gotFrame;
+
+    /** 3.18: the coming video's size. Until its first frame the last frame of the one before it is
+     *  still on screen: fitted to the new video's shape at once, that frame was stretched for a
+     *  moment at every change («искажение картинки и только потом смена на новую»). */
+    private int nextW, nextH;
+    private final Runnable shapeLate = this::newShape;
+
+    private void newShape() {
+        removeCallbacks(shapeLate);
+        if (nextW == 0 || nextH == 0) return;
+        videoW = nextW;
+        videoH = nextH;
+        nextW = nextH = 0;
+        fit();
+    }
 
     /** 1.67: drawn through a TextureView, so a frame can be read back for «Матовое». */
     boolean frames() { return !useSurface; }
@@ -265,6 +281,10 @@ final class LiveWall extends FrameLayout {
                         waitUntil = android.os.SystemClock.uptimeMillis() + Math.min(dur + 2000L, 15 * 60_000L);
                         HomeKeyService.log("live wallpaper: turn due, waiting for the end (" + (dur - lastPos) / 1000 + " s left)");
                         removeCallbacks(rotateWait);
+                        // 3.18: no new lap: the player tells when the video is over. The last
+                        // 0.3 s used to be cut off while the decoder was turning round for one
+                        ending = true;
+                        m.setLooping(false);
                         postDelayed(rotateWait, 250);
                         return;
                     }
@@ -274,19 +294,23 @@ final class LiveWall extends FrameLayout {
         }
     };
 
+    private boolean ending; // 3.18: the turn is due, the last lap plays
     private int lastPos;
     private long waitUntil;
 
-    /** 3.02: watches the playing loop; the next video at its end (it wrapped, or the last 300 ms). */
+    /** 3.02: watches the last lap, for players that go round anyway (it wrapped) or never tell
+     *  about the end; the usual way is the completion listener (3.18). */
     private final Runnable rotateWait = new Runnable() {
         @Override public void run() {
-            if (!wanted) return;
+            // 3.18: the screensaver or an app took the surface away: that is not the video's end
+            // (the turn moved on by itself). It is scheduled again when the video plays again.
+            if (!wanted || surface == null) return;
             MediaPlayer m = player;
             boolean end = m == null || !prepared || android.os.SystemClock.uptimeMillis() > waitUntil;
             if (!end) {
                 try {
-                    int pos = m.getCurrentPosition(), dur = m.getDuration();
-                    end = pos + 1000 < lastPos || (dur > 0 && dur - pos < 300);
+                    int pos = m.getCurrentPosition();
+                    end = pos + 1000 < lastPos;
                     lastPos = pos;
                 } catch (Throwable t) {
                     end = true;
@@ -364,10 +388,12 @@ final class LiveWall extends FrameLayout {
                 removeCallbacks(stuck);
                 prepared = true;
                 everPlayed = true;
-                videoW = mp.getVideoWidth();
-                videoH = mp.getVideoHeight();
-                HomeKeyService.log("live wallpaper: playing " + videoW + "x" + videoH + (useSurface ? " (surface)" : ""));
-                fit();
+                nextW = mp.getVideoWidth();
+                nextH = mp.getVideoHeight();
+                HomeKeyService.log("live wallpaper: playing " + nextW + "x" + nextH + (useSurface ? " (surface)" : ""));
+                // the first video since the home was built: nothing old on screen
+                if (videoW == 0 || videoH == 0) newShape();
+                else postDelayed(shapeLate, 1500); // a TV that never tells about the first frame
                 if (wanted) {
                     mp.start();
                     scheduleRotate();
@@ -377,11 +403,20 @@ final class LiveWall extends FrameLayout {
                     if (!useSurface) postDelayed(noPicture, 8000);
                 }
             });
+            m.setOnInfoListener((mp, what, extra) -> {
+                if (player == mp && useSurface && what == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) newShape();
+                return false;
+            });
             // 1.66: some MediaTek players ignore setLooping and stop on the last frame (Xiaomi A2,
             // #129: the clip played once and froze): start it over by hand
             m.setOnCompletionListener(mp -> {
                 if (player != mp || !wanted) return;
-                try { mp.seekTo(0); mp.start(); } catch (Exception ignored) {}
+                if (ending) {
+                    ending = false;
+                    Prefs p = new Prefs(getContext());
+                    if (p.liveRotate() && count(getContext()) > 1) { nextInTurn(); return; }
+                }
+                try { mp.setLooping(true); mp.seekTo(0); mp.start(); } catch (Exception ignored) {}
             });
             m.setOnErrorListener((mp, what, extra) -> {
                 if (player == mp) fail("error " + what + "/" + extra);
@@ -416,6 +451,9 @@ final class LiveWall extends FrameLayout {
         MediaPlayer m = player;
         player = null;
         prepared = false;
+        removeCallbacks(shapeLate);
+        nextW = nextH = 0;
+        ending = false;
         if (m != null) {
             try { m.stop(); } catch (Exception ignored) {}
             m.release();

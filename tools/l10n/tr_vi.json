@@ -1839,5 +1839,12 @@
 "Tôn giáo: mục riêng trong cài đặt trên TV",
 "Thẻ «Launcher» → «Thanh trên cùng»: «Lời chào», «Đồng hồ phía trên», «Ngày và thời tiết», «Bộ nhớ trên màn hình chính». Trên TV cũng vậy: bánh răng → cài đặt launcher.",
 "Thẻ «Launcher» → «Màn hình chính» → «Hình dạng biểu tượng» → «Tròn». Ở «Tự động», chỉ biểu tượng trong dock và «Trưng bày» thành tròn; muốn tròn ở mọi nơi, chọn «Biểu tượng» trong «Biểu tượng ứng dụng». Trên TV: bánh răng → cài đặt launcher → «Hình dạng biểu tượng».",
-"Bạn bè nhập mã này trong TVCleanzer: Launcher → Giao diện → «Nhập mã giao diện». Chủ đề, đồng hồ, biểu tượng và nền sẽ giống của bạn; ứng dụng, mục yêu thích và thành phố không được chia sẻ."
+"Bạn bè nhập mã này trong TVCleanzer: Launcher → Giao diện → «Nhập mã giao diện». Chủ đề, đồng hồ, biểu tượng và nền sẽ giống của bạn; ứng dụng, mục yêu thích và thành phố không được chia sẻ.",
+"Chữ số kính của đồng hồ: viền gọn, không còn đường thừa bên trong",
+"Ứng dụng",
+"Hình nền động: tối đa 30 video, chọn nhiều video cùng lúc trên điện thoại",
+"Hình riêng cho mọi ứng dụng, không chỉ mục yêu thích",
+"Đang gửi video {0}/{1}: {2}%",
+"Đã thêm video: {0}. Chúng thay phiên nhau.",
+"Đã bỏ qua video trên {0} MB: {1}"
 ]

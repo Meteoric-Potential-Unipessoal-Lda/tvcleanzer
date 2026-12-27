@@ -336,7 +336,9 @@ public class ConfigReceiver extends BroadcastReceiver {
             // 2.98: «more» — an extra video came (keep the newest), «extrasnone» — only the extra ones go
             if ("more".equals(lw)) LiveWall.trimExtras(context);
             if ("extrasnone".equals(lw)) LiveWall.clearExtras(context);
-            p.bumpWallpaper(); // a new video (or none): the home screen picks it up
+            // a new video (or none): the home screen picks it up. 3.18: not for the third and on:
+            // they wait for their turn, and a batch from the phone restarted the playing one each time
+            if (!"more".equals(lw) || LiveWall.count(context) <= 2) p.bumpWallpaper();
         }
         if (intent.hasExtra("liveRotate")) {
             p.setLiveRotate(intent.getBooleanExtra("liveRotate", false));

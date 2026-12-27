@@ -17,6 +17,8 @@ class NewMarks extends ChangeNotifier {
     'ekadashi': 1, // «Лаунчер» → «Религии»: Ekadashi and Dagestan, 1.3.350 (was 'religion', 1.3.346)
     'launcherlang': 1, // «Лаунчер» → «Внешний вид» → «Язык», 1.3.353
     'clockskip': 1, // «Лаунчер» → «Верхняя строка» → «Не показывать в приложениях», 1.3.353 (was 'clockover', 1.3.350)
+    'anyart': 1, // «Лаунчер» → «Настроить…» → «Избранное» → «Своя картинка», 1.3.354
+    'manylive': 1, // «Лаунчер» → «Настроить…» → «Обои»: several videos at once, 1.3.354
     'gamepad': 4, // «Пульт» → «Геймпад», 1.3.342
     'tvsystem': 2, // «Приложения» → «Язык и время телевизора», 1.3.346
   };
@@ -52,8 +54,9 @@ class NewMarks extends ChangeNotifier {
 
 /// The blue dot itself; nothing once [mark] has been seen.
 class NewDot extends StatelessWidget {
-  const NewDot({super.key, required this.mark, this.size = 8});
+  const NewDot({super.key, required this.mark, this.or = const [], this.size = 8});
   final String mark;
+  final List<String> or; // one dot for several new things behind the same button
   final double size;
 
   static const color = Color(0xFF3B82F6);
@@ -61,7 +64,7 @@ class NewDot extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: NewMarks.instance,
-        builder: (_, __) => NewMarks.instance.isNew(mark)
+        builder: (_, __) => NewMarks.instance.isNew(mark) || or.any(NewMarks.instance.isNew)
             ? Container(
                 width: size,
                 height: size,

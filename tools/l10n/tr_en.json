@@ -1839,5 +1839,12 @@
 "Religion: a section of its own in the TV settings",
 "«Launcher» tab → «Top bar»: «Greeting», «Clock at the top», «Date and weather», «Memory on the home screen». The same on the TV: gear → launcher settings.",
 "«Launcher» tab → «Home screen» → «Icon shape» → «Round». With «Auto» only the icons in the dock and «Showcase» turn round; for round icons everywhere pick «Icons» in «App icons». On the TV: gear → launcher settings → «Icon shape».",
-"A friend enters this code in TVCleanzer: Launcher → Look → «Enter a look code». The theme, clock, icons and background become like yours; apps, favourites and the city are not shared."
+"A friend enters this code in TVCleanzer: Launcher → Look → «Enter a look code». The theme, clock, icons and background become like yours; apps, favourites and the city are not shared.",
+"Glass clock digits: a clean outline with no extra lines inside",
+"Apps",
+"Live wallpaper: up to 30 videos, pick several at once on the phone",
+"Your own picture for any app, not only favourites",
+"Sending video {0} of {1}: {2}%",
+"Videos added: {0}. They take turns.",
+"Videos over {0} MB skipped: {1}"
 ]

@@ -1927,7 +1927,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
                             icon: const Icon(Icons.tune_rounded),
                             label: Row(mainAxisSize: MainAxisSize.min, children: [
                               Flexible(child: Text(tr('Настроить: избранное, детям, обои'), textAlign: TextAlign.center)),
-                              const NewDot(mark: 'hiddenapps', size: 10),
+                              const NewDot(mark: 'hiddenapps', or: ['anyart', 'manylive'], size: 10),
                             ]),
                             onPressed: tv == null
                                 ? null

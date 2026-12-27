@@ -872,7 +872,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 317;
+  static const bundledLauncherVersion = 318;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -927,7 +927,7 @@ class AdbPackageManager {
           final freeMb = space.free ~/ 1048576, needMb = (need + 1048575) ~/ 1048576;
           AppLog.error('launcher install', 'not enough room: $freeMb MB free, $needMb MB needed');
           throw LowStorageException(
-              tr('На телевизоре свободно {0} МБ, а для лаунчера нужно около {1} МБ. Посмотрите, кто занимает память: «Приложения» → «Память телевизора».',
+              tr('На телевизоре свободно {0} МБ, а для лаунчера нужно около {1} МБ. Посмотрите, кто занимает память: «Apps» → «Память телевизора».',
                   [freeMb, needMb]),
               freeMb: freeMb, needMb: needMb);
         }
@@ -2266,7 +2266,8 @@ class AdbPackageManager {
   /// 1.3.330: several live wallpapers taking turns (launcher 2.98+). «Добавить ещё» is
   /// [setLiveWall] with more: true; the turns stay off until the owner switches them on.
   static const liveRotateLauncher = 298;
-  static const liveWallsMax = 10;
+  /// 1.3.354: 30 from launcher 3.18; an older one keeps the newest 10.
+  static int liveWallsMax(int launcher) => launcher >= 318 ? 30 : (launcher >= liveRotateLauncher ? 10 : 1);
   Future<void> setLiveRotate(TvDevice device, bool on) => _apply(device, '--ez liveRotate $on');
   Future<void> setLiveRotateMin(TvDevice device, int min) => _apply(device, '--ei liveRotateMin $min');
   /// 1.3.350 (launcher 3.14): play each clip to its end, or change exactly on time.
@@ -3018,7 +3019,18 @@ class AdbPackageManager {
           .map((l) => l.replaceFirst('package:', ''))
           .toList()
         ..sort();
-      return '--- launcher $v ---\nservice: on $acc, running $running, boot ${up ~/ 60} min ago, keeper ${grant == '0' ? 'no' : 'yes'}, '
+      // 1.3.354: the TV's clock beside the phone's, and what may cut the network. A clock left
+      // behind breaks secure connections: «no internet» with the network in order (MiTV-AFMU0)
+      final clock = (await sh('echo "\$(date "+%d.%m.%Y %H:%M %z"); auto \$(settings get global auto_time); '
+              'server \$(settings get global ntp_server); always-on \$(settings get secure always_on_vpn_app), '
+              'lockdown \$(settings get secure always_on_vpn_lockdown); private dns \$(settings get global private_dns_mode)"', 6))
+          .trim();
+      final here = DateTime.now();
+      String two(int n) => n.toString().padLeft(2, '0');
+      return '--- launcher $v ---\n'
+          'clock: TV $clock; phone ${two(here.day)}.${two(here.month)}.${here.year} ${two(here.hour)}:${two(here.minute)} '
+          '(UTC${here.timeZoneOffset.isNegative ? '' : '+'}${here.timeZoneOffset.inMinutes / 60})\n'
+          'service: on $acc, running $running, boot ${up ~/ 60} min ago, keeper ${grant == '0' ? 'no' : 'yes'}, '
           'accessibility $accOn, stopped $stopped\n'
           '${others.isEmpty ? '' : 'other accessibility services: $others\n'}'
           'wall: photo ${st['wallpaper'] ?? '?'}, video ${st['liveWall'] ?? '?'} (on ${st['liveWallOn'] ?? '?'}), '

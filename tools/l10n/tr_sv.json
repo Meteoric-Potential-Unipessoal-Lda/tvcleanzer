@@ -1839,5 +1839,12 @@
 "Religioner: eget avsnitt i TV:ns inställningar",
 "Fliken «Launcher» → «Övre fältet»: «Hälsning», «Klocka överst», «Datum och väder», «Minne på hemskärmen». Samma på tv:n: kugghjul → launcherinställningar.",
 "Fliken «Launcher» → «Huvudskärm» → «Ikonform» → «Runda». Med «Auto» blir bara ikonerna i dockan och «Skyltfönster» runda; för runda överallt välj «Ikoner» under «Appikoner». På tv:n: kugghjul → launcherinställningar → «Ikonform».",
-"En vän anger koden i TVCleanzer: Startprogram → Utseende → «Ange en utseendekod». Tema, klocka, ikoner och bakgrund blir som dina; appar, favoriter och stad delas inte."
+"En vän anger koden i TVCleanzer: Startprogram → Utseende → «Ange en utseendekod». Tema, klocka, ikoner och bakgrund blir som dina; appar, favoriter och stad delas inte.",
+"Klockans glassiffror: ren kontur utan extra linjer inuti",
+"Appar",
+"Levande bakgrund: upp till 30 videor, välj flera på en gång i telefonen",
+"Egen bild för vilken app som helst, inte bara favoriter",
+"Skickar video {0} av {1}: {2}%",
+"Tillagda videor: {0}. De turas om.",
+"Videor över {0} MB hoppades över: {1}"
 ]

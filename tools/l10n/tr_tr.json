@@ -1839,5 +1839,12 @@
 "Dinler: TV ayarlarında ayrı bir bölüm",
 "«Başlatıcı» sekmesi → «Üst çubuk»: «Selamlama», «Üstteki saat», «Tarih ve hava», «Ana ekranda bellek». TV’de de aynı: dişli → başlatıcı ayarları.",
 "«Başlatıcı» sekmesi → «Ana ekran» → «Simge şekli» → «Yuvarlak». «Otomatik» seçiliyken yalnızca dok ve «Vitrin» simgeleri yuvarlak olur; her yerde yuvarlak için «Uygulama simgeleri» altında «Simgeler» seçin. TV’de: dişli → başlatıcı ayarları → «Simge şekli».",
-"Arkadaşınız bu kodu TVCleanzer’a girer: Başlatıcı → Görünüm → «Görünüm kodu gir». Tema, saat, simgeler ve arka plan sizinki gibi olur; uygulamalar, favoriler ve şehir paylaşılmaz."
+"Arkadaşınız bu kodu TVCleanzer’a girer: Başlatıcı → Görünüm → «Görünüm kodu gir». Tema, saat, simgeler ve arka plan sizinki gibi olur; uygulamalar, favoriler ve şehir paylaşılmaz.",
+"Saatin cam rakamları: içinde fazladan çizgi olmayan temiz kontur",
+"Uygulamalar",
+"Canlı duvar kâğıdı: 30 videoya kadar, telefonda birkaçını birden seçin",
+"Yalnızca favoriler değil, her uygulama için kendi resminiz",
+"Video gönderiliyor {0}/{1}: {2}%",
+"Eklenen video: {0}. Sırayla değişirler.",
+"{0} MB üzeri videolar atlandı: {1}"
 ]

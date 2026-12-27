@@ -1839,5 +1839,12 @@
 "Dinlər: televizor ayarlarında ayrıca bölmə",
 "«Launcher» bölməsi → «Yuxarı panel»: «Salamlama», «Yuxarıda saat», «Tarix və hava», «Əsas ekranda yaddaş». Televizorda da eyni: dişli çarx → launcher ayarları.",
 "«Launcher» bölməsi → «Əsas ekran» → «Nişan forması» → «Dairəvi». «Avto» rejimində yalnız dokdakı və «Vitrin»dəki ikonlar dairəvi olur; hər yerdə olsun deyə «Tətbiq ikonları» bölməsində «İkonlar» seçin. Televizorda: dişli çarx → launcher ayarları → «Nişan forması».",
-"Dostunuz bu kodu TVCleanzer-də daxil edir: Launcher → Görünüş → «Görünüş kodunu daxil et». Mövzu, saat, nişanlar və fon sizinki kimi olacaq; tətbiqlər, seçilmişlər və şəhər ötürülmür."
+"Dostunuz bu kodu TVCleanzer-də daxil edir: Launcher → Görünüş → «Görünüş kodunu daxil et». Mövzu, saat, nişanlar və fon sizinki kimi olacaq; tətbiqlər, seçilmişlər və şəhər ötürülmür.",
+"Saatın şüşə rəqəmləri: içində artıq xətt olmayan təmiz kontur",
+"Tətbiqlər",
+"Canlı divar kağızı: 30-a qədər video, telefondan birdən bir neçəsini seçmək olar",
+"İstənilən tətbiq üçün öz şəkliniz, təkcə seçilmişlər üçün yox",
+"Video göndərilir {0}/{1}: {2}%",
+"Əlavə edilən videolar: {0}. Növbə ilə dəyişirlər.",
+"{0} MB-dan böyük videolar ötürüldü: {1}"
 ]

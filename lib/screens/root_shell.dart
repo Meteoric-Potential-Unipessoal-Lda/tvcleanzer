@@ -22,7 +22,7 @@ class _Tab {
 final _tabs = [
   _Tab(Icons.cleaning_services_outlined, Icons.cleaning_services_rounded, tr('Очистка')),
   _Tab(Icons.dashboard_customize_outlined, Icons.dashboard_customize_rounded, tr('Лаунчер')),
-  _Tab(Icons.apps_outlined, Icons.apps_rounded, tr('Приложения')),
+  _Tab(Icons.apps_outlined, Icons.apps_rounded, tr('Apps')),
   _Tab(Icons.history_rounded, Icons.history_rounded, tr('История')),
   _Tab(Icons.settings_remote_outlined, Icons.settings_remote_rounded, tr('Пульт')),
 ];

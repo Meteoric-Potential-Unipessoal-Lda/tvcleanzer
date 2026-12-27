@@ -1839,5 +1839,12 @@
 "Dinlar: televizor sozlamalarida alohida bo‘lim",
 "«Launcher» bo‘limi → «Yuqori panel»: «Salomlashuv», «Yuqoridagi soat», «Sana va ob-havo», «Bosh ekranda xotira». Televizorda ham xuddi shunday: tishli g‘ildirak → launcher sozlamalari.",
 "«Launcher» bo‘limi → «Asosiy ekran» → «Belgilar shakli» → «Dumaloq». «Avto»da faqat dok va «Vitrina»dagi belgilar dumaloq bo‘ladi; hamma joyda bo‘lishi uchun «Ilova belgilari»da «Belgilar»ni tanlang. Televizorda: tishli g‘ildirak → launcher sozlamalari → «Belgilar shakli».",
-"Doʻstingiz bu kodni TVCleanzer’da kiritadi: Launcher → Tashqi ko‘rinish → «Koʻrinish kodini kiritish». Mavzu, soat, belgilar va fon sizdagidek boʻladi; ilovalar, sevimlilar va shahar uzatilmaydi."
+"Doʻstingiz bu kodni TVCleanzer’da kiritadi: Launcher → Tashqi ko‘rinish → «Koʻrinish kodini kiritish». Mavzu, soat, belgilar va fon sizdagidek boʻladi; ilovalar, sevimlilar va shahar uzatilmaydi.",
+"Soatning shisha raqamlari: ichida ortiqcha chiziqlarsiz toza kontur",
+"Ilovalar",
+"Jonli fon: 30 tagacha video, telefondan birdaniga bir nechtasini tanlash mumkin",
+"Istalgan ilova uchun o‘z rasmingiz, faqat sevimlilar uchun emas",
+"Video yuborilmoqda {0}/{1}: {2}%",
+"Qo‘shilgan videolar: {0}. Ular navbat bilan almashadi.",
+"{0} MB dan katta videolar o‘tkazib yuborildi: {1}"
 ]

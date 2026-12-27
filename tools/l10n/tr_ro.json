@@ -1839,5 +1839,12 @@
 "Religii: secțiune separată în setările de pe televizor",
 "Fila «Launcher» → «Bara de sus»: «Salut», «Ceasul de sus», «Data și vremea», «Memoria pe ecranul principal». La fel pe televizor: rotiță → setările launcherului.",
 "Fila «Launcher» → «Ecran principal» → «Forma pictogramelor» → «Rotunde». În «Auto» devin rotunde doar pictogramele din dock și din «Vitrină»; pentru peste tot, alege «Pictograme» la «Pictogramele aplicațiilor». Pe televizor: rotiță → setările launcherului → «Forma pictogramelor».",
-"Un prieten introduce acest cod în TVCleanzer: Launcher → Aspect → «Introdu un cod de aspect». Tema, ceasul, pictogramele și fundalul vor fi ca ale tale; aplicațiile, favoritele și orașul nu se transmit."
+"Un prieten introduce acest cod în TVCleanzer: Launcher → Aspect → «Introdu un cod de aspect». Tema, ceasul, pictogramele și fundalul vor fi ca ale tale; aplicațiile, favoritele și orașul nu se transmit.",
+"Cifrele de sticlă ale ceasului: contur curat, fără linii în plus în interior",
+"Aplicații",
+"Fundal animat: până la 30 de videoclipuri, alegi mai multe deodată din telefon",
+"Imagine proprie pentru orice aplicație, nu doar pentru favorite",
+"Se trimite videoclipul {0} din {1}: {2}%",
+"Videoclipuri adăugate: {0}. Se schimbă pe rând.",
+"Videoclipuri peste {0} MB omise: {1}"
 ]
