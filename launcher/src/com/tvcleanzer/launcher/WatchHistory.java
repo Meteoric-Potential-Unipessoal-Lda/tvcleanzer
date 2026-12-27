@@ -177,7 +177,11 @@ final class WatchHistory {
     static synchronized void record(Context c, MediaController ctl, String why) {
         try {
             if (ctl == null || c.getPackageName().equals(ctl.getPackageName())) return;
-            if (new Prefs(c).watchSkipSet().contains(ctl.getPackageName())) return;
+            // 3.22: the listener may be allowed only to bring us back (Healer.revived): nothing is kept then
+            Prefs p0 = new Prefs(c);
+            p0.ignoreLight = true;
+            if (!p0.watchRow() && !p0.nowPlaying()) return;
+            if (p0.watchSkipSet().contains(ctl.getPackageName())) return;
             MediaMetadata m = ctl.getMetadata();
             CharSequence t = m == null ? null : m.getText(MediaMetadata.METADATA_KEY_TITLE);
             if (TextUtils.isEmpty(t) && m != null) t = m.getText(MediaMetadata.METADATA_KEY_DISPLAY_TITLE);

@@ -37,6 +37,11 @@ class WhatsNewEntry {
 
 /// Newest first. At most three lines an entry: the card must not push the TV search down.
 const whatsNewLog = [
+  WhatsNewEntry(389, '1.3.358', '27.12.2026', [
+    WhatsNewItem(Icons.grid_view_rounded, 'Приложения на главном экране: можно поставить плотнее и сортировать по использованию', tab: 1),
+    WhatsNewItem(Icons.highlight_alt_rounded, 'Лёгкий режим: работают все виды подсветки выбора', tab: 1),
+    WhatsNewItem(Icons.memory_rounded, 'Освобождение памяти по «Домой» не мешает только что открытому приложению', tab: 1),
+  ], launcher: '3.22'),
   WhatsNewEntry(388, '1.3.357', '27.12.2026', [
     WhatsNewItem(Icons.nights_stay_rounded, 'Гороскоп на главном экране телевизора: выберите знаки и темы', tab: 1, onlyRu: true),
     WhatsNewItem(Icons.playlist_remove_rounded, 'Продолжить просмотр: лишние приложения можно убрать из ряда насовсем', tab: 1),

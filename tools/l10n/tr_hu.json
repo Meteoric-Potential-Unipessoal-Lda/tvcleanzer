@@ -1853,5 +1853,16 @@
 "Ne mutassa ezeket az alkalmazásokat",
 "Többé ne mutassa ezt az alkalmazást",
 "Itt visszahozható: {0}",
-"Megtekintés folytatása: a felesleges alkalmazások végleg eltávolíthatók a sorból"
+"Megtekintés folytatása: a felesleges alkalmazások végleg eltávolíthatók a sorból",
+"Könnyű mód: a kijelölés minden kiemelési módja működik",
+"A „Kezdőlap” gombbal végzett memória-felszabadítás nem zavarja a most megnyitott alkalmazást",
+"Távolság az alkalmazások között",
+"Szoros",
+"Szoros: az ikonok majdnem ugyanakkorák, de közelebb vannak egymáshoz, és több fér egy sorba.",
+"Alkalmazások sorrendje",
+"Saját",
+"Használat szerint",
+"Használat szerint: minél gyakrabban nyit meg egy alkalmazást, annál közelebb van az elejéhez. Naponta egyszer változik. A kedvencek a helyükön maradnak.",
+"Az alkalmazások sorrendje mostantól a sajátja",
+"Alkalmazások a kezdőképernyőn: szorosabban elrendezhetők és használat szerint rendezhetők"
 ]

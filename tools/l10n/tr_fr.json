@@ -1853,5 +1853,16 @@
 "Ne pas afficher ces applis",
 "Ne plus afficher cette appli",
 "Vous pouvez la rétablir ici : {0}",
-"Reprendre la lecture : les applis inutiles peuvent être retirées de la rangée pour de bon"
+"Reprendre la lecture : les applis inutiles peuvent être retirées de la rangée pour de bon",
+"Mode léger : toutes les mises en valeur de la sélection fonctionnent",
+"La libération de mémoire avec « Accueil » ne gêne plus l’appli que vous venez d’ouvrir",
+"Espace entre les applis",
+"Serré",
+"Serré : les icônes gardent presque la même taille mais se rapprochent, et la rangée en contient plus.",
+"Ordre des applis",
+"Personnel",
+"Par utilisation",
+"Par utilisation : plus vous ouvrez une appli, plus elle est proche du début. Change une fois par jour. Les favoris restent en place.",
+"L’ordre des applis est maintenant le vôtre",
+"Applis de l’écran d’accueil : resserrez-les et triez-les par utilisation"
 ]

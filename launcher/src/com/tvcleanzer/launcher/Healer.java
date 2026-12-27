@@ -34,6 +34,18 @@ final class Healer {
         if (HomeKeyService.running == null) soon(c, 700, "the TV woke up without the service");
     }
 
+    /**
+     * 3.22: Android has just started us through the notification listener. A Chinese Xiaomi TV
+     * (MiTV-MFFU0, Денис Стародубцев; MiTV-MFTR0 in aerial-tv#2072) force-stops every third-party
+     * app when it is switched off from the menu on the screen, whatever its own settings say, and
+     * the Home-key service leaves the TV's list. Android binds an allowed listener again by itself,
+     * and that is the one way back into a stopped app: the service is put back from here.
+     */
+    static void revived(Context c) {
+        if (HomeKeyService.running != null) return;
+        soon(c, BootReceiver.listed(c) ? 8000 : 1500, "started by the notification listener");
+    }
+
     /** The TV's list of accessibility services changed. */
     static void changed(Context c) {
         if (HomeKeyService.running == null && !BootReceiver.listed(c)) soon(c, 3000, "off the TV's list");

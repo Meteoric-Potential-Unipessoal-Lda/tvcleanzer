@@ -1853,5 +1853,16 @@
 "Do not show these apps",
 "Do not show this app again",
 "You can bring it back here: {0}",
-"Continue watching: apps you do not need can be removed from the row for good"
+"Continue watching: apps you do not need can be removed from the row for good",
+"Light mode: every way of highlighting the selected app works",
+"Freeing memory on Home no longer affects an app you have just opened",
+"Spacing between apps",
+"Tight",
+"Tight: icons stay almost the same size but closer together, and more fit in a row.",
+"App order",
+"Custom",
+"By use",
+"By use: the more often you open an app, the closer it is to the start. Changes once a day. Favourites stay in place.",
+"The app order is now your own",
+"Apps on the home screen: set them closer together and sort them by use"
 ]

@@ -294,7 +294,8 @@ final class Prefs {
     boolean ringOff()        { return sp.getBoolean("ringOff", false); }
     void setRingOff(boolean v) { sp.edit().putBoolean("ringOff", v).apply(); }
     /** 0.92 «Свечение»: a soft halo in the app's own colour instead of a frame. */
-    boolean ringGlow()       { return !light() && sp.getBoolean("ringGlow", false); }
+    /*  3.22: in «Лёгкий режим» too, the halo is still and costs nothing between key presses. */
+    boolean ringGlow()       { return sp.getBoolean("ringGlow", false); }
     void setRingGlow(boolean v) { sp.edit().putBoolean("ringGlow", v).apply(); }
     /** «Точка» (1.23, an owner's picture): a small blue dot beside the selected app, no frame. */
     boolean ringDot()        { return sp.getBoolean("ringDot", false); }
@@ -565,6 +566,20 @@ final class Prefs {
     /** 1.88: «Матовое» glass under the apps below the favourites; on as it was (an owner: «второй
      *  бар убери — или тумблер, кому надо включит»). */
     boolean appsGlass()      { return sp.getBoolean("appsGlass", true); }
+    /** 3.22 «Расстояние между приложениями: Плотное»: the cards stay as large, more in a row. */
+    boolean gridTight()      { return sp.getBoolean("gridTight", false); }
+    void setGridTight(boolean v) { sp.edit().putBoolean("gridTight", v).apply(); }
+    /** 3.22 «Порядок приложений: По использованию» (see [UseOrder]); the owner's own order stays. */
+    boolean sortUse()        { return sp.getBoolean("sortUse", false); }
+    void setSortUse(boolean v) { sp.edit().putBoolean("sortUse", v).apply(); }
+    List<String> useOrder() {
+        String s = sp.getString("useOrder", "");
+        return s.isEmpty() ? new ArrayList<String>() : new ArrayList<>(Arrays.asList(s.split(",")));
+    }
+    long useOrderAt()        { return sp.getLong("useOrderAt", 0); }
+    void setUseOrder(List<String> keys, long at) {
+        sp.edit().putString("useOrder", TextUtils.join(",", keys)).putLong("useOrderAt", at).apply();
+    }
     void setAppsGlass(boolean v) { sp.edit().putBoolean("appsGlass", v).apply(); }
     boolean freeOnHome()     { return sp.getBoolean("freeOnHome", false); }
     void setFreeOnHome(boolean v) { sp.edit().putBoolean("freeOnHome", v).apply(); }

@@ -1853,5 +1853,16 @@
 "Não mostrar estas aplicações",
 "Não voltar a mostrar esta aplicação",
 "Pode repô-la aqui: {0}",
-"Continuar a ver: as aplicações a mais podem ser retiradas da fila de vez"
+"Continuar a ver: as aplicações a mais podem ser retiradas da fila de vez",
+"Modo leve: funcionam todas as formas de destacar a seleção",
+"Libertar memória com «Início» já não afeta a app acabada de abrir",
+"Espaço entre aplicações",
+"Compacto",
+"Compacto: os ícones ficam quase do mesmo tamanho, mas mais juntos, e cabem mais em cada fila.",
+"Ordem das aplicações",
+"Própria",
+"Por utilização",
+"Por utilização: quanto mais abre uma app, mais perto fica do início. Muda uma vez por dia. Os favoritos ficam no lugar.",
+"A ordem das aplicações é agora a sua",
+"Aplicações no ecrã principal: pode juntá-las mais e ordená-las por utilização"
 ]

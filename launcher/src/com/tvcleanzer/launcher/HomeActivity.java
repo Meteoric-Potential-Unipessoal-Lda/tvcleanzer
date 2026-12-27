@@ -1382,23 +1382,29 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         for (AppEntry a : apps) if (!favorites.contains(a) && !hidden.contains(a.pkg)) rest.add(a);
         rest = ordered(rest);
         gridOrder = rest;
-        gridCols = perRow;
+        // 3.22 «Плотное», as in «Плитки»
+        final boolean tight = prefs.gridTight();
+        final int tg = Ui.dp(this, 16);
+        final int gcols = tight ? AppTile.tightCols(this, contentW, perRow, tw, tg, 1.15f, ringColor) : perRow;
+        final int gw = tight ? AppTile.tightWidth(this, contentW, gcols, tg, 1.15f, ringColor) : tw;
+        gridCols = gcols;
         if (!rest.isEmpty()) {
             // no «Приложения» heading here: the tiles speak for themselves
             LinearLayout row = null;
             View firstRow = null;
             for (int i = 0; i < rest.size(); i++) {
-                if (i % perRow == 0) {
+                if (i % gcols == 0) {
                     row = row();
-                    row.setPadding(0, Ui.dp(this, 12) + Math.round(th * 0.06f), 0, Ui.dp(this, 4));
+                    if (!tight || i == 0) row.setPadding(0, Ui.dp(this, 12) + Math.round(th * 0.06f), 0, tight ? 0 : Ui.dp(this, 4));
                     page.addView(row);
                     if (firstRow == null) { firstRow = row; firstGridRow = row; }
                 }
-                AppTile t = tile(rest.get(i), tw, th, skin, prefs.labelsAlways(), 14, 1.15f, anim, ringColor);
+                AppTile t = tile(rest.get(i), gw, tight ? gw * 3 / 5 : th, skin, prefs.labelsAlways(), 14, 1.15f, anim, ringColor);
                 t.hook = hook;
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                if (i % perRow > 0) lp.leftMargin = gap;
+                if (i % gcols > 0) lp.leftMargin = tight ? tg - 2 * t.getPaddingLeft() : gap;
+                if (tight && i >= gcols && i % gcols == 0) tightRow(row, t, tg);
                 row.addView(t, lp);
                 tiles.add(t);
             }
@@ -1713,7 +1719,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (prefs.weatherFx() && fxKindFor() != fxShown) { if (resumed) main.post(this::build); else dirty = true; }
             return;
         }
-        if (quietOrder && (Prefs.ORDER.equals(key) || Prefs.FAVORITES.equals(key))) return;
+        if (quietOrder && (Prefs.ORDER.equals(key) || Prefs.FAVORITES.equals(key) || "sortUse".equals(key))) return;
+        if ("useOrderAt".equals(key)) return; // 3.22
+        if ("sortUse".equals(key)) UseOrder.refresh(this, true);
         // 3.12: a shortcut came or went: the app list is read again (it builds the home itself)
         if (Shortcuts.PREF.equals(key)) { if (live()) main.post(this::reloadApps); else inputsStale = true; return; }
         // 3.19: «Гороскоп» is a card of its own over the home: nothing else is drawn anew
@@ -1758,6 +1766,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     @Override
     protected void onStop() {
         visible = false;
+        UseOrder.refresh(this, false); // 3.22: once a day, on the way into another app
         super.onStop();
     }
 
@@ -2121,7 +2130,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         Map<String, AppEntry> byPkg = new HashMap<>();
         for (AppEntry a : in) byPkg.put(a.pkg, a);
         List<AppEntry> out = new ArrayList<>();
-        for (String k : prefs.order()) {
+        List<String> keys = new ArrayList<>();
+        if (prefs.sortUse()) keys.addAll(prefs.useOrder()); // 3.22: the most used first, then as set by hand
+        keys.addAll(prefs.order());
+        for (String k : keys) {
             AppEntry a = byPkg.remove(k);
             if (a != null) out.add(a);
         }
@@ -2133,6 +2145,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         List<String> keys = new ArrayList<>();
         for (AppEntry a : list) keys.add(a.pkg);
         prefs.setOrder(keys);
+        // 3.22: moved by hand: from now on the order is the owner's, starting with what is on the screen
+        if (prefs.sortUse()) {
+            prefs.setSortUse(false);
+            Toast.makeText(this, T.t("Порядок приложений теперь свой"), Toast.LENGTH_LONG).show();
+        }
     }
 
     private void saveFavorites(List<AppEntry> list) {
@@ -2190,12 +2207,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (showGrid && prefs.gridFav() == 1) favorites = new ArrayList<AppEntry>();
         final int size = prefs.tileSize();
         final int anim = prefs.anim();
-        // «Без рамки» (0.89): the selected app only grows; with animations off it keeps its frame,
-        // or nothing would show where the focus is
+        // «Без рамки» (0.89): the selected app only grows; with animations off
+        // it grows at once, without the movement (3.22; before, a white frame came instead)
         // «Свечение» (0.92): 1 — AppTile draws a halo in the app's colour, shown with animations off too
         final int ringColor = prefs.ringDot() ? AppTile.RING_DOT
                 : prefs.ringGlow() ? 1
-                : prefs.ringOff() && anim != Prefs.ANIM_OFF ? 0
+                : prefs.ringOff() ? 0
                 : prefs.ringAccent() ? skin.accent : 0xF2FFFFFF;
         final int cols = kids ? 4 : GRID_COLUMNS[size];
         gridCols = cols;
@@ -2636,23 +2653,33 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             final boolean roundRest = prefs.icons() != Prefs.ICONS_BANNERS && prefs.iconShape() == Prefs.SHAPE_CIRCLE;
             // 0.91: as big as the favourites' circles (an owner: «как в доке», they were small)
             final int rs = Math.min(tileW, Math.round(favH * 1.2f));
+            // 3.22 «Плотное» (Optimus Prime: «между ними просвет большой и по вертикали и по горизонтали»):
+            // between the cards lay the gap and both tiles' zoom room, about half a card. The cards
+            // stay about as large and the room goes to more of them in a row.
+            final boolean tight = !kids && prefs.gridTight();
+            final float ts = roundRest ? 1.15f : 1.12f;
+            final int tg = Ui.dp(this, 16), tavail = contentW - (appsBox != null ? 2 * Ui.dp(this, 14) : 0);
+            final int gcols = tight ? AppTile.tightCols(this, tavail, cols, roundRest ? rs : tileW, tg, ts, ringColor) : cols;
+            final int gw = tight ? AppTile.tightWidth(this, tavail, gcols, tg, ts, ringColor) : tileW;
+            gridCols = gcols;
             for (int i = 0; i < rest.size(); i++) {
-                if (i % cols == 0) {
+                if (i % gcols == 0) {
                     row = row();
                     if (appsBox != null) row.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 2));
-                    else row.setPadding(0, Ui.dp(this, 12) + Math.round(tileH * 0.05f), 0, Ui.dp(this, 4));
+                    else if (!tight || i == 0) row.setPadding(0, Ui.dp(this, 12) + Math.round(tileH * 0.05f), 0, tight ? 0 : Ui.dp(this, 4));
                     (appsBox != null ? appsBox : page).addView(row);
                     if (firstRow == null) { firstRow = row; firstGridRow = row; }
                 }
                 AppTile t = roundRest
-                        ? tile(rest.get(i), rs, rs, skin, kids || labelsAlways,
+                        ? tile(rest.get(i), tight ? gw : rs, tight ? gw : rs, skin, kids || labelsAlways,
                                 kids ? 16 : (size == Prefs.TILES_COMPACT ? 12 : 13), 1.15f, anim, ringColor)
-                        : tile(rest.get(i), tileW, tileH, skin, kids || labelsAlways,
+                        : tile(rest.get(i), gw, tight ? gw * 9 / 16 : tileH, skin, kids || labelsAlways,
                                 kids ? 16 : (size == Prefs.TILES_COMPACT ? 12 : 13), kids ? 1.08f : 1.12f, anim, ringColor);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                        roundRest ? tileW : ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                        roundRest && !tight ? tileW : ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
                 // 1.62: in the matte glass the apps are as close as the favourites (card to card)
-                if (i % cols > 0) lp.leftMargin = appsBox != null ? Ui.dp(this, 12) - 2 * t.getPaddingLeft() : gap;
+                if (i % gcols > 0) lp.leftMargin = tight ? tg - 2 * t.getPaddingLeft() : appsBox != null ? Ui.dp(this, 12) - 2 * t.getPaddingLeft() : gap;
+                if (tight && i >= gcols && i % gcols == 0) tightRow(row, t, tg);
                 row.addView(t, lp);
                 tiles.add(t);
             }
@@ -4596,6 +4623,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return t;
     }
 
+    /** 3.22 «Плотное»: this row right under the one above: [g] between the cards where names are off,
+     *  the name and a little air where it is kept (t: the row's first tile). */
+    private void tightRow(LinearLayout row, AppTile t, int g) {
+        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) row.getLayoutParams();
+        lp.topMargin = prefs.noLabels() ? g - t.getPaddingTop() - t.getPaddingBottom() : Ui.dp(this, 8) - t.getPaddingTop();
+        row.setPadding(0, 0, 0, 0);
+        row.setLayoutParams(lp);
+    }
+
     private LinearLayout row() {
         LinearLayout r = new LinearLayout(this);
         r.setOrientation(LinearLayout.HORIZONTAL);
@@ -4814,6 +4850,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     @Override
     public void startActivity(Intent i, android.os.Bundle o) {
         boolean ours = i != null && i.getComponent() != null && getPackageName().equals(i.getComponent().getPackageName());
+        if (!ours) Memory.openedAt = SystemClock.uptimeMillis(); // 3.22: stop closing apps
         if (!ours && liveWall != null && prefs != null && prefs.liveVol() > 0) {
             liveWall.stop();
             // nothing opened after all: the wallpaper goes on

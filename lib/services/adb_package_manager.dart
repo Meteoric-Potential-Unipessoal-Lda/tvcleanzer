@@ -872,7 +872,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 321;
+  static const bundledLauncherVersion = 322;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -1231,6 +1231,7 @@ class AdbPackageManager {
         if (!list.contains(launcherPkg)) {
           await adb.shell('settings put system $_miStrKey ${[...list, launcherPkg].join(',')} 2>&1');
         }
+        await _allowRevival(adb);
       } else if (list.contains(launcherPkg)) {
         if (sleep == 'disable') await adb.shell('settings delete global $_miSleepKey');
         list.remove(launcherPkg);
@@ -2805,11 +2806,29 @@ class AdbPackageManager {
     }
   }
 
+  static const _miCn = 'pm path com.mitv.tvhome 2>/dev/null | grep -q package:';
+
+  /// 1.3.358 (launcher 3.22): a Chinese Xiaomi TV switched off from its own menu force-stops every
+  /// third-party app, whatever [_miStandby] says (aerial-tv#2072; Денис Стародубцев, MiTV-MFFU0,
+  /// 27.12.2026: off again with both settings on). Android then binds an allowed notification
+  /// listener by itself, and the launcher puts its Home-key service back from there (Healer.revived).
+  Future<void> _allowRevival(AdbClient adb) async {
+    try {
+      await adb.shell('$_miCn && cmd notification allow_listener $launcherPkg/$launcherPkg.NowPlayingListener >/dev/null 2>&1');
+    } catch (e) {
+      AppLog.error('revival', e);
+    }
+  }
+
   /// 1.3.261: «Продолжить просмотр» sees the players through the launcher's notification
   /// listener. 1.3.282: the row is off by default, so the listener is given on install only when
   /// the row or «Сейчас играет» is on (switching either on gives it, see applyLauncherLook).
   Future<void> _allowWatch(AdbClient adb, LauncherLook? look) async {
-    if (look == null || (!look.watchRow && !look.nowPlaying)) return;
+    // 1.3.358: always on a Chinese Xiaomi: the listener is what brings a stopped launcher back there
+    if (look == null || (!look.watchRow && !look.nowPlaying)) {
+      await _allowRevival(adb);
+      return;
+    }
     try {
       await adb.shell('cmd notification allow_listener $launcherPkg/$launcherPkg.NowPlayingListener >/dev/null 2>&1');
     } catch (e) {
@@ -2865,7 +2884,8 @@ class AdbPackageManager {
       const listener = '$launcherPkg/$launcherPkg.NowPlayingListener';
       // 1.3.261: «Продолжить просмотр» sees the players through the same listener
       final listen = look.nowPlaying || look.watchRow;
-      await adb.shell('cmd notification ${listen ? 'allow_listener' : 'disallow_listener'} $listener >/dev/null 2>&1; '
+      // 1.3.358: never taken back on a Chinese Xiaomi (see [_allowRevival])
+      await adb.shell('${listen ? '' : 'if $_miCn; then :; else '}cmd notification ${listen ? 'allow_listener' : 'disallow_listener'} $listener >/dev/null 2>&1${listen ? '' : '; fi'}; '
           'am broadcast -n $launcherPkg/.ConfigReceiver '
           '-a com.tvcleanzer.launcher.APPLY ${only ?? look.extras}');
     } finally {
@@ -2969,7 +2989,8 @@ class AdbPackageManager {
       } catch (_) {}
       // 1.3.352: Chinese Xiaomi: is the launcher left alone in the standby (see [_miStandby])
       final miStandby = (await sh('if pm path com.mitv.tvhome >/dev/null 2>&1; then '
-              'echo \$(settings get global $_miSleepKey) / \$(settings get system $_miStrKey); fi', 8))
+              'echo \$(settings get global $_miSleepKey) / \$(settings get system $_miStrKey) / listener '
+              '\$(settings get secure enabled_notification_listeners | grep -c NowPlayingListener); fi', 8))
           .trim();
       // 1.3.101: wallpapers «gone» — has the launcher got them, and is it the screen the owner sees
       final st = await _launcherSettings(adb);

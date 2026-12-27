@@ -155,6 +155,11 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("nyCountdown")) p.setNyCountdown(intent.getBooleanExtra("nyCountdown", true));
         if (intent.hasExtra("liveFinish")) p.setLiveFinish(intent.getBooleanExtra("liveFinish", true));
         if (intent.hasExtra("sectionTitles")) p.setSectionTitles(intent.getBooleanExtra("sectionTitles", true));
+        if (intent.hasExtra("gridTight")) p.setGridTight(intent.getBooleanExtra("gridTight", false)); // 3.22
+        if (intent.hasExtra("sortUse")) {
+            p.setSortUse(intent.getBooleanExtra("sortUse", false));
+            UseOrder.refresh(context, true);
+        }
         if (intent.hasExtra("appsGlass")) p.setAppsGlass(intent.getBooleanExtra("appsGlass", true));
         // 2.39: the kids' time, from the phone
         // 2.66: a new limit or bedtime is the parent's latest word: what was allowed before it («до

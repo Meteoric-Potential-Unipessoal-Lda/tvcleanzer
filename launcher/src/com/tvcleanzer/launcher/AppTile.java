@@ -55,6 +55,20 @@ final class AppTile extends LinearLayout {
     private final int anim;       // Prefs.ANIM_*
     private final int duration;
 
+    /** 3.22 «Плотное»: the width of a tile when [n] of them with [g] px between the CARDS fill [avail]
+     *  (each keeps [room] = w·(scale−1)/2 + 6 dp on both sides, see the constructor). */
+    static int tightWidth(Context c, int avail, int n, int g, float scale, int ringColor) {
+        float s = ringColor == 0 || ringColor == 1 ? Math.max(scale, 1.15f) : scale;
+        return (int) ((avail + (n - 1) * (Ui.dp(c, 3) * 4 - g)) / (n - (n - 1) * (s - 1f)));
+    }
+
+    /** The most columns whose cards stay about as large as in a tile of [base] px. */
+    static int tightCols(Context c, int avail, int from, int base, int g, float scale, int ringColor) {
+        int n = from;
+        while (n < 16 && tightWidth(c, avail, n + 1, g, scale, ringColor) >= base * 0.95f) n++;
+        return n;
+    }
+
     AppTile(Context c, AppEntry app, int w, int h, Skin skin, boolean labelsAlways, float textSp,
             float focusScale, int anim, int ringColor) {
         super(c);
@@ -64,12 +78,16 @@ final class AppTile extends LinearLayout {
         // no frame (0, «Без рамки») or the halo (1, «Свечение»): a 15 % lift shows the focus
         if (ringColor == 0 || ringColor == 1) focusScale = Math.max(focusScale, 1.15f);
         // soft: half the lift, a bit slower; off: no movement at all (weak TVs)
-        this.focusScale = anim == Prefs.ANIM_OFF ? 1f
+        // 3.22: the card's size does not follow the animations: with them off the zoom's room went to
+        // the card, and «Лёгкий режим» had larger icons than the ordinary view (Optimus Prime)
+        final float roomScale = focusScale;
+        // 3.22: «Без рамки» with animations off grows at once, or nothing would show the focus
+        this.focusScale = anim == Prefs.ANIM_OFF ? (ringColor == 0 ? focusScale : 1f)
                 : anim == Prefs.ANIM_SOFT ? 1f + (focusScale - 1f) * 0.5f : focusScale;
         this.duration = anim == Prefs.ANIM_OFF ? 0 : anim == Prefs.ANIM_SOFT ? 260 : 180;
         // The zoomed card and its ring stay INSIDE this view: room for them is left around a
         // slightly smaller card, so no parent (shelf, scroll, row) can clip them.
-        int room = Math.round(w * (this.focusScale - 1f) / 2f) + Ui.dp(c, 3) + Ui.dp(c, 3);
+        int room = Math.round(w * (roomScale - 1f) / 2f) + Ui.dp(c, 3) + Ui.dp(c, 3);
         int outW = w;
         w = Math.max(1, w - 2 * room);
         h = Math.round(w * (float) h / outW);

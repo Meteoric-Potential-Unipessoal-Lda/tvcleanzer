@@ -219,7 +219,13 @@ public class HomeWatch extends Service {
                 }
             }
         };
-        try { registerReceiver(homeKey, new android.content.IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS)); } catch (Throwable t) {
+        // 3.22: Android 14 wants to be told who may send it (MiTV-MFFU0: «One of RECEIVER_EXPORTED or
+        // RECEIVER_NOT_EXPORTED should be specified»); the system's own broadcast comes through all the same
+        try {
+            android.content.IntentFilter hf = new android.content.IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS);
+            if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(homeKey, hf, 4 /* RECEIVER_NOT_EXPORTED */);
+            else registerReceiver(homeKey, hf);
+        } catch (Throwable t) {
             HomeKeyService.log("watch: no Home key receiver: " + t);
         }
     }

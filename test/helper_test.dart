@@ -21,6 +21,7 @@ void main() {
 
   test('every label of an answer is translated', () {
     for (final i in helperItems) {
+      if (i.id == 'horoscope') continue; // Russian alone, left out elsewhere
       for (final s in [...i.path, ...i.tv, if (i.hint.isNotEmpty) i.hint]) {
         if (s == '⋮') continue;
         expect(translations['en']!.containsKey(s), isTrue, reason: s);

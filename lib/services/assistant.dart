@@ -104,7 +104,9 @@ class Assistant {
     return 0;
   }
 
-  late final List<FaqItem> _items = [...helperItems, for (final s in faqSections()) ...s.items];
+  late final List<FaqItem> _items = [
+        // 1.3.358: the horoscope exists in Russian alone
+        ...helperItems.where((i) => appLanguage == 'ru' || i.id != 'horoscope'), for (final s in faqSections()) ...s.items];
 
   void _build() {
     final docs = <_Doc>[];

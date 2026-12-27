@@ -1373,7 +1373,7 @@ public class HomeKeyService extends AccessibilityService {
     private int lastHomeDevice = Integer.MIN_VALUE, dupHomeDevice = Integer.MIN_VALUE;
     private String freeKeep;
     private final Runnable freeOnHomeRun = () -> {
-        try { Memory.freeSoon(this, freeKeep); } catch (Throwable ignored) {}
+        try { Memory.freeSoon(this, freeKeep, lastHomeDownAt); } catch (Throwable ignored) {}
     };
     private boolean homeHeld;
     private long lastHomeUp;

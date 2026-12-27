@@ -1343,6 +1343,8 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     final showSize = !s0 || look.clockSize != 100;
     // small icons are always round; TV banners have no shape
     final showShape = look.icons == 0 || look.icons == 1;
+    // 1.3.358: the blue dot of «Гороскоп» only where the group is shown (it never appeared before)
+    if (_tb('horoAvail', false)) NewMarks.instance.offer('horoscope');
 
     final lightNow = _tb('light', false);
     final festNow = (_tv['festNow'] ?? '-') != '-' && (_tv['festNow'] ?? '').isNotEmpty;
@@ -1389,7 +1391,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             ],
             look.ringDot ? 4 : (look.ringGlow ? 3 : (look.ringOff ? 2 : (look.ringAccent ? 1 : 0))),
             (v) => _setLook(look.copyWith(ringAccent: v == 1, ringOff: v == 2, ringGlow: v == 3, ringDot: v == 4))),
-        _sw(tr('Заставка при запуске'), null, _tb('splash', true), (v) => _tvOne('ez', 'splash', v), need: 253),
+        _sw(tr('Заставка при запуске'), offByLight, _tb('splash', true), (v) => _tvOne('ez', 'splash', v), need: 253),
         _pills(tr('Стекло'), [tr('Светлое'), tr('Прозрачное'), tr('Тёмное'), tr('Матовое')], look.shelf,
             (v) => _setLook(look.copyWith(shelf: v)),
             hint: tr('Под избранным, доком, часами и значками вверху'), need: 72),
@@ -1425,8 +1427,15 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             tr('Размер плиток: {0}', [tilesL[look.tiles]]),
             tr('Избранное: {0}', [favL[favI]]),
             'HDMI: ${inputsL[look.inputs]}',
-          ]), [
+          ]), mark: 'appsgrid', [
         _pills(tr('Размер плиток'), tilesL, look.tiles, (v) => _setLook(look.copyWith(tiles: v))),
+        // 1.3.358 (launcher 3.22): both asked for by Optimus Prime
+        _pills(tr('Расстояние между приложениями'), [tr('Обычное'), tr('Плотное')], _tb('gridTight', false) ? 1 : 0,
+            (v) => _tvOne('ez', 'gridTight', v == 1),
+            hint: tr('Плотное: значки почти того же размера, но ближе друг к другу, и в ряд помещается больше.'), need: 322),
+        _pills(tr('Порядок приложений'), [tr('Свой'), tr('По использованию')], _tb('sortUse', false) ? 1 : 0,
+            (v) => _tvOne('ez', 'sortUse', v == 1),
+            hint: tr('По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.'), need: 322),
         _pills(tr('Иконки приложений'), iconsL, look.icons, (v) => _setLook(look.copyWith(icons: v))),
         if (showShape)
           _pills(tr('Форма значков'), shapeL, look.iconShape, (v) => _setLook(look.copyWith(iconShape: v)),
@@ -1763,6 +1772,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       // умолчанию на ТВ ничего не меняет» — those were the ones he had changed)
       const defs = <String, Object>{
         'sectionTitles': true, 'gearTop': true, 'glassDigits': false, 'light': false, 'appsGlass': true,
+        'gridTight': false, 'sortUse': false,
         'festSound': false, 'festOwn': false, 'festDecor': false, 'glassPct': -1, 'heroGlow': 1, 'gridFav': 0, 'festVol': 100,
         'iconStyle': 0, 'iconPlate': 0, 'iconPlateAlpha': 100,
       };

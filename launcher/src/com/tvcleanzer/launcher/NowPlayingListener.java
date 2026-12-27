@@ -158,6 +158,7 @@ public class NowPlayingListener extends NotificationListenerService {
     public void onListenerConnected() {
         super.onListenerConnected();
         connected = true;
+        Healer.revived(getApplicationContext()); // 3.22
         try {
             msm = (MediaSessionManager) getSystemService(MEDIA_SESSION_SERVICE);
             ComponentName me = new ComponentName(this, NowPlayingListener.class);

@@ -174,12 +174,12 @@ final class WatchCard extends LinearLayout {
 
     static float scale(int ringColor, int anim) {
         float s = ringColor == 0 || ringColor == 1 || ringColor == AppTile.RING_DOT ? 1.12f : 1.08f;
-        return anim == Prefs.ANIM_OFF ? 1f : anim == Prefs.ANIM_SOFT ? 1f + (s - 1f) * 0.5f : s;
+        return anim == Prefs.ANIM_OFF ? (ringColor == 0 ? s : 1f) : anim == Prefs.ANIM_SOFT ? 1f + (s - 1f) * 0.5f : s;
     }
 
     /** The room a card of [outW] keeps round itself for its zoom (HomeActivity counts what fits). */
     static int room(Context c, int outW, int ringColor, int anim) {
-        return Math.round(outW * (scale(ringColor, anim) - 1f) / 2f) + Ui.dp(c, 6);
+        return Math.round(outW * (scale(ringColor, Prefs.ANIM_FULL) - 1f) / 2f) + Ui.dp(c, 6);
     }
 
     /** «осталось 38 мин» with a length; the place («1:37:12») without one. */

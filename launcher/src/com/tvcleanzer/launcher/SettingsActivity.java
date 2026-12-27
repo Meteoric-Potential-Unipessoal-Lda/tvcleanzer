@@ -494,6 +494,7 @@ public class SettingsActivity extends Activity {
                     if (v < 2) prefs.setRingAccent(v == 1);
                 });
         pendingHint = T.t("Логотип, пока лаунчер загружается");
+        lightHint(); // 3.22: off in «Лёгкий режим», and the row did not say so
         addToggle(skin, T.t("Заставка при запуске"), prefs.splash(), T.t("Включена"), T.t("Выключена"),
                 prefs::setSplash);
 
@@ -517,6 +518,15 @@ public class SettingsActivity extends Activity {
         // 3.17: «Религии» (was «Время намаза» here) is a section of its own in the list, as on the phone
         addChoice(skin, T.t("Размер плиток"), new String[]{T.t("Мелкие"), T.t("Обычные"), T.t("Крупные")},
                 prefs.tileSize(), prefs::setTileSize);
+        pendingHint = T.t("Плотное: значки почти того же размера, но ближе друг к другу, и в ряд помещается больше.");
+        addChoice(skin, T.t("Расстояние между приложениями"), new String[]{T.t("Обычное"), T.t("Плотное")},
+                prefs.gridTight() ? 1 : 0, v -> prefs.setGridTight(v == 1));
+        pendingHint = T.t("По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.");
+        addChoice(skin, T.t("Порядок приложений"), new String[]{T.t("Свой"), T.t("По использованию")},
+                prefs.sortUse() ? 1 : 0, v -> {
+                    prefs.setSortUse(v == 1);
+                    UseOrder.refresh(this, true);
+                });
         addChoice(skin, T.t("Иконки приложений"),
                 new String[]{T.t("Авто"), T.t("Иконки"), T.t("ТВ-баннеры"), T.t("Маленькие значки")},
                 prefs.icons(), prefs::setIcons);

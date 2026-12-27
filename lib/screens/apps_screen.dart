@@ -42,6 +42,7 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
   String? _error;
   String? _step;          // install progress
   String? _installMsg;    // last install result
+  TvApp? _installed;      // the app just installed, for «Открыть на ТВ»
   bool _installOk = false;
   final Set<String> _busy = {};
   bool _playHidden = false; // Google Play is in the firmware but switched off
@@ -98,7 +99,7 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
       return;
     }
     HapticFeedback.mediumImpact();
-    setState(() { _step = tr('Готовим {0}…', [f.name]); _installMsg = null; });
+    setState(() { _step = tr('Готовим {0}…', [f.name]); _installMsg = null; _installed = null; });
     try {
       final pkg = await _api.installApk(tv, f.name, data,
           onStep: (s) { if (mounted) setState(() => _step = s); });
@@ -110,7 +111,8 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
       await _load();
       if (pkg.isNotEmpty && mounted) {
         final app = _apps?.where((a) => a.pkg == pkg).firstOrNull;
-        if (app != null && app.launchable) _open(app);
+        // 1.3.358: a button, not at once: the words above promise one (january73, 4PDA)
+        if (app != null && app.launchable) setState(() => _installed = app);
       }
     } catch (e) {
       AppLog.error('install ${f.name} ${data.length}', e);
@@ -591,6 +593,14 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
           const Gap(10),
           Text(_installMsg!,
               style: TextStyle(fontSize: 13, height: 1.4, color: _installOk ? AppColors.ok : AppColors.danger)),
+        ],
+        if (_installed != null) ...[
+          const Gap(8),
+          OutlinedButton.icon(
+            onPressed: _busy.contains(_installed!.pkg) ? null : () => _open(_installed!),
+            icon: const Icon(Icons.play_arrow_rounded, size: 18),
+            label: Text(tr('Открыть на ТВ')),
+          ),
         ],
         const Gap(8),
         Text(tr('Ставьте приложения только из источников, которым доверяете.'),

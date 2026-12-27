@@ -1853,5 +1853,16 @@
 "No mostrar estas aplicaciones",
 "No volver a mostrar esta aplicación",
 "Puedes recuperarla aquí: {0}",
-"Seguir viendo: las aplicaciones que sobran se pueden quitar de la fila para siempre"
+"Seguir viendo: las aplicaciones que sobran se pueden quitar de la fila para siempre",
+"Modo ligero: funcionan todas las formas de resaltar la selección",
+"Liberar memoria con «Inicio» ya no afecta a la aplicación recién abierta",
+"Espacio entre aplicaciones",
+"Compacto",
+"Compacto: los iconos quedan casi del mismo tamaño pero más juntos, y caben más en cada fila.",
+"Orden de las aplicaciones",
+"Propio",
+"Por uso",
+"Por uso: cuanto más abres una aplicación, más cerca está del principio. Cambia una vez al día. Los favoritos se quedan en su sitio.",
+"El orden de las aplicaciones ahora es el tuyo",
+"Aplicaciones en la pantalla de inicio: se pueden juntar más y ordenar por uso"
 ]

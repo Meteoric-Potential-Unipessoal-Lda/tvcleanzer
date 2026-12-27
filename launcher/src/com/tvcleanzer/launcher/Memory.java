@@ -37,7 +37,7 @@ final class Memory {
 
     /** Asks Android to close every app now in the background. Returns how many MB came free
      *  (call off the UI thread: it waits a moment for the system to settle). */
-    static long free(Context c) { return free(c, null); }
+    static long free(Context c) { return free(c, null, Long.MAX_VALUE); }
 
     private static volatile long freedAt;
 
@@ -54,8 +54,22 @@ final class Memory {
                 || p.startsWith("com.xiaomi.mitv.") || p.startsWith("com.mitv.") && p.contains("service");
     }
 
-    static void freeSoon(final Context c, final String keep) {
+    /** 3.22: when the owner last opened an app from our home (uptime). The closing goes through
+     *  every package and takes seconds on a weak TV; an app opened meanwhile lost its helpers or
+     *  its background half («вылетали приложения» with this setting on, 27.12.2026; not proven). */
+    static volatile long openedAt;
+
+    /** 3.22: what other apps lean on: Google's services, the web view, the data providers. They
+     *  start again at once, so closing them frees nothing, and an app using them may go too. */
+    static boolean sharedPkg(String p) {
+        return p.equals("com.google.android.gms") || p.equals("com.google.android.gsf")
+                || p.contains("webview") || p.equals("com.android.chrome")
+                || p.contains(".providers.") || p.contains("mediaprovider");
+    }
+
+    static void freeSoon(final Context c, final String keep, final long homeAt) {
         long now = android.os.SystemClock.uptimeMillis();
+        if (openedAt > homeAt) return; // already in another app
         if (now - freedAt < 30_000) return;
         freedAt = now;
         Thread t = new Thread(() -> {
@@ -67,15 +81,16 @@ final class Memory {
                     for (AppEntry a : RecentsActivity.recent(c)) if (!a.pkg.equals(keep)) gone.add(a.pkg);
                     if (!gone.isEmpty()) RecentsActivity.markClosed(c, gone);
                 } catch (Throwable ignored) {}
-                long mb = free(c.getApplicationContext(), keep);
-                HomeKeyService.log("memory: " + mb + " MB freed on the way home, kept " + keep);
+                long mb = free(c.getApplicationContext(), keep, homeAt);
+                HomeKeyService.log("memory: " + mb + " MB freed on the way home, kept " + keep
+                        + (openedAt > homeAt ? ", stopped: an app was opened" : ""));
             } catch (Throwable ignored) {}
         }, "tvc-free");
         t.setDaemon(true);
         t.start();
     }
 
-    static long free(Context c, String keep) {
+    static long free(Context c, String keep, long homeAt) {
         long before = read(c)[0];
         ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
         PackageManager pm = c.getPackageManager();
@@ -116,7 +131,8 @@ final class Memory {
         java.util.Map<String, String> lights = lightKeys(c);
         for (ApplicationInfo ai : all) {
             String p = ai.packageName;
-            if (homes.contains(p)) continue;
+            if (openedAt > homeAt) break; // 3.22
+            if (homes.contains(p) || sharedPkg(p)) continue;
             if (lightPkg(p)) continue;
             if (p.equals(c.getPackageName()) || p.equals(ime) || p.equals("android") || p.equals(keep)
                     || (ai.flags & ApplicationInfo.FLAG_PERSISTENT) != 0
