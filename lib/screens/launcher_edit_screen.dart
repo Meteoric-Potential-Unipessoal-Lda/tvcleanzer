@@ -24,7 +24,9 @@ import '../l10n/l10n.dart';
 /// kids mode, own photo as background.
 class LauncherEditScreen extends ConsumerStatefulWidget {
   final TvDevice tv;
-  const LauncherEditScreen({super.key, required this.tv});
+  /// The tab to open on: 0 «Избранное», 1 «Детям», 2 «Обои».
+  final int tab;
+  const LauncherEditScreen({super.key, required this.tv, this.tab = 0});
   @override
   ConsumerState<LauncherEditScreen> createState() => _LauncherEditScreenState();
 }
@@ -160,6 +162,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
   Widget build(BuildContext context) {
     return DefaultTabController(
       length: 3,
+      initialIndex: widget.tab,
       child: Scaffold(
         appBar: AppBar(
           title: Text(tr('Лаунчер на ТВ')),

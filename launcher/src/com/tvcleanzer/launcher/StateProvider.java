@@ -81,6 +81,8 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"clockOverSize", p.clockOverSize()});
             c.addRow(new Object[]{"clockOverAlpha", p.clockOverAlpha()});
             c.addRow(new Object[]{"clockInk", p.clockInkIdx()});
+            c.addRow(new Object[]{"clockOverSkip", android.text.TextUtils.join("|", p.clockOverSkipSet())}); // 3.17
+            c.addRow(new Object[]{"lang", p.lang()});
             c.addRow(new Object[]{"homeHold", p.homeHold()});
             c.addRow(new Object[]{"nyCountdown", p.nyCountdown() ? 1 : 0});
             c.addRow(new Object[]{"liveFinish", p.liveFinish() ? 1 : 0});

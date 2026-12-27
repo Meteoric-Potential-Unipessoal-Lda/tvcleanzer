@@ -33,6 +33,11 @@ class WhatsNewEntry {
 
 /// Newest first. At most three lines an entry: the card must not push the TV search down.
 const whatsNewLog = [
+  WhatsNewEntry(384, '1.3.353', '27.12.2026', [
+    WhatsNewItem(Icons.tune_rounded, 'Настройки лаунчера в телефоне: те же разделы и названия, что на телевизоре', tab: 1),
+    WhatsNewItem(Icons.translate_rounded, 'Язык лаунчера и исключения для часов поверх приложений теперь и с телефона', tab: 1),
+    WhatsNewItem(Icons.auto_stories_rounded, 'Религии: отдельный раздел в настройках на телевизоре', tab: 1),
+  ], launcher: '3.17'),
   WhatsNewEntry(383, '1.3.352', '27.12.2026', [
     WhatsNewItem(Icons.bedtime_rounded, 'Китайские Xiaomi: лаунчер остаётся главным и после режима ожидания', tab: 1),
     WhatsNewItem(Icons.visibility_rounded, 'Скрытые приложения можно вернуть с телефона', tab: 1),

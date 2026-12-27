@@ -15,7 +15,8 @@ class NewMarks extends ChangeNotifier {
   static const marks = <String, int>{
     'hiddenapps': 1, // «Лаунчер» → «Настроить…» → «Избранное» → «Скрытые приложения», 1.3.352
     'ekadashi': 1, // «Лаунчер» → «Религии»: Ekadashi and Dagestan, 1.3.350 (was 'religion', 1.3.346)
-    'clockover': 1, // «Лаунчер» → «Верхняя панель»: the clock over apps, 1.3.350
+    'launcherlang': 1, // «Лаунчер» → «Внешний вид» → «Язык», 1.3.353
+    'clockskip': 1, // «Лаунчер» → «Верхняя строка» → «Не показывать в приложениях», 1.3.353 (was 'clockover', 1.3.350)
     'gamepad': 4, // «Пульт» → «Геймпад», 1.3.342
     'tvsystem': 2, // «Приложения» → «Язык и время телевизора», 1.3.346
   };

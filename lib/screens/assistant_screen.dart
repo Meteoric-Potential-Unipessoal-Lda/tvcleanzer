@@ -177,7 +177,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
       if (v < s.need) return tr('Эта настройка появилась в новой версии лаунчера: обновите его на вкладке «Лаунчер».');
       final now = (await api.launcherState(tv)).settings;
       if (s.key == 'prayerOn' && value == 1 && (now['weatherCity'] ?? '-').length < 2) {
-        return tr('Время считается по городу из «Погода на главном экране» (группа «Верхняя панель»).');
+        return tr('Время считается по городу из «Погода» (раздел «Верхняя строка»).');
       }
       await api.setLauncherOption(tv, now, s.type, s.key, value);
       launcherTouched.value++;

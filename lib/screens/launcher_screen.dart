@@ -29,6 +29,7 @@ import 'launcher_edit_screen.dart';
 import '../widgets/support_card.dart';
 import '../widgets/support_sheet.dart';
 import '../services/new_marks.dart';
+import '../widgets/tv_sleep_sheet.dart';
 import '../services/supporter.dart';
 
 import '../l10n/l10n.dart';
@@ -523,7 +524,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             const Gap(12),
             SelectableText(code, style: TextStyle(fontSize: 11, color: AppColors.fgMid)),
             const Gap(10),
-            Text(tr('Друг вводит этот код в TVCleanzer: Лаунчер → Дополнительно → «Ввести код вида». Тема, часы, значки и фон станут как у вас; приложения, избранное и город не передаются.'),
+            Text(tr('Друг вводит этот код в TVCleanzer: Лаунчер → Внешний вид → «Ввести код вида». Тема, часы, значки и фон станут как у вас; приложения, избранное и город не передаются.'),
                 style: TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
           ]),
         ),
@@ -838,6 +839,137 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         ),
       );
 
+  /// A row that opens something: a sheet or the launcher's editor.
+  Widget _link(IconData icon, String title, String? value, VoidCallback onTap, {int need = 0, String? mark}) {
+    final note = _need(need);
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      dense: true,
+      leading: Icon(icon, color: AppColors.accent),
+      title: Row(children: [
+        Flexible(child: Text(title, style: TextStyle(fontSize: 14, color: AppColors.fg))),
+        if (mark != null) ...[const Gap(6), NewDot(mark: mark)],
+      ]),
+      subtitle: value == null && note == null
+          ? null
+          : Text(note ?? value!, style: TextStyle(fontSize: 12, color: note == null ? AppColors.fgMuted : AppColors.warn)),
+      trailing: Icon(Icons.chevron_right_rounded, color: AppColors.fgMuted),
+      onTap: note == null ? onTap : null,
+    );
+  }
+
+  Widget _btn(IconData icon, String title, VoidCallback onTap) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: OutlinedButton.icon(icon: Icon(icon, size: 18), label: Text(title), onPressed: onTap),
+      );
+
+  void _openEdit(int tab) {
+    final tv = ref.read(currentTvProvider);
+    if (tv == null || _installed != true) return;
+    Navigator.push(context, MaterialPageRoute(builder: (_) => LauncherEditScreen(tv: tv, tab: tab)));
+  }
+
+  Future<void> _watchClear() async {
+    await _tvOne('ez', 'watchClear', true);
+    if (mounted) _say(tr('Список очищен'));
+  }
+
+  /// The launcher's own names and codes (Lang.java); '' — as the TV.
+  static const _langs = <String, String>{'ru': 'Русский', 'en': 'English', 'uk': 'Українська', 'es': 'Español', 'pt': 'Português', 'de': 'Deutsch', 'fr': 'Français', 'it': 'Italiano', 'be': 'Беларуская', 'kk': 'Қазақша', 'uz': 'Oʻzbekcha', 'hy': 'Հայերեն', 'az': 'Azərbaycanca', 'ka': 'ქართული', 'ky': 'Кыргызча', 'tr': 'Türkçe', 'pl': 'Polski', 'ro': 'Română', 'zh': '中文', 'ja': '日本語', 'ko': '한국어', 'hi': 'हिन्दी', 'id': 'Bahasa Indonesia', 'vi': 'Tiếng Việt', 'th': 'ไทย', 'nl': 'Nederlands', 'cs': 'Čeština', 'el': 'Ελληνικά', 'hu': 'Magyar', 'sv': 'Svenska'};
+
+  String _langName() => (_tv['lang'] ?? '').isEmpty ? tr('Как у телевизора') : _langs[_tv['lang']] ?? _tv['lang']!;
+
+  Future<void> _pickLang() async {
+    final now = _tv['lang'] ?? '';
+    final v = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.bgCard,
+      builder: (c) => SafeArea(
+        child: SizedBox(
+          height: MediaQuery.sizeOf(c).height * .7,
+          child: Material(
+            type: MaterialType.transparency,
+            child: ListView(padding: const EdgeInsets.symmetric(vertical: 12), children: [
+              for (final e in {'': tr('Как у телевизора'), ..._langs}.entries)
+                ListTile(
+                  title: Text(e.value),
+                  trailing: e.key == now ? Icon(Icons.check_rounded, color: AppColors.accent) : null,
+                  onTap: () => Navigator.pop(c, e.key),
+                ),
+            ]),
+          ),
+        ),
+      ),
+    );
+    if (v != null && v != now) {
+      // '""' for the TV's shell: an empty value would drop the extra
+      await _tvOne('es', 'lang', v.isEmpty ? '""' : v);
+      if (mounted) setState(() => _tv = {..._tv, 'lang': v});
+    }
+  }
+
+  Set<String> get _skipSet =>
+      (_tv['clockOverSkip'] ?? '').split(RegExp('[|,]')).where((x) => x.isNotEmpty && x != '-').toSet();
+
+  /// «Не показывать в приложениях»: where the clock over apps stays away.
+  Future<void> _pickClockSkip() async {
+    NewMarks.instance.seen('clockskip');
+    final tv = ref.read(currentTvProvider);
+    if (tv == null) return;
+    final List<LauncherApp> apps;
+    try {
+      apps = [...(await ref.read(adbServiceProvider).launcherState(tv)).apps]
+        ..sort((a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()));
+    } catch (e) {
+      AppLog.error('clock skip', e);
+      _say(tr('Не получилось: телевизор не отвечает.'));
+      return;
+    }
+    if (!mounted) return;
+    final on = {..._skipSet};
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.bgCard,
+      builder: (c) => StatefulBuilder(
+        builder: (c, redraw) => SafeArea(
+          child: SizedBox(
+            height: MediaQuery.sizeOf(c).height * .75,
+            child: Material(
+              type: MaterialType.transparency,
+              child: Column(children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                  child: Text(tr('Не показывать в приложениях'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                ),
+                Expanded(
+                  child: ListView(children: [
+                    for (final a in apps)
+                      CheckboxListTile(
+                        value: on.contains(a.pkg),
+                        activeColor: AppColors.accent,
+                        title: Text(a.label),
+                        onChanged: (v) => redraw(() => v == true ? on.add(a.pkg) : on.remove(a.pkg)),
+                      ),
+                  ]),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Готово'))),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+    if (ok == true) await _tvOne('es', 'clockOverSkip', on.isEmpty ? '-' : on.join(','));
+  }
+
   /// Choices as pills that wrap to a second line: the segmented buttons cut long words
   /// («Очень медленно», «Маленькие», five clock fonts) on a phone.
   /// 1.3.297: pills for a time in minutes: the usual [values] and «Своё…», which asks for any
@@ -1045,7 +1177,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         if (look.weatherCity.isEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
-            child: Text(tr('Время считается по городу из «Погода на главном экране» (группа «Верхняя панель»).'),
+            child: Text(tr('Время считается по городу из «Погода» (раздел «Верхняя строка»).'),
                 style: TextStyle(fontSize: 12, height: 1.4, color: AppColors.warn)),
           ),
         _pills(tr('Способ расчёта'), methodL, look.prayerMethod.clamp(0, methodL.length - 1), (v) => _setLook(look.copyWith(prayerMethod: v)),
@@ -1206,166 +1338,89 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     // small icons are always round; TV banners have no shape
     final showShape = look.icons == 0 || look.icons == 1;
 
+    final lightNow = _tb('light', false);
+    final festNow = (_tv['festNow'] ?? '-') != '-' && (_tv['festNow'] ?? '').isNotEmpty;
+    final offByLight = lightNow ? tr('Сейчас не действует: включён «Лёгкий режим».') : null;
+    final labelsL = [tr('Всегда'), tr('При наведении'), tr('Скрыто')];
+
+    // 1.3.353: the TV's own sections, names and order (Optimus Prime, the chat: «в лаунчере на ТВ и
+    // в приложении они различаются, а чего-то и вовсе может не быть»). A new setting goes into the
+    // section it has in SettingsActivity, under the same name.
     return [
-      _group('home', Icons.dashboard_rounded, tr('Главный экран'),
-          join([styleL[look.style], tr('Избранное: {0}', [favL[favI]]), 'HDMI: ${inputsL[look.inputs]}']), [
+      _group('look', Icons.palette_rounded, tr('Внешний вид'),
+          join([
+            styleL[look.style],
+            tr('Анимации: {0}', [animL[look.anim]]),
+            if (lightNow) tr('Лёгкий режим'),
+            if (look.skinAuto > 0) autoL[look.skinAuto],
+          ]), mark: 'launcherlang', [
+        _link(Icons.translate_rounded, tr('Язык'), _langName(), _pickLang, need: 317, mark: 'launcherlang'),
+        // 1.3.286 «Лёгкий режим» for weak TVs (Андрей): the heavy things off at once, the choices kept
+        _sw(tr('Лёгкий режим'),
+            tr('Для слабых телевизоров: без анимаций, живых обоев, фоторамки, погоды на обоях, «Продолжить просмотр» и «Сейчас играет». Настройки сохраняются и вернутся, когда выключите.'),
+            _tb('light', false), (v) => _tvOne('ez', 'light', v), need: 256),
         _pills(tr('Вид главного экрана'), styleL, look.style, (v) => _setLook(look.copyWith(style: v)),
             icons: const [Icons.grid_view_rounded, Icons.schedule_rounded, Icons.view_carousel_rounded]),
-        // 1.3.136: in every view, as on the TV (only «Плитки» had it here)
-        _pills(tr('Избранное на главном экране'), favL, favI,
-            (v) => _setLook(look.copyWith(favCols: const [0, 4, 5, 6][v]))),
-        if (s0) ...[
-          if (favI == 0)
-            // 1.3.305: two choices, as on the TV since launcher 1.86. «Слева» has been drawn in
-            // the middle since 1.62 and changed nothing (FoxEye: «по центру и слева — по центру»)
-            _pills(tr('Рамка избранного'), [tr('Во всю ширину'), tr('По центру')], look.favAlign == 0 ? 0 : 1,
-                (v) => _setLook(look.copyWith(favAlign: v == 0 ? 0 : 2)), need: 68),
-          // 1.3.259: the TV's three places (74150, Андрей: «на ТВ есть, в приложении нет»)
-          _appsPlace(look),
-        ],
-        if (s2) _appsPlace(look),
-        if (s2)
-          _sw(tr('Название приложения над плитками'), null, look.heroTitle,
-              (v) => _setLook(look.copyWith(heroTitle: v))),
-        // 1.3.327 (launcher 2.95): the colour of the app in focus over the wallpaper (FoxEye: «закрывает свечением фон»)
-        if (s2 && _tv.containsKey('heroGlow'))
-          _pills(tr('Подсветка витрины'), [tr('Выключена'), tr('Слабая'), tr('Сильная')], _ti('heroGlow', 1).clamp(0, 2),
-              (v) => _tvOne('ei', 'heroGlow', v)),
-        // 1.3.327: favourites on «Все приложения» of «Часы и док» (Artyom: «Избранное и так на рабочем столе»)
-        if (s1 && _tv.containsKey('gridFav'))
-          _pills(tr('Избранное во «Все приложения»'), [tr('Сверху'), tr('Не показывать'), tr('Внизу')],
-              _ti('gridFav', 0).clamp(0, 2), (v) => _tvOne('ei', 'gridFav', v)),
-        _sw(tr('Названия разделов'), tr('Подписи «Избранное» и «Приложения» на главном экране'), _tb('sectionTitles', true),
-            (v) => _tvOne('ez', 'sectionTitles', v), need: 253),
-        if (look.style == 1)
-          _sw(tr('Значки ⚙ и ⋯ в доке'), look.dockButtons ? null : tr('Скрыты — они в правом верхнем углу'),
-              look.dockButtons, (v) => _setLook(look.copyWith(dockButtons: v)), need: 146),
-        _pills(tr('Источники (HDMI)'), inputsL, look.inputs, (v) => _setLook(look.copyWith(inputs: v))),
+        _pills(tr('Автосмена темы'), autoL, look.skinAuto, (v) => _setLook(look.copyWith(skinAuto: v)), need: 48),
+        _pills(tr('Анимации'), animL, look.anim, (v) => _setLook(look.copyWith(anim: v)), hint: offByLight),
+        ..._festRow(),
+        _pills(tr('Прозрачность панели настроек'),
+            const ['90%', '70%', '50%', '30%', '10%'], look.panelDim,
+            (v) => _setLook(look.copyWith(panelDim: v)),
+            hint: tr('Насколько виден главный экран под настройками лаунчера'), need: 197),
+        // 1.3.328: where it is seen (january73: «как ни пытался увидеть, не могу»)
+        _sw(tr('Живой фон'), tr('Свечение медленно плывёт по экрану. Видно только на обычном фоне темы: под своими обоями, видеообоями и картинкой оформления его нет, а с выключенными анимациями и в «Лёгком режиме» оно стоит.'), look.ambient,
+            (v) => _setLook(look.copyWith(ambient: v))),
+        if (look.ambient)
+          _pills(tr('Скорость живого фона'), speedL, const [0, 8, 30, 90].indexOf(look.ambientSec).clamp(0, 3),
+              (v) => _setLook(look.copyWith(ambientSec: const [0, 8, 30, 90][v])), need: 48),
+        _pills(
+            tr('Подсветка выбора'),
+            [
+              tr('Белая'), tr('Цвет темы'), tr('Без рамки'), tr('Свечение'),
+              // «Точка» from launcher 1.23 on
+              if (!(_installed == true && _version != null && _version! < 123) || look.ringDot) tr('Точка'),
+            ],
+            look.ringDot ? 4 : (look.ringGlow ? 3 : (look.ringOff ? 2 : (look.ringAccent ? 1 : 0))),
+            (v) => _setLook(look.copyWith(ringAccent: v == 1, ringOff: v == 2, ringGlow: v == 3, ringDot: v == 4))),
+        _sw(tr('Заставка при запуске'), null, _tb('splash', true), (v) => _tvOne('ez', 'splash', v), need: 253),
+        _pills(tr('Стекло'), [tr('Светлое'), tr('Прозрачное'), tr('Тёмное'), tr('Матовое')], look.shelf,
+            (v) => _setLook(look.copyWith(shelf: v)),
+            hint: tr('Под избранным, доком, часами и значками вверху'), need: 72),
+        if (look.shelf == 3 && look.style == 0)
+          _sw(tr('Стекло под приложениями'), null, _tb('appsGlass', true), (v) => _tvOne('ez', 'appsGlass', v), need: 253),
+        // 1.3.320 (launcher 2.88): the glass in per cent (NORD)
+        if (look.shelf != 1)
+          _pills(tr('Прозрачность стекла'), [tr('Как в стиле'), '0%', '25%', '50%', '75%', '90%'],
+              const [-1, 0, 25, 50, 75, 90].indexOf(_ti('glassPct', -1)).clamp(0, 5),
+              (v) => _tvOne('ei', 'glassPct', const [-1, 0, 25, 50, 75, 90][v]),
+              hint: tr('Чем больше процент, тем меньше видно стекло под доком и избранным'), need: 288),
+        const Gap(8),
+        Row(children: [
+          Expanded(
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.qr_code_2_rounded, size: 18),
+              label: Text(tr('Поделиться видом')),
+              onPressed: () => _shareLook(look),
+            ),
+          ),
+          const Gap(10),
+          Expanded(
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.input_rounded, size: 18),
+              label: Text(tr('Ввести код вида')),
+              onPressed: () => _importLook(look),
+            ),
+          ),
+        ]),
       ]),
-      _group('bar', Icons.view_day_rounded, tr('Верхняя панель'),
+      _group('home', Icons.dashboard_rounded, tr('Главный экран'),
           join([
-            if (s0 && !look.greeting) tr('Без приветствия'),
-            if (s0 && look.oneLine) tr('Дата в одну строку'),
-            look.weatherCity.isEmpty ? tr('Без погоды') : tr('Погода: {0}', [look.weatherCity]),
-            if (look.cleanBar) '⚙',
-          ]), mark: 'clockover', [
-        if (s0) ...[
-          _sw(tr('Приветствие'), tr('«Добрый вечер» над часами'), look.greeting,
-              (v) => _setLook(look.copyWith(greeting: v)), need: 61),
-          _sw(tr('Дата и погода в одну строку'), tr('Рядом с часами, а не столбиком'), look.oneLine,
-              (v) => _setLook(look.copyWith(oneLine: v)), need: 61),
-          if (!look.oneLine)
-            _pills(tr('Шрифт даты'), [tr('Жирный'), tr('Тонкий')], look.dateBold ? 0 : 1,
-                (v) => _setLook(look.copyWith(dateBold: v == 0)), need: 138),
-        ],
-        // 1.3.351: in every view («Часы и док» shows it from launcher 3.15)
-        _sw(tr('Отсчёт до Нового года'), tr('В декабре над часами: сколько осталось до Нового года, 1 января — поздравление.'),
-            _tb('nyCountdown', true), (v) => _tvOne('ez', 'nyCountdown', v), need: 314),
-        if (look.weatherCity.isNotEmpty)
-          _sw(tr('Название города'), tr('Рядом с погодой на главном экране'), look.showCity,
-              (v) => _setLook(look.copyWith(showCity: v)), need: 141),
-        if (look.weatherCity.isNotEmpty)
-          _sw(tr('Описание погоды'), tr('«Пасмурно», «Ясно» рядом с температурой'), look.showSky,
-              (v) => _setLook(look.copyWith(showSky: v)), need: 294),
-        _sw(tr('Кнопка питания вверху'), tr('Выключение и перезагрузка с главного экрана'), look.powerIcon,
-            (v) => _setLook(look.copyWith(powerIcon: v)), need: 142),
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          dense: true,
-          leading: Icon(Icons.wb_cloudy_rounded, color: AppColors.accent),
-          title: Text(tr('Погода на главном экране'), style: TextStyle(fontSize: 14, color: AppColors.fg)),
-          subtitle: Text(
-              look.weatherCity.isEmpty
-                  ? tr('Выключена — нажмите, чтобы выбрать город')
-                  : _weatherErr == null
-                      ? look.weatherCity
-                      : '${look.weatherCity} — ${tr('телевизор не может получить погоду: проверьте, что на нём есть интернет')}',
-              style: TextStyle(fontSize: 12, color: _weatherErr == null || look.weatherCity.isEmpty ? AppColors.fgMuted : AppColors.warn)),
-          trailing: Icon(Icons.chevron_right_rounded, color: AppColors.fgMuted),
-          onTap: () => _pickCity(look),
-        ),
-        _sw(tr('Память на главном экране'), tr('Нажатие закрывает приложения в фоне и освобождает память'), look.memPill,
-            (v) => _setLook(look.copyWith(memPill: v)), need: 36),
-        if (look.memPill && !look.cleanBar && (look.barStyle != 0 || look.style == 1))
-          _sw(tr('Цифры памяти при наведении'), null, look.memLabel, (v) => _setLook(look.copyWith(memLabel: v)), need: 99),
-        // «Часы» has only the corner icons (launcher 0.98)
-        if (!look.cleanBar && look.style != 1)
-          // 1.3.192: «Надписи» gone — the words ran off the screen on smaller TVs (Alexander, Sergey);
-          // a saved «Надписи» counts as «Значки»
-          _pills(tr('Значки вверху'), [tr('Текст'), tr('Значки'), tr('Мини в углу')], look.barStyle,
-              (v) => _setLook(look.copyWith(barStyle: v)), need: 68),
-        // launcher 2.20: as before 2.02 — larger round icons, on the clock's line (UMID)
-        if (!look.cleanBar && look.barStyle == 1)
-          _pills(tr('Размер значков вверху'), [tr('Обычные'), tr('Крупные')], look.topBig ? 1 : 0,
-              (v) => _setLook(look.copyWith(topBig: v == 1)), need: 220),
-        if (!look.cleanBar && look.barStyle != 2)
-          _pills(tr('Место значков'), [tr('Над часами'), tr('Рядом с часами')], look.topLevel ? 1 : 0,
-              (v) => _setLook(look.copyWith(topLevel: v == 1)), need: 220),
-        if (!look.cleanBar)
-          _sw(tr('Bluetooth на главном экране'),
-              tr('Включён ли и что подключено; нажатие — включить, выключить или открыть настройки'), look.btPill,
-              (v) => _setLook(look.copyWith(btPill: v)), need: 63),
-        _sw(tr('Только шестерёнка вверху'), tr('Без плашек сети и «Настройки ТВ»: шестерёнка открывает настройки ТВ, удержание — настройки лаунчера'),
-            look.cleanBar, (v) => _setLook(look.copyWith(cleanBar: v)), need: 49),
-        if (!look.cleanBar)
-          _sw(tr('Шестерёнка лаунчера вверху'), null, _tb('gearTop', true), (v) => _tvOne('ez', 'gearTop', v), need: 253),
-        // 1.3.350 (launcher 3.14): «Часы поверх приложений» here too — it was on the TV only
-        _sw(tr('Часы поверх приложений'),
-            tr('Время и погода одной строкой в углу поверх всех приложений: IPTV, YouTube, эфир, HDMI. На главном экране строки нет. Пульту не мешает.'),
-            _tb('clockOver', false), (v) => _tvOne('ez', 'clockOver', v), need: 314),
-        if (_tb('clockOver', false)) ...[
-          _pills(tr('Угол'), [tr('Справа вверху'), tr('Слева вверху'), tr('Справа внизу'), tr('Слева внизу')],
-              _ti('clockOverCorner', 0), (v) => _tvOne('ei', 'clockOverCorner', v), need: 314),
-          _pills(tr('Размер строки'), [tr('Мелкая'), tr('Средняя'), tr('Крупная')], _ti('clockOverSize', 1),
-              (v) => _tvOne('ei', 'clockOverSize', v), need: 314),
-          _pills(tr('Прозрачность строки'), [tr('Сильная'), tr('Средняя'), tr('Без прозрачности')], _ti('clockOverAlpha', 1),
-              (v) => _tvOne('ei', 'clockOverAlpha', v), need: 314),
-        ],
-      ]),
-      _group('clock', Icons.schedule_rounded, tr('Часы'),
-          join([
-            if (s0) barL[look.barClock] else if (showSize) sizeL[sizeI],
-            if (s0 && showSize) sizeL[sizeI],
-            fontL[look.clockFont],
-            if (s1) posL[look.clockPos],
-            look.clock24 ? '21:45' : '9:45',
-          ]), [
-        _sw(tr('Часы, дата и погода'), tr('Выключите — на главном экране останутся только значки'), look.showClock,
-            (v) => _setLook(look.copyWith(showClock: v)), need: 122),
-        if (s0)
-          _pills(tr('Часы вверху'), barL, look.barClock, (v) => _setLook(look.copyWith(barClock: v)), need: 61),
-        if (showSize)
-          _pills(tr('Размер часов'), sizeL, sizeI,
-              (v) => _setLook(look.copyWith(clockSize: const [80, 100, 130, 160][v]))),
-        _sw(tr('Стеклянные цифры часов'), tr('Цифры прозрачные, как стекло, со светлой кромкой'),
-            _tb('glassDigits', false), (v) => _tvOne('ez', 'glassDigits', v), need: 288),
-        _pills(tr('Шрифт часов'), fontL, look.clockFont, (v) => _setLook(look.copyWith(clockFont: v)),
-            styles: const [
-              TextStyle(fontWeight: FontWeight.w200),
-              TextStyle(fontWeight: FontWeight.w300),
-              TextStyle(fontWeight: FontWeight.w400),
-              TextStyle(fontWeight: FontWeight.w500, letterSpacing: -.6),
-              TextStyle(fontWeight: FontWeight.w800),
-            ]),
-        if (s1) _pills(tr('Часы на экране'), posL, look.clockPos, (v) => _setLook(look.copyWith(clockPos: v))),
-        if (s1)
-          _sw(tr('Дата и погода в одну строку'), tr('Рядом с часами, а не столбиком'), look.oneLine,
-              (v) => _setLook(look.copyWith(oneLine: v)), need: 76),
-        _sw(tr('Часы 24 часа'), null, look.clock24, (v) => _setLook(look.copyWith(clock24: v))),
-        _sw(tr('Стекло под часами'), tr('Полупрозрачная подложка под часами, датой и погодой'), look.clockGlass,
-            (v) => _setLook(look.copyWith(clockGlass: v)), need: 68),
-        // 1.3.350 (launcher 3.14): was on the TV only
-        _pills(tr('Цвет часов'), [
-          tr('Белый'), tr('Цвет акцента'), tr('Светло-жёлтый'), tr('Голубой'), tr('Мятный'),
-          tr('Светло-розовый'), tr('Персиковый'), tr('Тёмно-серый'), tr('Чёрный'),
-        ], _ti('clockInk', 0), (v) => _tvOne('ei', 'clockInk', v), need: 314),
-      ]),
-      _group('icons', Icons.apps_rounded, tr('Значки и плитки'),
-          join([
-            iconsL[look.icons],
-            if (showShape) shapeL[look.iconShape],
             tr('Размер плиток: {0}', [tilesL[look.tiles]]),
+            tr('Избранное: {0}', [favL[favI]]),
+            'HDMI: ${inputsL[look.inputs]}',
           ]), [
+        _pills(tr('Размер плиток'), tilesL, look.tiles, (v) => _setLook(look.copyWith(tiles: v))),
         _pills(tr('Иконки приложений'), iconsL, look.icons, (v) => _setLook(look.copyWith(icons: v))),
         if (showShape)
           _pills(tr('Форма значков'), shapeL, look.iconShape, (v) => _setLook(look.copyWith(iconShape: v)),
@@ -1387,62 +1442,39 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
               const [100, 85, 70, 50, 30].indexOf(_ti('iconPlateAlpha', 100)).clamp(0, 4),
               (v) => _tvOne('ei', 'iconPlateAlpha', const [100, 85, 70, 50, 30][v]), need: 303),
         ],
-        _pills(tr('Размер плиток'), tilesL, look.tiles, (v) => _setLook(look.copyWith(tiles: v))),
-        _pills(
-            tr('Подсветка выбора'),
-            [
-              tr('Белая'), tr('Цвет темы'), tr('Без рамки'), tr('Свечение'),
-              // «Точка» from launcher 1.23 on
-              if (!(_installed == true && _version != null && _version! < 123) || look.ringDot) tr('Точка'),
-            ],
-            look.ringDot ? 4 : (look.ringGlow ? 3 : (look.ringOff ? 2 : (look.ringAccent ? 1 : 0))),
-            (v) => _setLook(look.copyWith(ringAccent: v == 1, ringOff: v == 2, ringGlow: v == 3, ringDot: v == 4))),
-        _sw(tr('Названия под всеми плитками'), tr('Иначе — только у выбранной'), look.labels,
-            (v) => _setLook(look.copyWith(labels: v))),
-        _sw(tr('Без названий приложений'), tr('Только значки: док и ряды станут ниже'), look.noLabels,
-            (v) => _setLook(look.copyWith(noLabels: v)), need: 83),
+        // one choice, as on the TV (two switches here before)
+        _pills(tr('Названия приложений'), labelsL, look.noLabels ? 2 : look.labels ? 0 : 1,
+            (v) => _setLook(v == 2 ? look.copyWith(noLabels: true) : look.copyWith(noLabels: false, labels: v == 0)), need: 83),
+        if (s2)
+          _sw(tr('Название приложения над плитками'), null, look.heroTitle,
+              (v) => _setLook(look.copyWith(heroTitle: v))),
+        // 1.3.327 (launcher 2.95): the colour of the app in focus over the wallpaper (FoxEye: «закрывает свечением фон»)
+        if (s2 && _tv.containsKey('heroGlow'))
+          _pills(tr('Подсветка витрины'), [tr('Выключена'), tr('Слабая'), tr('Сильная')], _ti('heroGlow', 1).clamp(0, 2),
+              (v) => _tvOne('ei', 'heroGlow', v)),
+        // 1.3.327: favourites on «Все приложения» of «Часы и док» (Artyom: «Избранное и так на рабочем столе»)
+        if (s1 && _tv.containsKey('gridFav'))
+          _pills(tr('Избранное во «Все приложения»'), [tr('Сверху'), tr('Не показывать'), tr('Внизу')],
+              _ti('gridFav', 0).clamp(0, 2), (v) => _tvOne('ei', 'gridFav', v)),
+        _pills(tr('Избранное'), favL, favI, (v) => _setLook(look.copyWith(favCols: const [0, 4, 5, 6][v]))),
+        if (s0) ...[
+          if (favI == 0)
+            // 1.3.305: two choices, as on the TV since launcher 1.86. «Слева» has been drawn in
+            // the middle since 1.62 and changed nothing (FoxEye: «по центру и слева — по центру»)
+            _pills(tr('Рамка избранного'), [tr('Во всю ширину'), tr('По центру')], look.favAlign == 0 ? 0 : 1,
+                (v) => _setLook(look.copyWith(favAlign: v == 0 ? 0 : 2)), need: 68),
+          // 1.3.259: the TV's three places (74150, Андрей: «на ТВ есть, в приложении нет»)
+          _appsPlace(look),
+        ],
+        if (s2) _appsPlace(look),
+        _pills(tr('Источники (ТВ, HDMI)'), inputsL, look.inputs, (v) => _setLook(look.copyWith(inputs: v))),
+        _link(Icons.visibility_off_rounded, tr('Скрытые приложения'), null, () => _openEdit(0)),
+        _sw(tr('Названия разделов'), tr('Подписи «Избранное» и «Приложения» на главном экране'), _tb('sectionTitles', true),
+            (v) => _tvOne('ez', 'sectionTitles', v), need: 253),
+        if (s1)
+          _sw(tr('Значки ⚙ и ⋯ в доке'), look.dockButtons ? null : tr('Скрыты — они в правом верхнем углу'),
+              look.dockButtons, (v) => _setLook(look.copyWith(dockButtons: v)), need: 146),
       ]),
-      _group('motion', Icons.auto_awesome_rounded, tr('Фон и анимация'),
-          join([
-            look.ambient ? tr('Живой фон') : tr('Без живого фона'),
-            tr('Анимации: {0}', [animL[look.anim]]),
-            if (look.skinAuto > 0) autoL[look.skinAuto],
-          ]), [
-        // 1.3.286 «Лёгкий режим» for weak TVs (Андрей): the heavy things off at once, the choices kept
-        _sw(tr('Лёгкий режим'),
-            tr('Для слабых телевизоров: без анимаций, живых обоев, фоторамки, погоды на обоях, «Продолжить просмотр» и «Сейчас играет». Настройки сохраняются и вернутся, когда выключите.'),
-            _tb('light', false), (v) => _tvOne('ez', 'light', v), need: 256),
-        _pills(tr('Стекло'), [tr('Светлое'), tr('Прозрачное'), tr('Тёмное'), tr('Матовое')], look.shelf,
-            (v) => _setLook(look.copyWith(shelf: v)),
-            hint: tr('Под избранным, доком, часами и значками вверху'), need: 72),
-        if (look.shelf == 3 && look.style == 0)
-          _sw(tr('Стекло под приложениями'), null, _tb('appsGlass', true), (v) => _tvOne('ez', 'appsGlass', v), need: 253),
-        // 1.3.320 (launcher 2.88): the glass in per cent (NORD)
-        if (look.shelf != 1)
-          _pills(tr('Прозрачность стекла'), [tr('Как в стиле'), '0%', '25%', '50%', '75%', '90%'],
-              const [-1, 0, 25, 50, 75, 90].indexOf(_ti('glassPct', -1)).clamp(0, 5),
-              (v) => _tvOne('ei', 'glassPct', const [-1, 0, 25, 50, 75, 90][v]),
-              hint: tr('Чем больше процент, тем меньше видно стекло под доком и избранным'), need: 288),
-        _pills(tr('Прозрачность панели настроек'),
-            const ['90%', '70%', '50%', '30%', '10%'], look.panelDim,
-            (v) => _setLook(look.copyWith(panelDim: v)),
-            hint: tr('Насколько виден главный экран под настройками лаунчера'), need: 197),
-        ..._festRow(),
-        // 1.3.328: where it is seen (january73: «как ни пытался увидеть, не могу»)
-        _sw(tr('Живой фон'), tr('Свечение медленно плывёт по экрану. Видно только на обычном фоне темы: под своими обоями, видеообоями и картинкой оформления его нет, а с выключенными анимациями и в «Лёгком режиме» оно стоит.'), look.ambient,
-            (v) => _setLook(look.copyWith(ambient: v))),
-        if (look.ambient)
-          _pills(tr('Скорость живого фона'), speedL, const [0, 8, 30, 90].indexOf(look.ambientSec).clamp(0, 3),
-              (v) => _setLook(look.copyWith(ambientSec: const [0, 8, 30, 90][v])), need: 48),
-        _pills(tr('Анимации'), animL, look.anim, (v) => _setLook(look.copyWith(anim: v))),
-        _pills(tr('Автосмена темы'), autoL, look.skinAuto, (v) => _setLook(look.copyWith(skinAuto: v)), need: 48),
-        const Gap(4),
-        Text(tr('Слабый телевизор подтормаживает? Выключите анимации и живой фон.'),
-            style: TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
-      ]),
-      // 1.3.268: «Продолжить просмотр» in a group of its own, as on the TV (a tester: not inside
-      // «Дополнительно»)
-      // 1.3.286: «Плеер и история» — «Сейчас играет» moved here from «Дополнительно», as on the TV
       _group('watch', Icons.history_rounded, tr('Плеер и история'),
           join([
             if (look.nowPlaying) tr('Сейчас играет'),
@@ -1456,15 +1488,175 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         _sw(tr('Продолжить просмотр'), tr('Ряд с тем, что вы недосмотрели в YouTube, Лайте и других приложениях: ОК — продолжить'),
             look.watchRow, (v) => _setLook(look.copyWith(watchRow: v)), need: 231),
         if (look.watchRow) ...[
-          _pills(tr('Где ряд «Продолжить просмотр»'), [tr('Над избранным'), tr('Под избранным')], look.watchPos,
+          _pills(tr('Где ряд'), [tr('Над избранным'), tr('Под избранным')], look.watchPos,
               (v) => _setLook(look.copyWith(watchPos: v)), need: 231),
           _pills(tr('Сколько карточек'), [tr('Авто'), '3', '4', '5'], const [0, 3, 4, 5].indexOf(look.watchMax).clamp(0, 3),
               (v) => _setLook(look.copyWith(watchMax: const [0, 3, 4, 5][v])), need: 233),
           _pills(tr('Карточки'), [tr('С названием'), tr('Только картинка')], look.watchCompact ? 1 : 0,
               (v) => _setLook(look.copyWith(watchCompact: v == 1)), need: 231),
         ],
+        if (look.watchRow) _btn(Icons.delete_sweep_rounded, tr('Очистить список просмотра'), _watchClear),
       ]),
-      // 1.3.269: the kids' time (Илья: «родительский контроль с таймером»; the approved mockup)
+      _group('bar', Icons.schedule_rounded, tr('Верхняя строка'),
+          join([
+            if (s0) '${tr('Часы вверху')}: ${barL[look.barClock]}' else sizeL[sizeI],
+            look.weatherCity.isEmpty ? tr('Без погоды') : tr('Погода: {0}', [look.weatherCity]),
+          ]), mark: 'clockskip', [
+        _sw(tr('Часы, дата и погода'), tr('Выключите — на главном экране останутся только значки'), look.showClock,
+            (v) => _setLook(look.copyWith(showClock: v)), need: 122),
+        _pills(tr('Часы'), [tr('24 часа'), tr('12 часов')], look.clock24 ? 0 : 1, (v) => _setLook(look.copyWith(clock24: v == 0))),
+        _pills(tr('Часы: шрифт'), fontL, look.clockFont, (v) => _setLook(look.copyWith(clockFont: v)),
+            styles: const [
+              TextStyle(fontWeight: FontWeight.w200),
+              TextStyle(fontWeight: FontWeight.w300),
+              TextStyle(fontWeight: FontWeight.w400),
+              TextStyle(fontWeight: FontWeight.w500, letterSpacing: -.6),
+              TextStyle(fontWeight: FontWeight.w800),
+            ]),
+        _sw(tr('Часы: стеклянные цифры'), tr('Цифры прозрачные, как стекло, со светлой кромкой'),
+            _tb('glassDigits', false), (v) => _tvOne('ez', 'glassDigits', v), need: 288),
+        if (showSize)
+          _pills(tr('Размер часов'), sizeL, sizeI,
+              (v) => _setLook(look.copyWith(clockSize: const [80, 100, 130, 160][v]))),
+        if (s1) _pills(tr('Часы: положение'), posL, look.clockPos, (v) => _setLook(look.copyWith(clockPos: v))),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          dense: true,
+          leading: Icon(Icons.wb_cloudy_rounded, color: AppColors.accent),
+          title: Text(tr('Погода'), style: TextStyle(fontSize: 14, color: AppColors.fg)),
+          subtitle: Text(
+              look.weatherCity.isEmpty
+                  ? tr('Выключена — нажмите, чтобы выбрать город')
+                  : _weatherErr == null
+                      ? look.weatherCity
+                      : '${look.weatherCity} — ${tr('телевизор не может получить погоду: проверьте, что на нём есть интернет')}',
+              style: TextStyle(fontSize: 12, color: _weatherErr == null || look.weatherCity.isEmpty ? AppColors.fgMuted : AppColors.warn)),
+          trailing: Icon(Icons.chevron_right_rounded, color: AppColors.fgMuted),
+          onTap: () => _pickCity(look),
+        ),
+        if (s0)
+          _sw(tr('Приветствие'), tr('«Добрый вечер» над часами'), look.greeting,
+              (v) => _setLook(look.copyWith(greeting: v)), need: 61),
+        // 1.3.351: in every view («Часы и док» shows it from launcher 3.15)
+        _sw(tr('Отсчёт до Нового года'), tr('В декабре над часами: сколько осталось до Нового года, 1 января — поздравление.'),
+            _tb('nyCountdown', true), (v) => _tvOne('ez', 'nyCountdown', v), need: 314),
+        if (s0)
+          _pills(tr('Часы вверху'), barL, look.barClock, (v) => _setLook(look.copyWith(barClock: v)), need: 61),
+        if (!s2)
+          _pills(tr('Дата и погода'), [tr('Столбиком'), tr('В одну строку')], look.oneLine ? 1 : 0,
+              (v) => _setLook(look.copyWith(oneLine: v == 1)), need: s1 ? 76 : 61),
+        if (look.weatherCity.isNotEmpty)
+          _sw(tr('Название города'), tr('Рядом с погодой на главном экране'), look.showCity,
+              (v) => _setLook(look.copyWith(showCity: v)), need: 141),
+        if (look.weatherCity.isNotEmpty)
+          _sw(tr('Описание погоды'), tr('«Пасмурно», «Ясно» рядом с температурой'), look.showSky,
+              (v) => _setLook(look.copyWith(showSky: v)), need: 294),
+        if (s0 && !look.oneLine)
+          _pills(tr('Шрифт даты'), [tr('Жирный'), tr('Тонкий')], look.dateBold ? 0 : 1,
+              (v) => _setLook(look.copyWith(dateBold: v == 0)), need: 138),
+        _sw(tr('Стекло под часами'), tr('Полупрозрачная подложка под часами, датой и погодой'), look.clockGlass,
+            (v) => _setLook(look.copyWith(clockGlass: v)), need: 68),
+        // 1.3.350 (launcher 3.14): was on the TV only
+        _pills(tr('Цвет часов'), [
+          tr('Белый'), tr('Цвет акцента'), tr('Светло-жёлтый'), tr('Голубой'), tr('Мятный'),
+          tr('Светло-розовый'), tr('Персиковый'), tr('Тёмно-серый'), tr('Чёрный'),
+        ], _ti('clockInk', 0), (v) => _tvOne('ei', 'clockInk', v), need: 314),
+        // 1.3.350 (launcher 3.14): «Часы поверх приложений» here too — it was on the TV only
+        _sw(tr('Часы поверх приложений'),
+            tr('Время и погода одной строкой в углу поверх всех приложений: IPTV, YouTube, эфир, HDMI. На главном экране строки нет. Пульту не мешает.'),
+            _tb('clockOver', false), (v) => _tvOne('ez', 'clockOver', v), need: 314),
+        if (_tb('clockOver', false)) ...[
+          _pills(tr('Угол'), [tr('Справа вверху'), tr('Слева вверху'), tr('Справа внизу'), tr('Слева внизу')],
+              _ti('clockOverCorner', 0), (v) => _tvOne('ei', 'clockOverCorner', v), need: 314),
+          _pills(tr('Размер строки'), [tr('Мелкая'), tr('Средняя'), tr('Крупная')], _ti('clockOverSize', 1),
+              (v) => _tvOne('ei', 'clockOverSize', v), need: 314),
+          _pills(tr('Прозрачность строки'), [tr('Сильная'), tr('Средняя'), tr('Без прозрачности')], _ti('clockOverAlpha', 1),
+              (v) => _tvOne('ei', 'clockOverAlpha', v), need: 314),
+          _link(Icons.do_not_disturb_on_outlined, tr('Не показывать в приложениях'),
+              _skipSet.isEmpty ? tr('Нет') : '${_skipSet.length}', _pickClockSkip, need: 317, mark: 'clockskip'),
+        ],
+        _sw(tr('Только шестерёнка вверху'), tr('Без плашек сети и «Настройки ТВ»: шестерёнка открывает настройки ТВ, удержание — настройки лаунчера'),
+            look.cleanBar, (v) => _setLook(look.copyWith(cleanBar: v)), need: 49),
+        if (!look.cleanBar)
+          _sw(tr('Шестерёнка лаунчера вверху'), null, _tb('gearTop', true), (v) => _tvOne('ez', 'gearTop', v), need: 253),
+        // «Часы» has only the corner icons (launcher 0.98)
+        if (!look.cleanBar && look.style != 1)
+          // 1.3.192: «Надписи» gone — the words ran off the screen on smaller TVs (Alexander, Sergey);
+          // a saved «Надписи» counts as «Значки»
+          _pills(tr('Верхняя панель'), [tr('Текст'), tr('Значки'), tr('Мини в углу')], look.barStyle,
+              (v) => _setLook(look.copyWith(barStyle: v)), need: 68),
+        _sw(tr('Память на главном экране'), tr('Нажатие закрывает приложения в фоне и освобождает память'), look.memPill,
+            (v) => _setLook(look.copyWith(memPill: v)), need: 36),
+        if (look.memPill && !look.cleanBar && (look.barStyle != 0 || look.style == 1))
+          _sw(tr('Цифры памяти при наведении'), null, look.memLabel, (v) => _setLook(look.copyWith(memLabel: v)), need: 99),
+        if (!look.cleanBar)
+          _sw(tr('Bluetooth на главном экране'),
+              tr('Включён ли и что подключено; нажатие — включить, выключить или открыть настройки'), look.btPill,
+              (v) => _setLook(look.copyWith(btPill: v)), need: 63),
+        _sw(tr('Кнопка питания вверху'), tr('Выключение и перезагрузка с главного экрана'), look.powerIcon,
+            (v) => _setLook(look.copyWith(powerIcon: v)), need: 142),
+        // launcher 2.20: as before 2.02 — larger round icons, on the clock's line (UMID)
+        if (!look.cleanBar && look.barStyle == 1)
+          _pills(tr('Размер значков вверху'), [tr('Обычные'), tr('Крупные')], look.topBig ? 1 : 0,
+              (v) => _setLook(look.copyWith(topBig: v == 1)), need: 220),
+        if (!look.cleanBar && look.barStyle != 2)
+          _pills(tr('Место значков'), [tr('Над часами'), tr('Рядом с часами')], look.topLevel ? 1 : 0,
+              (v) => _setLook(look.copyWith(topLevel: v == 1)), need: 220),
+        _sw(tr('Заряд пульта у значка Bluetooth'), tr('Сколько осталось у Bluetooth-пульта; оранжевым, когда пора заряжать'),
+            look.btBattery, (v) => _setLook(look.copyWith(btBattery: v)), need: 146),
+      ]),
+      _group('bg', Icons.wallpaper_rounded, tr('Фон и фоторамка'),
+          join([
+            '${tr('Обои')}: ${_tv['wallpaper'] == '1' ? tr('Своё фото') : tr('Тема')}',
+            if (look.weatherFx) tr('Погода на обоях'),
+          ]), [
+        _link(Icons.photo_library_rounded, '${tr('Обои')} · ${tr('Живые обои')} · ${tr('Фоторамка')}', null, () => _openEdit(2)),
+        _sw(tr('Погода на обоях'),
+            look.weatherFx && festNow
+                ? tr('Сейчас не видно: включено «Оформление».')
+                : look.weatherFx && offByLight != null
+                    ? offByLight
+                    : tr('Дождь, снег, туман или гроза поверх фона — по погоде в вашем городе'),
+            look.weatherFx, (v) => _setLook(look.copyWith(weatherFx: v)), need: 146),
+      ]),
+      _group('remote', Icons.settings_remote_rounded, tr('Пульт и кнопки'),
+          '${tr('Громкость при зажатии')}: ${_tb('volSmooth', true) ? tr('Плавно') : tr('Шагами')}', [
+        _pills(tr('Громкость при зажатии'), [tr('Плавно'), tr('Шагами')], _tb('volSmooth', true) ? 0 : 1,
+            (v) => _tvOne('ez', 'volSmooth', v == 0),
+            hint: _ti('keysMapped', 0) > 0
+                ? tr('Сейчас громкость идёт шагами: на пульте назначена своя кнопка.')
+                : tr('«Плавно» — как у телевизора. «Шагами» — лаунчер ловит кнопки пульта: работают «Источник», ⚙ и двойное «Домой».'),
+            need: 253),
+        // 1.3.350 (launcher 3.14): was on the TV only; works when the launcher catches the keys
+        if (!_tb('volSmooth', true))
+          _pills(tr('Удержание «Домой»'), [tr('Запущенные приложения'), tr('Главный экран'), tr('Ничего')],
+              _ti('homeHold', 0), (v) => _tvOne('ei', 'homeHold', v), need: 314),
+        _sw(tr('Пульт с телефона по Wi-Fi'), null, _tb('lanRemote', true),
+            (v) => _tvOne('ez', 'lanRemote', v), need: 253),
+        Text(tr('Свои кнопки и голос с пульта настраиваются на телевизоре: шестерёнка → «Пульт и кнопки».'),
+            style: TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
+      ]),
+      _group('night', Icons.power_settings_new_rounded, tr('Включение и сон'),
+          '${tr('Ночной режим')}: ${[tr('Выключен'), tr('Всегда'), tr('По расписанию')][_ti('nightMode', 0).clamp(0, 2)]}', [
+        _link(Icons.play_circle_outline_rounded, tr('При включении ТВ'), null, () => _openEdit(0)),
+        _pills(tr('Ночной режим'), [tr('Выключен'), tr('Всегда'), tr('По расписанию')], _ti('nightMode', 0).clamp(0, 2),
+            (v) => _tvOne('ei', 'nightMode', v), need: 253),
+        if (_ti('nightMode', 0) != 0)
+          _pills(tr('Сила'), const ['1', '2', '3', '4', '5'], (_ti('nightLevel', 3) - 1).clamp(0, 4),
+              (v) => _tvOne('ei', 'nightLevel', v + 1), need: 253),
+        if (_ti('nightMode', 0) == 2) ...[
+          _pills(tr('Включать в'), const ['18:00', '19:00', '20:00', '21:00', '22:00', '23:00'],
+              const [1080, 1140, 1200, 1260, 1320, 1380].indexOf(_ti('nightFrom', 1200)).clamp(0, 5),
+              (v) => _tvOne('ei', 'nightFrom', const [1080, 1140, 1200, 1260, 1320, 1380][v]), need: 253),
+          _pills(tr('Выключать в'), const ['05:00', '06:00', '07:00', '08:00', '09:00'],
+              const [300, 360, 420, 480, 540].indexOf(_ti('nightTo', 420)).clamp(0, 4),
+              (v) => _tvOne('ei', 'nightTo', const [300, 360, 420, 480, 540][v]), need: 253),
+        ],
+        _link(Icons.bedtime_outlined, tr('Экран гаснет без пульта'), null, () {
+          final tv = ref.read(currentTvProvider);
+          if (tv != null) showScreenSleepSheet(context, tv);
+        }),
+      ]),
       _group('kidsTime', Icons.child_care_rounded, tr('Детский режим'),
           join([
             if (_tv.containsKey('kidsOn')) _tb('kidsOn', false) ? tr('Включён') : tr('Выключен'),
@@ -1514,73 +1706,13 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           OutlinedButton(onPressed: () => _kidsExtend(-1), child: Text(tr('До конца дня'))),
         ]),
       ]),
-      // 2.53: the TV's «Питание» and «Память и система» sections, here too (Андрей: «все функции
-      // и настройки — и в телефоне, и на телеке»)
-      _group('night', Icons.nightlight_round, tr('Ночной режим'),
-          [tr('Выключен'), tr('Всегда'), tr('По расписанию')][_ti('nightMode', 0).clamp(0, 2)], [
-        _pills(tr('Ночной режим'), [tr('Выключен'), tr('Всегда'), tr('По расписанию')], _ti('nightMode', 0).clamp(0, 2),
-            (v) => _tvOne('ei', 'nightMode', v), need: 253),
-        if (_ti('nightMode', 0) != 0)
-          _pills(tr('Сила'), const ['1', '2', '3', '4', '5'], (_ti('nightLevel', 3) - 1).clamp(0, 4),
-              (v) => _tvOne('ei', 'nightLevel', v + 1), need: 253),
-        if (_ti('nightMode', 0) == 2) ...[
-          _pills(tr('Включать в'), const ['18:00', '19:00', '20:00', '21:00', '22:00', '23:00'],
-              const [1080, 1140, 1200, 1260, 1320, 1380].indexOf(_ti('nightFrom', 1200)).clamp(0, 5),
-              (v) => _tvOne('ei', 'nightFrom', const [1080, 1140, 1200, 1260, 1320, 1380][v]), need: 253),
-          _pills(tr('Выключать в'), const ['05:00', '06:00', '07:00', '08:00', '09:00'],
-              const [300, 360, 420, 480, 540].indexOf(_ti('nightTo', 420)).clamp(0, 4),
-              (v) => _tvOne('ei', 'nightTo', const [300, 360, 420, 480, 540][v]), need: 253),
-        ],
-      ]),
+      _prayerGroup(look),
       _group('system', Icons.memory_rounded, tr('Память и система'),
-          join([
-            if (_tb('freeOnHome', false)) tr('Освобождать память по «Домой»'),
-            '${tr('Громкость при зажатии')}: ${_tb('volSmooth', true) ? tr('Плавно') : tr('Шагами')}',
-          ]), [
+          '${tr('Освобождать память по «Домой»')}: ${_tb('freeOnHome', false) ? tr('Включено') : tr('Выключено')}', [
         _sw(tr('Освобождать память по «Домой»'),
             tr('Закрывает фоновые приложения, когда вы выходите домой. Для телевизоров с малой памятью.'),
             _tb('freeOnHome', false), (v) => _tvOne('ez', 'freeOnHome', v), need: 253),
-        _pills(tr('Громкость при зажатии'), [tr('Плавно'), tr('Шагами')], _tb('volSmooth', true) ? 0 : 1,
-            (v) => _tvOne('ez', 'volSmooth', v == 0), need: 253),
-        // 1.3.350 (launcher 3.14): was on the TV only; works when the launcher catches the keys
-        if (!_tb('volSmooth', true))
-          _pills(tr('Удержание «Домой»'), [tr('Запущенные приложения'), tr('Главный экран'), tr('Ничего')],
-              _ti('homeHold', 0), (v) => _tvOne('ei', 'homeHold', v), need: 314),
-        _sw(tr('Пульт с телефона по Wi-Fi'), null, _tb('lanRemote', true),
-            (v) => _tvOne('ez', 'lanRemote', v), need: 253),
-        _sw(tr('Заставка при запуске'), null, _tb('splash', true), (v) => _tvOne('ez', 'splash', v), need: 253),
       ]),
-      // 1.3.168: extras, all off by default (ideas from couch-tv), and the look as a code
-      _group('extra', Icons.extension_rounded, tr('Дополнительно'),
-          join([
-            if (look.btBattery) tr('Заряд пульта'),
-            if (look.weatherFx) tr('Погода на обоях'),
-            if (!look.btBattery && !look.weatherFx) tr('Всё выключено'),
-          ]), [
-        _sw(tr('Заряд пульта у значка Bluetooth'), tr('Сколько осталось у Bluetooth-пульта; оранжевым, когда пора заряжать'),
-            look.btBattery, (v) => _setLook(look.copyWith(btBattery: v)), need: 146),
-        _sw(tr('Погода на обоях'), tr('Дождь, снег, туман или гроза поверх фона — по погоде в вашем городе'),
-            look.weatherFx, (v) => _setLook(look.copyWith(weatherFx: v)), need: 146),
-        const Gap(8),
-        Row(children: [
-          Expanded(
-            child: OutlinedButton.icon(
-              icon: const Icon(Icons.qr_code_2_rounded, size: 18),
-              label: Text(tr('Поделиться видом')),
-              onPressed: () => _shareLook(look),
-            ),
-          ),
-          const Gap(10),
-          Expanded(
-            child: OutlinedButton.icon(
-              icon: const Icon(Icons.input_rounded, size: 18),
-              label: Text(tr('Ввести код вида')),
-              onPressed: () => _importLook(look),
-            ),
-          ),
-        ]),
-      ]),
-      _prayerGroup(look),
       Center(
         child: TextButton.icon(
           style: TextButton.styleFrom(foregroundColor: AppColors.fgMid),

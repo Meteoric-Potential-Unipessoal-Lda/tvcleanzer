@@ -48,7 +48,7 @@ public class SettingsActivity extends Activity {
      *  values change); the sections first, OK opens one, Back returns. The same sections, in the
      *  same order, as in the phone app. */
     static volatile boolean showing;
-    private static final String[] SECTIONS = {"look", "home", "watch", "top", "bg", "remote", "power", "kids", "mem", "tv"};
+    private static final String[] SECTIONS = {"look", "home", "watch", "top", "bg", "remote", "power", "kids", "prayer", "mem", "tv"};
     private String section;       // null: the list of sections
     private int sectionFocus;
     private boolean peek, peekClose;
@@ -312,6 +312,11 @@ public class SettingsActivity extends Activity {
                 return T.t("Включён") + (lim > 0 ? " · " + T.f("{0} в день", KidsTime.dur(lim * 60_000L)) : "")
                         + (bed >= 0 ? " · " + T.f("отбой {0}", KidsTime.hhmm(bed)) : "");
             }
+            case "prayer": {
+                String r = (prefs.holOrth() ? T.t("Христианские праздники") + " · " : "") + (prefs.holCath() ? T.t("Католические праздники") + " · " : "")
+                        + (prefs.holEk() ? T.t("Экадаши") + " · " : "") + (prefs.prayerOn() ? T.t("Время намаза") + " · " : "");
+                return r.isEmpty() ? T.t("Выключено") : r.substring(0, r.length() - 3);
+            }
             case "mem":
                 return T.t("Освобождать память по «Домой»") + ": " + (prefs.freeOnHome() ? T.t("Включено") : T.t("Выключено"));
             default:
@@ -337,6 +342,10 @@ public class SettingsActivity extends Activity {
             case "prayer": rowsPrayer(skin); break;
             default: rowsTv(skin); break;
         }
+    }
+
+    private void lightHint() {
+        if (prefs.lightOn()) pendingHint = T.t("Сейчас не действует: включён «Лёгкий режим».");
     }
 
     private void rowsLook(Skin skin) {
@@ -408,6 +417,7 @@ public class SettingsActivity extends Activity {
                 prefs.style(), prefs::setStyle);
         addChoice(skin, T.t("Автосмена темы"), new String[]{T.t("Нет"), T.t("Каждый час"), T.t("Каждый день")},
                 prefs.skinAuto(), prefs::setSkinAuto);
+        lightHint(); // 3.17: why the choice does nothing now (Optimus Prime, chat: «выбираешь одно, а активируется другое»)
         addChoice(skin, T.t("Анимации"), new String[]{T.t("Полные"), T.t("Мягкие"), T.t("Выключены")},
                 prefs.anim(), prefs::setAnim);
         // 2.75 «Оформление»: festive and themed looks — colours and moving decorations
@@ -496,13 +506,7 @@ public class SettingsActivity extends Activity {
 
     private void rowsHome(Skin skin) {
         int hidden = prefs.hidden().size();
-        // 2.08: «Время намаза» — its own page (a Haier owner: the prayers beside the big clock)
-        pendingHint = T.t("Пять намазов у часов, плашка и звук в начале каждого.");
-        addRow(skin, T.t("Время намаза"), prefs.prayerOn() ? T.t("Включено") : T.t("Выключено"), () -> {
-            focusIndex = 0;
-            section = "prayer";
-            turn = 1;
-        });
+        // 3.17: «Религии» (was «Время намаза» here) is a section of its own in the list, as on the phone
         addChoice(skin, T.t("Размер плиток"), new String[]{T.t("Мелкие"), T.t("Обычные"), T.t("Крупные")},
                 prefs.tileSize(), prefs::setTileSize);
         addChoice(skin, T.t("Иконки приложений"),
@@ -799,6 +803,8 @@ public class SettingsActivity extends Activity {
                 Toast.makeText(this, T.t("Музыка убрана"), Toast.LENGTH_SHORT).show();
             });
         }
+        if (prefs.fest() != null) pendingHint = T.t("Сейчас не видно: включено «Оформление».");
+        else lightHint();
         addToggle(skin, T.t("Погода на обоях"), prefs.weatherFx(), T.t("Включена"), T.t("Выключена"), prefs::setWeatherFx);
     }
 
