@@ -81,6 +81,7 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"clockOverSize", p.clockOverSize()});
             c.addRow(new Object[]{"clockOverAlpha", p.clockOverAlpha()});
             c.addRow(new Object[]{"clockInk", p.clockInkIdx()});
+            c.addRow(new Object[]{"watchSkip", android.text.TextUtils.join("|", p.watchSkipSet())}); // 3.21
             c.addRow(new Object[]{"clockOverSkip", android.text.TextUtils.join("|", p.clockOverSkipSet())}); // 3.17
             c.addRow(new Object[]{"lang", p.lang()});
             c.addRow(new Object[]{"homeHold", p.homeHold()});
@@ -143,7 +144,7 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"prayerBg", p.prayerBg()});
             c.addRow(new Object[]{"prayerSize", p.prayerSize()});
             c.addRow(new Object[]{"prayerShift", p.prayerShift()});
-            // 3.19: the phone shows «Гороскоп» only where this says so (Russian, and the service is there)
+            // 3.19: the phone shows «Гороскоп» only where this says so (Russian)
             c.addRow(new Object[]{"horoAvail", Horoscope.available(p) ? 1 : 0});
             c.addRow(new Object[]{"horoOn", p.horoOn() ? 1 : 0});
             c.addRow(new Object[]{"horoSigns", android.text.TextUtils.join("+", p.horoSigns())});

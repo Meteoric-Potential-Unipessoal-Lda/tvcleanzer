@@ -23,16 +23,16 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * 3.19: «Гороскоп»: the forecast of the day by the astrologer Marina, for Russian only, off until
+ * 3.19: «Гороскоп»: the forecast of the day by «Астролегенда» (Marina), for Russian only, off until
  * the owner turns it on. One file with the whole day (/v1/days/<date>/all.json): one request a day,
- * and the server never learns whose sign it is. The contract: GOROSKOP_SERVICE.md.
+ * and the server never learns whose sign it is. The contract: GOROSKOP_SERVICE.md. More fields
+ * than the contract has (sky, extras) may come and are not read.
  */
 final class Horoscope {
     private Horoscope() {}
 
-    /** Marina's service, no slash at the end. Empty until it exists: the section stays hidden, and
-     *  only a test TV (five times OK on «О лаунчере») shows it, on trial texts. */
-    static final String BASE = "";
+    /** «Астролегенда», Marina's service (Sprinthost, Russia); no slash at the end. */
+    static final String BASE = "https://tv.astrolegenda.ru";
 
     static final String[] SIGNS = {"aries", "taurus", "gemini", "cancer", "leo", "virgo", "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces"};
     static final String[] SIGN_NAMES = {"Овен", "Телец", "Близнецы", "Рак", "Лев", "Дева", "Весы", "Скорпион", "Стрелец", "Козерог", "Водолей", "Рыбы"};
@@ -41,9 +41,9 @@ final class Horoscope {
     static final int MAX_SIGNS = 4;
 
     /** Where the QR code may lead: a changed file on the server must not send people anywhere else. */
-    private static final String[] LINKS = {"t.me", "telegram.me", "instagram.com", "vk.com", "vk.ru", "youtube.com", "youtu.be", "taplink.cc", "dzen.ru"};
+    private static final String[] LINKS = {"astrolegenda.ru", "t.me", "telegram.me", "instagram.com", "vk.com", "vk.ru", "youtube.com", "youtu.be", "taplink.cc", "dzen.ru"};
 
-    static boolean available(Prefs p) { return "ru".equals(T.lang()) && (!BASE.isEmpty() || p.horoTest()); }
+    static boolean available(Prefs p) { return "ru".equals(T.lang()); }
 
     static boolean shown(Prefs p) { return available(p) && p.horoOn() && !p.kids(); }
 
@@ -72,8 +72,8 @@ final class Horoscope {
 
         String name(String topic) { int i = topics.indexOf(topic); return i < 0 ? topic : names.get(i); }
 
-        /** «Прогноз: астролог Марина» */
-        String by() { return author.isEmpty() ? "" : "Прогноз: " + (title.isEmpty() ? "" : title + " ") + author; }
+        /** «Прогноз: Астролегенда» */
+        String by() { return author.isEmpty() ? "" : "Прогноз: " + author; }
     }
 
     private static Day cache;
@@ -89,7 +89,6 @@ final class Horoscope {
         String d = dateKey(Calendar.getInstance());
         if (cache != null && d.equals(cache.date)) return cache;
         cache = null;
-        if (BASE.isEmpty()) return cache = trial(d);
         try {
             File f = file(c);
             if (!f.isFile()) return null;
@@ -106,7 +105,7 @@ final class Horoscope {
     /** Is it time to ask? After midnight every TV waits its own while, up to half an hour, so they do
      *  not all come at once; a TV with no forecast yet asks right away. */
     static boolean due(Context c) {
-        if (BASE.isEmpty() || SystemClock.elapsedRealtime() < nextTry || today(c) != null) return false;
+        if (SystemClock.elapsedRealtime() < nextTry || today(c) != null) return false;
         Calendar n = Calendar.getInstance();
         long since = (n.get(Calendar.HOUR_OF_DAY) * 60L + n.get(Calendar.MINUTE)) * 60_000L;
         return since >= JITTER_MS || !file(c).isFile();
@@ -208,44 +207,6 @@ final class Horoscope {
             if (b.size() > 256 * 1024) throw new java.io.IOException("too large");
         }
         return b.toString("UTF-8");
-    }
-
-    // ── trial texts for a test TV, until the service is there ──
-
-    private static Day trial(String date) {
-        try {
-            String[][] w = {{
-                    "День подойдёт для дел, которые давно откладывали. Начните с самого короткого: дальше пойдёт легче.",
-                    "Утром не спешите с ответами. К середине дня появится деталь, которая всё расставит по местам.",
-                    "Много разговоров и мало тишины. Оставьте себе полчаса без телефона, и вечер будет спокойнее.",
-                    "Домашние дела сегодня идут быстрее обычного. Попросите о помощи: откажут вряд ли.",
-            }, {
-                    "Сегодня лучше спросить прямо, чем додумывать. Короткий разговор вечером снимет то, что копилось всю неделю.",
-                    "Небольшой знак внимания сработает лучше длинных объяснений.",
-                    "Старая тема может всплыть снова. Не отвечайте сразу, дайте себе время до вечера.",
-            }, {
-                    "Не торопитесь с крупной покупкой: к вечеру найдётся вариант спокойнее.",
-                    "Проверьте подписки и мелкие списания. Там найдётся лишнее.",
-                    "Хороший день, чтобы записать расходы за месяц и увидеть картину целиком.",
-            }, {
-                    "Одно дело, доведённое до конца, сегодня важнее пяти начатых.",
-                    "Коллеге понадобится совет. Он вернётся к вам помощью уже на этой неделе.",
-                    "Встречу лучше перенести на вторую половину дня: утром не хватит данных.",
-            }};
-            JSONObject f = new JSONObject();
-            JSONArray topics = new JSONArray();
-            for (int t = 0; t < TOPICS.length; t++) {
-                JSONObject one = new JSONObject();
-                for (int s = 0; s < SIGNS.length; s++) one.put(SIGNS[s], w[t][(s + t) % w[t].length]);
-                f.put(TOPICS[t], one);
-                topics.put(new JSONObject().put("id", TOPICS[t]).put("name", TOPIC_NAMES[t]));
-            }
-            JSONObject o = new JSONObject().put("version", 1).put("date", date).put("topics", topics).put("forecasts", f)
-                    .put("author", new JSONObject().put("name", "пробный текст").put("title", "").put("url", "https://t.me/zherdyevofficial"));
-            return parse(o.toString(), date);
-        } catch (Exception e) {
-            return null;
-        }
     }
 
     // ── the signs, drawn in one line (24 × 24) ──

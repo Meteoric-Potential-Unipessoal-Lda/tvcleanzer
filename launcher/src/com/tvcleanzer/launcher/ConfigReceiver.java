@@ -132,6 +132,12 @@ public class ConfigReceiver extends BroadcastReceiver {
             for (String x : cos.split(",")) if (x.matches("[A-Za-z0-9_.]+")) s.add(x);
             p.setClockOverSkipSet(s);
         }
+        String wsk = intent.getStringExtra("watchSkip");
+        if (wsk != null) {
+            java.util.LinkedHashSet<String> s = new java.util.LinkedHashSet<>();
+            for (String x : wsk.split(",")) if (x.matches("[A-Za-z0-9_.]+")) s.add(x);
+            p.setWatchSkipSet(s);
+        }
         if (intent.getBooleanExtra("watchClear", false)) WatchHistory.clear(context);
         if (intent.hasExtra("lang")) p.setLang(intent.getStringExtra("lang"));
         if (intent.hasExtra("light")) p.setLight(intent.getBooleanExtra("light", false));

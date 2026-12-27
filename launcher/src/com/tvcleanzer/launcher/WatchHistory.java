@@ -177,6 +177,7 @@ final class WatchHistory {
     static synchronized void record(Context c, MediaController ctl, String why) {
         try {
             if (ctl == null || c.getPackageName().equals(ctl.getPackageName())) return;
+            if (new Prefs(c).watchSkipSet().contains(ctl.getPackageName())) return;
             MediaMetadata m = ctl.getMetadata();
             CharSequence t = m == null ? null : m.getText(MediaMetadata.METADATA_KEY_TITLE);
             if (TextUtils.isEmpty(t) && m != null) t = m.getText(MediaMetadata.METADATA_KEY_DISPLAY_TITLE);

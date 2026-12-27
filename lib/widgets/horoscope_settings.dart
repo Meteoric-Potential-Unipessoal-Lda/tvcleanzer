@@ -85,7 +85,7 @@ class HoroscopeSettings extends StatelessWidget {
         contentPadding: EdgeInsets.zero,
         dense: true,
         title: Text('Показывать на телевизоре', style: TextStyle(fontSize: 14, color: AppColors.fg)),
-        subtitle: Text('Новый прогноз каждый день на главном экране. ОК на виджете открывает его целиком.',
+        subtitle: Text('Новый прогноз каждый день от «Астролегенды». ОК на виджете открывает его целиком.',
             style: TextStyle(fontSize: 12, color: AppColors.fgMuted)),
         value: on,
         onChanged: (v) => send('ez', 'horoOn', v),

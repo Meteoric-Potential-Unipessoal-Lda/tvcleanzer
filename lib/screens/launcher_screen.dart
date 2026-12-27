@@ -910,12 +910,17 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     }
   }
 
-  Set<String> get _skipSet =>
-      (_tv['clockOverSkip'] ?? '').split(RegExp('[|,]')).where((x) => x.isNotEmpty && x != '-').toSet();
+  Set<String> get _skipSet => _pkgs('clockOverSkip');
+
+  Set<String> _pkgs(String key) =>
+      (_tv[key] ?? '').split(RegExp('[|,]')).where((x) => x.isNotEmpty && x != '-').toSet();
 
   /// «Не показывать в приложениях»: where the clock over apps stays away.
-  Future<void> _pickClockSkip() async {
-    NewMarks.instance.seen('clockskip');
+  Future<void> _pickClockSkip() => _pickApps('clockOverSkip', 'clockskip', tr('Не показывать в приложениях'));
+
+  /// Installed apps with ticks, kept on the TV under [key].
+  Future<void> _pickApps(String key, String mark, String title) async {
+    NewMarks.instance.seen(mark);
     final tv = ref.read(currentTvProvider);
     if (tv == null) return;
     final List<LauncherApp> apps;
@@ -923,12 +928,12 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       apps = [...(await ref.read(adbServiceProvider).launcherState(tv)).apps]
         ..sort((a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()));
     } catch (e) {
-      AppLog.error('clock skip', e);
+      AppLog.error('apps picker', e);
       _say(tr('Не получилось: телевизор не отвечает.'));
       return;
     }
     if (!mounted) return;
-    final on = {..._skipSet};
+    final on = {..._pkgs(key)};
     final ok = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -942,7 +947,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
               child: Column(children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                  child: Text(tr('Не показывать в приложениях'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                  child: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                 ),
                 Expanded(
                   child: ListView(children: [
@@ -968,7 +973,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         ),
       ),
     );
-    if (ok == true) await _tvOne('es', 'clockOverSkip', on.isEmpty ? '-' : on.join(','));
+    if (ok == true) await _tvOne('es', key, on.isEmpty ? '-' : on.join(','));
   }
 
   /// Choices as pills that wrap to a second line: the segmented buttons cut long words
@@ -1482,7 +1487,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             if (!look.watchRow) '${tr('Продолжить просмотр')}: ${tr('Скрыто')}',
             if (look.watchRow) look.watchPos == 0 ? tr('Над избранным') : tr('Под избранным'),
             if (look.watchRow) '${tr('Сколько карточек')}: ${look.watchMax > 0 ? look.watchMax : tr('Авто')}',
-          ]), [
+          ]), mark: 'watchskip', [
         _sw(tr('Сейчас играет'), tr('Музыка или видео на паузе: обложка и кнопки ⏮ ⏯ ⏭ на главном экране'),
             look.nowPlaying, (v) => _setLook(look.copyWith(nowPlaying: v)), need: 146),
         // 1.3.261: what was left unfinished in YouTube, Лайт and the other players
@@ -1496,6 +1501,10 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           _pills(tr('Карточки'), [tr('С названием'), tr('Только картинка')], look.watchCompact ? 1 : 0,
               (v) => _setLook(look.copyWith(watchCompact: v == 1)), need: 231),
         ],
+        if (look.watchRow)
+          _link(Icons.playlist_remove_rounded, tr('Не показывать эти приложения'),
+              _pkgs('watchSkip').isEmpty ? tr('Нет') : '${_pkgs('watchSkip').length}',
+              () => _pickApps('watchSkip', 'watchskip', tr('Не показывать эти приложения')), need: 321, mark: 'watchskip'),
         if (look.watchRow) _btn(Icons.delete_sweep_rounded, tr('Очистить список просмотра'), _watchClear),
       ]),
       _group('bar', Icons.schedule_rounded, tr('Верхняя строка'),

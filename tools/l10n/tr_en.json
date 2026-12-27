@@ -1849,5 +1849,9 @@
 "Videos over {0} MB skipped: {1}",
 "Live wallpapers change through a smooth fade, without distortion",
 "Wallpapers with sound go silent while another app is playing",
-"Screensaver: photos without the dark band at the bottom"
+"Screensaver: photos without the dark band at the bottom",
+"Do not show these apps",
+"Do not show this app again",
+"You can bring it back here: {0}",
+"Continue watching: apps you do not need can be removed from the row for good"
 ]

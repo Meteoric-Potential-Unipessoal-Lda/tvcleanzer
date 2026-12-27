@@ -3826,7 +3826,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             head.addView(words);
             box.addView(head);
             // as many lines as the screen has room for; the rest is a press of OK away
-            int lines = new int[]{9, 5, 3, 2}[Math.min(topics.size(), 4) - 1];
+            int lines = new int[]{9, 6, 4, 3}[Math.min(topics.size(), 4) - 1];
             for (String t : topics) {
                 TextView h = horoText(day.name(t), 13, skin.accent, "sans-serif-medium", 1);
                 h.setPadding(0, Ui.dp(this, 9), 0, Ui.dp(this, 2));
@@ -4809,6 +4809,19 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (v != null) v.requestFocus();
     }
 
+    /** 3.21: a wallpaper with sound lets the audio output go before the app opens, not 0.7 s into
+     *  its start: a music app was thrown out twice (MiTV-AFKR0, as our player closed under it). */
+    @Override
+    public void startActivity(Intent i, android.os.Bundle o) {
+        boolean ours = i != null && i.getComponent() != null && getPackageName().equals(i.getComponent().getPackageName());
+        if (!ours && liveWall != null && prefs != null && prefs.liveVol() > 0) {
+            liveWall.stop();
+            // nothing opened after all: the wallpaper goes on
+            main.postDelayed(() -> { if (resumed && liveWall != null) liveWall.play(); }, 2500);
+        }
+        super.startActivity(i, o);
+    }
+
     private void launch(AppEntry a) {
         // Opening the TV's own launcher on purpose: don't bounce back from it.
         HomeKeyService.allowedStockPkg = homeApps.contains(a.pkg) ? a.pkg : null;
@@ -4848,13 +4861,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private View watchRow(Skin skin, int cardW, int availW, int anim, int ringColor, boolean inGlass, boolean titled, boolean center) {
         if (prefs.kids() || !prefs.watchRow()) return null;
         List<WatchHistory.Item> items = new ArrayList<>();
-        java.util.Set<String> onePerApp = new java.util.HashSet<>();
+        java.util.Set<String> onePerApp = new java.util.HashSet<>(), watchSkip = prefs.watchSkipSet();
         for (WatchHistory.Item it : WatchHistory.list(this)) {
             // an app since removed: not shown (the list of apps may still be loading)
             // 2.44: a nameless card of a player that names its items (the old «YouTube» one) is left out
             if (it.nt && WatchHistory.namesItems(this, it.pkg)) continue;
             // 2.46: one card a player, its last item (the list is newest first)
-            if (!onePerApp.add(it.pkg)) continue;
+            if (!onePerApp.add(it.pkg) || watchSkip.contains(it.pkg)) continue;
             if (apps.isEmpty() || appOf(it.pkg) != null) items.add(it);
         }
         if (items.isEmpty()) return null;
@@ -5132,7 +5145,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** Long OK on a card. */
     private void watchMenu(final WatchHistory.Item it) {
         String[] items = {T.t("Продолжить"), T.t("Открыть приложение"), T.t("Убрать из списка"),
-                T.t("Очистить весь список"), T.t("Скрыть ряд")};
+                T.t("Больше не показывать это приложение"), T.t("Очистить весь список"), T.t("Скрыть ряд")};
         android.app.AlertDialog d = Ui.menu(this, it.title, items, which -> {
             switch (which) {
                 case 0: openWatch(it); break;
@@ -5142,8 +5155,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     break;
                 }
                 case 2: WatchHistory.remove(this, it.pkg, it.title); build(); break;
-                case 3: WatchHistory.clear(this); build(); break;
-                case 4:
+                case 3: {
+                    java.util.Set<String> s = prefs.watchSkipSet();
+                    s.add(it.pkg);
+                    WatchHistory.remove(this, it.pkg, it.title);
+                    prefs.setWatchSkipSet(s); // the settings listener redraws the home
+                    Toast.makeText(this, T.f("Вернуть можно здесь: {0}", T.t("Настройки") + " → " + T.t("Плеер и история")), Toast.LENGTH_LONG).show();
+                    break;
+                }
+                case 4: WatchHistory.clear(this); build(); break;
+                case 5:
                     prefs.setWatchRow(false); // the settings listener redraws the home
                     Toast.makeText(this, T.t("Вернуть ряд: настройки лаунчера → «Продолжить просмотр»"), Toast.LENGTH_LONG).show();
                     break;

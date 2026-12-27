@@ -1849,5 +1849,9 @@
 "Videor över {0} MB hoppades över: {1}",
 "Levande bakgrunder byts med mjuk nedtoning, utan förvrängning",
 "Bakgrunder med ljud tystnar medan en annan app spelar",
-"Skärmsläckare: foton utan det mörka fältet längst ned"
+"Skärmsläckare: foton utan det mörka fältet längst ned",
+"Visa inte de här apparna",
+"Visa inte den här appen igen",
+"Du kan ta tillbaka den här: {0}",
+"Fortsätt titta: onödiga appar kan tas bort från raden för gott"
 ]

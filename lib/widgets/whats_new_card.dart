@@ -17,7 +17,9 @@ class WhatsNewItem {
   final String text;
   /// The tab «Открыть» leads to (null: nothing to open, a fix).
   final int? tab;
-  const WhatsNewItem(this.icon, this.text, {this.tab});
+  /// 1.3.357: only for the app in Russian (the horoscope exists in Russian alone).
+  final bool onlyRu;
+  const WhatsNewItem(this.icon, this.text, {this.tab, this.onlyRu = false});
 }
 
 class WhatsNewEntry {
@@ -25,14 +27,20 @@ class WhatsNewEntry {
   final int build;
   final String version;
   final String date;
-  final List<WhatsNewItem> items;
+  final List<WhatsNewItem> all;
+  List<WhatsNewItem> get items =>
+      appLanguage == 'ru' ? all : [for (final i in all) if (!i.onlyRu) i];
   /// The TV's launcher changed in this version: the card ends with «Обновить лаунчер».
   final String? launcher;
-  const WhatsNewEntry(this.build, this.version, this.date, this.items, {this.launcher});
+  const WhatsNewEntry(this.build, this.version, this.date, this.all, {this.launcher});
 }
 
 /// Newest first. At most three lines an entry: the card must not push the TV search down.
 const whatsNewLog = [
+  WhatsNewEntry(388, '1.3.357', '27.12.2026', [
+    WhatsNewItem(Icons.nights_stay_rounded, 'Гороскоп на главном экране телевизора: выберите знаки и темы', tab: 1, onlyRu: true),
+    WhatsNewItem(Icons.playlist_remove_rounded, 'Продолжить просмотр: лишние приложения можно убрать из ряда насовсем', tab: 1),
+  ], launcher: '3.21'),
   WhatsNewEntry(387, '1.3.356', '27.12.2026', [
     WhatsNewItem(Icons.movie_filter_rounded, 'Живые обои сменяются через плавное затемнение, без искажений', tab: 1),
     WhatsNewItem(Icons.music_note_rounded, 'Обои со звуком замолкают, пока играет другое приложение', tab: 1),

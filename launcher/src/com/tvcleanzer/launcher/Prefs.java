@@ -191,9 +191,6 @@ final class Prefs {
     // ── 3.19: «Гороскоп» (Horoscope) ──
     boolean horoOn()         { return sp.getBoolean("horoOn", false); }
     void setHoroOn(boolean v) { sp.edit().putBoolean("horoOn", v).apply(); }
-    /** A test TV: the section on trial texts, before the service exists. */
-    boolean horoTest()       { return sp.getBoolean("horoTest", false); }
-    void setHoroTest(boolean v) { sp.edit().putBoolean("horoTest", v).apply(); }
     /** Up to four signs, always one at least. */
     List<String> horoSigns() { return horoList("horoSigns", Horoscope.SIGNS, Horoscope.MAX_SIGNS); }
     void setHoroSigns(String csv) { sp.edit().putString("horoSigns", csv).apply(); }
@@ -268,6 +265,13 @@ final class Prefs {
         for (String x : sp.getString("clockOverSkip", "").split("\\|")) if (!x.isEmpty()) s.add(x);
         return s;
     }
+    /** 3.21: apps that never get into «Продолжить просмотр» (Denis: his IPTV player). */
+    java.util.Set<String> watchSkipSet() {
+        java.util.Set<String> s = new java.util.LinkedHashSet<>();
+        for (String x : sp.getString("watchSkip", "").split("\\|")) if (!x.isEmpty()) s.add(x);
+        return s;
+    }
+    void setWatchSkipSet(java.util.Set<String> s) { sp.edit().putString("watchSkip", android.text.TextUtils.join("|", s)).apply(); }
     boolean clockOverSkip(String pkg) { return pkg != null && clockOverSkipSet().contains(pkg); }
     void setClockOverSkipSet(java.util.Set<String> s) { sp.edit().putString("clockOverSkip", android.text.TextUtils.join("|", s)).apply(); }
     int clockInkIdx()        { return clamp(sp.getInt("clockInk", 0), 0, CLOCK_INKS.length - 1); }

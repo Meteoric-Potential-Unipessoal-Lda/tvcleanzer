@@ -1849,5 +1849,9 @@
 "Vidéos de plus de {0} Mo ignorées : {1}",
 "Les fonds animés changent avec un fondu doux, sans déformation",
 "Les fonds avec son se taisent quand une autre appli joue",
-"Écran de veille : photos sans bande sombre en bas"
+"Écran de veille : photos sans bande sombre en bas",
+"Ne pas afficher ces applis",
+"Ne plus afficher cette appli",
+"Vous pouvez la rétablir ici : {0}",
+"Reprendre la lecture : les applis inutiles peuvent être retirées de la rangée pour de bon"
 ]

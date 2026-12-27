@@ -843,6 +843,9 @@ public class SettingsActivity extends Activity {
             addChoice(skin, T.t("Сколько карточек"), new String[]{T.t("Авто"), "3", "4", "5"},
                     Math.max(0, indexOf(maxes, prefs.watchMax())), i -> prefs.setWatchMax(maxes[i]));
             addToggle(skin, T.t("Карточки"), !prefs.watchCompact(), T.t("С названием"), T.t("Только картинка"), v -> prefs.setWatchCompact(!v));
+            final int off = prefs.watchSkipSet().size();
+            addRow(skin, T.t("Не показывать эти приложения"), off == 0 ? T.t("Нет") : String.valueOf(off),
+                    () -> pickApps(T.t("Не показывать эти приложения"), prefs.watchSkipSet(), prefs::setWatchSkipSet));
             addRow(skin, T.t("Очистить список просмотра"), "", () -> {
                 WatchHistory.clear(this);
                 Toast.makeText(this, T.t("Список очищен"), Toast.LENGTH_SHORT).show();
@@ -1073,7 +1076,7 @@ public class SettingsActivity extends Activity {
 
     /** 3.19: «Гороскоп», the same settings as in the phone. */
     private void rowsHoro(Skin skin) {
-        pendingHint = "Новый прогноз каждый день.";
+        pendingHint = "Новый прогноз каждый день от «Астролегенды». Нужен интернет.";
         addToggle(skin, "Показывать на главном экране", prefs.horoOn(), T.t("Показывать"), T.t("Скрыто"), prefs::setHoroOn);
         pendingHint = "До 4 знаков: виджет показывает их по очереди.";
         addRow(skin, "Знаки", horoNames(prefs.horoSigns(), Horoscope.SIGNS, Horoscope.SIGN_NAMES),
@@ -1128,8 +1131,6 @@ public class SettingsActivity extends Activity {
         for (int i = 1; i < a.length; i++) if (Math.abs(a[i] - v) < Math.abs(a[best] - v)) best = i;
         return best;
     }
-
-    private int aboutTaps;
 
     /** 2.23: the six prayers with their own minutes; a prayer → steps of 1 and 5 minutes. */
     private void openPrayerAdj() {
@@ -1227,16 +1228,7 @@ public class SettingsActivity extends Activity {
         addRow(skin, T.t("Главный экран"), isDefaultHome() ? T.t("Этот лаунчер") : T.t("Выбрать этот лаунчер"),
                 () -> openSettings(Settings.ACTION_HOME_SETTINGS));
         addRow(skin, T.t("Настройки телевизора"), T.t("Открыть"), () -> openSettings(Settings.ACTION_SETTINGS));
-        addRow(skin, T.t("О лаунчере"), "TVCleanzer Launcher " + version() + " · " + AUTHOR_LINK, () -> {
-            // 3.19: a test TV: «Гороскоп» before its service is there (Horoscope.BASE)
-            if (++aboutTaps == 5 && Horoscope.BASE.isEmpty() && "ru".equals(T.lang())) {
-                aboutTaps = 0;
-                prefs.setHoroTest(!prefs.horoTest());
-                Toast.makeText(this, prefs.horoTest() ? "Раздел «Гороскоп» открыт для проверки" : "Раздел «Гороскоп» скрыт", Toast.LENGTH_LONG).show();
-                return;
-            }
-            showAuthor();
-        });
+        addRow(skin, T.t("О лаунчере"), "TVCleanzer Launcher " + version() + " · " + AUTHOR_LINK, this::showAuthor);
     }
 
     private static String offLabel(int m) {
@@ -1564,6 +1556,13 @@ public class SettingsActivity extends Activity {
 
     /** 2.99: the apps where «Часы поверх приложений» stays away — games, cinemas. */
     private void clockOverSkip() {
+        pickApps(T.t("Не показывать в приложениях"), prefs.clockOverSkipSet(), prefs::setClockOverSkipSet);
+    }
+
+    private interface Pkgs { void set(java.util.Set<String> s); }
+
+    /** Installed apps with ticks. */
+    private void pickApps(String title, final java.util.Set<String> skip, final Pkgs save) {
         try {
             android.content.pm.PackageManager pm = getPackageManager();
             java.util.TreeMap<String, String> apps = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
@@ -1580,22 +1579,22 @@ public class SettingsActivity extends Activity {
             final String[] names = new String[pkgs.length];
             int i = 0;
             for (String k : apps.keySet()) names[i++] = k.substring(0, k.indexOf('\u0000'));
-            final java.util.Set<String> skip = prefs.clockOverSkipSet();
             final boolean[] on = new boolean[pkgs.length];
             for (int k = 0; k < pkgs.length; k++) on[k] = skip.contains(pkgs[k]);
             android.app.AlertDialog d = new android.app.AlertDialog.Builder(this, Ui.dlg(this))
-                    .setTitle(T.t("Не показывать в приложениях"))
+                    .setTitle(title)
                     .setMultiChoiceItems(names, on, (dlg, which, checked) -> on[which] = checked)
                     .setPositiveButton(T.t("Готово"), (dlg, w) -> {
                         java.util.LinkedHashSet<String> s = new java.util.LinkedHashSet<>();
                         for (int k = 0; k < pkgs.length; k++) if (on[k]) s.add(pkgs[k]);
-                        prefs.setClockOverSkipSet(s);
+                        save.set(s);
+                        build();
                     })
                     .setNegativeButton(T.t("Отмена"), null)
                     .show();
             Ui.panelGround(d);
         } catch (Throwable t) {
-            HomeKeyService.log("clock over skip: " + t);
+            HomeKeyService.log("apps picker: " + t);
         }
     }
 

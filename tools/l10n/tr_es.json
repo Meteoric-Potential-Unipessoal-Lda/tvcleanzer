@@ -1849,5 +1849,9 @@
 "Vídeos de más de {0} MB omitidos: {1}",
 "Los fondos animados cambian con un fundido suave, sin distorsión",
 "Los fondos con sonido se silencian mientras suena otra aplicación",
-"Salvapantallas: fotos sin la franja oscura de abajo"
+"Salvapantallas: fotos sin la franja oscura de abajo",
+"No mostrar estas aplicaciones",
+"No volver a mostrar esta aplicación",
+"Puedes recuperarla aquí: {0}",
+"Seguir viendo: las aplicaciones que sobran se pueden quitar de la fila para siempre"
 ]
