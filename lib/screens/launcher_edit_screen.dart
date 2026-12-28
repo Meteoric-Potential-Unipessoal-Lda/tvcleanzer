@@ -50,6 +50,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
   File? _preview;     // copy of the photo sent to this TV, for the preview
   double? _dim;       // slider value while dragging
   String _dream = ''; // the TV's screensaver component
+  bool _kept = false; // 1.3.359: the screen stays on after the screensaver
   int _dreamDelay = 0; // minutes before the screensaver starts (0 = unknown)
   String? _photoStep; // photo upload progress
   String? _musicStep; // music upload progress
@@ -90,6 +91,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
         try {
           _dream = await ref.read(adbServiceProvider).currentDream(widget.tv);
           _dreamDelay = await ref.read(adbServiceProvider).screensaverDelayMin(widget.tv);
+          _kept = await ref.read(adbServiceProvider).screenKept(widget.tv);
         } catch (_) {}
       }
       final favs = st.apps.where((a) => a.fav >= 0).toList()..sort((a, b) => a.fav.compareTo(b.fav));
@@ -1205,6 +1207,19 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
                 });
               },
             ),
+          ),
+          const Gap(8),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: _kept,
+            activeThumbColor: AppColors.accent,
+            title: Text(tr('Не гасить экран после заставки'), style: TextStyle(color: AppColors.fg, fontSize: 14)),
+            subtitle: Text(tr('Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.'),
+                style: TextStyle(color: AppColors.fgMuted, fontSize: 12)),
+            onChanged: busy ? null : (v) => _run(tr('Сохранено'), () async {
+              await ref.read(adbServiceProvider).setScreenKept(widget.tv, v);
+              if (mounted) setState(() => _kept = v);
+            }),
           ),
           const Gap(8),
           FilledButton.icon(

@@ -1387,6 +1387,22 @@ public class HomeKeyService extends AccessibilityService {
         // owner's review): home instead
         if (new Prefs(this).kids()) return false;
         if (usageAccess(this)) {
+            // 3.23: a film in a small window: Home twice makes it full again, as the window itself says
+            String pip = Pip.app(this);
+            if (pip != null) {
+                try {
+                    Intent i = getPackageManager().getLeanbackLaunchIntentForPackage(pip);
+                    if (i == null) i = getPackageManager().getLaunchIntentForPackage(pip);
+                    if (i != null) {
+                        allowedStockPkg = null;
+                        startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                        log("Home twice: " + pip + " plays in a small window, full screen again");
+                        return true;
+                    }
+                } catch (Throwable t) {
+                    log("Home twice: " + pip + " did not open: " + t);
+                }
+            }
             try {
                 startActivity(new Intent(this, RecentsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 return true;

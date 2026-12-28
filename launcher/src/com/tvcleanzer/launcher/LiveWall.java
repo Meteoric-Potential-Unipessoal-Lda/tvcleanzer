@@ -400,6 +400,7 @@ final class LiveWall extends FrameLayout {
         else if (prepared && !covered) { // covered: the change starts it itself in a moment
             volume(player);
             if (!player.isPlaying()) player.start();
+            checkSound();
         }
     }
 
@@ -430,14 +431,31 @@ final class LiveWall extends FrameLayout {
             }
             MediaPlayer m = player;
             boolean ours = false;
-            try { ours = m != null && !(m instanceof SilentVideo) && prepared && m.isPlaying(); } catch (Throwable ignored) {}
+            if (m != null && !(m instanceof SilentVideo)) {
+                try { ours = prepared && m.isPlaying(); } catch (Throwable ignored) {}
+                // 3.23: at its last frame ours says «not playing» and still stands in the list: it was
+                // taken for another app, and the wallpaper lost its sound at random (MiTV-AFKR0)
+                if (!ours) return busy;
+            }
             return n > (ours ? 1 : 0) && audio().isMusicActive();
         } catch (Throwable t) {
             return false;
         }
     }
 
+    private boolean busy;       // 3.23: the last sure answer of [othersPlay], given while ours played
+    private long ownEnded;      // 3.23: our player with sound let go: the list keeps it for a moment more
+
     private final Runnable volumeSoon = () -> { if (wanted && player != null && prepared) volume(player); };
+    private final Runnable volumeLate = () -> { if (wanted && player != null && prepared) volume(player); };
+    /** 3.23: the app has been quiet for a while: the picture-only player gives way to the usual one. */
+    private final Runnable soundBack = () -> {
+        if (!wanted || covered || !(player instanceof SilentVideo) || !prepared || othersPlay()) return;
+        HomeKeyService.log("live wallpaper: the app is quiet, sound again");
+        busy = false;
+        release();
+        open();
+    };
 
     private void listenPlayers(boolean on) {
         if (android.os.Build.VERSION.SDK_INT < 26) return;
@@ -460,7 +478,25 @@ final class LiveWall extends FrameLayout {
 
     /** Silent unless the owner turned the sound on (1.05); 2.29: at the level picked in the settings. */
     private void volume(MediaPlayer m) {
-        float v = othersPlay() ? 0f : new Prefs(getContext()).liveVol() / 100f; // 2.29: 10…100 %, 25 % by default
+        busy = othersPlay();
+        removeCallbacks(soundBack);
+        if (m instanceof SilentVideo) {
+            if (!busy && new Prefs(getContext()).liveVol() > 0) postDelayed(soundBack, 15_000); // not between two songs
+            return;
+        }
+        level(m, busy);
+    }
+
+    /** 3.23: asked again when the list of players has settled. */
+    private void checkSound() {
+        removeCallbacks(volumeSoon);
+        removeCallbacks(volumeLate);
+        postDelayed(volumeSoon, 700);
+        postDelayed(volumeLate, 3000);
+    }
+
+    private void level(MediaPlayer m, boolean mute) {
+        float v = mute ? 0f : new Prefs(getContext()).liveVol() / 100f; // 2.29: 10…100 %, 25 % by default
         try { m.setVolume(v, v); } catch (Exception ignored) {}
     }
 
@@ -471,6 +507,8 @@ final class LiveWall extends FrameLayout {
         uncover(false);
         listenPlayers(false);
         removeCallbacks(volumeSoon);
+        removeCallbacks(volumeLate);
+        removeCallbacks(soundBack);
         removeCallbacks(stuck);
         removeCallbacks(noPicture);
         removeCallbacks(frostTick);
@@ -481,7 +519,7 @@ final class LiveWall extends FrameLayout {
 
     /** A new video came from the phone. */
     void reload() {
-        quiet = othersPlay(); // asked while our own player can still be told from the others
+        quiet = player != null && busy; // 3.23: what was sure while ours played
         release();
         if (wanted) open();
     }
@@ -489,11 +527,15 @@ final class LiveWall extends FrameLayout {
     private void open() {
         if (surface == null || !exists(getContext())) return;
         boolean had = player != null;
-        if (had) quiet = othersPlay();
+        if (had) quiet = busy;
         release();
-        try { musicBefore = audio().isMusicActive(); } catch (Throwable t) { musicBefore = false; }
+        // 3.23: right after our own player the list still holds it: nothing new can be learned then
+        boolean fresh = !had && android.os.SystemClock.uptimeMillis() - ownEnded > 3000;
+        if (fresh) try { musicBefore = audio().isMusicActive(); } catch (Throwable t) { musicBefore = false; }
         // 3.20: an app plays: no sound output of ours at all (SilentVideo)
-        boolean alone = (quiet || othersPlay()) && !silentFailed;
+        boolean others = quiet || (fresh && othersPlay());
+        boolean alone = others && !silentFailed;
+        busy = others;
         quiet = false;
         final MediaPlayer m = alone ? new SilentVideo() : new MediaPlayer();
         try {
@@ -501,7 +543,7 @@ final class LiveWall extends FrameLayout {
             if (useSurface) m.setDisplay(sv.getHolder());
             else m.setSurface(surface);
             m.setLooping(true);
-            volume(m);
+            level(m, others);
             m.setOnPreparedListener(mp -> {
                 if (player != mp) return;
                 removeCallbacks(stuck);
@@ -566,6 +608,7 @@ final class LiveWall extends FrameLayout {
         uncoverSoon(1500); // the first frame does it sooner, where the TV tells about it
         if (!wanted) return;
         try { mp.start(); } catch (Exception e) { fail(String.valueOf(e)); return; }
+        checkSound();
         scheduleRotate();
         gotFrame = false;
         removeCallbacks(noPicture);
@@ -592,8 +635,10 @@ final class LiveWall extends FrameLayout {
     private void release() {
         MediaPlayer m = player;
         player = null;
+        if (m != null && !(m instanceof SilentVideo)) ownEnded = android.os.SystemClock.uptimeMillis();
         prepared = false;
         removeCallbacks(shapeLate);
+        removeCallbacks(soundBack);
         nextW = nextH = 0;
         ending = false;
         if (m != null) {

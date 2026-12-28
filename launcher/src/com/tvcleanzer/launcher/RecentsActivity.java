@@ -93,7 +93,11 @@ public class RecentsActivity extends Activity {
             for (AppEntry a : AppEntry.loadAll(c)) if (!apps.containsKey(a.pkg)) apps.put(a.pkg, a);
             List<String> pkgs = new ArrayList<>(last.keySet());
             Collections.sort(pkgs, (a, b) -> Long.compare(last.get(b), last.get(a)));
+            // 3.23: the app in a small window is running for sure: first, whatever was «closed»
+            String pip = Pip.app(c);
+            if (pip != null && apps.get(pip) != null) out.add(apps.get(pip));
             for (String p : pkgs) {
+                if (p.equals(pip)) continue;
                 AppEntry a = apps.get(p);
                 if (p.equals(c.getPackageName())) continue;
                 // 2.71: the TV's settings are not an app to jump back to (hakxer, TCL 50C725)

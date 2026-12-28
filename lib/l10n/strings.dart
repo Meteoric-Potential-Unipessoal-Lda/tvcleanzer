@@ -1868,6 +1868,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': 'By use: the more often you open an app, the closer it is to the start. Changes once a day. Favourites stay in place.',
     'Порядок приложений теперь свой': 'The app order is now your own',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': 'Apps on the home screen: set them closer together and sort them by use',
+    'Не гасить экран после заставки': 'Keep the screen on after the screensaver',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': 'The screensaver runs until you pick up the remote. The TV uses more power, and an OLED screen may keep a trace.',
+    'Живые обои: звук больше не пропадает при смене видео': 'Live wallpapers: the sound no longer disappears when the video changes',
   },
   'uk': {
     'Полночь': 'Північ',
@@ -3593,6 +3596,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': 'За використанням: що частіше відкриваєте, то ближче до початку. Змінюється раз на день. Обране залишається на місці.',
     'Порядок приложений теперь свой': 'Порядок застосунків тепер свій',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': 'Застосунки на головному екрані: можна розмістити щільніше й сортувати за використанням',
+    'Не гасить экран после заставки': 'Не гасити екран після заставки',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': 'Заставка працює, доки ви не візьмете пульт. Телевізор витрачає більше енергії, а на OLED може залишитися слід.',
+    'Живые обои: звук больше не пропадает при смене видео': 'Живі шпалери: звук більше не зникає під час зміни відео',
   },
   'es': {
     'Полночь': 'Medianoche',
@@ -5208,6 +5214,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': 'Por uso: cuanto más abres una aplicación, más cerca está del principio. Cambia una vez al día. Los favoritos se quedan en su sitio.',
     'Порядок приложений теперь свой': 'El orden de las aplicaciones ahora es el tuyo',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': 'Aplicaciones en la pantalla de inicio: se pueden juntar más y ordenar por uso',
+    'Не гасить экран после заставки': 'No apagar la pantalla tras el salvapantallas',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': 'El salvapantallas funciona hasta que tomas el mando. El televisor gasta más energía y en OLED puede quedar una marca.',
+    'Живые обои: звук больше не пропадает при смене видео': 'Fondos animados: el sonido ya no desaparece al cambiar de vídeo',
   },
   'pt': {
     'Полночь': 'Meia-noite',
@@ -6823,6 +6832,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': 'Por utilização: quanto mais abre uma app, mais perto fica do início. Muda uma vez por dia. Os favoritos ficam no lugar.',
     'Порядок приложений теперь свой': 'A ordem das aplicações é agora a sua',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': 'Aplicações no ecrã principal: pode juntá-las mais e ordená-las por utilização',
+    'Не гасить экран после заставки': 'Não apagar o ecrã depois da proteção de ecrã',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': 'A proteção de ecrã funciona até pegar no comando. A TV gasta mais energia e num OLED pode ficar uma marca.',
+    'Живые обои: звук больше не пропадает при смене видео': 'Fundos animados: o som já não desaparece ao mudar de vídeo',
   },
   'de': {
     'Полночь': 'Mitternacht',
@@ -8438,6 +8450,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': 'Nach Nutzung: Je öfter Sie eine App öffnen, desto weiter vorn steht sie. Ändert sich einmal am Tag. Favoriten bleiben an ihrem Platz.',
     'Порядок приложений теперь свой': 'Die Reihenfolge der Apps ist jetzt Ihre eigene',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': 'Apps auf dem Startbildschirm: enger anordnen und nach Nutzung sortieren',
+    'Не гасить экран после заставки': 'Bildschirm nach dem Bildschirmschoner anlassen',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': 'Der Bildschirmschoner läuft, bis Sie die Fernbedienung nehmen. Der Fernseher braucht mehr Strom, und auf OLED kann eine Spur bleiben.',
+    'Живые обои: звук больше не пропадает при смене видео': 'Live-Hintergründe: Der Ton verschwindet beim Videowechsel nicht mehr',
   },
   'fr': {
     'Полночь': 'Minuit',
@@ -10053,6 +10068,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': 'Par utilisation : plus vous ouvrez une appli, plus elle est proche du début. Change une fois par jour. Les favoris restent en place.',
     'Порядок приложений теперь свой': 'L’ordre des applis est maintenant le vôtre',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': 'Applis de l’écran d’accueil : resserrez-les et triez-les par utilisation',
+    'Не гасить экран после заставки': 'Garder l’écran allumé après l’écran de veille',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': 'L’écran de veille tourne jusqu’à ce que vous preniez la télécommande. La TV consomme plus, et un écran OLED peut garder une trace.',
+    'Живые обои: звук больше не пропадает при смене видео': 'Fonds animés : le son ne disparaît plus au changement de vidéo',
   },
   'it': {
     'Полночь': 'Mezzanotte',
@@ -11668,6 +11686,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': 'Per utilizzo: più spesso apri un’app, più è vicina all’inizio. Cambia una volta al giorno. I preferiti restano al loro posto.',
     'Порядок приложений теперь свой': 'L’ordine delle app ora è il tuo',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': 'App nella schermata Home: si possono avvicinare e ordinare per utilizzo',
+    'Не гасить экран после заставки': 'Non spegnere lo schermo dopo il salvaschermo',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': 'Il salvaschermo resta attivo finché non prendi il telecomando. La TV consuma di più e su OLED può restare un’impronta.',
+    'Живые обои: звук больше не пропадает при смене видео': 'Sfondi animati: l’audio non sparisce più al cambio di video',
   },
   'be': {
     'Полночь': 'Поўнач',
@@ -13283,6 +13304,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': 'Па выкарыстанні: чым часцей адкрываеце, тым бліжэй да пачатку. Змяняецца раз на дзень. Абранае застаецца на месцы.',
     'Порядок приложений теперь свой': 'Парадак праграм цяпер свой',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': 'Праграмы на галоўным экране: можна паставіць шчыльней і сартаваць па выкарыстанні',
+    'Не гасить экран после заставки': 'Не гасіць экран пасля застаўкі',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': 'Застаўка працуе, пакуль вы не возьмеце пульт. Тэлевізар траціць больш энергіі, а на OLED можа застацца след.',
+    'Живые обои: звук больше не пропадает при смене видео': 'Жывыя шпалеры: гук больш не прападае пры змене відэа',
   },
   'kk': {
     'Полночь': 'Түн ортасы',
@@ -14898,6 +14922,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': 'Қолданылуы бойынша: неғұрлым жиі ашсаңыз, соғұрлым басына жақын. Күніне бір рет өзгереді. Таңдаулылар орнында қалады.',
     'Порядок приложений теперь свой': 'Енді қолданбалар реті өзіңіздікі',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': 'Басты экрандағы қолданбалар: тығызырақ қоюға және қолданылуы бойынша сұрыптауға болады',
+    'Не гасить экран после заставки': 'Скринсейверден кейін экранды сөндірмеу',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': 'Скринсейвер пультті алғанша жұмыс істейді. Теледидар көбірек қуат жұмсайды, OLED экранында із қалуы мүмкін.',
+    'Живые обои: звук больше не пропадает при смене видео': 'Тірі тұсқағаздар: бейне ауысқанда дыбыс енді жоғалмайды',
   },
   'uz': {
     'Полночь': 'Yarim tun',
@@ -16513,6 +16540,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': 'Foydalanish bo‘yicha: qancha ko‘p ochsangiz, shuncha boshiga yaqin. Kuniga bir marta o‘zgaradi. Sevimlilar joyida qoladi.',
     'Порядок приложений теперь свой': 'Endi ilovalar tartibi o‘zingizniki',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': 'Bosh ekrandagi ilovalar: zichroq joylash va foydalanish bo‘yicha saralash mumkin',
+    'Не гасить экран после заставки': 'Ekran qo‘riqchisidan keyin ekranni o‘chirmaslik',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': 'Ekran qo‘riqchisi pultni olguningizcha ishlaydi. Televizor ko‘proq quvvat sarflaydi, OLED ekranda iz qolishi mumkin.',
+    'Живые обои: звук больше не пропадает при смене видео': 'Jonli fonlar: video almashganda ovoz endi yo‘qolmaydi',
   },
   'hy': {
     'Полночь': 'Կեսգիշեր',
@@ -18128,6 +18158,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': 'Ըստ օգտագործման՝ որքան հաճախ եք բացում, այնքան մոտ է սկզբին։ Փոխվում է օրը մեկ անգամ։ Ընտրյալները մնում են տեղում։',
     'Порядок приложений теперь свой': 'Հավելվածների հերթականությունն այժմ ձերն է',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': 'Գլխավոր էկրանի հավելվածները կարելի է ավելի խիտ դասավորել և տեսակավորել ըստ օգտագործման',
+    'Не гасить экран после заставки': 'Չանջատել էկրանը էկրանապահից հետո',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': 'Էկրանապահն աշխատում է, մինչև վերցնեք հեռակառավարիչը։ Հեռուստացույցն ավելի շատ էներգիա է ծախսում, իսկ OLED-ի վրա կարող է հետք մնալ։',
+    'Живые обои: звук больше не пропадает при смене видео': 'Կենդանի պաստառներ՝ ձայնն այլևս չի անհետանում տեսանյութը փոխվելիս',
   },
   'az': {
     'Полночь': 'Gecəyarısı',
@@ -19743,6 +19776,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': 'İstifadəyə görə: nə qədər tez-tez açsanız, bir o qədər əvvələ yaxın olur. Gündə bir dəfə dəyişir. Seçilmişlər yerində qalır.',
     'Порядок приложений теперь свой': 'Tətbiqlərin sırası indi sizinkidir',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': 'Əsas ekrandakı tətbiqlər: daha sıx yerləşdirmək və istifadəyə görə sıralamaq olar',
+    'Не гасить экран после заставки': 'Ekran qoruyucusundan sonra ekranı söndürməmək',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': 'Ekran qoruyucusu pultu götürənə qədər işləyir. Televizor daha çox enerji sərf edir, OLED ekranda iz qala bilər.',
+    'Живые обои: звук больше не пропадает при смене видео': 'Canlı divar kağızları: video dəyişəndə səs daha itmir',
   },
   'ka': {
     'Полночь': 'შუაღამე',
@@ -21358,6 +21394,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': 'გამოყენების მიხედვით: რაც უფრო ხშირად ხსნით, მით ახლოსაა დასაწყისთან. იცვლება დღეში ერთხელ. რჩეულები ადგილზე რჩება.',
     'Порядок приложений теперь свой': 'აპების თანმიმდევრობა ახლა თქვენია',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': 'აპები მთავარ ეკრანზე: შეგიძლიათ უფრო მჭიდროდ განალაგოთ და გამოყენების მიხედვით დაალაგოთ',
+    'Не гасить экран после заставки': 'ეკრანმზოგის შემდეგ ეკრანი არ ჩაქრეს',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': 'ეკრანმზოგი მუშაობს, სანამ პულტს აიღებთ. ტელევიზორი მეტ ენერგიას ხარჯავს, OLED-ზე კი შეიძლება კვალი დარჩეს.',
+    'Живые обои: звук больше не пропадает при смене видео': 'ცოცხალი ფონები: ვიდეოს შეცვლისას ხმა აღარ ქრება',
   },
   'ky': {
     'Полночь': 'Түн ортосу',
@@ -22973,6 +23012,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': 'Колдонулушу боюнча: канчалык көп ачсаңыз, ошончолук башына жакын. Күнүнө бир жолу өзгөрөт. Тандалгандар ордунда калат.',
     'Порядок приложений теперь свой': 'Эми колдонмолордун тартиби өзүңүздүкү',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': 'Башкы экрандагы колдонмолор: тыгызыраак коюп, колдонулушу боюнча иреттесе болот',
+    'Не гасить экран после заставки': 'Скринсейверден кийин экранды өчүрбөө',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': 'Скринсейвер пультту алганга чейин иштейт. Телевизор көбүрөөк энергия коротот, OLED экранында из калышы мүмкүн.',
+    'Живые обои: звук больше не пропадает при смене видео': 'Жандуу тушкагаздар: видео алмашканда үн мындан ары жоголбойт',
   },
   'tr': {
     'Полночь': 'Gece yarısı',
@@ -24588,6 +24630,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': 'Kullanıma göre: bir uygulamayı ne kadar sık açarsanız başa o kadar yakın olur. Günde bir kez değişir. Favoriler yerinde kalır.',
     'Порядок приложений теперь свой': 'Uygulama sırası artık size ait',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': 'Ana ekrandaki uygulamalar: daha sık dizilebilir ve kullanıma göre sıralanabilir',
+    'Не гасить экран после заставки': 'Ekran koruyucudan sonra ekranı kapatma',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': 'Ekran koruyucu siz kumandayı alana kadar çalışır. TV daha çok enerji harcar, OLED ekranda iz kalabilir.',
+    'Живые обои: звук больше не пропадает при смене видео': 'Canlı duvar kağıtları: video değişirken ses artık kaybolmuyor',
   },
   'pl': {
     'Полночь': 'Północ',
@@ -26203,6 +26248,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': 'Według użycia: im częściej otwierasz aplikację, tym bliżej początku. Zmienia się raz dziennie. Ulubione zostają na miejscu.',
     'Порядок приложений теперь свой': 'Kolejność aplikacji jest teraz własna',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': 'Aplikacje na ekranie głównym: można je ustawić ciaśniej i sortować według użycia',
+    'Не гасить экран после заставки': 'Nie wygaszaj ekranu po wygaszaczu',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': 'Wygaszacz działa, dopóki nie weźmiesz pilota. Telewizor zużywa więcej energii, a na OLED może zostać ślad.',
+    'Живые обои: звук больше не пропадает при смене видео': 'Żywe tapety: dźwięk nie znika już przy zmianie wideo',
   },
   'ro': {
     'Полночь': 'Miezul nopții',
@@ -27818,6 +27866,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': 'După utilizare: cu cât deschideți mai des o aplicație, cu atât e mai aproape de început. Se schimbă o dată pe zi. Favoritele rămân pe loc.',
     'Порядок приложений теперь свой': 'Ordinea aplicațiilor este acum a dvs.',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': 'Aplicațiile de pe ecranul principal: pot fi apropiate și sortate după utilizare',
+    'Не гасить экран после заставки': 'Nu stinge ecranul după economizor',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': 'Economizorul rulează până luați telecomanda. Televizorul consumă mai mult, iar pe OLED poate rămâne o urmă.',
+    'Живые обои: звук больше не пропадает при смене видео': 'Fundaluri animate: sunetul nu mai dispare la schimbarea videoclipului',
   },
   'zh': {
     'Полночь': '午夜',
@@ -29433,6 +29484,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': '按使用频率：打开越频繁，位置越靠前。每天更新一次。收藏保持不动。',
     'Порядок приложений теперь свой': '应用顺序现在由您自定义',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': '主屏幕上的应用：可以排得更紧凑，并按使用频率排序',
+    'Не гасить экран после заставки': '屏保后不关闭屏幕',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': '屏保会一直运行，直到您操作遥控器。电视耗电更多，OLED 屏幕可能留下残影。',
+    'Живые обои: звук больше не пропадает при смене видео': '动态壁纸：切换视频时声音不再消失',
   },
   'ja': {
     'Полночь': 'ミッドナイト',
@@ -31048,6 +31102,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': '使用頻度順：よく開くアプリほど先頭に近づきます。1日1回変わります。お気に入りは動きません。',
     'Порядок приложений теперь свой': 'アプリの並び順は自分で並べた順になりました',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': 'ホーム画面のアプリ：間隔を詰めたり、使用頻度順に並べたりできます',
+    'Не гасить экран после заставки': 'スクリーンセーバーの後も画面を消さない',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': 'スクリーンセーバーはリモコンを操作するまで続きます。消費電力が増え、有機ELでは跡が残ることがあります。',
+    'Живые обои: звук больше не пропадает при смене видео': 'ライブ壁紙：動画の切り替え時に音が消えなくなりました',
   },
   'ko': {
     'Полночь': '미드나잇',
@@ -32663,6 +32720,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': '사용 빈도순: 자주 여는 앱일수록 앞에 놓입니다. 하루에 한 번 바뀝니다. 즐겨찾기는 그대로 있습니다.',
     'Порядок приложений теперь свой': '이제 앱 순서는 직접 정한 순서입니다',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': '홈 화면의 앱: 더 촘촘하게 놓고 사용 빈도순으로 정렬할 수 있습니다',
+    'Не гасить экран после заставки': '화면 보호기 후에도 화면 끄지 않기',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': '리모컨을 누를 때까지 화면 보호기가 계속됩니다. TV 전력 소모가 늘고 OLED에는 자국이 남을 수 있습니다.',
+    'Живые обои: звук больше не пропадает при смене видео': '라이브 배경화면: 동영상이 바뀔 때 소리가 더 이상 사라지지 않습니다',
   },
   'hi': {
     'Полночь': 'मिडनाइट',
@@ -34278,6 +34338,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': 'उपयोग के अनुसार: ऐप जितनी बार खोलेंगे, वह उतना ही शुरुआत के पास रहेगा। दिन में एक बार बदलता है। पसंदीदा अपनी जगह रहते हैं।',
     'Порядок приложений теперь свой': 'ऐप का क्रम अब आपका अपना है',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': 'होम स्क्रीन के ऐप: उन्हें पास-पास रखें और उपयोग के अनुसार क्रम दें',
+    'Не гасить экран после заставки': 'स्क्रीनसेवर के बाद स्क्रीन बंद न करें',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': 'स्क्रीनसेवर तब तक चलता है जब तक आप रिमोट न उठाएँ। टीवी ज़्यादा बिजली लेता है और OLED पर निशान रह सकता है।',
+    'Живые обои: звук больше не пропадает при смене видео': 'लाइव वॉलपेपर: वीडियो बदलने पर आवाज़ अब गायब नहीं होती',
   },
   'id': {
     'Полночь': 'Tengah Malam',
@@ -35893,6 +35956,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': 'Menurut pemakaian: makin sering dibuka, makin dekat ke awal. Berubah sekali sehari. Favorit tetap di tempatnya.',
     'Порядок приложений теперь свой': 'Urutan aplikasi kini milik Anda sendiri',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': 'Aplikasi di layar utama: bisa dirapatkan dan diurutkan menurut pemakaian',
+    'Не гасить экран после заставки': 'Jangan matikan layar setelah screensaver',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': 'Screensaver berjalan sampai Anda mengambil remote. TV memakai lebih banyak daya, dan di OLED bisa tertinggal bekas.',
+    'Живые обои: звук больше не пропадает при смене видео': 'Wallpaper hidup: suara tidak lagi hilang saat video berganti',
   },
   'vi': {
     'Полночь': 'Nửa đêm',
@@ -37508,6 +37574,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': 'Theo mức sử dụng: mở càng thường xuyên thì càng gần đầu. Đổi mỗi ngày một lần. Mục yêu thích giữ nguyên chỗ.',
     'Порядок приложений теперь свой': 'Thứ tự ứng dụng giờ do bạn tự sắp',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': 'Ứng dụng trên màn hình chính: có thể xếp sát hơn và sắp theo mức sử dụng',
+    'Не гасить экран после заставки': 'Không tắt màn hình sau trình bảo vệ',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': 'Trình bảo vệ màn hình chạy đến khi bạn cầm điều khiển. TV tốn điện hơn, và màn hình OLED có thể lưu vết.',
+    'Живые обои: звук больше не пропадает при смене видео': 'Hình nền động: âm thanh không còn mất khi đổi video',
   },
   'th': {
     'Полночь': 'เที่ยงคืน',
@@ -39123,6 +39192,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': 'ตามการใช้งาน: ยิ่งเปิดบ่อยยิ่งอยู่ใกล้ต้นแถว เปลี่ยนวันละครั้ง รายการโปรดอยู่ที่เดิม',
     'Порядок приложений теперь свой': 'ตอนนี้ลำดับแอปเป็นแบบกำหนดเอง',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': 'แอปบนหน้าจอหลัก: จัดให้ชิดขึ้นและเรียงตามการใช้งานได้',
+    'Не гасить экран после заставки': 'ไม่ปิดหน้าจอหลังสกรีนเซฟเวอร์',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': 'สกรีนเซฟเวอร์ทำงานจนกว่าคุณจะหยิบรีโมต ทีวีใช้ไฟมากขึ้น และจอ OLED อาจมีรอยค้าง',
+    'Живые обои: звук больше не пропадает при смене видео': 'วอลเปเปอร์เคลื่อนไหว: เสียงไม่หายเมื่อเปลี่ยนวิดีโออีกต่อไป',
   },
   'nl': {
     'Полночь': 'Middernacht',
@@ -40738,6 +40810,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': 'Op gebruik: hoe vaker je een app opent, hoe dichter bij het begin. Verandert één keer per dag. Favorieten blijven op hun plek.',
     'Порядок приложений теперь свой': 'De volgorde van de apps is nu je eigen',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': 'Apps op het startscherm: zet ze dichter bij elkaar en sorteer ze op gebruik',
+    'Не гасить экран после заставки': 'Scherm aan laten na de screensaver',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': 'De screensaver loopt tot je de afstandsbediening pakt. De tv verbruikt meer stroom en op OLED kan een spoor achterblijven.',
+    'Живые обои: звук больше не пропадает при смене видео': 'Live-achtergronden: het geluid verdwijnt niet meer bij een nieuwe video',
   },
   'cs': {
     'Полночь': 'Půlnoc',
@@ -42353,6 +42428,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': 'Podle používání: čím častěji aplikaci otevíráte, tím blíž je k začátku. Mění se jednou denně. Oblíbené zůstávají na místě.',
     'Порядок приложений теперь свой': 'Pořadí aplikací je teď vaše vlastní',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': 'Aplikace na domovské obrazovce: lze je dát blíž k sobě a řadit podle používání',
+    'Не гасить экран после заставки': 'Nezhasínat obrazovku po spořiči',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': 'Spořič běží, dokud nevezmete ovladač. Televize spotřebuje víc energie a na OLED může zůstat stopa.',
+    'Живые обои: звук больше не пропадает при смене видео': 'Živé tapety: zvuk už při změně videa nemizí',
   },
   'el': {
     'Полночь': 'Μεσάνυχτα',
@@ -43968,6 +44046,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': 'Κατά χρήση: όσο πιο συχνά ανοίγετε μια εφαρμογή, τόσο πιο κοντά είναι στην αρχή. Αλλάζει μία φορά τη μέρα. Τα αγαπημένα μένουν στη θέση τους.',
     'Порядок приложений теперь свой': 'Η σειρά των εφαρμογών είναι πλέον δική σας',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': 'Εφαρμογές στην αρχική οθόνη: μπορούν να μπουν πιο κοντά και να ταξινομηθούν κατά χρήση',
+    'Не гасить экран после заставки': 'Να μη σβήνει η οθόνη μετά την προφύλαξη',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': 'Η προφύλαξη οθόνης λειτουργεί μέχρι να πάρετε το τηλεχειριστήριο. Η τηλεόραση καταναλώνει περισσότερο και σε OLED μπορεί να μείνει ίχνος.',
+    'Живые обои: звук больше не пропадает при смене видео': 'Ζωντανά φόντα: ο ήχος δεν χάνεται πια όταν αλλάζει το βίντεο',
   },
   'hu': {
     'Полночь': 'Éjfél',
@@ -45583,6 +45664,9 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': 'Használat szerint: minél gyakrabban nyit meg egy alkalmazást, annál közelebb van az elejéhez. Naponta egyszer változik. A kedvencek a helyükön maradnak.',
     'Порядок приложений теперь свой': 'Az alkalmazások sorrendje mostantól a sajátja',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': 'Alkalmazások a kezdőképernyőn: szorosabban elrendezhetők és használat szerint rendezhetők',
+    'Не гасить экран после заставки': 'Ne kapcsoljon ki a képernyő a képernyővédő után',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': 'A képernyővédő addig fut, amíg kézbe nem veszi a távirányítót. A tévé több energiát fogyaszt, és OLED-en nyom maradhat.',
+    'Живые обои: звук больше не пропадает при смене видео': 'Élő háttérképek: a hang már nem tűnik el videóváltáskor',
   },
   'sv': {
     'Полночь': 'Midnatt',
@@ -47198,5 +47282,8 @@ const Map<String, Map<String, String>> translations = {
     'По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.': 'Efter användning: ju oftare du öppnar en app, desto närmare början hamnar den. Ändras en gång om dagen. Favoriter ligger kvar.',
     'Порядок приложений теперь свой': 'Appordningen är nu din egen',
     'Приложения на главном экране: можно поставить плотнее и сортировать по использованию': 'Appar på hemskärmen: ställ dem tätare och sortera efter användning',
+    'Не гасить экран после заставки': 'Släck inte skärmen efter skärmsläckaren',
+    'Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.': 'Skärmsläckaren körs tills du tar fjärrkontrollen. TV:n drar mer ström och på OLED kan ett spår bli kvar.',
+    'Живые обои: звук больше не пропадает при смене видео': 'Levande bakgrunder: ljudet försvinner inte längre när videon byts',
   },
 };

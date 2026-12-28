@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/l10n.dart';
 import '../models/tv_device.dart';
@@ -63,6 +65,36 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     HelperLm.instance.warmUp();
     _setup = !_look.chosen;
     if (!_setup) _greet();
+    _restore();
+  }
+
+  // 1.3.359: the talk stays when the screen is closed («помощник не запоминает вопросы»): the last
+  // 40 lines, on this phone alone, cleared from the menu
+  static const _logKey = 'assistantLog';
+
+  Future<void> _restore() async {
+    try {
+      final l = (await SharedPreferences.getInstance()).getStringList(_logKey) ?? const <String>[];
+      final old = [for (final s in l) if (jsonDecode(s) case [final bool mine, final String text]) _Msg(mine, text)];
+      if (!mounted || old.isEmpty) return;
+      setState(() => _msgs.insertAll(0, old));
+      _toEnd();
+    } catch (e) {
+      AppLog.error('assistant log', e);
+    }
+  }
+
+  Future<void> _keep() async {
+    try {
+      final talk = <_Msg>[];
+      for (var i = 0; i < _msgs.length; i++) {
+        // the greeting alone is not a talk: a question and what follows it
+        if (_msgs[i].mine || talk.isNotEmpty) talk.add(_msgs[i]);
+      }
+      final last = talk.length > 40 ? talk.sublist(talk.length - 40) : talk;
+      await (await SharedPreferences.getInstance())
+          .setStringList(_logKey, [for (final m in last) jsonEncode([m.mine, m.text])]);
+    } catch (_) {}
   }
 
   @override
@@ -131,6 +163,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
         _msgs.add(_Msg(false, f.a, answer: f, more: r.found.skip(1).take(2).toList(), command: cmd));
       }
     });
+    _keep();
     _toEnd();
   }
 
@@ -334,6 +367,12 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     switch (v) {
       case 'change':
         setState(() => _setup = true);
+      case 'clear':
+        setState(() {
+          _msgs.clear();
+          _greet();
+        });
+        _keep();
       case 'mini':
         _look.setState('mini');
         if (mounted) Navigator.pop(context);
@@ -372,6 +411,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
               onSelected: _menu,
               itemBuilder: (_) => [
                 PopupMenuItem(value: 'change', child: Text(tr('Сменить помощника'))),
+                PopupMenuItem(value: 'clear', child: Text(tr('Очистить'))),
                 PopupMenuItem(value: 'mini', child: Text(tr('Свернуть'))),
                 PopupMenuItem(value: 'hide', child: Text(tr('Скрыть помощника'))),
               ],

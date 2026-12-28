@@ -37,6 +37,10 @@ class WhatsNewEntry {
 
 /// Newest first. At most three lines an entry: the card must not push the TV search down.
 const whatsNewLog = [
+  WhatsNewEntry(390, '1.3.359', '28.12.2026', [
+    WhatsNewItem(Icons.volume_up_rounded, 'Живые обои: звук больше не пропадает при смене видео', tab: 1),
+    WhatsNewItem(Icons.slideshow_rounded, 'Не гасить экран после заставки', tab: 1),
+  ], launcher: '3.23'),
   WhatsNewEntry(389, '1.3.358', '27.12.2026', [
     WhatsNewItem(Icons.grid_view_rounded, 'Приложения на главном экране: можно поставить плотнее и сортировать по использованию', tab: 1),
     WhatsNewItem(Icons.highlight_alt_rounded, 'Лёгкий режим: работают все виды подсветки выбора', tab: 1),

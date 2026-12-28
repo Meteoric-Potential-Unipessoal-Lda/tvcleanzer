@@ -1003,6 +1003,12 @@ public class SettingsActivity extends Activity {
             }
         });
         addRow(skin, T.t("Заставка ТВ"), T.t("Открыть"), this::openDream);
+        pendingHint = T.t("Заставка работает, пока вы не возьмёте пульт. Телевизор тратит больше энергии, а на OLED может остаться след.");
+        addToggle(skin, T.t("Не гасить экран после заставки"), ScreenSleep.kept(this), T.t("Включено"), T.t("Выключено"),
+                v -> {
+                    if (!ScreenSleep.keep(this, v)) Toast.makeText(this, T.t("Нет разрешения. На телефоне в TVCleanzer: вкладка «Лаунчер» → «Сделать главным ещё раз»."),
+                            Toast.LENGTH_LONG).show();
+                });
     }
 
     private void rowsPrayer(Skin skin) {

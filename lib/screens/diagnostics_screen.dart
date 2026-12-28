@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:gap/gap.dart';
 
 import '../l10n/l10n.dart';
@@ -167,6 +168,21 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
                             ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                             : Text(c.fix!),
                       )),
+            if (c.id == 'mappers')
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: _busy || tv == null
+                      ? null
+                      : () async {
+                          final sp = await SharedPreferences.getInstance();
+                          await sp.setStringList(AdbPackageManager.diagMuteKey,
+                              {...?sp.getStringList(AdbPackageManager.diagMuteKey), '${tv.ipAddress}|${c.title}'}.toList());
+                          await _run();
+                        },
+                  child: Text(tr('Не показывать')),
+                ),
+              ),
             const Gap(8),
           ],
           if (good.isNotEmpty) ...[

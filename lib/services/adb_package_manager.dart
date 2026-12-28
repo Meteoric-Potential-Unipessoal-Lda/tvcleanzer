@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:archive/archive.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -872,7 +873,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 322;
+  static const bundledLauncherVersion = 323;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -2636,6 +2637,45 @@ class AdbPackageManager {
     }
   }
 
+  /// 1.3.359 «Не гасить экран после заставки»: Android's own timer over the screensaver
+  /// (sleep_timeout, 30 minutes on MiTV-AFKR0) and the one that works even over a video.
+  static const _sleepWas = '/data/local/tmp/tvcleanzer_sleep_was';
+
+  Future<bool> screenKept(TvDevice device) async {
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    try {
+      await adb.connect();
+      final s = int.tryParse((await adb.shell('settings get secure sleep_timeout')).trim()) ?? 0;
+      final a = int.tryParse((await adb.shell('settings get secure attentive_timeout')).trim()) ?? -1;
+      return s < 0 && a <= 0;
+    } finally {
+      adb.close();
+    }
+  }
+
+  Future<void> setScreenKept(TvDevice device, bool keep) async {
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    try {
+      await adb.connect();
+      final s = int.tryParse((await adb.shell('settings get secure sleep_timeout')).trim()) ?? 0;
+      final a = int.tryParse((await adb.shell('settings get secure attentive_timeout')).trim()) ?? -1;
+      if (keep) {
+        if (s > 0 || a > 0) await adb.shell('echo $s $a > $_sleepWas');
+        await adb.shell('settings put secure sleep_timeout -1');
+        if (a > 0) await adb.shell('settings put secure attentive_timeout -1');
+      } else {
+        final was = (await adb.shell('cat $_sleepWas 2>/dev/null')).trim().split(' ').map(int.tryParse).toList();
+        final ws = was.isNotEmpty ? was[0] ?? 0 : 0, wa = was.length > 1 ? was[1] ?? -1 : -1;
+        await adb.shell('settings put secure sleep_timeout ${ws > 0 ? ws : 1800000}');
+        if (wa > 0) await adb.shell('settings put secure attentive_timeout $wa');
+        await adb.shell('rm -f $_sleepWas');
+      }
+      AppLog.error('screen sleep', 'kept $keep, was sleep $s attentive $a');
+    } finally {
+      adb.close();
+    }
+  }
+
   /// Shows the photo frame right now. False if the TV refused.
   ///
   /// 1.3.142: the launcher's own frame screen first (launcher 1.24): SystemUI's «start the
@@ -3497,6 +3537,9 @@ class AdbPackageManager {
     'com.xiaomi.mitv.tvplayer', 'com.droidlogic.tvsource', 'com.tcl.tv', 'com.sony.dtv.tvx',
   ];
 
+  /// 1.3.359 «Не показывать» on a key catcher the owner wants (TorrServe): «IP|title» of each.
+  static const diagMuteKey = 'diagMuted';
+
   /// The checks, in one connection. Throws when the TV does not answer at all.
   Future<List<DiagCase>> diagnose(TvDevice device) async {
     final adb = AdbClient.open(host: device.ipAddress, port: device.port);
@@ -3565,12 +3608,18 @@ class AdbPackageManager {
           : DiagCase('keeper', false, tr('Лаунчер не может сам включать свою службу'),
               tr('После перезагрузки телевизор может её выключить.'), fix: tr('Разрешить')));
       final others = acc.split(':').map((s) => s.split('/').first).where(_keyMappers.containsKey).toSet();
-      out.add(others.isEmpty
+      final catcher = tr('Кнопки пульта перехватывает {0}', [others.map((p) => _keyMappers[p]).join(', ')]);
+      final muted = others.isNotEmpty &&
+          ((await SharedPreferences.getInstance()).getStringList(diagMuteKey) ?? const <String>[])
+              .contains('${device.ipAddress}|$catcher');
+      if (!muted) {
+        out.add(others.isEmpty
           ? DiagCase('mappers', true, tr('Других перехватчиков кнопок нет'), '')
           : DiagCase('mappers', false,
-              tr('Кнопки пульта перехватывает {0}', [others.map((p) => _keyMappers[p]).join(', ')]),
+              catcher,
               tr('Оно открывает родной экран по «Домой» раньше нас. Уберите в нём действие с «Домой» или выключите его в «Спец. возможностях».'),
               fix: tr('Открыть на ТВ')));
+      }
       final readers = acc.split(':').where((s) => RegExp('talkback|marvin|screenreader|voiceguide', caseSensitive: false).hasMatch(s)).toList();
       if (readers.isNotEmpty) {
         out.add(DiagCase('reader', false, tr('Включена программа чтения с экрана'),
