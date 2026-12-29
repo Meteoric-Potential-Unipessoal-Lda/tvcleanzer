@@ -77,6 +77,8 @@ final class Policy {
         // 2.59: a rule written for this very TV (Quirks) before the platform's own
         String q = Quirks.get(c, Quirks.KEYS_CAUGHT);
         if (q != null) return new Rule("on".equals(q), pf + ", this TV's own rule: keys " + q);
+        // 3.27: see homeNeedsKeys
+        if (BootReceiver.hippo(c) != null) return new Rule(true, pf + ", JMGO: Home needs catching");
         switch (pf) {
             case YANDEX: case SBER:
                 // only a seen Home press lets us replace Alice's / Salute's home
@@ -111,6 +113,9 @@ final class Policy {
         if (HomeKeyService.stockHomeOff(c)) return false;
         String q = Quirks.get(c, Quirks.KEYS_CAUGHT);
         if (q != null) return "on".equals(q);
+        // 3.27: a JMGO projector stops our launcher on every Home press and opens its own home
+        // (O90A, Grant Manukyan, 29.12.2026); the press has to be taken before the firmware sees it
+        if (BootReceiver.hippo(c) != null) return true;
         switch (platform(c)) {
             case YANDEX: case SBER: return HomeKeyService.featureHomeOn(c);
             case GOOGLE_TV: return HomeKeyService.googleTvHomeOn(c);

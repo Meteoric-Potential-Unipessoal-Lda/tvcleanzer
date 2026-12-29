@@ -250,7 +250,7 @@ class DemoAdbClient extends AdbClient {
     await _lag();
     var c = command.trim();
     // 1.3.168: the look is sent after «cmd notification …;» (the «Сейчас играет» listener)
-    if ((c.startsWith('cmd notification ') || c.startsWith('if pm path ')) && c.contains('; am broadcast')) {
+    if ((c.startsWith('cmd notification ') || c.startsWith('if pm path ') || c.startsWith('if (pm path ')) && c.contains('; am broadcast')) {
       c = c.substring(c.indexOf('; am broadcast') + 2);
     }
     final s = _s;

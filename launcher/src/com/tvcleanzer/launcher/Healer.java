@@ -43,7 +43,34 @@ final class Healer {
      */
     static void revived(Context c) {
         if (HomeKeyService.running != null) return;
-        soon(c, BootReceiver.listed(c) ? 8000 : 1500, "started by the notification listener");
+        // 3.27: a JMGO projector has just stopped us on the way to its own home: ours goes over it
+        // first, the service is put back after that
+        final boolean jmgo = BootReceiver.hippo(c) != null;
+        if (jmgo && mayReturn(c)) HomeWatch.returnNow(c);
+        soon(c, jmgo || BootReceiver.listed(c) ? 8000 : 1500, "started by the notification listener");
+    }
+
+    /** 3.27: never a tug of war. The process dies each time, so the count is kept on the disk: after
+     *  four returns within a minute the projector keeps its own home for two minutes. */
+    private static boolean mayReturn(Context c) {
+        android.content.SharedPreferences sp = c.getSharedPreferences("healer", Context.MODE_PRIVATE);
+        long now = System.currentTimeMillis();
+        if (now < sp.getLong("restUntil", 0) && sp.getLong("restUntil", 0) - now <= 120_000) return false;
+        StringBuilder keep = new StringBuilder();
+        int n = 0;
+        for (String s : sp.getString("returns", "").split(",")) {
+            try {
+                long t = Long.parseLong(s);
+                if (now - t >= 0 && now - t < 60_000) { keep.append(t).append(','); n++; }
+            } catch (NumberFormatException ignored) {}
+        }
+        if (n >= 4) {
+            HomeKeyService.log("heal: stopped " + n + " times in a minute, the TV's own home is left for two minutes");
+            sp.edit().putLong("restUntil", now + 120_000).putString("returns", "").commit();
+            return false;
+        }
+        sp.edit().putString("returns", keep.append(now).toString()).commit();
+        return true;
     }
 
     /** The TV's list of accessibility services changed. */

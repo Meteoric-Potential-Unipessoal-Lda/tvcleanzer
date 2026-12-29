@@ -71,6 +71,14 @@ public class HomeWatch extends Service {
         }
     }
 
+    /** 3.27: started right after the firmware stopped us: looks a few seconds back, so the stock
+     *  home that came up meanwhile is seen and ours is opened over it. */
+    static void returnNow(Context c) {
+        lookBackMs = 10_000;
+        ensure(c);
+    }
+
+    private static volatile long lookBackMs = 2000;
     private static String lastWhy;
 
     /** 1.82: a Xiaomi whose firmware keeps HOME on its own screen (Chinese MiTV-MFTR0, Android 11:
@@ -166,7 +174,8 @@ public class HomeWatch extends Service {
         // was pressed. Only in the first minutes: later the stock home may be the owner's own choice.
         long up = android.os.SystemClock.elapsedRealtime();
         boolean fresh = up < BOOT_LOOKBACK_MS;
-        since = System.currentTimeMillis() - (fresh ? up : 2000);
+        since = System.currentTimeMillis() - (fresh ? up : lookBackMs);
+        lookBackMs = 2000;
         HomeKeyService.log("watch: on, homes " + homeClasses + (fresh ? ", looking back to the boot (" + up / 1000 + " s)" : ""));
         h.post(tick);
         // 1.85: «При включении ТВ» where the Home-key service is not there to do it. Yandex TV

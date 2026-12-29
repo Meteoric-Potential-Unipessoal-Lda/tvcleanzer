@@ -89,6 +89,18 @@ public class BootReceiver extends BroadcastReceiver {
         if (android.os.SystemClock.elapsedRealtime() - putAt < 8000) return;
         if (!new Prefs(c).serviceWanted()) { HomeKeyService.log("boot: the owner switched it off, left"); return; }
         if (!canWrite(c)) { HomeKeyService.log("boot: service down, no WRITE_SECURE_SETTINGS"); return; }
+        // 3.27: a JMGO projector lets nobody but its own «hippo» change the list, and hippo stops us too
+        final String hippo = hippo(c);
+        if (hippo != null) {
+            HomeKeyService.log("boot: service down, asking " + hippo);
+            putAt = android.os.SystemClock.elapsedRealtime();
+            ask(c, hippo, false);
+            try { Thread.sleep(1500); } catch (InterruptedException ignored) {}
+            ask(c, hippo, true);
+            try { Thread.sleep(1500); } catch (InterruptedException ignored) {}
+            if (listed(c)) return;
+            HomeKeyService.log("boot: " + hippo + " did not list us, the usual way");
+        }
         final ContentResolver cr = c.getContentResolver();
         String cur = Settings.Secure.getString(cr, KEY);
         cur = cur == null || cur.equals("null") ? "" : cur;
@@ -105,6 +117,29 @@ public class BootReceiver extends BroadcastReceiver {
     }
 
     private static volatile long putAt = -8000;
+
+    /** 3.27: the service of a JMGO projector that owns the list of accessibility services, or null. */
+    static String hippo(Context c) {
+        for (String p : new String[]{"com.jmgo.hippo", "com.sparkle.hippo"}) {
+            try {
+                c.getPackageManager().getPackageInfo(p, 0);
+                return p;
+            } catch (Throwable ignored) {}
+        }
+        return null;
+    }
+
+    /** JMGO's own request («compontentNameStr» is spelled so there). Seen at work on an O90A,
+     *  Android 11 (Grant Manukyan, 29.12.2026): a plain write was thrown out, this one listed us.
+     *  «Off» then «on»: a service that is listed and not bound is bound again only that way. */
+    private static void ask(Context c, String hippo, boolean on) {
+        try {
+            c.sendBroadcast(new Intent("action.jmgo.request.accessibility.service").setPackage(hippo)
+                    .putExtra("compontentNameStr", SERVICE).putExtra("enabled", on));
+        } catch (Throwable t) {
+            HomeKeyService.log("boot: " + hippo + ": " + t);
+        }
+    }
 
     private static void on(ContentResolver cr, String others) {
         putAt = android.os.SystemClock.elapsedRealtime();

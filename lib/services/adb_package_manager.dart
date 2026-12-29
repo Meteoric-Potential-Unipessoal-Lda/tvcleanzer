@@ -873,7 +873,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 326;
+  static const bundledLauncherVersion = 327;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -2991,6 +2991,7 @@ class AdbPackageManager {
   /// Adds/removes our service in `enabled_accessibility_services`, keeping
   /// whatever other services the TV already has there.
   Future<void> _setHomeKeyService(AdbClient adb, {required bool enabled}) async {
+    if (await _askHippo(adb, enabled) == enabled) return;
     final raw = (await adb.shell('settings get secure enabled_accessibility_services')).trim();
     final list = (raw.isEmpty || raw == 'null' ? <String>[] : raw.split(':'))
         .where((s) => s.isNotEmpty && !_isHomeKeyService(s))
@@ -3011,7 +3012,30 @@ class AdbPackageManager {
     }
   }
 
-  static const _miCn = 'pm path com.mitv.tvhome 2>/dev/null | grep -q package:';
+  /// 1.3.366: JMGO projectors too: their «hippo» stops background apps the same way.
+  static const _miCn = '(pm path com.mitv.tvhome; pm path com.jmgo.hippo; pm path com.sparkle.hippo) 2>/dev/null | grep -q package:';
+
+  /// 1.3.366: a JMGO projector (O90A, Android 11, Grant Manukyan; also aerial-tv#1888) lets nobody
+  /// but its own service change the list of accessibility services: a plain write is thrown out
+  /// without a word. That service takes requests («compontentNameStr» is spelled so there).
+  /// null = no such service on this TV; otherwise whether ours is listed now.
+  Future<bool?> _askHippo(AdbClient adb, bool on) async {
+    final out = await adb.shell('pm path com.jmgo.hippo 2>/dev/null; echo =; pm path com.sparkle.hippo 2>/dev/null');
+    final i = out.indexOf('=');
+    if (i < 0) return null;
+    final pkg = out.substring(0, i).contains('package:')
+        ? 'com.jmgo.hippo'
+        : out.substring(i).contains('package:')
+            ? 'com.sparkle.hippo'
+            : null;
+    if (pkg == null) return null;
+    await adb.shell('am broadcast -a action.jmgo.request.accessibility.service -p $pkg '
+        '--es compontentNameStr $_homeKeyService --ez enabled $on 2>&1');
+    await Future<void>.delayed(const Duration(milliseconds: 1500));
+    final listed = (await adb.shell('settings get secure enabled_accessibility_services')).trim().split(':').any(_isHomeKeyService);
+    AppLog.error('home key service', 'asked $pkg: ${on ? 'on' : 'off'}, listed $listed');
+    return listed;
+  }
 
   /// 1.3.358 (launcher 3.22): a Chinese Xiaomi TV switched off from its own menu force-stops every
   /// third-party app, whatever [_miStandby] says (aerial-tv#2072; Денис Стародубцев, MiTV-MFFU0,
