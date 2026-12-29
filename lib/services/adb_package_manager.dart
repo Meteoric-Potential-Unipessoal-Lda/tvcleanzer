@@ -873,7 +873,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 325;
+  static const bundledLauncherVersion = 326;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -3044,6 +3044,23 @@ class AdbPackageManager {
   static String _applyCommand(String skin, [LauncherLook? look]) =>
       'am broadcast -n $launcherPkg/.ConfigReceiver '
       '-a com.tvcleanzer.launcher.APPLY --es skin $skin${look == null ? '' : ' ${look.extras}'}';
+
+  /// 1.3.365: Bluetooth back on over the network. `svc` up to Android 12, `cmd bluetooth_manager` after.
+  Future<bool> bluetoothOn(TvDevice device) async {
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    try {
+      await adb.connect();
+      final out = await adb.shell('svc bluetooth enable 2>&1; cmd bluetooth_manager enable 2>&1; echo done',
+          timeout: const Duration(seconds: 12));
+      AppLog.error('bluetooth on', out.trim());
+      return out.contains('done');
+    } catch (e) {
+      AppLog.error('bluetooth on', e);
+      return false;
+    } finally {
+      adb.close();
+    }
+  }
 
   /// «Close ADB» when the work is done: debugging off (USB and wireless). The connection
   /// drops right away, so errors are expected and ignored. Turning it back on is done

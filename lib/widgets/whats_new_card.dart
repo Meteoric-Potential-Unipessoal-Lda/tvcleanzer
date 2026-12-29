@@ -37,6 +37,10 @@ class WhatsNewEntry {
 
 /// Newest first. At most three lines an entry: the card must not push the TV search down.
 const whatsNewLog = [
+  WhatsNewEntry(396, '1.3.365', '30.12.2026', [
+    WhatsNewItem(Icons.view_agenda_rounded, 'Настройки лаунчера разложены по блокам: заголовки заметнее, названия короче. «Язык» и «Лёгкий режим» теперь в «Системе».', tab: 1),
+    WhatsNewItem(Icons.bluetooth_rounded, 'Включить Bluetooth на ТВ', tab: 0),
+  ], launcher: '3.26'),
   WhatsNewEntry(395, '1.3.364', '29.12.2026', [
     WhatsNewItem(Icons.apps_rounded, 'Значок любого приложения рядом с Wi-Fi: всегда на месте, открывается одним нажатием.', tab: 1),
     WhatsNewItem(Icons.zoom_in_rounded, 'Увеличение при выборе', tab: 1),

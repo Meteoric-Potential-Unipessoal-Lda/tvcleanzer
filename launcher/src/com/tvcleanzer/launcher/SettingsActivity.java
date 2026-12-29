@@ -48,7 +48,7 @@ public class SettingsActivity extends Activity {
      *  values change); the sections first, OK opens one, Back returns. The same sections, in the
      *  same order, as in the phone app. */
     static volatile boolean showing;
-    private static final String[] SECTIONS = {"look", "home", "watch", "top", "bg", "remote", "power", "kids", "prayer", "horo", "mem", "tv"};
+    private static final String[] SECTIONS = {"look", "home", "top", "bg", "watch", "remote", "power", "kids", "horo", "prayer", "mem", "tv"};
     private String section;       // null: the list of sections
     private int sectionFocus;
     private boolean peek, peekClose;
@@ -204,7 +204,13 @@ public class SettingsActivity extends Activity {
         } else if (pickLabels != null) {
             pickRows(skin);
         } else if (section == null) {
-            for (String id : SECTIONS) if (!"horo".equals(id) || Horoscope.available(prefs)) addSection(skin, id);
+            // 3.26: in three parts (a tester: «сделай заголовки другим цветом, чтоб ориентир был лучше»)
+            for (String id : SECTIONS) {
+                if ("look".equals(id)) addHeader(skin, T.t("Как выглядит"));
+                if ("watch".equals(id)) addHeader(skin, T.t("Как работает"));
+                if ("horo".equals(id)) addHeader(skin, T.t("Дополнительно"));
+                if (!"horo".equals(id) || Horoscope.available(prefs)) addSection(skin, id);
+            }
         } else {
             rows(skin, section);
         }
@@ -267,11 +273,11 @@ public class SettingsActivity extends Activity {
             case "home": return T.t("Главный экран");
             case "watch": return T.t("Плеер и история");
             case "top": return T.t("Верхняя строка");
-            case "bg": return T.t("Фон и фоторамка");
+            case "bg": return T.t("Обои и фоторамка");
             case "remote": return T.t("Пульт и кнопки");
             case "power": return T.t("Включение и сон");
             case "kids": return T.t("Детский режим");
-            case "mem": return T.t("Память и система");
+            case "mem": return T.t("Система");
             case "horo": return "Гороскоп"; // 3.19: Russian only, so not in the translations
             case "prayer": return T.t("Религии"); // 3.10: prayer times and the holidays
             default: return T.t("Телевизор");
@@ -285,7 +291,7 @@ public class SettingsActivity extends Activity {
                 return prefs.skin().name + " · " + pick(new String[]{T.t("Плитки"), T.t("Часы и док"), T.t("Витрина")}, prefs.style());
             case "home":
                 return T.t("Размер плиток") + ": " + pick(new String[]{T.t("Мелкие"), T.t("Обычные"), T.t("Крупные")}, prefs.tileSize())
-                        + " · " + T.t("Источники (ТВ, HDMI)") + ": " + pick(new String[]{T.t("Вверху"), T.t("Внизу"), T.t("Скрыты")}, prefs.inputsPos());
+                        + " · " + T.t("ТВ и HDMI") + ": " + pick(new String[]{T.t("Вверху"), T.t("Внизу"), T.t("Скрыты")}, prefs.inputsPos());
             case "watch":
                 // 2.38: its own section (a tester's video: not hidden among the background's rows)
                 return (prefs.nowPlaying() ? T.t("Сейчас играет") + " · " : "")
@@ -293,7 +299,7 @@ public class SettingsActivity extends Activity {
                         : pick(new String[]{T.t("Над избранным"), T.t("Под избранным")}, prefs.watchPos())
                         + " · " + T.t("Сколько карточек") + ": " + (prefs.watchMax() > 0 ? String.valueOf(prefs.watchMax()) : T.t("Авто")));
             case "top":
-                return T.t("Часы вверху") + ": " + pick(new String[]{T.t("Крупные"), T.t("Средние"), T.t("Мелкие")}, prefs.barClock())
+                return T.t("Часы") + ": " + pick(new String[]{T.t("Крупные"), T.t("Средние"), T.t("Мелкие")}, prefs.barClock())
                         + " · " + T.t("Погода") + ": " + (prefs.hasWeather() ? prefs.cityName() : T.t("Выключена"));
             case "bg": {
                 int n = Photos.count(this);
@@ -325,7 +331,7 @@ public class SettingsActivity extends Activity {
                 return r.isEmpty() ? T.t("Выключено") : r.substring(0, r.length() - 3);
             }
             case "mem":
-                return T.t("Освобождать память по «Домой»") + ": " + (prefs.freeOnHome() ? T.t("Включено") : T.t("Выключено"));
+                return T.t("Язык") + " · " + T.t("Лёгкий режим") + ": " + (prefs.lightOn() ? T.t("Включён") : T.t("Выключен"));
             default:
                 return "TVCleanzer Launcher " + version();
         }
@@ -357,18 +363,9 @@ public class SettingsActivity extends Activity {
     }
 
     private void rowsLook(Skin skin) {
-        // 2.62: the launcher's language, the TV's by default. The names are in their own words and
-        // «Language» is added for whoever cannot read the current one.
-        final String[] langNames = Lang.NAMES.clone();
-        langNames[0] = T.t("Как у телевизора");
-        String langTitle = T.t("Язык");
-        if (!"Language".equals(langTitle)) langTitle += " · Language";
-        addChoice(skin, langTitle, langNames,
-                Math.max(0, java.util.Arrays.asList(Lang.CODES).indexOf(prefs.lang())), i -> prefs.setLang(Lang.CODES[i]));
-        // 2.55: for weak TVs — no animations, live or photo wallpapers, weather effects, «Продолжить
-        // просмотр», «Сейчас играет», glow or splash; the choices below stay and come back
-        pendingHint = T.t("Для слабых телевизоров: без анимаций, живых обоев, фоторамки, погоды на обоях, «Продолжить просмотр» и «Сейчас играет». Настройки ниже сохраняются и вернутся, когда выключите.");
-        addToggle(skin, T.t("Лёгкий режим"), prefs.lightOn(), T.t("Включён"), T.t("Выключен"), prefs::setLight);
+        addHeader(skin, T.t("Экран и тема"));
+        addChoice(skin, T.t("Вид главного экрана"), new String[]{T.t("Плитки"), T.t("Часы и док"), T.t("Витрина")},
+                prefs.style(), prefs::setStyle);
         final String[] skinNames = new String[Skin.ALL.length];
         int skinIdx = -1; // 2.69: -1 = a supporter's theme, set from the phone: not in this list
         for (int i = 0; i < Skin.ALL.length; i++) {
@@ -421,13 +418,9 @@ public class SettingsActivity extends Activity {
             openPicker(selTitle, selNames, prefs.themeSel(), prefs::setThemeSel);
             pickDots = selDots;
         });
-        addChoice(skin, T.t("Вид главного экрана"), new String[]{T.t("Плитки"), T.t("Часы и док"), T.t("Витрина")},
-                prefs.style(), prefs::setStyle);
-        addChoice(skin, T.t("Автосмена темы"), new String[]{T.t("Нет"), T.t("Каждый час"), T.t("Каждый день")},
+        addChoice(skin, T.t("Менять тему автоматически"), new String[]{T.t("Нет"), T.t("Каждый час"), T.t("Каждый день")},
                 prefs.skinAuto(), prefs::setSkinAuto);
-        lightHint(); // 3.17: why the choice does nothing now (Optimus Prime, chat: «выбираешь одно, а активируется другое»)
-        addChoice(skin, T.t("Анимации"), new String[]{T.t("Полные"), T.t("Мягкие"), T.t("Выключены")},
-                prefs.anim(), prefs::setAnim);
+        addHeader(skin, T.t("Оформление"));
         // 2.75 «Оформление»: festive and themed looks — colours and moving decorations
         {
             final Fest[] fs = Fest.all(this);
@@ -441,21 +434,8 @@ public class SettingsActivity extends Activity {
             }
             pendingHint = T.t("Праздничный вид главного экрана: свои цвета и живые украшения. «Авто» включает его по праздникам.")
                     + " " + T.t("Если стоят свои обои, видео или фото, «Авто» их не закрывает.");
-            addChoice(skin, T.t("Оформление"), names, cur,
+            addChoice(skin, T.t("Картинка"), names, cur,
                     i -> prefs.setFestChoice(i == 0 ? Fest.AUTO : i == 1 ? Fest.OFF : fs[i - 2].id));
-            // 2.81 (Sergey: «камин… и звук потрескивания», «салют со звуком»)
-            pendingHint = T.t("Камин потрескивает, салют хлопает, ветер и море шумят. Только на главном экране, тихо.");
-            addToggle(skin, T.t("Звук оформления"), prefs.festSound(), T.t("Включён"), T.t("Выключен"), prefs::setFestSound);
-            if (prefs.festSound()) {
-                final int[] vols = {25, 50, 100, 150, 200};
-                addChoice(skin, T.t("Громкость оформления"), new String[]{"25%", "50%", "100%", "150%", "200%"},
-                        indexOf(vols, prefs.festVol()) < 0 ? 2 : indexOf(vols, prefs.festVol()), i -> prefs.setFestVol(vols[i]));
-            }
-            // 2.85 (Alexander, chat: «новогоднее оформление… со своей картинкой», «отключать снег или летучих мышек»)
-            pendingHint = T.t("Украшения оформления идут поверх ваших обоев, видео или фото. Картинка оформления не показывается.");
-            addToggle(skin, T.t("Оформление поверх своих обоев"), prefs.festOwn(), T.t("Включено"), T.t("Выключено"), prefs::setFestOwn);
-            pendingHint = T.t("Когда оформление выключено: снег и гирлянда сезона поверх обычной темы или своих обоев, без картинки и цветов оформления.");
-            addToggle(skin, T.t("Только украшения"), prefs.festDecor(), T.t("Включено"), T.t("Выключено"), prefs::setFestDecor);
             final Fest now = prefs.fest();
             if (now != null) {
                 java.util.LinkedHashSet<String> parts = new java.util.LinkedHashSet<>();
@@ -468,24 +448,22 @@ public class SettingsActivity extends Activity {
                             v -> prefs.setFestHidden(now.id, part, !v));
                 }
             }
+            // 2.85 (Alexander, chat: «новогоднее оформление… со своей картинкой», «отключать снег или летучих мышек»)
+            pendingHint = T.t("Украшения оформления идут поверх ваших обоев, видео или фото. Картинка оформления не показывается.");
+            addToggle(skin, T.t("Поверх моих обоев"), prefs.festOwn(), T.t("Включено"), T.t("Выключено"), prefs::setFestOwn);
+            pendingHint = T.t("Когда оформление выключено: снег и гирлянда сезона поверх обычной темы или своих обоев, без картинки и цветов оформления.");
+            addToggle(skin, T.t("Только снег и гирлянда"), prefs.festDecor(), T.t("Включено"), T.t("Выключено"), prefs::setFestDecor);
+            // 2.81 (Sergey: «камин… и звук потрескивания», «салют со звуком»)
+            pendingHint = T.t("Камин потрескивает, салют хлопает, ветер и море шумят. Только на главном экране, тихо.");
+            addToggle(skin, T.t("Звук"), prefs.festSound(), T.t("Включён"), T.t("Выключен"), prefs::setFestSound);
+            if (prefs.festSound()) {
+                final int[] vols = {25, 50, 100, 150, 200};
+                addChoice(skin, T.t("Громкость звука"), new String[]{"25%", "50%", "100%", "150%", "200%"},
+                        indexOf(vols, prefs.festVol()) < 0 ? 2 : indexOf(vols, prefs.festVol()), i -> prefs.setFestVol(vols[i]));
+            }
         }
-        pendingHint = T.t("Насколько виден главный экран под этими настройками.");
-        addChoice(skin, T.t("Прозрачность панели настроек"), new String[]{"90%", "70%", "50%", "30%", "10%", "0%"},
-                prefs.panelDim(), i -> {
-                    prefs.setPanelDim(i);
-                    // 2.73: seen at once. It showed only when the settings were opened again
-                    // (berger, TCL C645: «пункт не меняет ничего»)
-                    if (panel != null) panel.setBackgroundColor(Ui.panel(prefs.skin(), new int[]{0x1A, 0x4D, 0x80, 0xB3, 0xE6, 0xFF}[prefs.panelDim()]));
-                });
-        // 2.71: said what it is — taken for video wallpaper (a SaluteTV owner: «не работают живые обои»
-        // with «Живой фон» switched on and off and no video on the TV)
-        pendingHint = T.t("Цветные пятна темы медленно двигаются по фону. Это не видео: видео на фон отправляют с телефона (TVCleanzer → «Лаунчер» → «Обои»).");
-        addToggle(skin, T.t("Живой фон"), prefs.ambient(), T.t("Включён"), T.t("Выключен"), prefs::setAmbient);
-        final int[] speeds = {0, 8, 30, 90};
-        addChoice(skin, T.t("Скорость живого фона"),
-                new String[]{T.t("Авто"), T.t("Быстро"), T.t("Медленно"), T.t("Очень медленно")},
-                indexOf(speeds, prefs.ambientSec()), i -> prefs.setAmbientSec(speeds[i]));
-        addChoice(skin, T.t("Подсветка выбора"),
+        addHeader(skin, T.t("Выбранная плитка"));
+        addChoice(skin, T.t("Рамка"),
                 new String[]{T.t("Белая"), T.t("Цвет темы"), T.t("Без рамки"), T.t("Свечение"), T.t("Точка")},
                 prefs.ringDot() ? 4 : prefs.ringGlow() ? 3 : prefs.ringOff() ? 2 : prefs.ringAccent() ? 1 : 0, v -> {
                     prefs.setRingDot(v == 4);
@@ -494,14 +472,10 @@ public class SettingsActivity extends Activity {
                     if (v < 2) prefs.setRingAccent(v == 1);
                 });
         pendingHint = T.t("Сильное: выбранная плитка заметно крупнее остальных. Удобно, если плохо видно с дивана.");
-        addChoice(skin, T.t("Увеличение при выборе"), new String[]{T.t("Обычное"), T.t("Сильное")},
+        addChoice(skin, T.t("Увеличение"), new String[]{T.t("Обычное"), T.t("Сильное")},
                 prefs.bigFocus() ? 1 : 0, v -> prefs.setBigFocus(v == 1));
-        pendingHint = T.t("Логотип, пока лаунчер загружается");
-        lightHint(); // 3.22: off in «Лёгкий режим», and the row did not say so
-        addToggle(skin, T.t("Заставка при запуске"), prefs.splash(), T.t("Включена"), T.t("Выключена"),
-                prefs::setSplash);
-
-        addChoice(skin, T.t("Стекло"), new String[]{T.t("Светлое"), T.t("Прозрачное"), T.t("Тёмное"), T.t("Матовое")},
+        addHeader(skin, T.t("Стекло"));
+        addChoice(skin, T.t("Вид стекла"), new String[]{T.t("Светлое"), T.t("Прозрачное"), T.t("Тёмное"), T.t("Матовое")},
                 prefs.shelf(), prefs::setShelf);
         if (prefs.shelf() != Prefs.SHELF_CLEAR) {
             final int[] pv = {-1, 0, 25, 50, 75, 90, 100};
@@ -514,40 +488,82 @@ public class SettingsActivity extends Activity {
         if (prefs.shelf() == Prefs.SHELF_FROST && prefs.style() == Prefs.STYLE_TILES) {
             addToggle(skin, T.t("Стекло под приложениями"), prefs.appsGlass(), T.t("Включено"), T.t("Выключено"), prefs::setAppsGlass);
         }
+        pendingHint = T.t("Насколько виден главный экран под этими настройками.");
+        addChoice(skin, T.t("Прозрачность меню настроек"), new String[]{"90%", "70%", "50%", "30%", "10%", "0%"},
+                prefs.panelDim(), i -> {
+                    prefs.setPanelDim(i);
+                    // 2.73: seen at once. It showed only when the settings were opened again
+                    // (berger, TCL C645: «пункт не меняет ничего»)
+                    if (panel != null) panel.setBackgroundColor(Ui.panel(prefs.skin(), new int[]{0x1A, 0x4D, 0x80, 0xB3, 0xE6, 0xFF}[prefs.panelDim()]));
+                });
+        addHeader(skin, T.t("Движение"));
+        lightHint(); // 3.17: why the choice does nothing now (Optimus Prime, chat: «выбираешь одно, а активируется другое»)
+        addChoice(skin, T.t("Анимации"), new String[]{T.t("Полные"), T.t("Мягкие"), T.t("Выключены")},
+                prefs.anim(), prefs::setAnim);
+        // 2.71: said what it is — taken for video wallpaper (a SaluteTV owner: «не работают живые обои»
+        // with «Живой фон» switched on and off and no video on the TV)
+        pendingHint = T.t("Цветные пятна темы медленно двигаются по фону. Это не видео: видео на фон отправляют с телефона (TVCleanzer → «Лаунчер» → «Обои»).");
+        addToggle(skin, T.t("Живой фон"), prefs.ambient(), T.t("Включён"), T.t("Выключен"), prefs::setAmbient);
+        final int[] speeds = {0, 8, 30, 90};
+        addChoice(skin, T.t("Скорость живого фона"),
+                new String[]{T.t("Авто"), T.t("Быстро"), T.t("Медленно"), T.t("Очень медленно")},
+                indexOf(speeds, prefs.ambientSec()), i -> prefs.setAmbientSec(speeds[i]));
+        pendingHint = T.t("Логотип, пока лаунчер загружается");
+        lightHint(); // 3.22: off in «Лёгкий режим», and the row did not say so
+        addToggle(skin, T.t("Заставка при запуске"), prefs.splash(), T.t("Включена"), T.t("Выключена"),
+                prefs::setSplash);
     }
 
     private void rowsHome(Skin skin) {
         int hidden = prefs.hidden().size();
         // 3.17: «Религии» (was «Время намаза» here) is a section of its own in the list, as on the phone
+        addHeader(skin, T.t("Плитки"));
         addChoice(skin, T.t("Размер плиток"), new String[]{T.t("Мелкие"), T.t("Обычные"), T.t("Крупные")},
                 prefs.tileSize(), prefs::setTileSize);
         pendingHint = T.t("Плотное: значки почти того же размера, но ближе друг к другу, и в ряд помещается больше.");
-        addChoice(skin, T.t("Расстояние между приложениями"), new String[]{T.t("Обычное"), T.t("Среднее"), T.t("Плотное")},
+        addChoice(skin, T.t("Расстояние между плитками"), new String[]{T.t("Обычное"), T.t("Среднее"), T.t("Плотное")},
                 prefs.gridGap(), prefs::setGridGap);
         pendingHint = T.t("По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.");
-        addChoice(skin, T.t("Порядок приложений"), new String[]{T.t("Свой"), T.t("По использованию")},
+        addChoice(skin, T.t("Порядок"), new String[]{T.t("Свой"), T.t("По использованию")},
                 prefs.sortUse() ? 1 : 0, v -> {
                     prefs.setSortUse(v == 1);
                     UseOrder.refresh(this, true);
                 });
-        addChoice(skin, T.t("Иконки приложений"),
+        if (prefs.style() == Prefs.STYLE_SHOWCASE) {
+            addChoice(skin, T.t("Подсветка витрины"), new String[]{T.t("Выключена"), T.t("Слабая"), T.t("Сильная")},
+                    prefs.heroGlow(), prefs::setHeroGlow);
+        }
+        addRow(skin, T.t("Скрытые приложения"), hidden == 0 ? T.t("Нет") : T.f("Скрыто: {0}", hidden), this::pickHidden);
+        addHeader(skin, T.t("Значки"));
+        addChoice(skin, T.t("Вид"),
                 new String[]{T.t("Авто"), T.t("Иконки"), T.t("ТВ-баннеры"), T.t("Маленькие значки")},
                 prefs.icons(), prefs::setIcons);
         if (prefs.icons() != Prefs.ICONS_BANNERS) {
-            addChoice(skin, T.t("Форма значков"), new String[]{T.t("Скруглённые"), T.t("Круглые")},
+            addChoice(skin, T.t("Форма"), new String[]{T.t("Скруглённые"), T.t("Круглые")},
                     prefs.iconShape(), prefs::setIconShape);
         }
-        // 3.03 «Стиль иконок» (a subscriber's request)
-        pendingHint = T.t("Единая подложка: все значки на одном фоне. Под цвет темы: значки в цвете темы.");
-        addChoice(skin, T.t("Стиль иконок"), new String[]{T.t("Оригинальный"), T.t("Единая подложка"), T.t("Под цвет темы")},
-                prefs.iconStyle(), prefs::setIconStyle);
-        if (prefs.iconStyle() == Prefs.ISTYLE_PLATE) {
+        // 3.26: «Стиль иконок» and the plate's 100 % in one row: a tester could not find how to take
+        // the plate off (it showed only after «Единая подложка» was picked)
+        final int plateNow = prefs.iconStyle() == Prefs.ISTYLE_PLATE ? (prefs.iconPlateAlpha() == 0 ? 1 : 2)
+                : prefs.iconStyle() == 0 ? 0 : 3;
+        addChoice(skin, T.t("Фон под значком"), new String[]{T.t("Как есть"), T.t("Без фона"), T.t("Общая подложка"), T.t("Под цвет темы")},
+                plateNow, i -> {
+                    if (i == 1) prefs.setIconPlateAlpha(0);
+                    if (i == 2 && prefs.iconPlateAlpha() == 0) prefs.setIconPlateAlpha(100);
+                    prefs.setIconStyle(i == 0 ? 0 : i == 3 ? 2 : Prefs.ISTYLE_PLATE);
+                });
+        if (plateNow == 2) {
             addChoice(skin, T.t("Подложка"), new String[]{T.t("Цвет темы"), T.t("Стекло"), T.t("Графит"), T.t("Тёмно-синяя"),
                     T.t("Чёрная"), T.t("Светлая"), T.t("Свой цвет")}, prefs.iconPlate(), prefs::setIconPlate);
-            final int[] opac = {100, 85, 70, 50, 30, 0};
-            addChoice(skin, T.t("Прозрачность подложки"), new String[]{"0%", "15%", "30%", "50%", "70%", "100%"},
+            final int[] opac = {100, 85, 70, 50, 30};
+            addChoice(skin, T.t("Прозрачность подложки"), new String[]{"0%", "15%", "30%", "50%", "70%"},
                     Math.max(0, indexOf(opac, prefs.iconPlateAlpha())), i -> prefs.setIconPlateAlpha(opac[i]));
         }
+        if (prefs.style() == Prefs.STYLE_CLOCK) {
+            addToggle(skin, T.t("Значки ⚙ и ⋯ в доке"), prefs.dockButtons(), T.t("Показывать"),
+                    T.t("Скрыты — они в правом верхнем углу"), prefs::setDockButtons);
+        }
+        addHeader(skin, T.t("Подписи"));
         addChoice(skin, T.t("Названия приложений"),
                 new String[]{T.t("Всегда"), T.t("При наведении"), T.t("Скрыто")},
                 prefs.noLabels() ? 2 : prefs.labelsAlways() ? 0 : 1, v -> {
@@ -557,20 +573,20 @@ public class SettingsActivity extends Activity {
         if (prefs.style() == Prefs.STYLE_SHOWCASE) {
             addToggle(skin, T.t("Название приложения над плитками"), prefs.heroTitle(), T.t("Показывать"), T.t("Скрыто"),
                     prefs::setHeroTitle);
-            addChoice(skin, T.t("Подсветка витрины"), new String[]{T.t("Выключена"), T.t("Слабая"), T.t("Сильная")},
-                    prefs.heroGlow(), prefs::setHeroGlow);
         }
+        addToggle(skin, T.t("Названия разделов"), prefs.sectionTitles(), T.t("Показывать"), T.t("Скрыто"), prefs::setSectionTitles);
+        addHeader(skin, T.t("Избранное"));
+        final int[] favSteps = {0, 4, 5, 6};
+        addChoice(skin, T.t("Расположение"),
+                new String[]{T.t("Один ряд"), T.f("Сетка по {0}", 4), T.f("Сетка по {0}", 5), T.f("Сетка по {0}", 6)},
+                indexOf(favSteps, prefs.favCols()), i -> prefs.setFavCols(favSteps[i]));
         if (prefs.style() == Prefs.STYLE_CLOCK) {
             addChoice(skin, T.t("Избранное во «Все приложения»"), new String[]{T.t("Сверху"), T.t("Не показывать"), T.t("Внизу")},
                     prefs.gridFav(), prefs::setGridFav);
         }
-        final int[] favSteps = {0, 4, 5, 6};
-        addChoice(skin, T.t("Избранное"),
-                new String[]{T.t("Один ряд"), T.f("Сетка по {0}", 4), T.f("Сетка по {0}", 5), T.f("Сетка по {0}", 6)},
-                indexOf(favSteps, prefs.favCols()), i -> prefs.setFavCols(favSteps[i]));
         if (prefs.style() == Prefs.STYLE_TILES) {
             int place = !prefs.appsBelow() ? 0 : prefs.favBottom() ? 2 : 1;
-            addChoice(skin, T.t("Приложения на главном"), new String[]{T.t("Сразу под избранным"),
+            addChoice(skin, T.t("Остальные приложения"), new String[]{T.t("Сразу под избранным"),
                     T.t("На втором экране (кнопка ▼)"), T.t("На втором экране, избранное внизу")}, place, i -> {
                 prefs.setAppsBelow(i > 0);
                 prefs.setFavBottom(i == 2);
@@ -578,81 +594,52 @@ public class SettingsActivity extends Activity {
             if (prefs.favCols() == 0) {
                 // 1.86: two choices. «Слева» has been drawn in the middle since 1.62 and the row
                 // offered a choice that changed nothing (owners: «два других ничего не меняют»)
-                addChoice(skin, T.t("Рамка избранного"), new String[]{T.t("Во всю ширину"), T.t("По центру")},
+                addChoice(skin, T.t("Рамка"), new String[]{T.t("Во всю ширину"), T.t("По центру")},
                         prefs.favAlign() == Prefs.FAV_FULL ? 0 : 1,
                         v -> prefs.setFavAlign(v == 0 ? Prefs.FAV_FULL : Prefs.FAV_CENTER));
             }
         } else if (prefs.style() == Prefs.STYLE_SHOWCASE) {
             // 1.81: «избранное внизу» in the showcase too (Алексей Бойко, Haier: it stayed up there)
             int place = !prefs.appsBelow() ? 0 : prefs.favBottom() ? 2 : 1;
-            addChoice(skin, T.t("Приложения на главном"), new String[]{T.t("Сразу под избранным"),
+            addChoice(skin, T.t("Остальные приложения"), new String[]{T.t("Сразу под избранным"),
                     T.t("На втором экране (кнопка ▼)"), T.t("На втором экране, избранное внизу")}, place, i -> {
                 prefs.setAppsBelow(i > 0);
                 prefs.setFavBottom(i == 2);
             });
         }
-        addChoice(skin, T.t("Источники (ТВ, HDMI)"), new String[]{T.t("Вверху"), T.t("Внизу"), T.t("Скрыты")},
-                prefs.inputsPos(), prefs::setInputsPos);
-        pendingHint = T.t("Например, Кинопоиск вместо эфира. Источник можно и добавить в избранное: удерживайте на нём ОК.");
-        addRow(skin, T.t("Что открывать по «ТВ»"), prefs.tvApp().isEmpty() ? T.t("Автоматически") : Ui.appName(this, prefs.tvApp()),
-                () -> Ui.pickApp(this, T.t("Что открывать по «ТВ»"), T.t("Автоматически"), prefs.tvApp(), v -> { prefs.setTvApp(v); build(); }));
-        addRow(skin, T.t("Скрытые приложения"), hidden == 0 ? T.t("Нет") : T.f("Скрыто: {0}", hidden), this::pickHidden);
         addRow(skin, T.t("Избранное"), T.t("Сбросить"), () -> {
             prefs.resetFavorites();
             Toast.makeText(this, T.t("Избранное сброшено"), Toast.LENGTH_SHORT).show();
         });
-        addToggle(skin, T.t("Названия разделов"), prefs.sectionTitles(), T.t("Показывать"), T.t("Скрыто"), prefs::setSectionTitles);
-        if (prefs.style() == Prefs.STYLE_CLOCK) {
-            addToggle(skin, T.t("Значки ⚙ и ⋯ в доке"), prefs.dockButtons(), T.t("Показывать"),
-                    T.t("Скрыты — они в правом верхнем углу"), prefs::setDockButtons);
-        }
+        addHeader(skin, T.t("ТВ и HDMI"));
+        addChoice(skin, T.t("Где показывать источники"), new String[]{T.t("Вверху"), T.t("Внизу"), T.t("Скрыты")},
+                prefs.inputsPos(), prefs::setInputsPos);
+        pendingHint = T.t("Например, Кинопоиск вместо эфира. Источник можно и добавить в избранное: удерживайте на нём ОК.");
+        addRow(skin, T.t("Что открывать по «ТВ»"), prefs.tvApp().isEmpty() ? T.t("Автоматически") : Ui.appName(this, prefs.tvApp()),
+                () -> Ui.pickApp(this, T.t("Что открывать по «ТВ»"), T.t("Автоматически"), prefs.tvApp(), v -> { prefs.setTvApp(v); build(); }));
     }
 
     private void rowsTop(Skin skin) {
+        addHeader(skin, T.t("Часы"));
         addToggle(skin, T.t("Часы, дата и погода"), prefs.showClock(), T.t("Показывать"), T.t("Скрыто"), prefs::setShowClock);
-        addToggle(skin, T.t("Часы"), prefs.clock24(), T.t("24 часа"), T.t("12 часов"), prefs::setClock24);
-        addChoice(skin, T.t("Часы: шрифт"), Prefs.CLOCK_FONT_NAMES, prefs.clockFont(), prefs::setClockFont);
-        addToggle(skin, T.t("Часы: стеклянные цифры"), prefs.glassDigits(), T.t("Включены"), T.t("Выключены"), prefs::setGlassDigits);
+        addToggle(skin, T.t("Формат"), prefs.clock24(), T.t("24 часа"), T.t("12 часов"), prefs::setClock24);
+        if (prefs.style() == Prefs.STYLE_TILES) // 3.26: as on the phone; elsewhere «Размер» above does it
+        addChoice(skin, T.t("Размер"), new String[]{T.t("Крупные"), T.t("Средние"), T.t("Мелкие")},
+                prefs.barClock(), prefs::setBarClock);
         // 2.23: the phone's four sizes and names; on the tiles screen «Часы вверху» sizes the clock,
         // so this row shows there only for whoever changed it (a tester: sizes differ from the phone)
         final int[] sizes = {80, 100, 130, 160};
         if (prefs.style() != Prefs.STYLE_TILES || prefs.clockSize() != 100) {
             int si = 0;
             for (int i = 0; i < sizes.length; i++) if (Math.abs(sizes[i] - prefs.clockSize()) < Math.abs(sizes[si] - prefs.clockSize())) si = i;
-            addChoice(skin, T.t("Размер часов"), new String[]{T.t("Меньше"), T.t("Обычные"), T.t("Крупнее"), T.t("Огромные")},
+            addChoice(skin, prefs.style() == Prefs.STYLE_TILES ? T.t("Размер часов") : T.t("Размер"), new String[]{T.t("Меньше"), T.t("Обычные"), T.t("Крупнее"), T.t("Огромные")},
                     si, i -> prefs.setClockSize(sizes[i]));
         }
-        if (prefs.style() == Prefs.STYLE_CLOCK) {
-            addChoice(skin, T.t("Часы: положение"), new String[]{T.t("Слева"), T.t("По центру")},
-                    prefs.clockPos() == Prefs.CLOCK_CENTER ? 1 : 0,
-                    i -> prefs.setClockPos(i == 1 ? Prefs.CLOCK_CENTER : Prefs.CLOCK_LEFT));
-        }
-        String w = T.t("Выключена");
-        if (prefs.hasWeather()) {
-            String now = Weather.line(prefs);
-            w = !prefs.weatherError().isEmpty() && prefs.weatherTs() == 0
-                    ? T.f("{0}: нет связи ({1})", prefs.cityName(), prefs.weatherError())
-                    : now != null ? now : T.f("{0}: загружается…", prefs.cityName());
-        }
-        if (focusWeather) { focusWeather = false; focusIndex = list.getChildCount(); }
-        addRow(skin, T.t("Погода"), w, this::weatherCity);
-        addToggle(skin, T.t("Приветствие"), prefs.greeting(), T.t("Показывать"), T.t("Скрыто"), prefs::setGreeting);
-        pendingHint = T.t("В декабре над часами: сколько осталось до Нового года, 1 января — поздравление.");
-        addToggle(skin, T.t("Отсчёт до Нового года"), prefs.nyCountdown(), T.t("Показывать"), T.t("Скрыто"), prefs::setNyCountdown);
-        addChoice(skin, T.t("Часы вверху"), new String[]{T.t("Крупные"), T.t("Средние"), T.t("Мелкие")},
-                prefs.barClock(), prefs::setBarClock);
-        addToggle(skin, T.t("Дата и погода"), prefs.oneLine(), T.t("В одну строку"), T.t("Столбиком"), prefs::setOneLine);
-        if (prefs.hasWeather()) {
-            addToggle(skin, T.t("Название города"), prefs.showCity(), T.t("Показывать"), T.t("Скрыто"), prefs::setShowCity);
-            addToggle(skin, T.t("Описание погоды"), prefs.showSky(), T.t("Показывать"), T.t("Скрыто"), prefs::setShowSky);
-        }
-        if (!prefs.oneLine()) {
-            addToggle(skin, T.t("Шрифт даты"), prefs.dateBold(), T.t("Жирный"), T.t("Тонкий"), prefs::setDateBold);
-        }
-        addToggle(skin, T.t("Стекло под часами"), prefs.clockGlass(), T.t("Включено"), T.t("Выключено"), prefs::setClockGlass);
+        addChoice(skin, T.t("Шрифт"), Prefs.CLOCK_FONT_NAMES, prefs.clockFont(), prefs::setClockFont);
+        addToggle(skin, T.t("Стеклянные цифры"), prefs.glassDigits(), T.t("Включены"), T.t("Выключены"), prefs::setGlassDigits);
         // 2.99 «Цвет часов» (Forest666: on light live wallpapers the weather was hard to read)
         {
-            final String inkTitle = T.t("Цвет часов");
+            final String inkTitle = T.t("Цвет");
             final String[] inkNames = {T.t("Белый"), T.t("Цвет акцента"), T.t("Светло-жёлтый"), T.t("Голубой"),
                     T.t("Мятный"), T.t("Светло-розовый"), T.t("Персиковый"), T.t("Тёмно-серый"), T.t("Чёрный")};
             final int[][] inkDots = new int[inkNames.length][];
@@ -664,62 +651,57 @@ public class SettingsActivity extends Activity {
                 pickDots = inkDots;
             });
         }
-        // 2.99 «Часы поверх приложений» (a subscriber's idea: the clock folds into a line in a corner
-        // over IPTV, YouTube and the inputs, and opens up again at home)
-        pendingHint = T.t("Время и погода одной строкой в углу поверх всех приложений: IPTV, YouTube, эфир, HDMI. На главном экране строки нет. Пульту не мешает.");
-        addToggle(skin, T.t("Часы поверх приложений"), prefs.clockOver(), T.t("Включено"), T.t("Выключено"), prefs::setClockOver);
-        if (prefs.clockOver()) {
-            if (HomeKeyService.running == null || android.os.Build.VERSION.SDK_INT < 22) {
-                addRow(skin, T.t("Часам поверх приложений нужна служба «Домой»"), T.t("Включить"),
-                        () -> openSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS));
-            }
-            addChoice(skin, T.t("Угол"), new String[]{T.t("Справа вверху"), T.t("Слева вверху"), T.t("Справа внизу"), T.t("Слева внизу")},
-                    prefs.clockOverCorner(), prefs::setClockOverCorner);
-            addChoice(skin, T.t("Размер строки"), new String[]{T.t("Мелкая"), T.t("Средняя"), T.t("Крупная")},
-                    prefs.clockOverSize(), prefs::setClockOverSize);
-            addChoice(skin, T.t("Прозрачность строки"), new String[]{T.t("Сильная"), T.t("Средняя"), T.t("Без прозрачности"), T.t("Без подложки")},
-                    prefs.clockOverAlpha(), prefs::setClockOverAlpha);
-            final int skipN = prefs.clockOverSkipSet().size();
-            addRow(skin, T.t("Не показывать в приложениях"), skipN == 0 ? T.t("Нет") : String.valueOf(skipN), this::clockOverSkip);
+        if (prefs.style() == Prefs.STYLE_CLOCK) {
+            addChoice(skin, T.t("Расположение"), new String[]{T.t("Слева"), T.t("По центру")},
+                    prefs.clockPos() == Prefs.CLOCK_CENTER ? 1 : 0,
+                    i -> prefs.setClockPos(i == 1 ? Prefs.CLOCK_CENTER : Prefs.CLOCK_LEFT));
+        }
+        addToggle(skin, T.t("Стекло под часами"), prefs.clockGlass(), T.t("Включено"), T.t("Выключено"), prefs::setClockGlass);
+        addHeader(skin, T.t("Дата и погода"));
+        String w = T.t("Выключена");
+        if (prefs.hasWeather()) {
+            String now = Weather.line(prefs);
+            w = !prefs.weatherError().isEmpty() && prefs.weatherTs() == 0
+                    ? T.f("{0}: нет связи ({1})", prefs.cityName(), prefs.weatherError())
+                    : now != null ? now : T.f("{0}: загружается…", prefs.cityName());
+        }
+        if (focusWeather) { focusWeather = false; focusIndex = list.getChildCount(); }
+        addRow(skin, T.t("Погода"), w, this::weatherCity);
+        addToggle(skin, T.t("Расположение"), prefs.oneLine(), T.t("В одну строку"), T.t("Столбиком"), prefs::setOneLine);
+        if (prefs.hasWeather()) {
+            addToggle(skin, T.t("Название города"), prefs.showCity(), T.t("Показывать"), T.t("Скрыто"), prefs::setShowCity);
+            addToggle(skin, T.t("Описание погоды"), prefs.showSky(), T.t("Показывать"), T.t("Скрыто"), prefs::setShowSky);
+        }
+        if (!prefs.oneLine()) {
+            addToggle(skin, T.t("Шрифт даты"), prefs.dateBold(), T.t("Жирный"), T.t("Тонкий"), prefs::setDateBold);
+        }
+        addHeader(skin, T.t("Надписи над часами"));
+        addToggle(skin, T.t("Приветствие"), prefs.greeting(), T.t("Показывать"), T.t("Скрыто"), prefs::setGreeting);
+        pendingHint = T.t("В декабре над часами: сколько осталось до Нового года, 1 января — поздравление.");
+        addToggle(skin, T.t("Отсчёт до Нового года"), prefs.nyCountdown(), T.t("Показывать"), T.t("Скрыто"), prefs::setNyCountdown);
+        addHeader(skin, T.t("Значки вверху"));
+        // «Часы» has no top bar, only the corner (0.98, an owner: «нажимаю — ничего не меняется»)
+        if (!prefs.cleanBar() && prefs.style() != Prefs.STYLE_CLOCK) {
+            // 1.71: «Надписи» gone (they ran off the screen on smaller TVs)
+            addChoice(skin, T.t("Как показывать"), new String[]{T.t("Текст"), T.t("Значки"), T.t("Мини в углу")},
+                    prefs.barStyle(), prefs::setBarStyle);
+        }
+        // 2.20: size and place of the round icons up top (UMID wanted them as before)
+        if (prefs.barStyle() == Prefs.BAR_ICONS) {
+            addChoice(skin, T.t("Размер"), new String[]{T.t("Обычные"), T.t("Крупные")},
+                    prefs.topBig() ? 1 : 0, i -> prefs.setTopBig(i == 1));
+        }
+        if (prefs.barStyle() != Prefs.BAR_MINI) {
+            addChoice(skin, T.t("Место значков"), new String[]{T.t("Над часами"), T.t("Рядом с часами")},
+                    prefs.topLevel() ? 1 : 0, i -> prefs.setTopLevel(i == 1));
         }
         if (!prefs.cleanBar()) {
             pendingHint = T.t("Значок любого приложения рядом с Wi-Fi: всегда на месте, открывается одним нажатием.");
             addRow(skin, T.t("Приложение вверху"), prefs.topApp().isEmpty() ? T.t("Нет") : Ui.appName(this, prefs.topApp()),
                     () -> Ui.pickApp(this, T.t("Приложение вверху"), T.t("Нет"), prefs.topApp(), v -> { prefs.setTopApp(v); build(); }));
         }
-        pendingHint = T.t("Убирает значки сети и «Настройки ТВ», остаётся одна шестерёнка.");
-        addToggle(skin, T.t("Только шестерёнка вверху"), prefs.cleanBar(), T.t("Включено"), T.t("Выключено"), prefs::setCleanBar);
-        // 1.69: the gear can go (Alexander: «только настройки ТВ»); the launcher's settings are
-        // then a hold of OK on «Настройки ТВ»
-        if (!prefs.cleanBar()) addToggle(skin, T.t("Шестерёнка лаунчера вверху"), prefs.gearTop(), T.t("Показывать"), T.t("Скрыто"), v -> {
-            prefs.setGearTop(v);
-            if (!v) Toast.makeText(this, T.t("Настройки лаунчера: удерживайте ОК на «Настройки ТВ»"), Toast.LENGTH_LONG).show();
-        });
-        // «Часы» has no top bar, only the corner (0.98, an owner: «нажимаю — ничего не меняется»)
-        if (!prefs.cleanBar() && prefs.style() != Prefs.STYLE_CLOCK) {
-            // 1.71: «Надписи» gone (they ran off the screen on smaller TVs)
-            addChoice(skin, T.t("Верхняя панель"), new String[]{T.t("Текст"), T.t("Значки"), T.t("Мини в углу")},
-                    prefs.barStyle(), prefs::setBarStyle);
-        }
-        addToggle(skin, T.t("Память на главном экране"), prefs.memPill(), T.t("Показывать"), T.t("Скрыто"), prefs::setMemPill);
-        if (prefs.memPill() && !prefs.cleanBar() && (prefs.barStyle() != Prefs.BAR_WORDS || prefs.style() == Prefs.STYLE_CLOCK)) {
-            addToggle(skin, T.t("Цифры памяти при наведении"), prefs.memLabel(), T.t("Показывать"), T.t("Скрыто"), prefs::setMemLabel);
-        }
         if (!prefs.cleanBar() && Bt.adapter(this) != null) {
-            addToggle(skin, T.t("Bluetooth на главном экране"), prefs.btPill(), T.t("Показывать"), T.t("Скрыто"), prefs::setBtPill);
-        }
-        if (!Vpn.apps(this).isEmpty()) {
-            addRow(skin, T.t("Значок VPN открывает"), Vpn.chosenName(this), () -> Vpn.choose(this, this::build));
-        }
-        addToggle(skin, T.t("Кнопка питания вверху"), prefs.powerIcon(), T.t("Показывать"), T.t("Скрыто"), prefs::setPowerIcon);
-        // 2.20: size and place of the round icons up top (UMID wanted them as before)
-        if (prefs.barStyle() == Prefs.BAR_ICONS) {
-            addChoice(skin, T.t("Размер значков вверху"), new String[]{T.t("Обычные"), T.t("Крупные")},
-                    prefs.topBig() ? 1 : 0, i -> prefs.setTopBig(i == 1));
-        }
-        if (prefs.barStyle() != Prefs.BAR_MINI) {
-            addChoice(skin, T.t("Место значков"), new String[]{T.t("Над часами"), T.t("Рядом с часами")},
-                    prefs.topLevel() ? 1 : 0, i -> prefs.setTopLevel(i == 1));
+            addToggle(skin, T.t("Bluetooth"), prefs.btPill(), T.t("Показывать"), T.t("Скрыто"), prefs::setBtPill);
         }
         // 1.67: a remote that never tells its charge (IR, most boxes' remotes): said so, not silence
         // (BlatikShin: «функция включается, но ничего не происходит»)
@@ -728,7 +710,7 @@ public class SettingsActivity extends Activity {
         // a two-choice list and the name was cut, a tester: «просто включение или выключение»)
         pendingHint = noLevel ? T.t("Пульт не сообщает заряд по Bluetooth — показать его не получится.")
                 : T.t("Только для Bluetooth-пультов, которые сообщают заряд.");
-        addToggle(skin, T.t("Заряд пульта у значка Bluetooth"), prefs.btBattery(),
+        addToggle(skin, T.t("Заряд пульта"), prefs.btBattery(),
                 T.t("Показывать"), T.t("Скрыто"), v -> {
             prefs.setBtBattery(v);
             if (v && Bt.battery(this) < 0) {
@@ -740,9 +722,45 @@ public class SettingsActivity extends Activity {
                 }, 6000);
             }
         });
+        addToggle(skin, T.t("Память"), prefs.memPill(), T.t("Показывать"), T.t("Скрыто"), prefs::setMemPill);
+        if (prefs.memPill() && !prefs.cleanBar() && (prefs.barStyle() != Prefs.BAR_WORDS || prefs.style() == Prefs.STYLE_CLOCK)) {
+            addToggle(skin, T.t("Цифры памяти при наведении"), prefs.memLabel(), T.t("Показывать"), T.t("Скрыто"), prefs::setMemLabel);
+        }
+        addToggle(skin, T.t("Кнопка питания"), prefs.powerIcon(), T.t("Показывать"), T.t("Скрыто"), prefs::setPowerIcon);
+        if (!Vpn.apps(this).isEmpty()) {
+            addRow(skin, T.t("Значок VPN открывает"), Vpn.chosenName(this), () -> Vpn.choose(this, this::build));
+        }
+        pendingHint = T.t("Убирает значки сети и «Настройки ТВ», остаётся одна шестерёнка.");
+        addToggle(skin, T.t("Только шестерёнка вверху"), prefs.cleanBar(), T.t("Включено"), T.t("Выключено"), prefs::setCleanBar);
+        // 1.69: the gear can go (Alexander: «только настройки ТВ»); the launcher's settings are
+        // then a hold of OK on «Настройки ТВ»
+        if (!prefs.cleanBar()) addToggle(skin, T.t("Шестерёнка лаунчера вверху"), prefs.gearTop(), T.t("Показывать"), T.t("Скрыто"), v -> {
+            prefs.setGearTop(v);
+            if (!v) Toast.makeText(this, T.t("Настройки лаунчера: удерживайте ОК на «Настройки ТВ»"), Toast.LENGTH_LONG).show();
+        });
+        addHeader(skin, T.t("Часы поверх приложений"));
+        // 2.99 «Часы поверх приложений» (a subscriber's idea: the clock folds into a line in a corner
+        // over IPTV, YouTube and the inputs, and opens up again at home)
+        pendingHint = T.t("Время и погода одной строкой в углу поверх всех приложений: IPTV, YouTube, эфир, HDMI. На главном экране строки нет. Пульту не мешает.");
+        addToggle(skin, T.t("Показывать"), prefs.clockOver(), T.t("Включено"), T.t("Выключено"), prefs::setClockOver);
+        if (prefs.clockOver()) {
+            if (HomeKeyService.running == null || android.os.Build.VERSION.SDK_INT < 22) {
+                addRow(skin, T.t("Часам поверх приложений нужна служба «Домой»"), T.t("Включить"),
+                        () -> openSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+            }
+            addChoice(skin, T.t("Угол"), new String[]{T.t("Справа вверху"), T.t("Слева вверху"), T.t("Справа внизу"), T.t("Слева внизу")},
+                    prefs.clockOverCorner(), prefs::setClockOverCorner);
+            addChoice(skin, T.t("Размер"), new String[]{T.t("Мелкая"), T.t("Средняя"), T.t("Крупная")},
+                    prefs.clockOverSize(), prefs::setClockOverSize);
+            addChoice(skin, T.t("Подложка"), new String[]{T.t("Лёгкая"), T.t("Средняя"), T.t("Плотная"), T.t("Без фона")},
+                    prefs.clockOverAlpha(), prefs::setClockOverAlpha);
+            final int skipN = prefs.clockOverSkipSet().size();
+            addRow(skin, T.t("Не показывать в приложениях"), skipN == 0 ? T.t("Нет") : String.valueOf(skipN), this::clockOverSkip);
+        }
     }
 
     private void rowsBg(Skin skin) {
+        addHeader(skin, T.t("Обои"));
         boolean hasWall = Wallpaper.exists(this);
         addRow(skin, T.t("Обои"), hasWall ? T.t("Своё фото") : T.t("Тема"), () -> startActivity(
                 new Intent(this, FilesActivity.class).putExtra(FilesActivity.MODE, FilesActivity.WALLPAPER)));
@@ -760,6 +778,7 @@ public class SettingsActivity extends Activity {
                 Toast.makeText(this, T.t("Обои убраны"), Toast.LENGTH_SHORT).show();
             });
         }
+        addHeader(skin, T.t("Живые обои"));
         if (!LiveWall.exists(this)) {
             // 2.71: the row is there before the first video too, or nobody learns it exists
             pendingHint = T.t("Видео вместо фона. Отправьте его с телефона: TVCleanzer → «Лаунчер» → «Обои».");
@@ -809,6 +828,7 @@ public class SettingsActivity extends Activity {
                 Toast.makeText(this, T.t("Живые обои убраны"), Toast.LENGTH_SHORT).show();
             });
         }
+        addHeader(skin, T.t("Фоторамка"));
         int nPhotos = Photos.count(this);
         addRow(skin, T.t("Фоторамка"), nPhotos == 0 ? T.t("Добавить фото") : T.f("Фото: {0}", nPhotos), () -> startActivity(
                 new Intent(this, FilesActivity.class).putExtra(FilesActivity.MODE, FilesActivity.PHOTOS)));
@@ -832,6 +852,7 @@ public class SettingsActivity extends Activity {
                 Toast.makeText(this, T.t("Музыка убрана"), Toast.LENGTH_SHORT).show();
             });
         }
+        addHeader(skin, T.t("Погода"));
         if (prefs.fest() != null) pendingHint = T.t("Сейчас не видно: включено «Оформление».");
         else lightHint();
         addToggle(skin, T.t("Погода на обоях"), prefs.weatherFx(), T.t("Включена"), T.t("Выключена"), prefs::setWeatherFx);
@@ -839,16 +860,18 @@ public class SettingsActivity extends Activity {
 
     /** 2.38 «Продолжить просмотр»: its own section (was at the end of «Фон и фоторамка»). */
     private void rowsWatch(Skin skin) {
+        addHeader(skin, T.t("Сейчас играет"));
         // 2.54: «Сейчас играет» here, next to the row it shares the players' access with (was in
         // «Фон и фоторамка»; a tester looked for it here). The section is «Плеер и история» now.
         pendingHint = T.t("Обложка и кнопки ⏮ ⏯ ⏭ на главном экране. Доступ даётся с телефона.");
-        addToggle(skin, T.t("Сейчас играет"), prefs.nowPlaying(), T.t("Показывать"), T.t("Скрыто"), v -> {
+        addToggle(skin, T.t("Показывать"), prefs.nowPlaying(), T.t("Показывать"), T.t("Скрыто"), v -> {
             prefs.setNowPlaying(v);
             if (v && !NowPlaying.allowed(this)) {
                 Toast.makeText(this, T.t("Включите «Сейчас играет» в TVCleanzer на телефоне (Лаунчер → Плеер и история): телефон даст лаунчеру доступ к плееру."),
                         Toast.LENGTH_LONG).show();
             }
         });
+        addHeader(skin, T.t("История просмотра"));
         // 2.31: what was left unfinished in YouTube, Лайт and the other players
         pendingHint = T.t("Что вы недосмотрели в YouTube, Лайте и других приложениях — ОК продолжает. Долгое ОК — убрать.");
         addToggle(skin, T.t("Продолжить просмотр"), prefs.watchRow(), T.t("Показывать"), T.t("Скрыто"), v -> {
@@ -976,6 +999,7 @@ public class SettingsActivity extends Activity {
 
     private void rowsPower(Skin skin) {
         addRow(skin, T.t("При включении ТВ"), autostartName(), this::chooseAutostart);
+        addHeader(skin, T.t("Ночной режим"));
         addChoice(skin, T.t("Ночной режим"), new String[]{T.t("Выключен"), T.t("Всегда"), T.t("По расписанию")},
                 prefs.nightMode(), i -> { prefs.setNightMode(i); night(); });
         if (prefs.nightMode() != Prefs.NIGHT_OFF) {
@@ -994,6 +1018,7 @@ public class SettingsActivity extends Activity {
             addRow(skin, T.t("Ночному режиму нужна служба «Домой»"), T.t("Включить"),
                     () -> openSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS));
         }
+        addHeader(skin, T.t("Сон и заставка"));
         // «Экран гаснет без пульта» (0.59): the TV's own screen timeout, right here. With no
         // screensaver the TV goes to sleep then — mid-film in IPTV players and browsers
         // («после чистки телек сам отрубается», many owners). The phone app lets us write it
@@ -1025,6 +1050,7 @@ public class SettingsActivity extends Activity {
     }
 
     private void rowsPrayer(Skin skin) {
+        addHeader(skin, T.t("Праздники"));
         // 3.10: the holidays first, each calendar on its own
         pendingHint = T.t("Над часами: «Сегодня» и «Завтра» в дни праздников.");
         addToggle(skin, T.t("Христианские праздники"), prefs.holOrth(), T.t("Показывать"), T.t("Скрыто"), prefs::setHolOrth);
@@ -1032,6 +1058,7 @@ public class SettingsActivity extends Activity {
         // 3.14: asked in the chat next to the prayer times (Frank Drebin)
         pendingHint = T.t("День поста по лунному календарю. Считается по восходу в городе погоды. Над часами в этот день и накануне.");
         addToggle(skin, T.t("Экадаши"), prefs.holEk(), T.t("Показывать"), T.t("Скрыто"), prefs::setHolEk);
+        addHeader(skin, T.t("Время намаза"));
         addToggle(skin, T.t("Время намаза на главном экране"), prefs.prayerOn(), T.t("Включено"), T.t("Выключено"),
                 prefs::setPrayerOn);
         // 2.13: no weather dialog over the prayer page (Andrey: «погоду настраиваешь — намаз вылазит»):
@@ -1202,6 +1229,19 @@ public class SettingsActivity extends Activity {
     }
 
     private void rowsMem(Skin skin) {
+        // 2.62: the launcher's language, the TV's by default. The names are in their own words and
+        // «Language» is added for whoever cannot read the current one.
+        final String[] langNames = Lang.NAMES.clone();
+        langNames[0] = T.t("Как у телевизора");
+        String langTitle = T.t("Язык");
+        if (!"Language".equals(langTitle)) langTitle += " · Language";
+        addChoice(skin, langTitle, langNames,
+                Math.max(0, java.util.Arrays.asList(Lang.CODES).indexOf(prefs.lang())), i -> prefs.setLang(Lang.CODES[i]));
+        addHeader(skin, T.t("Скорость и память"));
+        // 2.55: for weak TVs — no animations, live or photo wallpapers, weather effects, «Продолжить
+        // просмотр», «Сейчас играет», glow or splash; the choices below stay and come back
+        pendingHint = T.t("Для слабых телевизоров: без анимаций, живых обоев, фоторамки, погоды на обоях, «Продолжить просмотр» и «Сейчас играет». Настройки сохраняются и вернутся, когда выключите.");
+        addToggle(skin, T.t("Лёгкий режим"), prefs.lightOn(), T.t("Включён"), T.t("Выключен"), prefs::setLight);
         // 1.88: for TVs with little memory (an owner's wish: «очистка всего, кроме рабочего приложения»)
         pendingHint = RecentsActivity.cannotClose() ? RecentsActivity.a14()
                 : T.t("Закрывает фоновые приложения, когда вы выходите домой. Для телевизоров с малой памятью.");
@@ -1511,6 +1551,12 @@ public class SettingsActivity extends Activity {
         final int sel = prefs.selColor(), ink = Ui.ink(sel);
         row.setOnFocusChangeListener((v, has) -> {
             v.setBackground(Ui.round(has ? sel : 0x14FFFFFF, radius));
+            // 3.26: the first row of a block brings its header into view with it
+            if (has && list != null) {
+                final int at = list.indexOfChild(v);
+                if (at > 0 && "header".equals(list.getChildAt(at - 1).getTag())) v.post(() ->
+                        v.requestRectangleOnScreen(new android.graphics.Rect(0, -Ui.dp(this, 40), v.getWidth(), v.getHeight())));
+            }
             n.setTextColor(has ? ink : 0xFFFFFFFF);
             val.setTextColor(has ? (ink & 0xFFFFFF) | 0xCC000000 : 0x99FFFFFF);
             if (hint != null) hint.setTextColor(has ? (ink & 0xFFFFFF) | 0xBB000000 : 0xB8FFFFFF);
@@ -1876,15 +1922,17 @@ public class SettingsActivity extends Activity {
                 }});
     }
 
+    /** 3.26: the name of a block of rows, in the theme's accent. */
     private void addHeader(Skin skin, String text) {
-        TextView h = Ui.text(this, 14, skin.accent, "sans-serif-medium");
-        h.setText(text.toUpperCase(java.util.Locale.getDefault()));
-        h.setLetterSpacing(0.08f);
+        TextView h = Ui.text(this, 16, skin.accent, "sans-serif-medium");
+        h.setText(text);
+        h.setTypeface(h.getTypeface(), android.graphics.Typeface.BOLD);
         h.setFocusable(false);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = list.getChildCount() == 0 ? 0 : Ui.dp(this, 26);
+        lp.topMargin = list.getChildCount() == 0 ? 0 : Ui.dp(this, 22);
         lp.leftMargin = Ui.dp(this, 8);
+        h.setTag("header");
         list.addView(h, lp);
     }
 

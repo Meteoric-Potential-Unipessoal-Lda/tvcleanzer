@@ -4089,36 +4089,42 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // 2.87: a pairing screen of its own where the TV has one (MECOOL KM6, Android 10: its «Пульты и
         // аксессуары» is only a page inside the settings, no screen of its own to open — Sergey)
         final Intent pair = on ? pairScreen() : null;
-        String[] acts = on ? (pair != null
-                ? new String[]{T.t("Выключить Bluetooth"), T.t("Настройки Bluetooth"), T.t("Скрыть телевизор от чужих устройств"), T.t("Подключить пульт или наушники")}
-                : new String[]{T.t("Выключить Bluetooth"), T.t("Настройки Bluetooth"), T.t("Скрыть телевизор от чужих устройств")})
-                : new String[]{T.t("Включить Bluetooth"), T.t("Настройки Bluetooth")};
-        String[] items = new String[devs + acts.length];
+        // 3.26: switching off is last, and always asked about. It was the first line, and without a
+        // question when the remote was not seen as connected (Кирилл: Bluetooth off, the remote dead,
+        // a restart does not bring it back)
+        final java.util.List<String> acts = new java.util.ArrayList<>();
+        if (!on) acts.add(T.t("Включить Bluetooth"));
+        acts.add(T.t("Настройки Bluetooth"));
+        if (pair != null) acts.add(T.t("Подключить пульт или наушники"));
+        if (on) acts.add(T.t("Скрыть телевизор от чужих устройств"));
+        if (on) acts.add(T.t("Выключить Bluetooth"));
+        String[] items = new String[devs + acts.size()];
         for (int i = 0; i < devs; i++) items[i] = "• " + names.get(i);
-        System.arraycopy(acts, 0, items, devs, acts.length);
+        for (int i = 0; i < acts.size(); i++) items[devs + i] = acts.get(i);
         Ui.menu(this, "Bluetooth", items, picked -> {
                     if (picked < devs) { // a device line: its settings
                         openBluetoothSettings();
                         return;
                     }
-                    int which = picked - devs;
-                    if (which == 3 && pair != null) {
+                    String act = acts.get(picked - devs);
+                    if (act.equals(T.t("Подключить пульт или наушники"))) {
                         try { startActivity(pair); HomeKeyService.log("bt: pairing screen"); }
                         catch (Throwable t) { openBluetoothSettings(); }
-                    } else if (which == 2) {
+                    } else if (act.equals(T.t("Скрыть телевизор от чужих устройств"))) {
                         hideBluetooth(this);
-                    } else if (which == 1) {
+                    } else if (act.equals(T.t("Настройки Bluetooth"))) {
                         openBluetoothSettings();
-                    } else if (on && !Bt.connected(this, true).isEmpty()) {
-                        // a Bluetooth remote would go dead with it: say so first
-                        new AlertDialog.Builder(this, Ui.dlg(this))
+                    } else if (on) {
+                        AlertDialog d = new AlertDialog.Builder(this, Ui.dlg(this))
                                 .setTitle(T.t("Выключить Bluetooth?"))
-                                .setMessage(T.t("Пульт или клавиатура подключены по Bluetooth: после выключения они перестанут работать. Включить обратно можно кнопками на самом телевизоре или из TVCleanzer на телефоне («Пульт»)."))
-                                .setPositiveButton(T.t("Выключить"), (d2, w2) -> switchBluetooth(false))
+                                .setMessage(T.t("Если пульт работает по Bluetooth, он перестанет отвечать. Включить обратно можно с телефона: TVCleanzer → «Очистка» → ⋮ → «Включить Bluetooth на ТВ»."))
+                                .setPositiveButton(T.t("Выключить"), (d2, w2) -> { HomeKeyService.log("bt: switched off by the owner"); switchBluetooth(false); })
                                 .setNegativeButton(T.t("Отмена"), null)
                                 .show();
+                        android.widget.Button no = d.getButton(AlertDialog.BUTTON_NEGATIVE);
+                        if (no != null) no.requestFocus();
                     } else {
-                        switchBluetooth(!on);
+                        switchBluetooth(true);
                     }
                 });
     }

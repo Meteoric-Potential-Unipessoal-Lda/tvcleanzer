@@ -112,6 +112,16 @@ class TvCard extends ConsumerWidget {
                       await showTvLanguageSheet(context, device);
                       return;
                     }
+                    if (v == 'bt_on') {
+                      // 1.3.365: Bluetooth off on the TV = a dead Bluetooth remote, and nothing to
+                      // switch it back with (Кирилл, the chat)
+                      final m = ScaffoldMessenger.of(context);
+                      final ok = await ref.read(adbServiceProvider).bluetoothOn(device);
+                      m.showSnackBar(SnackBar(content: Text(ok
+                          ? tr('Bluetooth включается. Подождите 10 секунд и нажмите любую кнопку на пульте.')
+                          : tr('Не получилось: телевизор не отвечает.'))));
+                      return;
+                    }
                     if (v == 'terminal') {
                       Navigator.push(context,
                           MaterialPageRoute(builder: (_) => TerminalScreen(device: device)));
@@ -141,6 +151,7 @@ class TvCard extends ConsumerWidget {
                     PopupMenuItem(value: 'rename', child: Text(tr('Переименовать'))),
                     PopupMenuItem(value: 'lang', child: Text(tr('Язык и клавиатура ТВ'))),
                     PopupMenuItem(value: 'sleep', child: Text(tr('Экран и сон'))),
+                    PopupMenuItem(value: 'bt_on', child: Text(tr('Включить Bluetooth на ТВ'))),
                     PopupMenuItem(value: 'terminal', child: Text(tr('Терминал (для разработчиков)'))),
                     PopupMenuItem(value: 'adb_off', child: Text(tr('Выключить отладку на ТВ'))),
                     PopupMenuItem(value: 'remove', child: Text(tr('Убрать из списка'))),
