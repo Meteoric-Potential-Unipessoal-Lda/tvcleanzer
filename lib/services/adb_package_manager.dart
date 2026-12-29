@@ -1304,14 +1304,20 @@ class AdbPackageManager {
       AppLog.error('xiaomi hard', 'our launcher does not open: nothing switched off');
       return LauncherBind.failed;
     }
+    // 3. Firmwares where com.mitv.tvhome runs as a system app (Android 6 MiTV4A: uid=1000) will
+    //    not let the shell disable it (SecurityException). Check first and stop before touching
+    //    anything — nothing to roll back then, and the owner gets a clear message.
+    final dump = await adb.shell('dumpsys package com.mitv.tvhome 2>/dev/null | grep -m1 -E "userId=|appId="');
+    if (unsafeDump(dump) != null) {
+      AppLog.error('xiaomi hard', 'com.mitv.tvhome is a system app (${unsafeDump(dump)}): cannot hard pin, nothing changed');
+      throw AdbException(tr('На этой прошивке родной экран Xiaomi — системное приложение, его нельзя отключить. Жёсткое закрепление здесь не поможет, телевизор не тронут.'));
+    }
     final installed = _parsePackageList(await adb.shell('pm list packages')).toSet();
     final targets = _xiaomiHardTargets.where(installed.contains).toList();
     if (targets.isEmpty) return LauncherBind.failed;
     onStep?.call(tr('Закрепляем лаунчер…'));
-    // 3. The TV's own safety net: it switches them back on in 150 s unless the check below passes.
+    // 4. The TV's own safety net: it switches them back on in 150 s unless the check below passes.
     final token = await _armGuard(adb, targets);
-    // 4. Take away what com.mitv.tvhome revives itself with (given back on rollback / restore).
-    await _revokeXiaomiRevival(adb);
     // 5. Switch them off.
     final off = <String>[];
     for (final p in targets) {
@@ -1323,8 +1329,19 @@ class AdbPackageManager {
         AppLog.error('xiaomi hard $p', out.trim());
       }
     }
-    await adb.shell('pm clear com.mitv.tvhome 2>/dev/null');
-    // 6. Re-assert our launcher as the home and the Home-key service.
+    // Nothing switched off (the firmware refused): nothing was changed, nothing revoked — leave clean.
+    if (off.isEmpty) {
+      AppLog.error('xiaomi hard', 'the firmware switched nothing off: nothing changed');
+      await _keepGuard(adb, token);
+      return LauncherBind.failed;
+    }
+    // 6. Only now, with com.mitv.tvhome really off, take away what it revives itself with (given
+    //    back by [_restoreXiaomiHard] on rollback or «Вернуть стандартный лаунчер»).
+    if (off.contains('com.mitv.tvhome')) {
+      await _revokeXiaomiRevival(adb);
+      await adb.shell('pm clear com.mitv.tvhome 2>/dev/null');
+    }
+    // 7. Re-assert our launcher as the home and the Home-key service.
     if (sdk >= 29) {
       await adb.shell('cmd role add-role-holder android.app.role.HOME $launcherPkg');
     } else {
@@ -1332,8 +1349,8 @@ class AdbPackageManager {
     }
     await _ensureHomeKeyService(adb);
     await _miStandby(adb, true);
-    // 7. Keep it only if Home opens ours AND the network survived; otherwise roll everything back.
-    if (off.isNotEmpty && await _homeOpensOurs(adb) && await _networkUp(adb)) {
+    // 8. Keep it only if Home opens ours AND the network survived; otherwise roll everything back.
+    if (await _homeOpensOurs(adb) && await _networkUp(adb)) {
       await adb.shell("printf '%s\\n' ${off.map((p) => "'$p'").join(' ')} > $_xiaomiHardFile");
       await _keepGuard(adb, token);
       await _syncStockOff(adb);

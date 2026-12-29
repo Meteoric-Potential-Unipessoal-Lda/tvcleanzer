@@ -37,7 +37,7 @@ class WhatsNewEntry {
 
 /// Newest first. At most three lines an entry: the card must not push the TV search down.
 const whatsNewLog = [
-  WhatsNewEntry(391, '1.3.360', '29.12.2026', [
+  WhatsNewEntry(392, '1.3.361', '29.12.2026', [
     WhatsNewItem(Icons.push_pin_rounded, 'Китайские Xiaomi: жёсткое закрепление лаунчера, чтобы он не слетал после ожидания', tab: 1),
   ], launcher: '3.23'),
   WhatsNewEntry(390, '1.3.359', '28.12.2026', [

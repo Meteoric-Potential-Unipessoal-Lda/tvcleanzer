@@ -328,6 +328,9 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       _bindMsg = b == LauncherBind.hard
           ? tr('Готово: родной экран Xiaomi отключён, кнопка «Домой» теперь всегда открывает TVCleanzer Launcher. Вернуть родной экран — кнопкой «Вернуть стандартный лаунчер». Не удаляйте наш лаунчер в настройках телевизора.')
           : tr('Не получилось надёжно закрепить — всё возвращено как было, телевизор не тронут. Пришлите отчёт через «?».');
+    } on AdbException catch (e) {
+      _bindOk = false;
+      _bindMsg = _plain(e.message);
     } catch (_) {
       _installError = _offline;
     }
