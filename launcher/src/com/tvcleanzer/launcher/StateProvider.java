@@ -91,6 +91,9 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"appsGlass", p.appsGlass() ? 1 : 0});
             c.addRow(new Object[]{"gridTight", p.gridTight() ? 1 : 0}); // 3.22
             c.addRow(new Object[]{"gridGap", p.gridGap()}); // 3.24
+            c.addRow(new Object[]{"bigFocus", p.bigFocus() ? 1 : 0}); // 3.25
+            c.addRow(new Object[]{"tvApp", p.tvApp().isEmpty() ? "-" : p.tvApp()});
+            c.addRow(new Object[]{"topApp", p.topApp().isEmpty() ? "-" : p.topApp()});
             c.addRow(new Object[]{"sortUse", p.sortUse() ? 1 : 0});
             c.addRow(new Object[]{"lanRemote", p.lanRemote() ? 1 : 0});
             c.addRow(new Object[]{"liveVol", p.liveVol()});

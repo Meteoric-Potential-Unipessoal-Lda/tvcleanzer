@@ -346,6 +346,14 @@ public class ConfigReceiver extends BroadcastReceiver {
         // 3.12: a shortcut removed from the phone (the TV has «Удалить ярлык» in the tile's menu)
         String scr = intent.getStringExtra("shortcutRemove");
         if (Shortcuts.isKey(scr)) Shortcuts.remove(context, scr);
+        // 3.25: from the phone — a source as a tile, the app behind «ТВ», the app in the top bar
+        String inp = intent.getStringExtra("inputFav");
+        if (inp != null && !inp.isEmpty()) Shortcuts.addInput(context, inp);
+        String tva = intent.getStringExtra("tvApp");
+        if (tva != null && tva.matches("[A-Za-z0-9_.]*")) p.setTvApp(tva);
+        String topa = intent.getStringExtra("topApp");
+        if (topa != null && topa.matches("[A-Za-z0-9_.]*")) p.setTopApp(topa);
+        if (intent.hasExtra("bigFocus")) p.setBigFocus(intent.getBooleanExtra("bigFocus", false));
 
         if (intent.hasExtra("wallpaper")) {
             if ("none".equals(intent.getStringExtra("wallpaper"))) Wallpaper.delete(context);

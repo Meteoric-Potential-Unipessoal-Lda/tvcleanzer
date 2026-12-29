@@ -180,7 +180,7 @@ class VoiceCommands {
     }
 
     // open an app: «открой кинопоиск», «запусти ютуб», «включи окко», or just its name
-    final openRe = RegExp(r'^(?:открой|запусти|включи|зайди в|перейди в|давай|хочу)(?: приложение)? (.+)$');
+    final openRe = RegExp(r'^(?:открой|открыть|запусти|запустить|включи|включить|зайди в|перейди в|давай|хочу)(?: приложение)? (.+)$');
     final open = openRe.firstMatch(s);
     final name = open != null ? open.group(1)! : s;
     final app = matchApp(name, apps);
@@ -189,6 +189,9 @@ class VoiceCommands {
     // the TV's own voice search finds films inside the apps); «… на ютубе» searches there
     // 1.3.292: an order that was not understood is not a film to look for
     if (_orderRe.hasMatch(s)) return c(VoiceKind.unknown);
+    // an app was named that is not on the TV: said so, not looked for in YouTube (kein2007, TCL:
+    // «открыть приложение Яндекс» opened videos about how to open it)
+    if (open != null && s.contains(' приложение ')) return c(VoiceKind.unknown);
     final openRaw = openRe.firstMatch(raw);
     final (q, where) = _inApp(openRaw != null ? openRaw.group(1)! : raw, apps);
     if (q.isNotEmpty) return c(VoiceKind.search, q: q, app: where);

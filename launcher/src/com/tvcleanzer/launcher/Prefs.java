@@ -257,8 +257,8 @@ final class Prefs {
     void setClockOverCorner(int v) { sp.edit().putInt("clockOverCorner", clamp(v, 0, 3)).apply(); }
     int clockOverSize()      { return clamp(sp.getInt("clockOverSize", 1), 0, 2); }
     void setClockOverSize(int v) { sp.edit().putInt("clockOverSize", clamp(v, 0, 2)).apply(); }
-    int clockOverAlpha()     { return clamp(sp.getInt("clockOverAlpha", 1), 0, 2); }
-    void setClockOverAlpha(int v) { sp.edit().putInt("clockOverAlpha", clamp(v, 0, 2)).apply(); }
+    int clockOverAlpha()     { return clamp(sp.getInt("clockOverAlpha", 1), 0, 3); }
+    void setClockOverAlpha(int v) { sp.edit().putInt("clockOverAlpha", clamp(v, 0, 3)).apply(); }
     /** Apps where the line is not shown (games, cinemas): "pkg|pkg". */
     java.util.Set<String> clockOverSkipSet() {
         java.util.LinkedHashSet<String> s = new java.util.LinkedHashSet<>();
@@ -379,6 +379,12 @@ final class Prefs {
     /** Own order of the "Apps" grid (packages; the rest follow alphabetically). */
     /** «ТВ»: the app the owner chose to show live TV ('' = found by itself, see [Inputs]). */
     String tvApp()           { return sp.getString("tvApp", ""); }
+    /** 3.25 «Приложение вверху»: always in the top bar, one press away ('' = none). */
+    String topApp()          { return sp.getString("topApp", ""); }
+    void setTopApp(String p) { sp.edit().putString("topApp", p == null ? "" : p).apply(); }
+    /** 3.25 «Увеличение при выборе: Сильное» (Евгений: for people who see poorly). */
+    boolean bigFocus()       { return sp.getBoolean("bigFocus", false); }
+    void setBigFocus(boolean v) { sp.edit().putBoolean("bigFocus", v).apply(); }
     void setTvApp(String p)  { sp.edit().putString("tvApp", p == null ? "" : p).apply(); }
 
     List<String> order() {
@@ -646,8 +652,8 @@ final class Prefs {
     int iconPlateRgb()       { return sp.getInt("iconPlateRgb", 0x1E293B) & 0xFFFFFF; }
     void setIconPlateRgb(int v) { sp.edit().putInt("iconPlateRgb", v & 0xFFFFFF).putInt("iconPlate", PLATE_CUSTOM).apply(); }
     /** How solid the plate is, in per cent (100 = no see-through). */
-    int iconPlateAlpha()     { return clamp(sp.getInt("iconPlateAlpha", 100), 10, 100); }
-    void setIconPlateAlpha(int v) { sp.edit().putInt("iconPlateAlpha", clamp(v, 10, 100)).apply(); }
+    int iconPlateAlpha()     { return clamp(sp.getInt("iconPlateAlpha", 100), 0, 100); }
+    void setIconPlateAlpha(int v) { sp.edit().putInt("iconPlateAlpha", clamp(v, 0, 100)).apply(); }
     /** The plate's colour, opaque. */
     int iconPlateColor() {
         int i = iconPlate();

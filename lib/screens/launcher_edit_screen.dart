@@ -237,7 +237,11 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
                 ),
                 TextButton.icon(
                   icon: const Icon(Icons.add_rounded),
-                  label: Text(tr('Добавить')),
+                  label: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Text(tr('Добавить')),
+                    const Gap(4),
+                    const NewDot(mark: 'favinput'),
+                  ]),
                   onPressed: _addFav,
                 ),
               ]),
@@ -486,7 +490,36 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
     if (key != null && mounted) await _tileArt(key);
   }
 
+  /// 1.3.364 (launcher 3.25): «ТВ» or HDMI as a tile of its own (Роман, 27.12.2026). The TV makes
+  /// the tile; here it joins the list, sent with «Применить на ТВ» like any other.
+  Future<void> _addInput(LauncherInput i) async {
+    await _run(tr('Плитка «{0}» готова. Нажмите «Применить на ТВ».', [i.label]), () async {
+      final api = ref.read(adbServiceProvider);
+      final before = {for (final a in _state!.apps) a.pkg};
+      await api.addInputTile(widget.tv, i.id);
+      LauncherApp? made;
+      for (var k = 0; k < 4 && made == null; k++) {
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+        final st = await api.launcherState(widget.tv);
+        final sc = st.apps.where((a) => a.pkg.startsWith('tvc.sc.'));
+        // a new key; or the one made earlier, when it was only taken off the favourites
+        made = sc.where((a) => !before.contains(a.pkg)).firstOrNull ??
+            (k == 3 ? sc.where((a) => a.label == i.label).firstOrNull : null);
+        if (made != null && mounted) {
+          final key = made.pkg;
+          setState(() {
+            _state = st;
+            if (!_favs.contains(key)) _favs.add(key);
+          });
+        }
+      }
+      if (made == null) throw AdbException(tr('Не получилось: телевизор не отвечает.'));
+    });
+  }
+
   void _addFav() {
+    NewMarks.instance.seen('favinput');
+    final inputs = _state!.version >= 325 ? _state!.inputs : const <LauncherInput>[];
     final rest = _state!.apps.where((a) => !_favs.contains(a.pkg)).toList();
     showModalBottomSheet(
       context: context,
@@ -504,6 +537,16 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
               padding: const EdgeInsets.all(8),
               child: Text(tr('Добавить в избранное'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
             ),
+            for (final i in inputs)
+              ListTile(
+                leading: Icon(Icons.input_rounded, color: AppColors.accent),
+                title: Text(tr('Источник: {0}', [i.label])),
+                trailing: Icon(Icons.add_circle_outline_rounded, color: AppColors.accent),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _addInput(i);
+                },
+              ),
             for (final a in rest)
               ListTile(
                 title: Text(a.label),

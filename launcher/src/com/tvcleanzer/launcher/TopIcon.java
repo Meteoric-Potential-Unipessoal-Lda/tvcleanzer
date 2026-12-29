@@ -30,6 +30,23 @@ final class TopIcon extends View {
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final boolean mini;
+    /** 3.25: an app's own icon instead of a glyph («Приложение вверху»). */
+    private android.graphics.drawable.Drawable pic;
+    private final android.graphics.Path clip = new android.graphics.Path();
+
+    void picture(android.graphics.drawable.Drawable d) { pic = d; invalidate(); }
+
+    private void drawPic(Canvas c, float cx, float cy, float r) {
+        int s = Math.round(r);
+        c.save();
+        clip.reset();
+        clip.addCircle(cx, cy, r, android.graphics.Path.Direction.CW);
+        c.clipPath(clip);
+        pic.setBounds(Math.round(cx) - s, Math.round(cy) - s, Math.round(cx) + s, Math.round(cy) + s);
+        pic.draw(c);
+        c.restore();
+    }
+
     private int glyph;
     private int status; // 0 = no status dot
 
@@ -72,6 +89,7 @@ final class TopIcon extends View {
         fill.setColor(f ? sel : 0x26FFFFFF);
         // 2.01: at rest the home's glass (set as the background) instead of one fixed circle
         if (f || getBackground() == null) c.drawCircle(cx, cy, w / 2f, fill);
+        if (pic != null) { drawPic(c, cx, cy, w * 0.36f); return; }
         // the glyph itself in the status colour (white when there is no status)
         int col = status != 0 ? status : (f ? Ui.ink(sel) : 0xE6FFFFFF);
         if (f && status != 0) col = darker(status);
@@ -92,6 +110,7 @@ final class TopIcon extends View {
             fill.setColor(sel);
             c.drawRoundRect(r, rad, rad, fill);
         }
+        if (pic != null) { drawPic(c, cx, cy, h * 0.38f); return; }
         // a traffic light (0.75, the owner: «главное, чтобы был светофор»): green all right,
         // orange trouble, red down, blue a device / VPN, grey off; white where there is no state
         int col = status == IDLE ? 0x99FFFFFF : status != 0 ? status : 0xF2FFFFFF;

@@ -436,7 +436,41 @@ class RemoteController extends StateNotifier<RemoteState> {
         _altFor(ip)?.key(Keys.power);
         return PowerResult.sent;
       }
-      return await WakeOnLan.wake(ip) ? PowerResult.wol : PowerResult.unreachable;
+      final sent = await WakeOnLan.wake(ip);
+      if (sent) unawaited(_wakeUp(ip));
+      return sent ? PowerResult.wol : PowerResult.unreachable;
+    }
+  }
+
+  bool _waking = false;
+
+  /// After the Wake-on-LAN packet: a TV deep asleep may miss the first one, or bring up its
+  /// network with the screen still off (GUGA33, Sony VH22: «включил не с первого раза»). The
+  /// packet goes again, and once ADB answers, WAKEUP (224), which never switches a TV off.
+  Future<void> _wakeUp(String ip) async {
+    if (_waking) return;
+    _waking = true;
+    try {
+      for (var i = 0; i < 6 && mounted; i++) {
+        await Future<void>.delayed(const Duration(seconds: 2));
+        final n = ip.lastIndexOf(':');
+        final c = n < 0
+            ? AdbClient.open(host: ip)
+            : AdbClient.open(host: ip.substring(0, n), port: int.parse(ip.substring(n + 1)));
+        try {
+          await c.connect().timeout(const Duration(seconds: 3));
+          await c.shell('input keyevent 224', timeout: const Duration(seconds: 6));
+          AppLog.error('remote', 'woken over the network, try ${i + 1}');
+          return;
+        } catch (_) {
+          if (i < 3) await WakeOnLan.wake(ip);
+        } finally {
+          c.close();
+        }
+      }
+      AppLog.error('remote', 'the TV did not wake over the network');
+    } finally {
+      _waking = false;
     }
   }
 

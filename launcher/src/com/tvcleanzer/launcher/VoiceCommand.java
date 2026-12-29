@@ -120,7 +120,7 @@ final class VoiceCommand {
     private static final Pattern FIND = Pattern.compile(
             "^(?:найди|поищи|ищи|найти|поиск|покажи|хочу посмотреть|посмотреть)(?: мне)? (.+)$");
     private static final Pattern OPEN = Pattern.compile(
-            "^(?:открой|запусти|включи|зайди в|перейди в|давай|хочу)(?: приложение)? (.+)$");
+            "^(?:открой|открыть|запусти|запустить|включи|включить|зайди в|перейди в|давай|хочу)(?: приложение)? (.+)$");
 
     private static final Pattern ARROW = Pattern.compile(
             "^(?:нажми |жми |листай |иди |перейди |сдвинь )?(?:на )?(вверх|наверх|вниз|влево|налево|вправо|направо)(?: (?:на )?(\\d+))?(?: раз\\S*)?$");
@@ -240,11 +240,14 @@ final class VoiceCommand {
 
         // open an app: «открой кинопоиск», «запусти ютуб», «включи окко», or just its name
         Matcher open = OPEN.matcher(s);
-        String name = open.find() ? open.group(1) : s;
+        boolean opened = open.find();
+        String name = opened ? open.group(1) : s;
         AppEntry app = matchApp(name, apps);
         if (app != null) return new VoiceCommand(Kind.OPEN_APP, heard, 0, app, "");
         // 2.60: an order that was not understood is not a film to look for
         if (ORDER.matcher(s).find()) return c(Kind.UNKNOWN, heard);
+        // 3.25: an app was named that is not on the TV: said so, not looked for in YouTube
+        if (opened && s.contains(" приложение ")) return c(Kind.UNKNOWN, heard);
         // anything else is something to watch: «Один дома 2» is searched for
         Matcher or = OPEN.matcher(raw);
         Object[] in = inApp(or.find() ? or.group(1) : raw, apps);

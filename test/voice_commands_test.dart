@@ -54,5 +54,10 @@ void main() {
     expect(kind('найди мультики про динозавров'), VoiceKind.search);
     expect(kind('посмотреть один дома'), VoiceKind.search);
     expect(kind('включи ютуб'), VoiceKind.openApp);
+    // kein2007, TCL, 28.12.2026: searched for in YouTube
+    expect(kind('открыть приложение зона'), VoiceKind.openApp);
+    expect(kind('открыть приложение яндекс'), VoiceKind.unknown);
+    expect(kind('открой приложение аврора'), VoiceKind.unknown);
+    expect(kind('включить один дома'), VoiceKind.search);
   });
 }

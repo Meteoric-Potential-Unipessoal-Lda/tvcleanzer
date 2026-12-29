@@ -232,7 +232,7 @@ final class IconArt {
             Canvas c = new Canvas(out);
             int m = Math.min(w, h);
             Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-            int a = Math.round(255 * Math.max(0.1f, Math.min(1f, opacity / 100f)) * (glass ? 0.22f : 1f));
+            int a = Math.round(255 * Math.max(0f, Math.min(1f, opacity / 100f)) * (glass ? 0.22f : 1f));
             if (glass) {
                 // frosted: a little lighter at the top, a thin light edge
                 p.setShader(new LinearGradient(0, 0, 0, h, (Math.min(255, Math.round(a * 1.35f)) << 24) | 0xFFFFFF,
@@ -240,9 +240,12 @@ final class IconArt {
             } else {
                 p.setColor((a << 24) | (color & 0xFFFFFF));
             }
-            if (round) c.drawCircle(w / 2f, h / 2f, m / 2f, p);
-            else c.drawRect(0, 0, w, h, p);
-            if (glass) {
+            // 3.25: 100 % clear — the picture alone, no plate and no edge (RED: «только сами иконки»)
+            if (a > 0) {
+                if (round) c.drawCircle(w / 2f, h / 2f, m / 2f, p);
+                else c.drawRect(0, 0, w, h, p);
+            }
+            if (glass && a > 0) {
                 Paint e = new Paint(Paint.ANTI_ALIAS_FLAG);
                 e.setStyle(Paint.Style.STROKE);
                 e.setStrokeWidth(Math.max(1f, m * 0.012f));

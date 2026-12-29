@@ -78,21 +78,31 @@ public class VoiceTestActivity extends Activity {
     // ── 1. the key ──
     private void stepKey() {
         keyStep = true;
+        HomeKeyService.voiceUntil = 0;
         hint.setText(T.t("Нажмите на пульте кнопку микрофона (или поиска / Ассистента)…"));
         HomeKeyService s = HomeKeyService.running;
         if (s != null) {
             HomeKeyService.learn = code -> ui.post(() -> key(code, "service"));
             s.updateKeyFilter();
         }
-        ui.postDelayed(() -> {
-            if (keyStep) {
-                keyStep = false;
-                stopLearn();
-                keyLine.setText("1. " + T.t("Кнопка микрофона") + ": " + T.t("не дошла — телевизор оставляет её себе. Голос можно будет повесить на другую кнопку."));
-                HomeKeyService.log("voice test: key — none in 15 s (service " + (s != null) + ")");
-                ui.postDelayed(this::stepMic, 1200);
-            }
-        }, 15_000);
+        ui.postDelayed(() -> noKey("none in 15 s (service " + (s != null) + ")"), 15_000);
+    }
+
+    private void noKey(String why) {
+        if (!keyStep) return;
+        keyStep = false;
+        stopLearn();
+        keyLine.setText("1. " + T.t("Кнопка микрофона") + ": " + T.t("не дошла — телевизор оставляет её себе. Голос можно будет повесить на другую кнопку."));
+        HomeKeyService.log("voice test: key — " + why);
+        ui.postDelayed(this::stepMic, 1200);
+    }
+
+    /** 3.25: the button opened the TV's own assistant over the test: that is the answer. The test
+     *  went on waiting for a key and looked broken (kein2007, TCL Smart TV Pro). */
+    @Override
+    public void onWindowFocusChanged(boolean has) {
+        super.onWindowFocusChanged(has);
+        if (has && keyStep && HomeKeyService.inVoice()) noKey("it opens the TV's own assistant");
     }
 
     private void key(int code, String via) {

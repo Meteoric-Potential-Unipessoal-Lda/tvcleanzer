@@ -59,6 +59,34 @@ final class Ui {
 
     /** 2.16: a list of choices in the settings panel's look — rows on glass, the picked one in the
      *  selection colour with larger dark words (testers: the system lists were hard to read). */
+    interface Pkg { void set(String pkg); }
+
+    /** 3.25: one app out of all, or [none] (''). */
+    static void pickApp(final android.app.Activity a, String title, String none, String cur, final Pkg pick) {
+        java.util.List<AppEntry> all = new java.util.ArrayList<>();
+        for (AppEntry e : AppEntry.loadAll(a)) if (!Shortcuts.isKey(e.pkg)) all.add(e);
+        java.util.Collections.sort(all, (x, y) -> x.label.compareToIgnoreCase(y.label));
+        final String[] names = new String[all.size() + 1];
+        final String[] pkgs = new String[names.length];
+        names[0] = (cur.isEmpty() ? "✓ " : "") + none;
+        pkgs[0] = "";
+        for (int i = 0; i < all.size(); i++) {
+            pkgs[i + 1] = all.get(i).pkg;
+            names[i + 1] = (all.get(i).pkg.equals(cur) ? "✓ " : "") + all.get(i).label;
+        }
+        menu(a, title, names, w -> pick.set(pkgs[w]));
+    }
+
+    /** The app's name, or its package where it cannot be read. */
+    static String appName(Context c, String pkg) {
+        try {
+            android.content.pm.PackageManager pm = c.getPackageManager();
+            return String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)));
+        } catch (Throwable t) {
+            return pkg;
+        }
+    }
+
     static android.app.AlertDialog menu(final android.app.Activity a, String title, String[] items, final Pick pick) {
         final android.app.AlertDialog[] dlg = new android.app.AlertDialog[1];
         android.widget.LinearLayout list = new android.widget.LinearLayout(a);

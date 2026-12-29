@@ -145,6 +145,15 @@ final class ClockOver {
         // 60 % plate under a fully drawn line: the picture showed through and the digits went darker
         // and lighter with every scene (a tester: «то темнее, то светлее… хочу на чёрном фоне»).
         int a = p.clockOverAlpha();
+        if (a == 3) {
+            // 3.25 «Без подложки»: the digits alone, with a dark edge so they read on a light picture
+            v.setBackground(null);
+            v.setAlpha(1f);
+            v.setShadowLayer(Ui.dp(c, 4), 0, Ui.dp(c, 1), 0xE6000000);
+            v.setCompoundDrawablePadding(Ui.dp(c, 6));
+            return;
+        }
+        v.setShadowLayer(0, 0, 0, 0);
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(new int[]{0x66000000, 0xB3000000, 0xFF000000}[a]);
         bg.setCornerRadius(Ui.dp(c, sp));

@@ -1556,7 +1556,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (prefs.kids()) return;
         final List<String> pk = Inputs.tvCandidates(this);
         final String own = prefs.tvApp();
-        final String[] names = new String[pk.size() + 1];
+        final String[] names = new String[pk.size() + 2];
+        names[pk.size() + 1] = (!own.isEmpty() && !pk.contains(own) ? "✓ " + Ui.appName(this, own) + "  ·  " : "") + T.t("Другое приложение…");
         names[0] = (own.isEmpty() ? "✓ " : "") + T.t("Автоматически");
         for (int i = 0; i < pk.size(); i++) {
             String p = pk.get(i), l = p;
@@ -1566,9 +1567,48 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             names[i + 1] = (p.equals(own) ? "✓ " : "") + (l.equals(p) ? p : l + "  ·  " + p);
         }
         Ui.menu(this, T.t("Что открывать по «ТВ»"), names, w -> {
-            prefs.setTvApp(w == 0 ? "" : pk.get(w - 1));
-            reloadApps();
+            if (w == pk.size() + 1) {
+                Ui.pickApp(this, T.t("Что открывать по «ТВ»"), T.t("Автоматически"), own, prefs::setTvApp);
+                return;
+            }
+            prefs.setTvApp(w == 0 ? "" : pk.get(w - 1)); // the list is read again by the settings' listener
         });
+    }
+
+    /** 3.25: a long OK on a source: a tile of its own among the favourites (Роман); «ТВ» also has
+     *  the choice of its app, as before. */
+    private void inputMenu(final Inputs.Item it) {
+        if (prefs.kids()) return;
+        final boolean tv = it.id.startsWith("tv:");
+        String[] names = tv ? new String[]{T.t("Добавить в избранное"), T.t("Что открывать по «ТВ»")}
+                : new String[]{T.t("Добавить в избранное")};
+        Ui.menu(this, it.label, names, w -> {
+            if (w == 1) { chooseTvApp(); return; }
+            // the favourites were never changed: what is on the screen is written down first
+            if (!prefs.hasFavorites()) saveFavorites(favorites);
+            if (Shortcuts.addInput(this, it.id) != null) {
+                Toast.makeText(this, T.t("Добавлено в избранное"), Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    /** 3.25 «Приложение вверху»: its icon in the top bar, always there (Artem Teplov, Славка,
+     *  Евгений). Null: none chosen, or it is gone from the TV. */
+    private TopIcon topAppIcon(boolean mini) {
+        final AppEntry a = topAppEntry();
+        if (a == null) return null;
+        TopIcon t = new TopIcon(this, TopIcon.TV, 0, mini);
+        Drawable d = a.loadIcon(pm);
+        if (d != null) t.picture(d.getConstantState() != null ? d.getConstantState().newDrawable(getResources()).mutate() : d);
+        t.setContentDescription(a.label);
+        t.setOnClickListener(v -> launch(a));
+        return t;
+    }
+
+    private AppEntry topAppEntry() {
+        String pkg = prefs.topApp();
+        if (pkg.isEmpty() || prefs.kids() || prefs.cleanBar()) return null;
+        return appOf(pkg);
     }
 
     private void openInput(Inputs.Item it) {
@@ -1723,7 +1763,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if ("useOrderAt".equals(key)) return; // 3.22
         if ("sortUse".equals(key)) UseOrder.refresh(this, true);
         // 3.12: a shortcut came or went: the app list is read again (it builds the home itself)
-        if (Shortcuts.PREF.equals(key)) { if (live()) main.post(this::reloadApps); else inputsStale = true; return; }
+        if (Shortcuts.PREF.equals(key) || "tvApp".equals(key)) { if (live()) main.post(this::reloadApps); else inputsStale = true; return; }
         // 3.19: «Гороскоп» is a card of its own over the home: nothing else is drawn anew
         if (key != null && key.startsWith("horo")) { if (main != null) main.post(this::placeHoro); return; }
         // 2.08: «Время намаза» — the service wakes at the next prayer with the new settings
@@ -2163,6 +2203,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private int buildsTold;
 
     private void build() {
+        AppTile.boost = prefs.bigFocus() ? 1.18f : 1f; // 3.25
         if (root != null) root.post(this::inkClock); // 2.99 «Цвет часов», once the layout is made
         // 1.86: who rebuilt the home, in the report (the first is the start; the rest are what a
         // lost press or a «мерцание раз в 5–10 секунд» would come from)
@@ -3055,6 +3096,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             vlp.leftMargin = Ui.dp(this, 14);
             iconRow.addView(vpnBar, vlp);
             vpnBar.setVisibility(ns[3] == 1 ? View.VISIBLE : View.GONE);
+            TopIcon own = topAppIcon(false);
+            if (own != null) {
+                own.setBackground(glass(own, Ui.dp(this, 200)));
+                LinearLayout.LayoutParams op = new LinearLayout.LayoutParams(is, is);
+                op.leftMargin = Ui.dp(this, 14);
+                iconRow.addView(own, op);
+            }
             TopIcon tv = new TopIcon(this, TopIcon.TV, 0);
             tv.setBackground(glass(tv, Ui.dp(this, 200))); // 2.20: a circle at any size (UMID: «более квадратные»); 2.01: the home's «Стекло» (Alexander)
             tv.setOnClickListener(v -> openSettings(Settings.ACTION_SETTINGS));
@@ -3068,6 +3116,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             netPill = net;
             net.setOnClickListener(v -> netClick());
             iconRow.addView(net, pillLp());
+
+            final AppEntry own = topAppEntry();
+            if (own != null) {
+                Pill op = new Pill(this, own.label).small();
+                op.rest(() -> glass(op, Ui.dp(this, 30)));
+                op.setOnClickListener(v -> launch(own));
+                LinearLayout.LayoutParams ol = pillLp();
+                ol.leftMargin = Ui.dp(this, 14);
+                iconRow.addView(op, ol);
+            }
 
             Pill tvSettings = new Pill(this, T.t("Настройки ТВ")).small();
             tvSettings.rest(() -> glass(tvSettings, Ui.dp(this, 30)));
@@ -3284,6 +3342,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // 1.41: a long OK picks which app it opens (TCL 50C655: it opened another VPN app)
             vpn.setOnLongClickListener(v -> { Vpn.choose(this, null); return true; });
             items.add(vpn);
+            TopIcon own = topAppIcon(true);
+            if (own != null) items.add(own);
         }
         int bts = prefs.btPill() && !clean ? Bt.state(this) : Bt.NONE;
         if (bts != Bt.NONE) {
@@ -4546,7 +4606,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 final Pill pill = new Pill(this, it.label);
                 pill.rest(() -> glass(pill, Ui.dp(this, 30))); // 2.15: the home's glass (a tester: «у источников не меняется стекло»)
                 pill.setOnClickListener(v -> openInput(it));
-                if (it.id.startsWith("tv:")) pill.setOnLongClickListener(v -> { chooseTvApp(); return true; });
+                pill.setOnLongClickListener(v -> { whenOkReleased(() -> { if (!isFinishing()) inputMenu(it); }); return true; });
                 pill.setTag(it.id);
                 pill.live(Inputs.connected(this, it.id)); // 2.96: a signal on this HDMI
                 inputPills.add(pill);

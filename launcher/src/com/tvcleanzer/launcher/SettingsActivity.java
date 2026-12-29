@@ -493,6 +493,9 @@ public class SettingsActivity extends Activity {
                     prefs.setRingOff(v == 2);
                     if (v < 2) prefs.setRingAccent(v == 1);
                 });
+        pendingHint = T.t("Сильное: выбранная плитка заметно крупнее остальных. Удобно, если плохо видно с дивана.");
+        addChoice(skin, T.t("Увеличение при выборе"), new String[]{T.t("Обычное"), T.t("Сильное")},
+                prefs.bigFocus() ? 1 : 0, v -> prefs.setBigFocus(v == 1));
         pendingHint = T.t("Логотип, пока лаунчер загружается");
         lightHint(); // 3.22: off in «Лёгкий режим», and the row did not say so
         addToggle(skin, T.t("Заставка при запуске"), prefs.splash(), T.t("Включена"), T.t("Выключена"),
@@ -541,8 +544,8 @@ public class SettingsActivity extends Activity {
         if (prefs.iconStyle() == Prefs.ISTYLE_PLATE) {
             addChoice(skin, T.t("Подложка"), new String[]{T.t("Цвет темы"), T.t("Стекло"), T.t("Графит"), T.t("Тёмно-синяя"),
                     T.t("Чёрная"), T.t("Светлая"), T.t("Свой цвет")}, prefs.iconPlate(), prefs::setIconPlate);
-            final int[] opac = {100, 85, 70, 50, 30};
-            addChoice(skin, T.t("Прозрачность подложки"), new String[]{"0%", "15%", "30%", "50%", "70%"},
+            final int[] opac = {100, 85, 70, 50, 30, 0};
+            addChoice(skin, T.t("Прозрачность подложки"), new String[]{"0%", "15%", "30%", "50%", "70%", "100%"},
                     Math.max(0, indexOf(opac, prefs.iconPlateAlpha())), i -> prefs.setIconPlateAlpha(opac[i]));
         }
         addChoice(skin, T.t("Названия приложений"),
@@ -590,6 +593,9 @@ public class SettingsActivity extends Activity {
         }
         addChoice(skin, T.t("Источники (ТВ, HDMI)"), new String[]{T.t("Вверху"), T.t("Внизу"), T.t("Скрыты")},
                 prefs.inputsPos(), prefs::setInputsPos);
+        pendingHint = T.t("Например, Кинопоиск вместо эфира. Источник можно и добавить в избранное: удерживайте на нём ОК.");
+        addRow(skin, T.t("Что открывать по «ТВ»"), prefs.tvApp().isEmpty() ? T.t("Автоматически") : Ui.appName(this, prefs.tvApp()),
+                () -> Ui.pickApp(this, T.t("Что открывать по «ТВ»"), T.t("Автоматически"), prefs.tvApp(), v -> { prefs.setTvApp(v); build(); }));
         addRow(skin, T.t("Скрытые приложения"), hidden == 0 ? T.t("Нет") : T.f("Скрыто: {0}", hidden), this::pickHidden);
         addRow(skin, T.t("Избранное"), T.t("Сбросить"), () -> {
             prefs.resetFavorites();
@@ -671,10 +677,15 @@ public class SettingsActivity extends Activity {
                     prefs.clockOverCorner(), prefs::setClockOverCorner);
             addChoice(skin, T.t("Размер строки"), new String[]{T.t("Мелкая"), T.t("Средняя"), T.t("Крупная")},
                     prefs.clockOverSize(), prefs::setClockOverSize);
-            addChoice(skin, T.t("Прозрачность строки"), new String[]{T.t("Сильная"), T.t("Средняя"), T.t("Без прозрачности")},
+            addChoice(skin, T.t("Прозрачность строки"), new String[]{T.t("Сильная"), T.t("Средняя"), T.t("Без прозрачности"), T.t("Без подложки")},
                     prefs.clockOverAlpha(), prefs::setClockOverAlpha);
             final int skipN = prefs.clockOverSkipSet().size();
             addRow(skin, T.t("Не показывать в приложениях"), skipN == 0 ? T.t("Нет") : String.valueOf(skipN), this::clockOverSkip);
+        }
+        if (!prefs.cleanBar()) {
+            pendingHint = T.t("Значок любого приложения рядом с Wi-Fi: всегда на месте, открывается одним нажатием.");
+            addRow(skin, T.t("Приложение вверху"), prefs.topApp().isEmpty() ? T.t("Нет") : Ui.appName(this, prefs.topApp()),
+                    () -> Ui.pickApp(this, T.t("Приложение вверху"), T.t("Нет"), prefs.topApp(), v -> { prefs.setTopApp(v); build(); }));
         }
         pendingHint = T.t("Убирает значки сети и «Настройки ТВ», остаётся одна шестерёнка.");
         addToggle(skin, T.t("Только шестерёнка вверху"), prefs.cleanBar(), T.t("Включено"), T.t("Выключено"), prefs::setCleanBar);
@@ -930,7 +941,9 @@ public class SettingsActivity extends Activity {
             addChoice(skin, T.t("Удержание «Домой»"), new String[]{T.t("Запущенные приложения"), T.t("Главный экран"), T.t("Ничего")},
                     prefs.homeHold(), prefs::setHomeHold);
         }
-        pendingHint = T.t("«Плавно» — как у телевизора. «Шагами» — лаунчер ловит кнопки пульта: работают «Источник», ⚙ и двойное «Домой».");
+        pendingHint = !prefs.keyMap().isEmpty()
+                ? T.t("Громкость идёт шагами, потому что на пульте назначены свои кнопки. Чтобы она стала плавной, уберите их в «Кнопки пульта».")
+                : T.t("«Плавно» — как у телевизора. «Шагами» — лаунчер ловит кнопки пульта: работают «Источник», ⚙ и двойное «Домой».");
         addToggle(skin, T.t("Громкость при зажатии"), !HomeKeyService.volumeFiltered(this, prefs),
                 prefs.keyMap().isEmpty() ? T.t("Плавно") : T.t("Шагами: кнопки"),
                 T.t("Шагами"), this::volSmoothChosen);

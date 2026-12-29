@@ -40,7 +40,7 @@ final class Shortcuts {
     static final class Item {
         long id;
         String label = "";
-        String kind = "intent"; // "intent" | "pin"
+        String kind = "intent"; // "intent" | "pin" | "input" (uri = «input:<id>»)
         String uri = "";        // intent: Intent.toUri(URI_INTENT_SCHEME)
         String pkg = "";        // pin: the app that made it
         String scId = "";       // pin: its shortcut id
@@ -115,6 +115,43 @@ final class Shortcuts {
         }
         HomeKeyService.log("shortcut added: " + it.kind + " " + (it.pkg.isEmpty() ? "" : it.pkg + " ") + "«" + it.label + "»");
         return it;
+    }
+
+    /** 3.25: the input as a tile. Null: no such input here. */
+    static Item addInput(Context c, String id) {
+        for (Inputs.Item in : Inputs.load(c)) {
+            if (!in.id.equals(id)) continue;
+            Item it = new Item();
+            it.kind = "input";
+            it.uri = "input:" + in.id;
+            it.label = in.label;
+            return add(c, it, inputFace(c, in.label));
+        }
+        return null;
+    }
+
+    /** A TV on a grey card with the input's name under it: with the names off the tiles of HDMI 1
+     *  and HDMI 2 would be the same. */
+    private static Drawable inputFace(Context c, String label) {
+        final int s = 256;
+        Bitmap b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(b);
+        android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        p.setShader(new android.graphics.LinearGradient(0, 0, 0, s, 0xFF6B7280, 0xFF4B5563, android.graphics.Shader.TileMode.CLAMP));
+        cv.drawRect(0, 0, s, s, p);
+        Glyphs.init(c);
+        android.graphics.Paint ink = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        android.graphics.Paint fill = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        Glyphs.draw(cv, Glyphs.TV, s / 2f, s * 0.42f, s * 0.2f, s * 0.52f, 0xF2FFFFFF, ink, fill);
+        android.graphics.Paint t = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        t.setColor(0xFFFFFFFF);
+        t.setTextAlign(android.graphics.Paint.Align.CENTER);
+        t.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        t.setTextSize(s * 0.15f);
+        float w = t.measureText(label);
+        if (w > s * 0.62f) t.setTextSize(Math.max(s * 0.09f, t.getTextSize() * s * 0.62f / w));
+        cv.drawText(label, s / 2f, s * 0.76f, t);
+        return new BitmapDrawable(c.getResources(), b);
     }
 
     static void remove(Context c, String key) {
@@ -197,6 +234,8 @@ final class Shortcuts {
                 if (android.os.Build.VERSION.SDK_INT < 25) return false;
                 return startPinned(c, it);
             }
+            // 3.25: a TV input among the apps («ТВ», HDMI 1; Роман): opened as the tile in «Источники»
+            if ("input".equals(it.kind)) return HomeActivity.openAutostart(c, it.uri);
             Intent i = Intent.parseUri(it.uri, Intent.URI_INTENT_SCHEME);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             i.setSelector(null);

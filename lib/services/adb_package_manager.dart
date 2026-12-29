@@ -873,7 +873,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 324;
+  static const bundledLauncherVersion = 325;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -2266,6 +2266,12 @@ class AdbPackageManager {
     } finally {
       adb.close();
     }
+  }
+
+  /// Launcher 3.25: a tile for the input [id] («ТВ», HDMI 1) among the apps.
+  Future<void> addInputTile(TvDevice device, String id) async {
+    if (!RegExp(r'^[A-Za-z0-9_.:/$-]+$').hasMatch(id)) return;
+    await _apply(device, "--es inputFav '$id'");
   }
 
   /// Launcher 3.12: removes another app's shortcut (key «tvc.sc.<id>») from the TV's home.

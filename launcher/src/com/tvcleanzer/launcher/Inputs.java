@@ -610,6 +610,9 @@ final class Inputs {
                 Intent i = launch(pm, p);
                 if (i != null) {
                     Item item = new Item("tv:" + p, T.t("ТВ"), i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    // 3.25: the owner gave «ТВ» to an app that is no TV player (Artem Teplov:
+                    // Кинопоиск with its channels): just opened, never handed the tuner
+                    if (p.equals(own) && !tvCandidates(c).contains(p)) return item;
                     Intent ch = firstChannel(c, tunerId, p);
                     if (ch != null && !pm.queryIntentActivities(ch, 0).isEmpty()) item.first.add(ch);
                     // 1.93: MediaTek's player with no channels in Android's own list (Xiaomi keeps

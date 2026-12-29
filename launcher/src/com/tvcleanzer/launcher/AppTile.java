@@ -52,6 +52,10 @@ final class AppTile extends LinearLayout {
     private static final DecelerateInterpolator EASE = new DecelerateInterpolator(1.6f);
 
     private final float focusScale;
+    /** 3.25 «Увеличение при выборе: Сильное»: this much more, over the neighbours; the card at rest
+     *  stays as large as it was (the room round it is not counted for the extra). Set by the home
+     *  before its tiles are made. */
+    static float boost = 1f;
     private final int anim;       // Prefs.ANIM_*
     private final int duration;
 
@@ -82,7 +86,7 @@ final class AppTile extends LinearLayout {
         // the card, and «Лёгкий режим» had larger icons than the ordinary view (Optimus Prime)
         final float roomScale = focusScale;
         // 3.22: «Без рамки» with animations off grows at once, or nothing would show the focus
-        this.focusScale = anim == Prefs.ANIM_OFF ? (ringColor == 0 ? focusScale : 1f)
+        this.focusScale = boost > 1f ? focusScale * boost : anim == Prefs.ANIM_OFF ? (ringColor == 0 ? focusScale : 1f)
                 : anim == Prefs.ANIM_SOFT ? 1f + (focusScale - 1f) * 0.5f : focusScale;
         this.duration = anim == Prefs.ANIM_OFF ? 0 : anim == Prefs.ANIM_SOFT ? 260 : 180;
         // The zoomed card and its ring stay INSIDE this view: room for them is left around a

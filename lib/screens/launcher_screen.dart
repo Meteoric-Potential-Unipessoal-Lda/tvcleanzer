@@ -373,6 +373,8 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
   }
 
   /// 2.53: settings the look does not carry, read from the TV and sent one at a time.
+  /// Launcher 3.25: values an older one would read wrongly are not offered.
+  bool get _has325 => (_version ?? 0) >= 325;
   bool get _android14 => (ref.read(currentTvProvider)?.sdkVersion ?? 0) >= 34;
   int _ti(String k, int def) => int.tryParse(_tv[k] ?? '') ?? def;
 
@@ -964,6 +966,68 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
   /// «Не показывать в приложениях»: where the clock over apps stays away.
   Future<void> _pickClockSkip() => _pickApps('clockOverSkip', 'clockskip', tr('Не показывать в приложениях'));
 
+  String _oneName(String key, String none) {
+    final v = _tv[key] ?? '-';
+    return v.isEmpty || v == '-' ? none : _appNames[v] ?? v;
+  }
+
+  final _appNames = <String, String>{};
+
+  /// One app out of all, or none, kept on the TV under [key] (launcher 3.25).
+  Future<void> _pickOne(String key, String title, String none, {required String hint}) async {
+    NewMarks.instance.seen(key.toLowerCase());
+    final tv = ref.read(currentTvProvider);
+    if (tv == null) return;
+    final List<LauncherApp> apps;
+    try {
+      apps = [...(await ref.read(adbServiceProvider).launcherState(tv)).apps.where((a) => !a.pkg.startsWith('tvc.sc.'))]
+        ..sort((a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()));
+    } catch (e) {
+      AppLog.error('app picker', e);
+      _say(tr('Не получилось: телевизор не отвечает.'));
+      return;
+    }
+    if (!mounted) return;
+    for (final a in apps) {
+      _appNames[a.pkg] = a.label;
+    }
+    final cur = _tv[key] ?? '-';
+    final now = cur == '-' ? '' : cur;
+    final v = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.bgCard,
+      builder: (c) => SafeArea(
+        child: SizedBox(
+          height: MediaQuery.sizeOf(c).height * .75,
+          child: Material(
+            type: MaterialType.transparency,
+            child: ListView(padding: const EdgeInsets.symmetric(vertical: 12), children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                child: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Text(hint, style: TextStyle(fontSize: 12, height: 1.4, color: AppColors.fgMuted)),
+              ),
+              for (final e in [('', none), for (final a in apps) (a.pkg, a.label)])
+                ListTile(
+                  title: Text(e.$2),
+                  trailing: e.$1 == now ? Icon(Icons.check_rounded, color: AppColors.accent) : null,
+                  onTap: () => Navigator.pop(c, e.$1),
+                ),
+            ]),
+          ),
+        ),
+      ),
+    );
+    if (v == null || v == now) return;
+    // '""' for the TV's shell: an empty value would drop the extra
+    await _tvOne('es', key, v.isEmpty ? '""' : v);
+    if (mounted) setState(() => _tv = {..._tv, key: v.isEmpty ? '-' : v});
+  }
+
   /// Installed apps with ticks, kept on the TV under [key].
   Future<void> _pickApps(String key, String mark, String title) async {
     NewMarks.instance.seen(mark);
@@ -1407,8 +1471,8 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             tr('Анимации: {0}', [animL[look.anim]]),
             if (lightNow) tr('Лёгкий режим'),
             if (look.skinAuto > 0) autoL[look.skinAuto],
-          ]), mark: 'launcherlang', [
-        _link(Icons.translate_rounded, tr('Язык'), _langName(), _pickLang, need: 317, mark: 'launcherlang'),
+          ]), mark: 'bigfocus', [
+        _link(Icons.translate_rounded, tr('Язык'), _langName(), _pickLang, need: 317),
         // 1.3.286 «Лёгкий режим» for weak TVs (Андрей): the heavy things off at once, the choices kept
         _sw(tr('Лёгкий режим'),
             tr('Для слабых телевизоров: без анимаций, живых обоев, фоторамки, погоды на обоях, «Продолжить просмотр» и «Сейчас играет». Настройки сохраняются и вернутся, когда выключите.'),
@@ -1437,6 +1501,9 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             ],
             look.ringDot ? 4 : (look.ringGlow ? 3 : (look.ringOff ? 2 : (look.ringAccent ? 1 : 0))),
             (v) => _setLook(look.copyWith(ringAccent: v == 1, ringOff: v == 2, ringGlow: v == 3, ringDot: v == 4))),
+        _pills(tr('Увеличение при выборе'), [tr('Обычное'), tr('Сильное')], _tb('bigFocus', false) ? 1 : 0,
+            (v) => _tvOne('ez', 'bigFocus', v == 1),
+            hint: tr('Сильное: выбранная плитка заметно крупнее остальных. Удобно, если плохо видно с дивана.'), need: 325),
         _sw(tr('Заставка при запуске'), offByLight, _tb('splash', true), (v) => _tvOne('ez', 'splash', v), need: 253),
         _pills(tr('Стекло'), [tr('Светлое'), tr('Прозрачное'), tr('Тёмное'), tr('Матовое')], look.shelf,
             (v) => _setLook(look.copyWith(shelf: v)),
@@ -1473,7 +1540,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             tr('Размер плиток: {0}', [tilesL[look.tiles]]),
             tr('Избранное: {0}', [favL[favI]]),
             'HDMI: ${inputsL[look.inputs]}',
-          ]), mark: 'appsgrid', [
+          ]), mark: 'clearplate', [
         _pills(tr('Размер плиток'), tilesL, look.tiles, (v) => _setLook(look.copyWith(tiles: v))),
         // 1.3.358 (launcher 3.22): both asked for by Optimus Prime
         _pills(tr('Расстояние между приложениями'), [tr('Обычное'), tr('Среднее'), tr('Плотное')],
@@ -1499,9 +1566,9 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
               _ti('iconPlate', 0).clamp(0, 6),
               (v) => v == 6 ? _askPlateHex() : _tvOne('ei', 'iconPlate', v),
               need: 303),
-          _pills(tr('Прозрачность подложки'), const ['0%', '15%', '30%', '50%', '70%'],
-              const [100, 85, 70, 50, 30].indexOf(_ti('iconPlateAlpha', 100)).clamp(0, 4),
-              (v) => _tvOne('ei', 'iconPlateAlpha', const [100, 85, 70, 50, 30][v]), need: 303),
+          _pills(tr('Прозрачность подложки'), ['0%', '15%', '30%', '50%', '70%', if (_has325) '100%'],
+              const [100, 85, 70, 50, 30, 0].indexOf(_ti('iconPlateAlpha', 100)).clamp(0, 5),
+              (v) => _tvOne('ei', 'iconPlateAlpha', const [100, 85, 70, 50, 30, 0][v]), need: 303),
         ],
         // one choice, as on the TV (two switches here before)
         _pills(tr('Названия приложений'), labelsL, look.noLabels ? 2 : look.labels ? 0 : 1,
@@ -1529,6 +1596,9 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         ],
         if (s2) _appsPlace(look),
         _pills(tr('Источники (ТВ, HDMI)'), inputsL, look.inputs, (v) => _setLook(look.copyWith(inputs: v))),
+        _link(Icons.live_tv_rounded, tr('Что открывать по «ТВ»'), _oneName('tvApp', tr('Автоматически')),
+            () => _pickOne('tvApp', tr('Что открывать по «ТВ»'), tr('Автоматически'),
+                hint: tr('Например, Кинопоиск вместо эфира. Источник можно и добавить в избранное: удерживайте на нём ОК.')), need: 325),
         _link(Icons.visibility_off_rounded, tr('Скрытые приложения'), null, () => _openEdit(0)),
         _sw(tr('Названия разделов'), tr('Подписи «Избранное» и «Приложения» на главном экране'), _tb('sectionTitles', true),
             (v) => _tvOne('ez', 'sectionTitles', v), need: 253),
@@ -1566,7 +1636,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           join([
             if (s0) '${tr('Часы вверху')}: ${barL[look.barClock]}' else sizeL[sizeI],
             look.weatherCity.isEmpty ? tr('Без погоды') : tr('Погода: {0}', [look.weatherCity]),
-          ]), mark: 'clockskip', [
+          ]), mark: 'topapp', [
         _sw(tr('Часы, дата и погода'), tr('Выключите — на главном экране останутся только значки'), look.showClock,
             (v) => _setLook(look.copyWith(showClock: v)), need: 122),
         _pills(tr('Часы'), [tr('24 часа'), tr('12 часов')], look.clock24 ? 0 : 1, (v) => _setLook(look.copyWith(clock24: v == 0))),
@@ -1635,10 +1705,10 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
               _ti('clockOverCorner', 0), (v) => _tvOne('ei', 'clockOverCorner', v), need: 314),
           _pills(tr('Размер строки'), [tr('Мелкая'), tr('Средняя'), tr('Крупная')], _ti('clockOverSize', 1),
               (v) => _tvOne('ei', 'clockOverSize', v), need: 314),
-          _pills(tr('Прозрачность строки'), [tr('Сильная'), tr('Средняя'), tr('Без прозрачности')], _ti('clockOverAlpha', 1),
+          _pills(tr('Прозрачность строки'), [tr('Сильная'), tr('Средняя'), tr('Без прозрачности'), if (_has325) tr('Без подложки')], _ti('clockOverAlpha', 1),
               (v) => _tvOne('ei', 'clockOverAlpha', v), need: 314),
           _link(Icons.do_not_disturb_on_outlined, tr('Не показывать в приложениях'),
-              _skipSet.isEmpty ? tr('Нет') : '${_skipSet.length}', _pickClockSkip, need: 317, mark: 'clockskip'),
+              _skipSet.isEmpty ? tr('Нет') : '${_skipSet.length}', _pickClockSkip, need: 317),
         ],
         _sw(tr('Только шестерёнка вверху'), tr('Без плашек сети и «Настройки ТВ»: шестерёнка открывает настройки ТВ, удержание — настройки лаунчера'),
             look.cleanBar, (v) => _setLook(look.copyWith(cleanBar: v)), need: 49),
@@ -1650,6 +1720,10 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           // a saved «Надписи» counts as «Значки»
           _pills(tr('Верхняя панель'), [tr('Текст'), tr('Значки'), tr('Мини в углу')], look.barStyle,
               (v) => _setLook(look.copyWith(barStyle: v)), need: 68),
+        if (!look.cleanBar)
+          _link(Icons.apps_rounded, tr('Приложение вверху'), _oneName('topApp', tr('Нет')),
+              () => _pickOne('topApp', tr('Приложение вверху'), tr('Нет'),
+                  hint: tr('Значок любого приложения рядом с Wi-Fi: всегда на месте, открывается одним нажатием.')), need: 325, mark: 'topapp'),
         _sw(tr('Память на главном экране'), tr('Нажатие закрывает приложения в фоне и освобождает память'), look.memPill,
             (v) => _setLook(look.copyWith(memPill: v)), need: 36),
         if (look.memPill && !look.cleanBar && (look.barStyle != 0 || look.style == 1))
@@ -1689,7 +1763,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         _pills(tr('Громкость при зажатии'), [tr('Плавно'), tr('Шагами')], _tb('volSmooth', true) ? 0 : 1,
             (v) => _tvOne('ez', 'volSmooth', v == 0),
             hint: _ti('keysMapped', 0) > 0
-                ? tr('Сейчас громкость идёт шагами: на пульте назначена своя кнопка.')
+                ? tr('Громкость идёт шагами, потому что на пульте назначены свои кнопки. Чтобы она стала плавной, уберите их в «Кнопки пульта».')
                 : tr('«Плавно» — как у телевизора. «Шагами» — лаунчер ловит кнопки пульта: работают «Источник», ⚙ и двойное «Домой».'),
             need: 253),
         // 1.3.350 (launcher 3.14): was on the TV only; works when the launcher catches the keys
@@ -1820,7 +1894,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       // умолчанию на ТВ ничего не меняет» — those were the ones he had changed)
       const defs = <String, Object>{
         'sectionTitles': true, 'gearTop': true, 'glassDigits': false, 'light': false, 'appsGlass': true,
-        'gridTight': false, 'gridGap': 0, 'sortUse': false,
+        'bigFocus': false, 'gridTight': false, 'gridGap': 0, 'sortUse': false,
         'festSound': false, 'festOwn': false, 'festDecor': false, 'glassPct': -1, 'heroGlow': 1, 'gridFav': 0, 'festVol': 100,
         'iconStyle': 0, 'iconPlate': 0, 'iconPlateAlpha': 100,
       };
@@ -2004,7 +2078,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
                             icon: const Icon(Icons.tune_rounded),
                             label: Row(mainAxisSize: MainAxisSize.min, children: [
                               Flexible(child: Text(tr('Настроить: избранное, детям, обои'), textAlign: TextAlign.center)),
-                              const NewDot(mark: 'hiddenapps', or: ['anyart', 'manylive'], size: 10),
+                              const NewDot(mark: 'hiddenapps', or: ['anyart', 'manylive', 'favinput'], size: 10),
                             ]),
                             onPressed: tv == null
                                 ? null

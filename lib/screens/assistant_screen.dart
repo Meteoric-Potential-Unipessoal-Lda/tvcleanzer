@@ -1,9 +1,11 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:speech_to_text/speech_to_text.dart';
 
 import '../l10n/l10n.dart';
 import '../models/tv_device.dart';
@@ -99,6 +101,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
 
   @override
   void dispose() {
+    if (_listening) _speech.cancel();
     HelperLm.instance.release();
     _input.dispose();
     _scroll.dispose();
@@ -112,6 +115,75 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   }
 
   bool _thinking = false;
+
+  // 1.3.364: the question said aloud (Alex: «добавить помощнику голосовой набор»), by the phone's
+  // own recognizer, as on the remote; it is one object for the whole app, so its callbacks are set
+  // anew here every time
+  final _speech = SpeechToText();
+  bool _listening = false;
+
+  Future<void> _mic() async {
+    if (_listening && _speech.isListening) {
+      await _speech.stop();
+      if (mounted) setState(() => _listening = false);
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    var ready = false;
+    try {
+      Future<bool> init(bool lookup) => _speech.initialize(
+            onError: (e) {
+              AppLog.error('assistant speech', e.errorMsg);
+              if (mounted) setState(() => _listening = false);
+            },
+            onStatus: (s) {
+              if ((s == 'done' || s == 'notListening') && mounted) setState(() => _listening = false);
+            },
+            options: [if (lookup) SpeechToText.androidIntentLookup],
+          );
+      ready = await init(false);
+      if (!ready) ready = await init(true);
+    } catch (e) {
+      AppLog.error('assistant speech init', e);
+    }
+    if (!mounted) return;
+    if (!ready) {
+      if (Platform.isIOS) {
+        showSpeechSettings(context);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(tr('Телефон не даёт приложениям распознавать речь. Нажмите на поле и скажите через микрофон клавиатуры.'))));
+      }
+      return;
+    }
+    HapticFeedback.selectionClick();
+    setState(() => _listening = true);
+    var sent = false;
+    try {
+      await _speech.listen(
+        listenOptions: SpeechListenOptions(
+          partialResults: true,
+          cancelOnError: true,
+          listenMode: ListenMode.dictation,
+          pauseFor: const Duration(seconds: 3),
+          listenFor: const Duration(seconds: 30),
+        ),
+        onResult: (r) {
+          if (!mounted || sent) return;
+          final words = r.recognizedWords;
+          _input.value = TextEditingValue(text: words, selection: TextSelection.collapsed(offset: words.length));
+          if (r.finalResult) {
+            sent = true;
+            setState(() => _listening = false);
+            if (words.trim().isNotEmpty) _send();
+          }
+        },
+      );
+    } catch (e) {
+      AppLog.error('assistant speech', e);
+      if (mounted) setState(() => _listening = false);
+    }
+  }
 
   /// «30 мин», «1 ч 30 мин» of a choice go through the app's own patterns; times and words as they are.
   static String _label(String lang, String s) {
@@ -463,7 +535,12 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                   ),
                 ),
               ),
-              const Gap(8),
+              const Gap(4),
+              IconButton(
+                tooltip: tr('Сказать голосом'),
+                onPressed: _thinking ? null : _mic,
+                icon: Icon(_listening ? Icons.stop_circle_rounded : Icons.mic_rounded, color: _listening ? AppColors.danger : AppColors.accent),
+              ),
               IconButton.filled(
                 onPressed: _send,
                 icon: const Icon(Icons.send_rounded),
