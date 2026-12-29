@@ -1247,6 +1247,150 @@ class AdbPackageManager {
     }
   }
 
+  /// The Chinese Xiaomi home and setup wizard that «Жёсткое закрепление» switched off on this
+  /// TV, kept in [_xiaomiHardFile] so «Вернуть стандартный лаунчер» can switch them back on and
+  /// give their rights back. A launcher reinstall or update does NOT read this file, so the hard
+  /// pinning survives an update (unlike the stock homes in [_firmwareHomesFile]).
+  static const _xiaomiHardFile = '/data/local/tmp/tvcleanzer_xiaomi_hard';
+  static const _xiaomiHardTargets = ['com.mitv.tvhome', 'com.xiaomi.setupwizard'];
+
+  /// Is this a Chinese Xiaomi (its PatchWall home com.mitv.tvhome is on the TV)? Decides whether
+  /// the «Жёсткое закрепление (китайский Xiaomi)» button is shown.
+  Future<bool> hasMiHome(TvDevice device) async {
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    try {
+      await adb.connect();
+      return (await adb.shell('pm path com.mitv.tvhome 2>/dev/null')).contains('package:');
+    } catch (_) {
+      return false;
+    } finally {
+      adb.close();
+    }
+  }
+
+  /// «Жёсткое закрепление (китайский Xiaomi)». The soft pinning is not enough on some Chinese
+  /// Xiaomi firmwares — the system force-stops our launcher at standby or a timer and brings
+  /// com.mitv.tvhome back (Денис Стародубцев, MiTV-MFFU0: «killAllThirdApp»). By the owner's
+  /// explicit "yes" (after a warning) this switches com.mitv.tvhome and com.xiaomi.setupwizard
+  /// off and takes away the rights they revive themselves with — the way Alex Zaguzin's S Pro
+  /// 2025 script does, but reversibly. Safeguards: our launcher must open first (never a black
+  /// screen left behind); a guard on the TV ([_armGuard]) brings them back if the phone is lost
+  /// halfway; everything is rolled back at once if Home then does not open ours or the network is
+  /// gone. «Вернуть стандартный лаунчер» ([uninstallLauncher]) undoes it. No raw `service call
+  /// TvService` transaction codes from the script (firmware-specific); plain `pm disable-user`.
+  Future<LauncherBind> hardPinXiaomi(TvDevice device, {void Function(String step)? onStep}) async {
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    try {
+      await adb.connect();
+      final sdk = int.tryParse((await adb.shell('getprop ro.build.version.sdk')).trim()) ?? device.sdkVersion;
+      return await _hardXiaomiOnce(adb, sdk, onStep);
+    } finally {
+      adb.close();
+    }
+  }
+
+  Future<LauncherBind> _hardXiaomiOnce(AdbClient adb, int sdk, void Function(String step)? onStep) async {
+    if (!(await adb.shell('pm path com.mitv.tvhome 2>/dev/null')).contains('package:')) {
+      return _bind(adb, sdk, onStep: onStep); // not a Chinese Xiaomi: the ordinary pinning
+    }
+    // 1. The ordinary strong bind first: HOME role, permissions, key filter, Home-key service,
+    //    mi standby. On a Chinese Xiaomi this never takes com.mitv.tvhome off ([_xiaomiOwn]).
+    await _bindOnce(adb, sdk, onStep: onStep);
+    // 2. Our launcher must really OPEN before anything is switched off (never leave a black screen).
+    onStep?.call(tr('Проверяем кнопку «Домой»…'));
+    await adb.shell('am start -n $launcherHome');
+    await Future<void>.delayed(const Duration(milliseconds: 2500));
+    if (await _frontPackage(adb) != launcherPkg) {
+      AppLog.error('xiaomi hard', 'our launcher does not open: nothing switched off');
+      return LauncherBind.failed;
+    }
+    final installed = _parsePackageList(await adb.shell('pm list packages')).toSet();
+    final targets = _xiaomiHardTargets.where(installed.contains).toList();
+    if (targets.isEmpty) return LauncherBind.failed;
+    onStep?.call(tr('Закрепляем лаунчер…'));
+    // 3. The TV's own safety net: it switches them back on in 150 s unless the check below passes.
+    final token = await _armGuard(adb, targets);
+    // 4. Take away what com.mitv.tvhome revives itself with (given back on rollback / restore).
+    await _revokeXiaomiRevival(adb);
+    // 5. Switch them off.
+    final off = <String>[];
+    for (final p in targets) {
+      AppLog.error('xiaomi hard', 'switching off $p');
+      final out = await adb.shell('pm disable-user --user 0 $p 2>&1');
+      if (out.contains('new state: disabled')) {
+        off.add(p);
+      } else {
+        AppLog.error('xiaomi hard $p', out.trim());
+      }
+    }
+    await adb.shell('pm clear com.mitv.tvhome 2>/dev/null');
+    // 6. Re-assert our launcher as the home and the Home-key service.
+    if (sdk >= 29) {
+      await adb.shell('cmd role add-role-holder android.app.role.HOME $launcherPkg');
+    } else {
+      await adb.shell('cmd package set-home-activity $launcherHome');
+    }
+    await _ensureHomeKeyService(adb);
+    await _miStandby(adb, true);
+    // 7. Keep it only if Home opens ours AND the network survived; otherwise roll everything back.
+    if (off.isNotEmpty && await _homeOpensOurs(adb) && await _networkUp(adb)) {
+      await adb.shell("printf '%s\\n' ${off.map((p) => "'$p'").join(' ')} > $_xiaomiHardFile");
+      await _keepGuard(adb, token);
+      await _syncStockOff(adb);
+      AppLog.error('xiaomi hard', 'done: ${off.join(', ')} off');
+      return LauncherBind.hard;
+    }
+    AppLog.error('xiaomi hard', 'Home does not open ours or no network: rolling back');
+    await _restoreXiaomiHard(adb, off);
+    await _keepGuard(adb, token);
+    return LauncherBind.failed;
+  }
+
+  /// The appops com.mitv.tvhome uses to come back after standby and a reboot (Alex Zaguzin's
+  /// script). Reversed by [_restoreXiaomiHard] back to their default state.
+  static const _xiaomiRevival = ['BIND_ACCESSIBILITY_SERVICE', 'RUN_IN_BACKGROUND', 'WAKE_LOCK'];
+
+  Future<void> _revokeXiaomiRevival(AdbClient adb) async {
+    const home = 'com.mitv.tvhome';
+    await adb.shell(
+        'pm revoke $home android.permission.WRITE_SECURE_SETTINGS 2>/dev/null; '
+        'pm revoke $home android.permission.INTERACT_ACROSS_USERS 2>/dev/null; '
+        'pm revoke $home android.permission.FOREGROUND_SERVICE 2>/dev/null');
+    for (final op in _xiaomiRevival) {
+      await adb.shell('cmd appops set $home $op deny 2>/dev/null');
+    }
+    await adb.shell('cmd appops set $home SYSTEM_ALERT_WINDOW ignore 2>/dev/null');
+  }
+
+  /// Switches the Chinese Xiaomi home and setup wizard back on and gives their rights back.
+  /// [known] on a rollback; otherwise the list this TV remembers in [_xiaomiHardFile].
+  Future<void> _restoreXiaomiHard(AdbClient adb, [List<String>? known]) async {
+    final list = known ??
+        (await adb.shell('cat $_xiaomiHardFile 2>/dev/null'))
+            .split(RegExp(r'\s+'))
+            .where(_xiaomiHardTargets.contains)
+            .toList();
+    if (list.isEmpty) {
+      if (known == null) await adb.shell('rm -f $_xiaomiHardFile 2>/dev/null');
+      return;
+    }
+    for (final p in list) {
+      AppLog.error('xiaomi hard', 'restoring $p');
+      await adb.shell('pm install-existing $p 2>/dev/null; pm enable $p 2>&1');
+    }
+    const home = 'com.mitv.tvhome';
+    if (list.contains(home)) {
+      await adb.shell(
+          'pm grant $home android.permission.WRITE_SECURE_SETTINGS 2>/dev/null; '
+          'pm grant $home android.permission.FOREGROUND_SERVICE 2>/dev/null; '
+          'pm grant $home android.permission.INTERACT_ACROSS_USERS 2>/dev/null');
+      for (final op in [..._xiaomiRevival, 'SYSTEM_ALERT_WINDOW']) {
+        await adb.shell('cmd appops set $home $op default 2>/dev/null');
+      }
+    }
+    await adb.shell('rm -f $_xiaomiHardFile 2>/dev/null');
+  }
+
   /// For «?» reports: what the TV did with Home and whether our Home-key service runs.
   Future<void> _logHomeState(AdbClient adb) async {
     try {
@@ -1870,6 +2014,9 @@ class AdbPackageManager {
     try {
       await adb.connect();
       await _restoreStockHomes(adb);
+      // «Жёсткое закрепление»: switch the Chinese Xiaomi home and setup wizard back on first, so
+      // the TV has a home screen to fall back to once ours is gone (and give their rights back).
+      await _restoreXiaomiHard(adb);
       // Never leave the TV without a home screen: our launcher goes only when another one is
       // there to take Home (a Xiaomi Box 4K 2nd Gen ended up restarting in a loop with its
       // Google TV Home switched off and our launcher removed).

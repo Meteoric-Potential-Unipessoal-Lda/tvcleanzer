@@ -70,6 +70,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
   Timer? _lookDebounce;
   String? _lookTv;      // id of the TV whose settings the phone now shows (#21)
   int _gen = 0;         // bumps on a TV switch: a late answer from the old TV is dropped
+  bool _miHome = false;  // Chinese Xiaomi (com.mitv.tvhome present): show «Жёсткое закрепление»
 
   /// The helper changed a setting on the TV: read them again, or the switches here lie.
   void _onTouched() {
@@ -120,11 +121,13 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       final pkg = await api.currentLauncher(tv);
       final installed = pkg == AdbPackageManager.launcherPkg || await api.isLauncherInstalled(tv);
       final version = installed ? await api.launcherVersion(tv) : null;
+      final miHome = installed && await api.hasMiHome(tv).catchError((_) => false);
       // #21: two TVs, one phone — the answer of the TV we left must not land on the new one
       if (stale()) return;
       _launcher = pkg;
       _installed = installed;
       _version = version;
+      _miHome = miHome;
       // 1.3.335: the diagnostics run quietly with every check, so the red dot on «Помощь» and the
       // banner on «Очистка» show a problem before the owner thinks of looking
       if (installed) {
@@ -286,6 +289,45 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       _launcher = null;
     } on AdbException catch (e) {
       _installError = _plain(e.message);
+    } catch (_) {
+      _installError = _offline;
+    }
+    if (mounted) setState(() => _step = null);
+    _check(silent: true);
+  }
+
+  /// «Жёсткое закрепление (китайский Xiaomi)»: by the owner's explicit "yes", switch the Chinese
+  /// Xiaomi home off so it can no longer come back after standby or a reboot. Warned first,
+  /// because the native home is gone until «Вернуть стандартный лаунчер», and a rollback keeps
+  /// the TV untouched if it does not take.
+  Future<void> _hardXiaomi() async {
+    final tv = ref.read(currentTvProvider);
+    if (tv == null) return;
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(tr('Жёсткое закрепление лаунчера?')),
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(tr('Только для китайских Xiaomi, где лаунчер слетает после режима ожидания или выключения. TVCleanzer отключит родной экран Xiaomi (PatchWall) и мастер настройки, чтобы они больше не возвращались.')),
+          const SizedBox(height: 12),
+          Text(tr('Важно: вернуть родной экран можно только кнопкой «Вернуть стандартный лаунчер». Не удаляйте наш лаунчер в настройках телевизора — останется чёрный экран. Если закрепить не удастся, всё вернётся как было, телевизор не пострадает.'),
+              style: const TextStyle(fontWeight: FontWeight.w600)),
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Не надо'))),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Закрепить'))),
+        ],
+      ),
+    );
+    if (yes != true) return;
+    setState(() { _installError = null; _bindMsg = null; _step = tr('Закрепляем лаунчер…'); });
+    try {
+      final b = await ref.read(adbServiceProvider).hardPinXiaomi(tv,
+          onStep: (s) { if (mounted) setState(() => _step = s); });
+      _bindOk = b == LauncherBind.hard;
+      _bindMsg = b == LauncherBind.hard
+          ? tr('Готово: родной экран Xiaomi отключён, кнопка «Домой» теперь всегда открывает TVCleanzer Launcher. Вернуть родной экран — кнопкой «Вернуть стандартный лаунчер». Не удаляйте наш лаунчер в настройках телевизора.')
+          : tr('Не получилось надёжно закрепить — всё возвращено как было, телевизор не тронут. Пришлите отчёт через «?».');
     } catch (_) {
       _installError = _offline;
     }
@@ -1975,6 +2017,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     final tv = ref.watch(currentTvProvider);
     final off = tv == null || _step != null;
     final v = _version ?? 0;
+    if (_miHome) NewMarks.instance.offer('xiaomihard');
     Widget btn(IconData icon, String label, VoidCallback onPressed) => Padding(
           padding: const EdgeInsets.only(top: 10),
           child: OutlinedButton.icon(
@@ -1998,6 +2041,24 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DiagnosticsScreen()))),
         btn(Icons.open_in_new_rounded, tr('Открыть лаунчер на ТВ'), _openOnTv),
         if (!_notHome) btn(Icons.home_rounded, tr('Сделать главным ещё раз'), _rebind),
+        if (_miHome)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.fg,
+                side: BorderSide(color: AppColors.cardBd),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+              icon: const Icon(Icons.push_pin_rounded, size: 18),
+              label: Row(mainAxisSize: MainAxisSize.min, children: [
+                Flexible(child: Text(tr('Жёсткое закрепление (китайский Xiaomi)'), textAlign: TextAlign.center)),
+                const Gap(6),
+                const NewDot(mark: 'xiaomihard', size: 10),
+              ]),
+              onPressed: off ? null : () { NewMarks.instance.seen('xiaomihard'); _hardXiaomi(); },
+            ),
+          ),
         if (!_outdated) btn(Icons.refresh_rounded, tr('Переустановить лаунчер'), _install),
         btn(Icons.undo_rounded, tr('Вернуть стандартный лаунчер'), _uninstall),
       ]),

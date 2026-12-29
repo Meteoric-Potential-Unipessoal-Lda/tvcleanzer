@@ -22,6 +22,7 @@ class NewMarks extends ChangeNotifier {
     'horoscope': 1, // «Лаунчер» → «Гороскоп», 1.3.355; only where the TV offers it (see [offer])
     'watchskip': 1, // «Лаунчер» → «Плеер и история» → «Не показывать эти приложения», 1.3.357
     'appsgrid': 1, // «Лаунчер» → «Главный экран» → «Расстояние между приложениями», «Порядок приложений», 1.3.358
+    'xiaomihard': 1, // «Лаунчер» → «Жёсткое закрепление (китайский Xiaomi)», 1.3.360; only where com.mitv.tvhome is present (see [offer])
     'gamepad': 4, // «Пульт» → «Геймпад», 1.3.342
     'tvsystem': 2, // «Приложения» → «Язык и время телевизора», 1.3.346
   };
@@ -41,7 +42,7 @@ class NewMarks extends ChangeNotifier {
   }
 
   /// Not on every TV: no dot (nor one on the tab, with nothing behind it) until it is on screen.
-  static const _some = {'horoscope'};
+  static const _some = {'horoscope', 'xiaomihard'};
   final Set<String> _offered = {};
 
   void offer(String id) {
