@@ -17,6 +17,7 @@ final class Healer {
 
     private static final int FIGHTS = 3;
     private static final long SHORT_LIFE_MS = 60_000, WAKE_MS = 60_000;
+    private static final long BURST_MS = 3000;
     private static int fights;
     private static boolean pending;
     private static long wokeAt = -WAKE_MS, putAt = -WAKE_MS;
@@ -46,7 +47,21 @@ final class Healer {
         // 3.27: a JMGO projector has just stopped us on the way to its own home: ours goes over it
         // first, the service is put back after that
         final boolean jmgo = BootReceiver.hippo(c) != null;
-        if (jmgo && mayReturn(c)) HomeWatch.returnNow(c);
+        // 3.28: it stops us in bursts, three times within 3 s (its hippo, the system, its settings), and each
+        // time we are started anew: only the start that outlives the burst opens our home, and only
+        // that one is counted. Counting them all, five stops in half a minute (O90A, 30.12.2026, 02:44)
+        // would have left its home on the screen for two minutes.
+        if (jmgo) {
+            HomeKeyService.log("heal: started by the notification listener after a stop, waiting for the last one");
+            final Context app = c.getApplicationContext() == null ? c : c.getApplicationContext();
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                try {
+                    if (HomeKeyService.running == null && mayReturn(app)) HomeWatch.returnNow(app);
+                } catch (Throwable t) {
+                    HomeKeyService.log("heal: " + t);
+                }
+            }, BURST_MS);
+        }
         soon(c, jmgo || BootReceiver.listed(c) ? 8000 : 1500, "started by the notification listener");
     }
 

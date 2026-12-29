@@ -74,7 +74,7 @@ public class HomeWatch extends Service {
     /** 3.27: started right after the firmware stopped us: looks a few seconds back, so the stock
      *  home that came up meanwhile is seen and ours is opened over it. */
     static void returnNow(Context c) {
-        lookBackMs = 10_000;
+        lookBackMs = 15_000;
         ensure(c);
     }
 
