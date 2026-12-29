@@ -1273,10 +1273,9 @@ class AdbPackageManager {
   /// com.mitv.tvhome back (Денис Стародубцев, MiTV-MFFU0: «killAllThirdApp»). By the owner's
   /// explicit "yes" (after a warning) this switches com.mitv.tvhome and com.xiaomi.setupwizard
   /// off and takes away the rights they revive themselves with — the way Alex Zaguzin's S Pro
-  /// 2025 script does, but reversibly. Safeguards: our launcher must open first (never a black
-  /// screen left behind); a guard on the TV ([_armGuard]) brings them back if the phone is lost
-  /// halfway; everything is rolled back at once if Home then does not open ours or the network is
-  /// gone. «Вернуть стандартный лаунчер» ([uninstallLauncher]) undoes it. No raw `service call
+  /// 2025 script does, but reversibly. Safeguards: a guard on the TV ([_armGuard]) brings them back
+  /// if the phone is lost halfway; everything is rolled back at once if Home then does not open ours
+  /// or the network is gone (so a black screen is never left for good). «Вернуть стандартный лаунчер» ([uninstallLauncher]) undoes it. No raw `service call
   /// TvService` transaction codes from the script (firmware-specific); plain `pm disable-user`.
   Future<LauncherBind> hardPinXiaomi(TvDevice device, {void Function(String step)? onStep}) async {
     final adb = AdbClient.open(host: device.ipAddress, port: device.port);
@@ -1296,12 +1295,13 @@ class AdbPackageManager {
     // 1. The ordinary strong bind first: HOME role, permissions, key filter, Home-key service,
     //    mi standby. On a Chinese Xiaomi this never takes com.mitv.tvhome off ([_xiaomiOwn]).
     await _bindOnce(adb, sdk, onStep: onStep);
-    // 2. Our launcher must really OPEN before anything is switched off (never leave a black screen).
-    onStep?.call(tr('Проверяем кнопку «Домой»…'));
-    await adb.shell('am start -n $launcherHome');
-    await Future<void>.delayed(const Duration(milliseconds: 2500));
-    if (await _frontPackage(adb) != launcherPkg) {
-      AppLog.error('xiaomi hard', 'our launcher does not open: nothing switched off');
+    // 2. Our launcher must be installed to fall back to once com.mitv.tvhome is off. We do NOT
+    //    require it to be frontmost first: on these firmwares com.mitv.tvhome holds HOME and keeps
+    //    «replacing» ours, so ours can only take over AFTER tvhome is off (Денис, MFFU0, 1.3.361:
+    //    the frontmost check could never pass). The guard and the post-switch check below are the
+    //    safety net — if ours does not come up, everything is put back at once.
+    if (!(await adb.shell('pm path $launcherPkg 2>/dev/null')).contains('package:')) {
+      AppLog.error('xiaomi hard', 'our launcher is not installed: nothing switched off');
       return LauncherBind.failed;
     }
     // 3. Firmwares where com.mitv.tvhome runs as a system app (Android 6 MiTV4A: uid=1000) will
