@@ -334,7 +334,7 @@ public class VoiceTestActivity extends Activity {
         // did not say that voice from this remote cannot work)
         String verdict = googleWorks
                 ? T.t("Голос с пульта работает: Кнопки пульта → кнопка → Голос, или «Голос с пульта» в настройках.")
-                : hidden != null ? T.t("Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: История → вернуть.")
+                : hidden != null ? T.t("Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».")
                 : T.t("Голос с пульта на этом ТВ не заработает. Говорите в телефон: TVCleanzer → Пульт → микрофон.");
         hint.setText(verdict + "\n" + T.t("Готово. Отправьте отчёт с телефона: «Помощь» → «Сообщить о проблеме»."));
         HomeKeyService.log("voice test: done, works " + googleWorks);

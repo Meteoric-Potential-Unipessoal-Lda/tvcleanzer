@@ -491,7 +491,6 @@
 "На этом телевизоре службу включает телефон: TVCleanzer ставит её вместе с лаунчером": "På den här tv:n slår telefonen på tjänsten: TVCleanzer ställer in den tillsammans med launchern",
 "Пульт не передал звук. На этом ТВ микрофон пульта работает только со своей кнопкой — говорите в телефон: TVCleanzer → Пульт → микрофон": "Fjärrkontrollen skickade inget ljud. På den här tv:n fungerar fjärrkontrollens mikrofon bara med sin egen knapp — tala i telefonen: TVCleanzer → Fjärrkontroll → mikrofon",
 "Скажите, что сделать": "Säg vad som ska göras",
-"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: История → вернуть.": "Röst från fjärrkontrollen fungerar inte eftersom Googles röstsökning är dold eller avstängd. Ta tillbaka den i TVCleanzer på telefonen: Historik → återställ.",
 "На этом телевизоре нет распознавания речи. Говорите в телефон: TVCleanzer → Голос": "Den här tv:n har ingen taligenkänning. Tala i telefonen: TVCleanzer → Röst",
 "Распознавание речи не запустилось": "Taligenkänningen startade inte",
 "Не понял": "Jag förstod inte",
@@ -659,5 +658,6 @@
 "Ставим картинку…": "Sätter bilden…",
 "Картинка поставлена": "Bilden är satt",
 "Выключить изображение": "Stäng av bilden",
-"Экран чёрный, звук идёт; любая кнопка — обратно": "Svart skärm, ljudet fortsätter; valfri knapp tar tillbaka den"
+"Экран чёрный, звук идёт; любая кнопка — обратно": "Svart skärm, ljudet fortsätter; valfri knapp tar tillbaka den",
+"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "Röst från fjärrkontrollen fungerar inte eftersom Googles röstsökning är dold eller avstängd. Ta tillbaka den i TVCleanzer på telefonen: Diagnostik → «Ta tillbaka rösten»."
 }

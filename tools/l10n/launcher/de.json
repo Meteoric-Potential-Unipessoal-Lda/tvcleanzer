@@ -483,7 +483,6 @@
 "На этом телевизоре службу включает телефон: TVCleanzer ставит её вместе с лаунчером": "Auf diesem Fernseher schaltet das Telefon den Dienst ein: TVCleanzer richtet ihn zusammen mit dem Launcher ein",
 "Пульт не передал звук. На этом ТВ микрофон пульта работает только со своей кнопкой — говорите в телефон: TVCleanzer → Пульт → микрофон": "Die Fernbedienung hat keinen Ton gesendet. Auf diesem TV funktioniert ihr Mikrofon nur mit der eigenen Taste – ins Telefon sprechen: TVCleanzer → Fernbedienung → Mikrofon",
 "Скажите, что сделать": "Sagen Sie, was zu tun ist",
-"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: История → вернуть.": "Die Sprache über die Fernbedienung funktioniert nicht, weil die Google-Sprachsuche ausgeblendet oder deaktiviert ist. In TVCleanzer auf dem Telefon zurückholen: Verlauf → wiederherstellen.",
 "На этом телевизоре нет распознавания речи. Говорите в телефон: TVCleanzer → Голос": "Dieser Fernseher hat keine Spracherkennung. Ins Telefon sprechen: TVCleanzer → Sprache",
 "Распознавание речи не запустилось": "Die Spracherkennung ist nicht gestartet",
 "Не понял": "Nicht verstanden",
@@ -659,5 +658,6 @@
 "Ставим картинку…": "Bild wird gesetzt…",
 "Картинка поставлена": "Bild gesetzt",
 "Выключить изображение": "Bild ausschalten",
-"Экран чёрный, звук идёт; любая кнопка — обратно": "Schwarzer Bildschirm, Ton läuft; jede Taste holt es zurück"
+"Экран чёрный, звук идёт; любая кнопка — обратно": "Schwarzer Bildschirm, Ton läuft; jede Taste holt es zurück",
+"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "Die Sprache über die Fernbedienung funktioniert nicht, weil die Google-Sprachsuche ausgeblendet oder deaktiviert ist. In TVCleanzer auf dem Telefon zurückholen: Diagnose → «Sprache zurückholen»."
 }

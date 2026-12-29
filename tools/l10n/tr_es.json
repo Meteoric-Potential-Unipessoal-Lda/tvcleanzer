@@ -1867,5 +1867,13 @@
 "Aplicaciones en la pantalla de inicio: se pueden juntar más y ordenar por uso",
 "No apagar la pantalla tras el salvapantallas",
 "El salvapantallas funciona hasta que tomas el mando. El televisor gasta más energía y en OLED puede quedar una marca.",
-"Fondos animados: el sonido ya no desaparece al cambiar de vídeo"
+"Fondos animados: el sonido ya no desaparece al cambiar de vídeo",
+"Medio",
+"Cuanto más compacto, más juntos están los iconos y más caben en una fila. El tamaño apenas cambia.",
+"En Android 14 y posteriores el sistema no deja que el launcher cierre otras aplicaciones. Lo hace TVCleanzer en el teléfono: «Limpiar» → «Acelerar la TV».",
+"La búsqueda por voz de Google está desactivada",
+"Por eso no funcionan el micrófono del mando ni la búsqueda por voz del launcher.",
+"¿Dejó de conectarse tras actualizar la aplicación? Reinicia la TV y TVCleanzer; en Android, borra la caché de la aplicación.",
+"El mando del teléfono responde más rápido",
+"Espacio entre aplicaciones: , Medio, Compacto"
 ]

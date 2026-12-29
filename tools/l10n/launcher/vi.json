@@ -491,7 +491,6 @@
 "На этом телевизоре службу включает телефон: TVCleanzer ставит её вместе с лаунчером": "Trên TV này điện thoại sẽ bật dịch vụ: TVCleanzer thiết lập nó cùng với launcher",
 "Пульт не передал звук. На этом ТВ микрофон пульта работает только со своей кнопкой — говорите в телефон: TVCleanzer → Пульт → микрофон": "Điều khiển không gửi âm thanh. Trên TV này micrô của điều khiển chỉ hoạt động với nút riêng của nó — hãy nói vào điện thoại: TVCleanzer → Điều khiển → micrô",
 "Скажите, что сделать": "Hãy nói cần làm gì",
-"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: История → вернуть.": "Giọng nói từ điều khiển không hoạt động vì tìm kiếm bằng giọng nói của Google bị ẩn hoặc bị tắt. Hãy khôi phục trong TVCleanzer trên điện thoại: Lịch sử → khôi phục.",
 "На этом телевизоре нет распознавания речи. Говорите в телефон: TVCleanzer → Голос": "TV này không có nhận dạng giọng nói. Hãy nói vào điện thoại: TVCleanzer → Giọng nói",
 "Распознавание речи не запустилось": "Nhận dạng giọng nói không khởi động",
 "Не понял": "Chưa hiểu",
@@ -659,5 +658,6 @@
 "Ставим картинку…": "Đang đặt ảnh…",
 "Картинка поставлена": "Đã đặt ảnh",
 "Выключить изображение": "Tắt hình",
-"Экран чёрный, звук идёт; любая кнопка — обратно": "Màn hình đen, âm thanh vẫn phát; bấm nút bất kỳ để trở lại"
+"Экран чёрный, звук идёт; любая кнопка — обратно": "Màn hình đen, âm thanh vẫn phát; bấm nút bất kỳ để trở lại",
+"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "Giọng nói từ điều khiển không hoạt động vì tìm kiếm bằng giọng nói của Google bị ẩn hoặc bị tắt. Hãy khôi phục trong TVCleanzer trên điện thoại: Chẩn đoán → «Khôi phục giọng nói»."
 }

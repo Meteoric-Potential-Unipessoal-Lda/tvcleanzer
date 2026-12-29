@@ -55,6 +55,51 @@ public class RecentsActivity extends Activity {
         ed.apply();
     }
 
+    /** 3.24: our own note of what was opened (the Home-key service sees every window). A Xiaomi
+     *  MZTU1 gave no usage records at all after the launcher was updated, until a reboot, and the
+     *  list was empty (Mc.ArTaK, 28.12.2026). Its own file, as above. */
+    private static android.content.SharedPreferences seenPrefs(Context c) {
+        return c.getSharedPreferences("recents_seen", Context.MODE_PRIVATE);
+    }
+
+    static void saw(Context c, String pkg) {
+        if (pkg == null || pkg.isEmpty() || pkg.equals(c.getPackageName()) || pkg.equals("android")
+                || pkg.equals("com.android.systemui")) return;
+        try { seenPrefs(c).edit().putLong(pkg, System.currentTimeMillis()).apply(); } catch (Throwable ignored) {}
+    }
+
+    /** Android 14 lets an app close only its own processes (killBackgroundProcesses for another
+     *  package does nothing): «закрытие не работает, приложения как будто висят в памяти». */
+    static boolean cannotClose() { return Build.VERSION.SDK_INT >= 34; }
+
+    /** Apps with sound or video going now, as far as the media sessions are open to us. */
+    static List<android.media.session.MediaController> playing(Context c) {
+        List<android.media.session.MediaController> out = new ArrayList<>();
+        try {
+            android.media.session.MediaSessionManager m =
+                    (android.media.session.MediaSessionManager) c.getSystemService(Context.MEDIA_SESSION_SERVICE);
+            for (android.media.session.MediaController k
+                    : m.getActiveSessions(new android.content.ComponentName(c, NowPlayingListener.class))) {
+                android.media.session.PlaybackState s = k.getPlaybackState();
+                if (s != null && s.getState() == android.media.session.PlaybackState.STATE_PLAYING
+                        && !c.getPackageName().equals(k.getPackageName())) out.add(k);
+            }
+        } catch (Throwable ignored) {} // not allowed: «Продолжить просмотр» and «Сейчас играет» are off
+        return out;
+    }
+
+    /** Closed by the owner here: what it plays is stopped first. A radio keeps a service that no
+     *  launcher may kill, and it played on (Radio Record, MiTV-MOOQ0, 29.12.2026). [pkg] null: all. */
+    static void hush(Context c, String pkg) {
+        for (android.media.session.MediaController k : playing(c)) {
+            if (pkg != null && !pkg.equals(k.getPackageName())) continue;
+            try {
+                k.getTransportControls().stop();
+                HomeKeyService.log("recents: stopped what plays in " + k.getPackageName());
+            } catch (Throwable ignored) {}
+        }
+    }
+
     /** Apps the TV owner used lately, most recent first; empty without usage access. */
     static List<AppEntry> recent(Context c) {
         List<AppEntry> out = new ArrayList<>();
@@ -63,10 +108,7 @@ public class RecentsActivity extends Activity {
             UsageStatsManager usm = (UsageStatsManager) c.getSystemService(Context.USAGE_STATS_SERVICE);
             long now = System.currentTimeMillis();
             List<UsageStats> stats = usm.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, now - 3L * 24 * 3600_000, now);
-            if (stats == null || stats.isEmpty()) {
-                why = "the system gave no usage records";
-                return out;
-            }
+            if (stats == null) stats = Collections.emptyList();
             int unknown = 0, hidden = 0;
             Map<String, Long> last = new HashMap<>();
             Map<String, ?> closed = closedPrefs(c).getAll();
@@ -89,6 +131,21 @@ public class RecentsActivity extends Activity {
                     if (old == null || e.getTimeStamp() > old) { last.put(e.getPackageName(), e.getTimeStamp()); fresh++; }
                 }
             } catch (Throwable ignored) {}
+            // 3.24: and what we saw open ourselves
+            int own = 0;
+            Map<String, ?> seen = seenPrefs(c).getAll();
+            android.content.SharedPreferences.Editor old3 = null;
+            for (Map.Entry<String, ?> s : seen.entrySet()) {
+                long at = s.getValue() instanceof Long ? (Long) s.getValue() : 0;
+                if (at > now + 60_000 || now - at > 3L * 24 * 3600_000) {
+                    if (old3 == null) old3 = seenPrefs(c).edit();
+                    old3.remove(s.getKey());
+                    continue;
+                }
+                Long old = last.get(s.getKey());
+                if (old == null || at > old) { last.put(s.getKey(), at); own++; }
+            }
+            if (old3 != null) old3.apply();
             Map<String, AppEntry> apps = new HashMap<>();
             for (AppEntry a : AppEntry.loadAll(c)) if (!apps.containsKey(a.pkg)) apps.put(a.pkg, a);
             List<String> pkgs = new ArrayList<>(last.keySet());
@@ -96,9 +153,15 @@ public class RecentsActivity extends Activity {
             // 3.23: the app in a small window is running for sure: first, whatever was «closed»
             String pip = Pip.app(c);
             if (pip != null && apps.get(pip) != null) out.add(apps.get(pip));
+            // 3.24: so is what plays now, a radio in the background: it was «closed» and gone from
+            // the list while it went on playing
+            for (android.media.session.MediaController k : playing(c)) {
+                AppEntry a = apps.get(k.getPackageName());
+                if (a != null && !out.contains(a)) out.add(a);
+            }
             for (String p : pkgs) {
-                if (p.equals(pip)) continue;
                 AppEntry a = apps.get(p);
+                if (p.equals(pip) || a != null && out.contains(a)) continue;
                 if (p.equals(c.getPackageName())) continue;
                 // 2.71: the TV's settings are not an app to jump back to (hakxer, TCL 50C725)
                 if (NOT_APPS.contains(p)) continue;
@@ -115,7 +178,7 @@ public class RecentsActivity extends Activity {
             // 2.61: what the list was made of, for the report (a Xiaomi MZTU1: the system had
             // the records, the list was empty, and nothing said why)
             why = stats.size() + " records, " + last.size() + " apps used, " + unknown + " not on the home screen, "
-                    + hidden + " closed and not opened since, " + out.size() + " shown, " + fresh + " fresher from events";
+                    + hidden + " closed and not opened since, " + out.size() + " shown, " + fresh + " fresher from events, " + own + " from our own notes";
         } catch (Throwable t) {
             why = "failed: " + t;
         }
@@ -123,6 +186,11 @@ public class RecentsActivity extends Activity {
     }
     private static final java.util.Set<String> NOT_APPS = new java.util.HashSet<>(java.util.Arrays.asList(
             "com.android.tv.settings", "com.android.settings", "com.tcl.settings"));
+
+    /** Said where the owner asks us to close something on Android 14+. */
+    static String a14() {
+        return T.t("На Android 14 и новее система не даёт лаунчеру выгружать чужие приложения. Это делает TVCleanzer на телефоне: «Очистка» → «Ускорить телевизор».");
+    }
 
     /** How the last list came to be (for the log). */
     static volatile String why = "";
@@ -154,7 +222,9 @@ public class RecentsActivity extends Activity {
         note = new TextView(this);
         note.setTextColor(0x99FFFFFF);
         note.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        note.setText(T.t("ОК — открыть, «Меню» или долгое ОК — закрыть"));
+        note.setText(T.t("ОК — открыть, «Меню» или долгое ОК — закрыть")
+                + (cannotClose() ? "\n" + a14() : ""));
+        note.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-2, -2);
         nlp.topMargin = Ui.dp(this, 6);
         nlp.bottomMargin = Ui.dp(this, 28);
@@ -187,10 +257,11 @@ public class RecentsActivity extends Activity {
             for (AppEntry a : shown) gone.add(a.pkg);
             markClosed(this, gone);
             new Thread(() -> {
+                hush(this, null);
                 long mb = Memory.free(this);
                 ui.post(() -> {
-                    android.widget.Toast.makeText(this, mb > 0 ? T.f("Освобождено {0} МБ", mb) : T.t("Лишнего в памяти нет"),
-                            android.widget.Toast.LENGTH_SHORT).show();
+                    android.widget.Toast.makeText(this, cannotClose() ? a14() : mb > 0 ? T.f("Освобождено {0} МБ", mb) : T.t("Лишнего в памяти нет"),
+                            cannotClose() ? android.widget.Toast.LENGTH_LONG : android.widget.Toast.LENGTH_SHORT).show();
                     finish();
                 });
             }).start();
@@ -284,6 +355,7 @@ public class RecentsActivity extends Activity {
 
     /** Closes one app (background processes; the app goes when it is not on screen). */
     private void close(View card, AppEntry a) {
+        hush(this, a.pkg);
         try {
             ((ActivityManager) getSystemService(Context.ACTIVITY_SERVICE)).killBackgroundProcesses(a.pkg);
         } catch (Throwable ignored) {}

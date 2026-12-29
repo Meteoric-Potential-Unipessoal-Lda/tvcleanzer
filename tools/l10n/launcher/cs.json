@@ -491,7 +491,6 @@
 "На этом телевизоре службу включает телефон: TVCleanzer ставит её вместе с лаунчером": "Na této televizi službu zapíná telefon: TVCleanzer ji nastaví spolu s launcherem",
 "Пульт не передал звук. На этом ТВ микрофон пульта работает только со своей кнопкой — говорите в телефон: TVCleanzer → Пульт → микрофон": "Ovladač neposlal žádný zvuk. Na této televizi funguje mikrofon ovladače jen s vlastním tlačítkem — mluvte do telefonu: TVCleanzer → Ovladač → mikrofon",
 "Скажите, что сделать": "Řekněte, co mám udělat",
-"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: История → вернуть.": "Hlas z ovladače nefunguje, protože hlasové vyhledávání Google je skryté nebo vypnuté. Vraťte ho v TVCleanzer v telefonu: Historie → obnovit.",
 "На этом телевизоре нет распознавания речи. Говорите в телефон: TVCleanzer → Голос": "Tato televize nemá rozpoznávání řeči. Mluvte do telefonu: TVCleanzer → Hlas",
 "Распознавание речи не запустилось": "Rozpoznávání řeči se nespustilo",
 "Не понял": "Nerozuměl jsem",
@@ -659,5 +658,6 @@
 "Ставим картинку…": "Nastavuji obrázek…",
 "Картинка поставлена": "Obrázek nastaven",
 "Выключить изображение": "Vypnout obraz",
-"Экран чёрный, звук идёт; любая кнопка — обратно": "Černá obrazovka, zvuk hraje; jakékoli tlačítko vrátí obraz"
+"Экран чёрный, звук идёт; любая кнопка — обратно": "Černá obrazovka, zvuk hraje; jakékoli tlačítko vrátí obraz",
+"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "Hlas z ovladače nefunguje, protože hlasové vyhledávání Google je skryté nebo vypnuté. Vraťte ho v TVCleanzer v telefonu: Diagnostika → «Vrátit hlas»."
 }

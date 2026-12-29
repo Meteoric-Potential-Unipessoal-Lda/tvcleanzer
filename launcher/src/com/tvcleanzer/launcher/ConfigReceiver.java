@@ -155,7 +155,8 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("nyCountdown")) p.setNyCountdown(intent.getBooleanExtra("nyCountdown", true));
         if (intent.hasExtra("liveFinish")) p.setLiveFinish(intent.getBooleanExtra("liveFinish", true));
         if (intent.hasExtra("sectionTitles")) p.setSectionTitles(intent.getBooleanExtra("sectionTitles", true));
-        if (intent.hasExtra("gridTight")) p.setGridTight(intent.getBooleanExtra("gridTight", false)); // 3.22
+        if (intent.hasExtra("gridTight")) p.setGridGap(intent.getBooleanExtra("gridTight", false) ? 2 : 0); // 3.22
+        if (intent.hasExtra("gridGap")) p.setGridGap(intent.getIntExtra("gridGap", 0)); // 3.24
         if (intent.hasExtra("sortUse")) {
             p.setSortUse(intent.getBooleanExtra("sortUse", false));
             UseOrder.refresh(context, true);

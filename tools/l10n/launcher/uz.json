@@ -491,7 +491,6 @@
 "На этом телевизоре службу включает телефон: TVCleanzer ставит её вместе с лаунчером": "Bu televizorda xizmatni telefon yoqadi: TVCleanzer uni launcher bilan birga sozlaydi",
 "Пульт не передал звук. На этом ТВ микрофон пульта работает только со своей кнопкой — говорите в телефон: TVCleanzer → Пульт → микрофон": "Pult ovoz yubormadi. Bu televizorda pult mikrofoni faqat o‘z tugmasi bilan ishlaydi — telefonga gapiring: TVCleanzer → Pult → mikrofon",
 "Скажите, что сделать": "Nima qilishni ayting",
-"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: История → вернуть.": "Pultdan ovoz ishlamayapti, chunki Google ovozli qidiruvi yashirilgan yoki o‘chirilgan. Uni telefondagi TVCleanzerda qaytaring: Tarix → tiklash.",
 "На этом телевизоре нет распознавания речи. Говорите в телефон: TVCleanzer → Голос": "Bu televizorda nutqni aniqlash yo‘q. Telefonga gapiring: TVCleanzer → Ovoz",
 "Распознавание речи не запустилось": "Nutqni aniqlash ishga tushmadi",
 "Не понял": "Tushunmadim",
@@ -659,5 +658,6 @@
 "Ставим картинку…": "Rasm qo‘yilmoqda…",
 "Картинка поставлена": "Rasm qo‘yildi",
 "Выключить изображение": "Tasvirni o‘chirish",
-"Экран чёрный, звук идёт; любая кнопка — обратно": "Ekran qora, ovoz bor; istalgan tugma — qaytarish"
+"Экран чёрный, звук идёт; любая кнопка — обратно": "Ekran qora, ovoz bor; istalgan tugma — qaytarish",
+"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "Pultdan ovoz ishlamayapti, chunki Google ovozli qidiruvi yashirilgan yoki o‘chirilgan. Uni telefondagi TVCleanzerda qaytaring: Diagnostika → «Ovozni qaytarish»."
 }

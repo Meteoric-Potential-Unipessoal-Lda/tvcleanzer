@@ -1674,6 +1674,7 @@ public class HomeKeyService extends AccessibilityService {
         }
         boolean wasSame = pkg.equals(lastPkg) && (!CLASS_STRICT.contains(pkg) || cls.equals(lastCls));
         final boolean fromOther = !pkg.equals(lastPkg); // 3.04: came from another app (or ours)
+        if (fromOther) RecentsActivity.saw(this, pkg); // 3.24
         // 2.94: which app each one was opened from — a catalog that hands its film to an outside
         // player (МирКино → Vimu, Just Player, DDD: «открывает главный экран плеера», Evgen)
         if (!pkg.equals(lastPkg) && lastPkg != null && !lastPkg.isEmpty() && !lastPkg.equals(getPackageName())

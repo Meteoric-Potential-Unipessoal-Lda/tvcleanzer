@@ -1867,5 +1867,13 @@
 "Applis de l’écran d’accueil : resserrez-les et triez-les par utilisation",
 "Garder l’écran allumé après l’écran de veille",
 "L’écran de veille tourne jusqu’à ce que vous preniez la télécommande. La TV consomme plus, et un écran OLED peut garder une trace.",
-"Fonds animés : le son ne disparaît plus au changement de vidéo"
+"Fonds animés : le son ne disparaît plus au changement de vidéo",
+"Moyen",
+"Plus c’est serré, plus les icônes sont proches et plus il y en a par rangée. Leur taille change à peine.",
+"Sur Android 14 et plus, le système n’autorise pas le launcher à fermer les autres applications. TVCleanzer sur le téléphone le fait : « Nettoyer » → « Accélérer le téléviseur ».",
+"La recherche vocale Google est désactivée",
+"C’est pourquoi le micro de la télécommande et la recherche vocale du launcher ne fonctionnent pas.",
+"La connexion ne marche plus après une mise à jour ? Redémarrez le téléviseur et TVCleanzer ; sur Android, videz le cache de l’application.",
+"La télécommande du téléphone répond plus vite",
+"Espace entre les applis: , Moyen, Serré"
 ]

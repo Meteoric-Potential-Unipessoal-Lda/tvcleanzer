@@ -491,7 +491,6 @@
 "На этом телевизоре службу включает телефон: TVCleanzer ставит её вместе с лаунчером": "Op deze tv zet de telefoon de dienst aan: TVCleanzer stelt hem samen met de launcher in",
 "Пульт не передал звук. На этом ТВ микрофон пульта работает только со своей кнопкой — говорите в телефон: TVCleanzer → Пульт → микрофон": "De afstandsbediening stuurde geen geluid. Op deze tv werkt de microfoon van de afstandsbediening alleen met zijn eigen knop — spreek in je telefoon: TVCleanzer → Afstandsbediening → microfoon",
 "Скажите, что сделать": "Zeg wat er moet gebeuren",
-"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: История → вернуть.": "Spraak via de afstandsbediening werkt niet omdat Google gesproken zoeken verborgen of uitgeschakeld is. Zet het terug in TVCleanzer op je telefoon: Geschiedenis → herstellen.",
 "На этом телевизоре нет распознавания речи. Говорите в телефон: TVCleanzer → Голос": "Deze tv heeft geen spraakherkenning. Spreek in je telefoon: TVCleanzer → Spraak",
 "Распознавание речи не запустилось": "Spraakherkenning is niet gestart",
 "Не понял": "Niet begrepen",
@@ -659,5 +658,6 @@
 "Ставим картинку…": "Afbeelding instellen…",
 "Картинка поставлена": "Afbeelding ingesteld",
 "Выключить изображение": "Beeld uitschakelen",
-"Экран чёрный, звук идёт; любая кнопка — обратно": "Zwart scherm, geluid speelt; elke toets brengt het terug"
+"Экран чёрный, звук идёт; любая кнопка — обратно": "Zwart scherm, geluid speelt; elke toets brengt het terug",
+"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "Spraak via de afstandsbediening werkt niet omdat Google gesproken zoeken verborgen of uitgeschakeld is. Zet het terug in TVCleanzer op je telefoon: Diagnose → «Spraak terugzetten»."
 }

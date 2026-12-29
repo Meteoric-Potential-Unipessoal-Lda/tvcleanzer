@@ -21,6 +21,7 @@ import java.util.Map;
  * stream is its stdin/stdout:
  *   «d <keycode> <source>»  press and hold,
  *   «u <keycode> <source>»  let go,
+ *   «p»                     answered with «p» (3.24: a TV gone to sleep is noticed),
  *   «q»                     quit.
  * A press stays held until its «u»: games read the state of a button, and `input keyevent` can
  * only tap. When the phone goes away stdin ends: everything still held is let go and the process
@@ -39,19 +40,38 @@ public final class PadServer {
             say("e " + t);
             return;
         }
-        say("ok 1");
+        say("ok 2");
+        if (args.length > 0 && args[0].equals("keys")) watch();
         try {
             BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
             String l;
             while ((l = in.readLine()) != null) {
                 l = l.trim();
+                lastLine = SystemClock.uptimeMillis();
                 if (l.equals("q")) break;
+                if (l.equals("p")) { say("p"); continue; } // 3.24: the phone asks whether we are still here
                 if (!l.isEmpty()) handle(l);
             }
         } catch (Throwable ignored) {
         }
         releaseAll();
         System.exit(0);
+    }
+
+    private static volatile long lastLine;
+
+    /** 3.24: run for the remote's keys, it ends after 90 seconds without one: a phone that left
+     *  the Wi-Fi must not leave a process in the memory of a weak TV. */
+    private static void watch() {
+        lastLine = SystemClock.uptimeMillis();
+        Thread t = new Thread(() -> {
+            while (SystemClock.uptimeMillis() - lastLine < 90_000) {
+                try { Thread.sleep(10_000); } catch (InterruptedException e) { return; }
+            }
+            System.exit(0);
+        });
+        t.setDaemon(true);
+        t.start();
     }
 
     /** Android 14 moved injectInputEvent to InputManagerGlobal; before it was InputManager. */

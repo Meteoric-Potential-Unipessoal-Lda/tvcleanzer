@@ -491,7 +491,6 @@
 "На этом телевизоре службу включает телефон: TVCleanzer ставит её вместе с лаунчером": "Pe acest televizor serviciul îl pornește telefonul: TVCleanzer îl configurează împreună cu launcherul",
 "Пульт не передал звук. На этом ТВ микрофон пульта работает только со своей кнопкой — говорите в телефон: TVCleanzer → Пульт → микрофон": "Telecomanda nu a trimis sunet. Pe acest televizor microfonul telecomenzii funcționează doar cu butonul lui — vorbește în telefon: TVCleanzer → Telecomandă → microfon",
 "Скажите, что сделать": "Spune ce să fac",
-"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: История → вернуть.": "Vocea de pe telecomandă nu funcționează deoarece căutarea vocală Google este ascunsă sau dezactivată. Readu-o în TVCleanzer pe telefon: Istoric → restabilește.",
 "На этом телевизоре нет распознавания речи. Говорите в телефон: TVCleanzer → Голос": "Acest televizor nu are recunoaștere vocală. Vorbește în telefon: TVCleanzer → Voce",
 "Распознавание речи не запустилось": "Recunoașterea vocală nu a pornit",
 "Не понял": "Nu am înțeles",
@@ -659,5 +658,6 @@
 "Ставим картинку…": "Se pune imaginea…",
 "Картинка поставлена": "Imagine pusă",
 "Выключить изображение": "Oprește imaginea",
-"Экран чёрный, звук идёт; любая кнопка — обратно": "Ecran negru, sunetul merge; orice buton o readuce"
+"Экран чёрный, звук идёт; любая кнопка — обратно": "Ecran negru, sunetul merge; orice buton o readuce",
+"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "Vocea de pe telecomandă nu funcționează deoarece căutarea vocală Google este ascunsă sau dezactivată. Readu-o în TVCleanzer pe telefon: Diagnosticare → «Readu vocea»."
 }

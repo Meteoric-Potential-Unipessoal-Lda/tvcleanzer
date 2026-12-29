@@ -80,6 +80,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
   @override
   void dispose() {
     _pin.dispose();
+    if (_wallSeen) Future.microtask(() => NewMarks.instance.seen('manylive'));
     super.dispose();
   }
 
@@ -180,7 +181,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
             ? _errorView()
             : _state == null
                 ? const Center(child: CircularProgressIndicator())
-                : TabBarView(children: [_favTab(), _kidsTab(), _wallTab()]),
+                : TabBarView(children: [_favTab(), _kidsTab(), _seenTab(_wallTab())]),
       ),
     );
   }
@@ -637,6 +638,16 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
 
   // ── Wallpaper ──────────────────────────────────────────────────────────
 
+  /// The «Обои» tab was on screen: its blue dot has done its work, whether a video was picked or
+  /// not (Optimus Prime: «синяя точка не пропадает»).
+  bool _wallSeen = false;
+
+  /// Built only when the tab is really on screen.
+  Widget _seenTab(Widget w) => Builder(builder: (_) {
+        _wallSeen = true;
+        return w;
+      });
+
   Widget _wallTab() {
     final st = _state!;
     final has = st.hasWallpaper;
@@ -999,7 +1010,6 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
       AppLog.error('pick live wall', e);
     }
     if (picked.isEmpty || !mounted) return;
-    NewMarks.instance.seen('manylive');
     const maxMb = AdbPackageManager.liveWallMaxMb;
     final files = <(XFile, int)>[];
     for (final v in picked) {

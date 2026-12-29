@@ -1867,5 +1867,13 @@
 "Apps on the home screen: set them closer together and sort them by use",
 "Keep the screen on after the screensaver",
 "The screensaver runs until you pick up the remote. The TV uses more power, and an OLED screen may keep a trace.",
-"Live wallpapers: the sound no longer disappears when the video changes"
+"Live wallpapers: the sound no longer disappears when the video changes",
+"Medium",
+"The tighter it is, the closer the icons are and the more of them fit in a row. Their size barely changes.",
+"On Android 14 and later the system does not let a launcher close other apps. TVCleanzer on your phone does it: “Clean up” → “Boost the TV”.",
+"Google voice search is turned off",
+"That is why the remote’s microphone and voice search in the launcher don’t work.",
+"Stopped connecting after an app update? Restart the TV and TVCleanzer; on Android, clear the app’s cache.",
+"The phone remote responds faster",
+"Spacing between apps: Standard, Medium, Tight"
 ]

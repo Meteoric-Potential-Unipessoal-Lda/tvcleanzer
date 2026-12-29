@@ -1867,5 +1867,13 @@
 "App nella schermata Home: si possono avvicinare e ordinare per utilizzo",
 "Non spegnere lo schermo dopo il salvaschermo",
 "Il salvaschermo resta attivo finché non prendi il telecomando. La TV consuma di più e su OLED può restare un’impronta.",
-"Sfondi animati: l’audio non sparisce più al cambio di video"
+"Sfondi animati: l’audio non sparisce più al cambio di video",
+"Medio",
+"Più è stretto, più le icone sono vicine e più ne entrano in una riga. La dimensione cambia appena.",
+"Su Android 14 e successivi il sistema non permette al launcher di chiudere altre app. Lo fa TVCleanzer sul telefono: «Pulisci» → «Accelera la TV».",
+"La ricerca vocale di Google è disattivata",
+"Per questo il microfono del telecomando e la ricerca vocale nel launcher non funzionano.",
+"Non si collega più dopo l’aggiornamento dell’app? Riavvia la TV e TVCleanzer; su Android svuota la cache dell’app.",
+"Il telecomando sul telefono risponde più in fretta",
+"Spazio tra le app: , Medio, Stretto"
 ]

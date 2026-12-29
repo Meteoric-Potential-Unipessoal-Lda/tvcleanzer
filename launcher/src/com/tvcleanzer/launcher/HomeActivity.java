@@ -1384,7 +1384,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         gridOrder = rest;
         // 3.22 «Плотное», as in «Плитки»
         final boolean tight = prefs.gridTight();
-        final int tg = Ui.dp(this, 16);
+        final int tg = Ui.dp(this, prefs.gridGapDp());
         final int gcols = tight ? AppTile.tightCols(this, contentW, perRow, tw, tg, 1.15f, ringColor) : perRow;
         final int gw = tight ? AppTile.tightWidth(this, contentW, gcols, tg, 1.15f, ringColor) : tw;
         gridCols = gcols;
@@ -2658,7 +2658,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // stay about as large and the room goes to more of them in a row.
             final boolean tight = !kids && prefs.gridTight();
             final float ts = roundRest ? 1.15f : 1.12f;
-            final int tg = Ui.dp(this, 16), tavail = contentW - (appsBox != null ? 2 * Ui.dp(this, 14) : 0);
+            final int tg = Ui.dp(this, prefs.gridGapDp()), tavail = contentW - (appsBox != null ? 2 * Ui.dp(this, 14) : 0);
             final int gcols = tight ? AppTile.tightCols(this, tavail, cols, roundRest ? rs : tileW, tg, ts, ringColor) : cols;
             final int gw = tight ? AppTile.tightWidth(this, tavail, gcols, tg, ts, ringColor) : tileW;
             gridCols = gcols;
@@ -4249,8 +4249,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             main.post(() -> {
                 freeing = false;
                 if (memPill != null) memPill.setText(Memory.label(this));
-                Toast.makeText(this, mb >= 10 ? T.f("Освобождено {0} МБ", String.valueOf(mb))
-                        : T.t("Лишнего в памяти нет"), Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, RecentsActivity.cannotClose() ? RecentsActivity.a14()
+                        : mb >= 10 ? T.f("Освобождено {0} МБ", String.valueOf(mb)) : T.t("Лишнего в памяти нет"),
+                        RecentsActivity.cannotClose() ? Toast.LENGTH_LONG : Toast.LENGTH_SHORT).show();
             });
         });
     }
@@ -4627,7 +4628,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
      *  the name and a little air where it is kept (t: the row's first tile). */
     private void tightRow(LinearLayout row, AppTile t, int g) {
         LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) row.getLayoutParams();
-        lp.topMargin = prefs.noLabels() ? g - t.getPaddingTop() - t.getPaddingBottom() : Ui.dp(this, 8) - t.getPaddingTop();
+        lp.topMargin = prefs.noLabels() ? g - t.getPaddingTop() - t.getPaddingBottom() : g / 2 - t.getPaddingTop();
         row.setPadding(0, 0, 0, 0);
         row.setLayoutParams(lp);
     }
@@ -4864,6 +4865,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         HomeKeyService.allowedStockPkg = homeApps.contains(a.pkg) ? a.pkg : null;
         try {
             startActivity(a.launchIntent());
+            RecentsActivity.saw(this, a.pkg); // 3.24: without the Home-key service too
         } catch (ActivityNotFoundException | SecurityException e) {
             Toast.makeText(this, T.f("Не удалось открыть {0}", a.label), Toast.LENGTH_SHORT).show();
         }

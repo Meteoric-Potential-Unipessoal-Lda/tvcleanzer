@@ -65,7 +65,7 @@ public class VoiceActivity extends Activity {
         } catch (ActivityNotFoundException e) {
             String hidden = VoiceTestActivity.hiddenVoice(this);
             HomeKeyService.log("voice: remote, no recognizer on this TV; hidden: " + hidden);
-            tell(hidden != null ? T.t("Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: История → вернуть.")
+            tell(hidden != null ? T.t("Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».")
                     : T.t("На этом телевизоре нет распознавания речи. Говорите в телефон: TVCleanzer → Голос"));
             finish();
         } catch (Throwable t) {

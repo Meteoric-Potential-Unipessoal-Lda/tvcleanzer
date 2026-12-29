@@ -483,7 +483,6 @@
 "На этом телевизоре службу включает телефон: TVCleanzer ставит её вместе с лаунчером": "W tym telewizorze usługę włącza telefon: TVCleanzer instaluje ją razem z launcherem",
 "Пульт не передал звук. На этом ТВ микрофон пульта работает только со своей кнопкой — говорите в телефон: TVCleanzer → Пульт → микрофон": "Pilot nie przekazał dźwięku. W tym telewizorze mikrofon pilota działa tylko ze swoim przyciskiem; mów do telefonu: TVCleanzer → Pilot → mikrofon",
 "Скажите, что сделать": "Powiedz, co zrobić",
-"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: История → вернуть.": "Głos z pilota nie działa, bo wyszukiwanie głosowe Google jest ukryte lub wyłączone. Przywróć je w TVCleanzer na telefonie: Historia → przywróć.",
 "На этом телевизоре нет распознавания речи. Говорите в телефон: TVCleanzer → Голос": "Ten telewizor nie ma rozpoznawania mowy. Mów do telefonu: TVCleanzer → Głos",
 "Распознавание речи не запустилось": "Rozpoznawanie mowy nie uruchomiło się",
 "Не понял": "Nie zrozumiałem",
@@ -659,5 +658,6 @@
 "Ставим картинку…": "Ustawiam obraz…",
 "Картинка поставлена": "Obraz ustawiony",
 "Выключить изображение": "Wyłącz obraz",
-"Экран чёрный, звук идёт; любая кнопка — обратно": "Czarny ekran, dźwięk gra; dowolny przycisk przywraca"
+"Экран чёрный, звук идёт; любая кнопка — обратно": "Czarny ekran, dźwięk gra; dowolny przycisk przywraca",
+"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "Głos z pilota nie działa, bo wyszukiwanie głosowe Google jest ukryte lub wyłączone. Przywróć je w TVCleanzer na telefonie: Diagnostyka → «Przywróć głos»."
 }

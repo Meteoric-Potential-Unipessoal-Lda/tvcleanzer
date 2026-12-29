@@ -1867,5 +1867,13 @@
 "Aplicações no ecrã principal: pode juntá-las mais e ordená-las por utilização",
 "Não apagar o ecrã depois da proteção de ecrã",
 "A proteção de ecrã funciona até pegar no comando. A TV gasta mais energia e num OLED pode ficar uma marca.",
-"Fundos animados: o som já não desaparece ao mudar de vídeo"
+"Fundos animados: o som já não desaparece ao mudar de vídeo",
+"Médio",
+"Quanto mais compacto, mais próximos ficam os ícones e mais cabem numa fila. O tamanho quase não muda.",
+"No Android 14 e posteriores, o sistema não deixa o launcher fechar outras aplicações. O TVCleanzer no telemóvel faz isso: «Limpar» → «Acelerar a TV».",
+"A pesquisa por voz do Google está desligada",
+"Por isso o microfone do comando e a pesquisa por voz do launcher não funcionam.",
+"Deixou de ligar depois de atualizar a aplicação? Reinicie a TV e o TVCleanzer; no Android, limpe a cache da aplicação.",
+"O comando no telemóvel responde mais depressa",
+"Espaço entre aplicações: , Médio, Compacto"
 ]

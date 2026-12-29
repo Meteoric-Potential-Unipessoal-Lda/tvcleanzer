@@ -84,8 +84,11 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
     return ok;
   }
 
+  /// Left out of «Исправить всё»: the owner may want these as they are.
+  static const _byHand = {'mappers', 'keys', 'katniss'};
+
   Future<void> _fixAll() async {
-    for (final c in [...?_cases?.where((x) => !x.ok && x.fix != null && x.id != 'mappers' && x.id != 'keys')]) {
+    for (final c in [...?_cases?.where((x) => !x.ok && x.fix != null && !_byHand.contains(x.id))]) {
       await _fix(c);
     }
     await _run();
@@ -140,7 +143,7 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(bad.isEmpty ? tr('Проблем не найдено') : tr('Найдено проблем: {0}', [bad.length]),
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: bad.isEmpty ? AppColors.ok : AppColors.warn)),
-              if (bad.any((c) => c.fix != null && c.id != 'mappers' && c.id != 'keys')) ...[
+              if (bad.any((c) => c.fix != null && !_byHand.contains(c.id))) ...[
                 const Gap(10),
                 FilledButton(
                   onPressed: _busy || _fixing.isNotEmpty ? null : _fixAll,
@@ -168,7 +171,7 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
                             ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                             : Text(c.fix!),
                       )),
-            if (c.id == 'mappers')
+            if (c.id == 'mappers' || c.id == 'katniss')
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(

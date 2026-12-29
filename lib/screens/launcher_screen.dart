@@ -373,6 +373,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
   }
 
   /// 2.53: settings the look does not carry, read from the TV and sent one at a time.
+  bool get _android14 => (ref.read(currentTvProvider)?.sdkVersion ?? 0) >= 34;
   int _ti(String k, int def) => int.tryParse(_tv[k] ?? '') ?? def;
 
   /// 1.3.330: why a theme seems to change nothing — a look (in December «Авто» puts the New Year
@@ -1475,9 +1476,9 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
           ]), mark: 'appsgrid', [
         _pills(tr('Размер плиток'), tilesL, look.tiles, (v) => _setLook(look.copyWith(tiles: v))),
         // 1.3.358 (launcher 3.22): both asked for by Optimus Prime
-        _pills(tr('Расстояние между приложениями'), [tr('Обычное'), tr('Плотное')], _tb('gridTight', false) ? 1 : 0,
-            (v) => _tvOne('ez', 'gridTight', v == 1),
-            hint: tr('Плотное: значки почти того же размера, но ближе друг к другу, и в ряд помещается больше.'), need: 322),
+        _pills(tr('Расстояние между приложениями'), [tr('Обычное'), tr('Среднее'), tr('Плотное')],
+            _ti('gridGap', _tb('gridTight', false) ? 2 : 0).clamp(0, 2), (v) => _tvOne('ei', 'gridGap', v),
+            hint: tr('Чем плотнее, тем ближе значки друг к другу и тем больше их в ряду. Размер почти не меняется.'), need: 324),
         _pills(tr('Порядок приложений'), [tr('Свой'), tr('По использованию')], _tb('sortUse', false) ? 1 : 0,
             (v) => _tvOne('ez', 'sortUse', v == 1),
             hint: tr('По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.'), need: 322),
@@ -1783,7 +1784,9 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       _group('system', Icons.memory_rounded, tr('Память и система'),
           '${tr('Освобождать память по «Домой»')}: ${_tb('freeOnHome', false) ? tr('Включено') : tr('Выключено')}', [
         _sw(tr('Освобождать память по «Домой»'),
-            tr('Закрывает фоновые приложения, когда вы выходите домой. Для телевизоров с малой памятью.'),
+            _android14
+                ? tr('На Android 14 и новее система не даёт лаунчеру выгружать чужие приложения. Это делает TVCleanzer на телефоне: «Очистка» → «Ускорить телевизор».')
+                : tr('Закрывает фоновые приложения, когда вы выходите домой. Для телевизоров с малой памятью.'),
             _tb('freeOnHome', false), (v) => _tvOne('ez', 'freeOnHome', v), need: 253),
       ]),
       Center(
@@ -1817,7 +1820,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       // умолчанию на ТВ ничего не меняет» — those were the ones he had changed)
       const defs = <String, Object>{
         'sectionTitles': true, 'gearTop': true, 'glassDigits': false, 'light': false, 'appsGlass': true,
-        'gridTight': false, 'sortUse': false,
+        'gridTight': false, 'gridGap': 0, 'sortUse': false,
         'festSound': false, 'festOwn': false, 'festDecor': false, 'glassPct': -1, 'heroGlow': 1, 'gridFav': 0, 'festVol': 100,
         'iconStyle': 0, 'iconPlate': 0, 'iconPlateAlpha': 100,
       };

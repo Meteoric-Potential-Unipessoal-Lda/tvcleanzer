@@ -37,9 +37,10 @@ class WhatsNewEntry {
 
 /// Newest first. At most three lines an entry: the card must not push the TV search down.
 const whatsNewLog = [
-  WhatsNewEntry(393, '1.3.362', '29.12.2026', [
-    WhatsNewItem(Icons.push_pin_rounded, 'Китайские Xiaomi: жёсткое закрепление лаунчера, чтобы он не слетал после ожидания', tab: 1),
-  ], launcher: '3.23'),
+  WhatsNewEntry(394, '1.3.363', '29.12.2026', [
+    WhatsNewItem(Icons.settings_remote_rounded, 'Пульт в телефоне отвечает быстрее', tab: 4),
+    WhatsNewItem(Icons.grid_view_rounded, 'Расстояние между приложениями: Обычное, Среднее, Плотное', tab: 1),
+  ], launcher: '3.24'),
   WhatsNewEntry(390, '1.3.359', '28.12.2026', [
     WhatsNewItem(Icons.volume_up_rounded, 'Живые обои: звук больше не пропадает при смене видео', tab: 1),
     WhatsNewItem(Icons.slideshow_rounded, 'Не гасить экран после заставки', tab: 1),

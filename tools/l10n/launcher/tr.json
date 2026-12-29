@@ -483,7 +483,6 @@
 "На этом телевизоре службу включает телефон: TVCleanzer ставит её вместе с лаунчером": "Bu televizyonda hizmeti telefon açar: TVCleanzer onu başlatıcıyla birlikte kurar",
 "Пульт не передал звук. На этом ТВ микрофон пульта работает только со своей кнопкой — говорите в телефон: TVCleanzer → Пульт → микрофон": "Kumanda ses iletmedi. Bu televizyonda kumandanın mikrofonu yalnızca kendi tuşuyla çalışır; telefona konuşun: TVCleanzer → Kumanda → mikrofon",
 "Скажите, что сделать": "Ne yapılacağını söyleyin",
-"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: История → вернуть.": "Kumandadan ses çalışmıyor, çünkü Google sesli arama gizlenmiş veya kapatılmış. Telefondaki TVCleanzer'da geri getirin: Geçmiş → geri al.",
 "На этом телевизоре нет распознавания речи. Говорите в телефон: TVCleanzer → Голос": "Bu televizyonda konuşma tanıma yok. Telefona konuşun: TVCleanzer → Ses",
 "Распознавание речи не запустилось": "Konuşma tanıma başlamadı",
 "Не понял": "Anlamadım",
@@ -659,5 +658,6 @@
 "Ставим картинку…": "Resim ayarlanıyor…",
 "Картинка поставлена": "Resim ayarlandı",
 "Выключить изображение": "Görüntüyü kapat",
-"Экран чёрный, звук идёт; любая кнопка — обратно": "Ekran siyah, ses devam ediyor; herhangi bir tuş geri getirir"
+"Экран чёрный, звук идёт; любая кнопка — обратно": "Ekran siyah, ses devam ediyor; herhangi bir tuş geri getirir",
+"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "Kumandadan ses çalışmıyor, çünkü Google sesli arama gizlenmiş veya kapatılmış. Telefondaki TVCleanzer'da geri getirin: Tanılama → «Sesi geri getir»."
 }

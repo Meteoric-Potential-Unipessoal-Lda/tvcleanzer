@@ -519,8 +519,8 @@ public class SettingsActivity extends Activity {
         addChoice(skin, T.t("Размер плиток"), new String[]{T.t("Мелкие"), T.t("Обычные"), T.t("Крупные")},
                 prefs.tileSize(), prefs::setTileSize);
         pendingHint = T.t("Плотное: значки почти того же размера, но ближе друг к другу, и в ряд помещается больше.");
-        addChoice(skin, T.t("Расстояние между приложениями"), new String[]{T.t("Обычное"), T.t("Плотное")},
-                prefs.gridTight() ? 1 : 0, v -> prefs.setGridTight(v == 1));
+        addChoice(skin, T.t("Расстояние между приложениями"), new String[]{T.t("Обычное"), T.t("Среднее"), T.t("Плотное")},
+                prefs.gridGap(), prefs::setGridGap);
         pendingHint = T.t("По использованию: чем чаще открываете, тем ближе к началу. Меняется раз в день. Избранное остаётся на месте.");
         addChoice(skin, T.t("Порядок приложений"), new String[]{T.t("Свой"), T.t("По использованию")},
                 prefs.sortUse() ? 1 : 0, v -> {
@@ -1190,7 +1190,8 @@ public class SettingsActivity extends Activity {
 
     private void rowsMem(Skin skin) {
         // 1.88: for TVs with little memory (an owner's wish: «очистка всего, кроме рабочего приложения»)
-        pendingHint = T.t("Закрывает фоновые приложения, когда вы выходите домой. Для телевизоров с малой памятью.");
+        pendingHint = RecentsActivity.cannotClose() ? RecentsActivity.a14()
+                : T.t("Закрывает фоновые приложения, когда вы выходите домой. Для телевизоров с малой памятью.");
         addToggle(skin, T.t("Освобождать память по «Домой»"), prefs.freeOnHome(), T.t("Включено"), T.t("Выключено"), v -> {
             prefs.setFreeOnHome(v);
             if (v) Toast.makeText(this, T.t("По кнопке «Домой» лаунчер закроет фоновые приложения, кроме того, из которого вы вышли. Для телевизоров, где мало памяти"),

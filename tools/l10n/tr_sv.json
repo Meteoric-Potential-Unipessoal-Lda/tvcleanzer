@@ -1867,5 +1867,13 @@
 "Appar på hemskärmen: ställ dem tätare och sortera efter användning",
 "Släck inte skärmen efter skärmsläckaren",
 "Skärmsläckaren körs tills du tar fjärrkontrollen. TV:n drar mer ström och på OLED kan ett spår bli kvar.",
-"Levande bakgrunder: ljudet försvinner inte längre när videon byts"
+"Levande bakgrunder: ljudet försvinner inte längre när videon byts",
+"Mellan",
+"Ju tätare, desto närmare sitter ikonerna och desto fler får plats i en rad. Storleken ändras knappt.",
+"I Android 14 och senare låter systemet inte launchern stänga andra appar. Det gör TVCleanzer i telefonen: ”Rensning” → ”Snabba upp tv:n”.",
+"Googles röstsökning är avstängd",
+"Därför fungerar varken fjärrkontrollens mikrofon eller röstsökningen i launchern.",
+"Slutade det ansluta efter en appuppdatering? Starta om tv:n och TVCleanzer; på Android, rensa appens cache.",
+"Fjärrkontrollen i telefonen svarar snabbare",
+"Avstånd mellan appar: , Mellan, Tätt"
 ]

@@ -873,7 +873,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 323;
+  static const bundledLauncherVersion = 324;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -1254,13 +1254,15 @@ class AdbPackageManager {
   static const _xiaomiHardFile = '/data/local/tmp/tvcleanzer_xiaomi_hard';
   static const _xiaomiHardTargets = ['com.mitv.tvhome', 'com.xiaomi.setupwizard'];
 
-  /// Is this a Chinese Xiaomi (its PatchWall home com.mitv.tvhome is on the TV)? Decides whether
-  /// the «Жёсткое закрепление (китайский Xiaomi)» button is shown.
+  /// Is «Жёсткое закрепление (китайский Xiaomi)» shown? 1.3.363: only on the model it was made
+  /// for (Xiaomi S Pro 2025, MiTV-MFFU0, «finch») until its owner confirms that the launcher
+  /// stays after standby there: it switches the TV's own home off, and nobody has proven it yet.
   Future<bool> hasMiHome(TvDevice device) async {
     final adb = AdbClient.open(host: device.ipAddress, port: device.port);
     try {
       await adb.connect();
-      return (await adb.shell('pm path com.mitv.tvhome 2>/dev/null')).contains('package:');
+      return (await adb.shell('getprop ro.product.device; pm path com.mitv.tvhome 2>/dev/null'))
+          .contains(RegExp(r'^finch\s[\s\S]*package:'));
     } catch (_) {
       return false;
     } finally {
@@ -1304,14 +1306,9 @@ class AdbPackageManager {
       AppLog.error('xiaomi hard', 'our launcher is not installed: nothing switched off');
       return LauncherBind.failed;
     }
-    // 3. Firmwares where com.mitv.tvhome runs as a system app (Android 6 MiTV4A: uid=1000) will
-    //    not let the shell disable it (SecurityException). Check first and stop before touching
-    //    anything — nothing to roll back then, and the owner gets a clear message.
-    final dump = await adb.shell('dumpsys package com.mitv.tvhome 2>/dev/null | grep -m1 -E "userId=|appId="');
-    if (unsafeDump(dump) != null) {
-      AppLog.error('xiaomi hard', 'com.mitv.tvhome is a system app (${unsafeDump(dump)}): cannot hard pin, nothing changed');
-      throw AdbException(tr('На этой прошивке родной экран Xiaomi — системное приложение, его нельзя отключить. Жёсткое закрепление здесь не поможет, телевизор не тронут.'));
-    }
+    // 3. com.mitv.tvhome runs as uid 1000 on the MFFU0 too, so that alone says nothing (1.3.361
+    //    and 1.3.362 refused there before trying). It is tried, and the firmware's own answer
+    //    counts: an Android 6 MiTV4A refuses with a SecurityException, and nothing has changed.
     final installed = _parsePackageList(await adb.shell('pm list packages')).toSet();
     final targets = _xiaomiHardTargets.where(installed.contains).toList();
     if (targets.isEmpty) return LauncherBind.failed;
@@ -1319,6 +1316,7 @@ class AdbPackageManager {
     // 4. The TV's own safety net: it switches them back on in 150 s unless the check below passes.
     final token = await _armGuard(adb, targets);
     // 5. Switch them off.
+    //    The home first: refused, the setup wizard is not touched either.
     final off = <String>[];
     for (final p in targets) {
       AppLog.error('xiaomi hard', 'switching off $p');
@@ -1327,21 +1325,15 @@ class AdbPackageManager {
         off.add(p);
       } else {
         AppLog.error('xiaomi hard $p', out.trim());
+        if (p == 'com.mitv.tvhome') break;
       }
     }
-    // Nothing switched off (the firmware refused): nothing was changed, nothing revoked — leave clean.
-    if (off.isEmpty) {
-      AppLog.error('xiaomi hard', 'the firmware switched nothing off: nothing changed');
+    if (!off.contains('com.mitv.tvhome')) {
+      AppLog.error('xiaomi hard', 'the firmware does not let its home be switched off: nothing changed');
       await _keepGuard(adb, token);
-      return LauncherBind.failed;
+      throw AdbException(tr('На этой прошивке родной экран Xiaomi — системное приложение, его нельзя отключить. Жёсткое закрепление здесь не поможет, телевизор не тронут.'));
     }
-    // 6. Only now, with com.mitv.tvhome really off, take away what it revives itself with (given
-    //    back by [_restoreXiaomiHard] on rollback or «Вернуть стандартный лаунчер»).
-    if (off.contains('com.mitv.tvhome')) {
-      await _revokeXiaomiRevival(adb);
-      await adb.shell('pm clear com.mitv.tvhome 2>/dev/null');
-    }
-    // 7. Re-assert our launcher as the home and the Home-key service.
+    // 6. Re-assert our launcher as the home and the Home-key service.
     if (sdk >= 29) {
       await adb.shell('cmd role add-role-holder android.app.role.HOME $launcherPkg');
     } else {
@@ -1349,9 +1341,12 @@ class AdbPackageManager {
     }
     await _ensureHomeKeyService(adb);
     await _miStandby(adb, true);
-    // 8. Keep it only if Home opens ours AND the network survived; otherwise roll everything back.
+    // 7. Keep it only if Home opens ours AND the network survived; otherwise roll everything back.
     if (await _homeOpensOurs(adb) && await _networkUp(adb)) {
       await adb.shell("printf '%s\\n' ${off.map((p) => "'$p'").join(' ')} > $_xiaomiHardFile");
+      // Only now take away what the native home revives itself with: the guard on the TV switches
+      // apps on again but gives no rights back ([_restoreXiaomiHard] does, from the file above).
+      await _revokeXiaomiRevival(adb);
       await _keepGuard(adb, token);
       await _syncStockOff(adb);
       AppLog.error('xiaomi hard', 'done: ${off.join(', ')} off');
@@ -3794,6 +3789,17 @@ class AdbPackageManager {
             tr('Родной экран Google TV выключен при надёжном закреплении, а голос работает через него. При включении ТВ может на секунду показаться родной экран.'),
             fix: tr('Вернуть голос')));
       }
+      // 1.3.363: the TV's voice search is off or taken off, by whatever was used before us
+      // (Владимир, MiTV-MOOQ0: nothing in История to give back, the microphone did nothing)
+      const katniss = 'com.google.android.katniss';
+      final voiceTitle = tr('Голосовой поиск Google выключен');
+      if ((off.contains(katniss) || removed.contains(katniss)) &&
+          !((await SharedPreferences.getInstance()).getStringList(diagMuteKey) ?? const <String>[])
+              .contains('${device.ipAddress}|$voiceTitle') &&
+          !(await sh('cmd package query-activities --brief -a android.speech.action.RECOGNIZE_SPEECH 2>&1')).contains('/')) {
+        out.add(DiagCase('katniss', false, voiceTitle,
+            tr('Поэтому микрофон на пульте и голосовой поиск в лаунчере не работают.'), fix: tr('Вернуть голос')));
+      }
       if (off.contains('com.android.vending') || removed.contains('com.android.vending')) {
         out.add(DiagCase('play', false, tr('Google Play выключен'), tr('Приложения не обновляются.'), fix: tr('Включить')));
       }
@@ -3887,6 +3893,10 @@ class AdbPackageManager {
           }
           await adb.shell('rm -f $_firmwareHomesFile');
           return true;
+        case 'katniss':
+          final r = await adb.shell('pm install-existing com.google.android.katniss >/dev/null 2>&1; '
+              'pm enable com.google.android.katniss 2>&1');
+          return r.contains('new state: enabled');
         case 'play':
           await adb.shell('pm install-existing com.android.vending >/dev/null 2>&1; pm enable com.android.vending 2>&1');
           return true;

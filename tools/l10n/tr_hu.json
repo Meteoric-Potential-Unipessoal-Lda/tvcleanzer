@@ -1867,5 +1867,13 @@
 "Alkalmazások a kezdőképernyőn: szorosabban elrendezhetők és használat szerint rendezhetők",
 "Ne kapcsoljon ki a képernyő a képernyővédő után",
 "A képernyővédő addig fut, amíg kézbe nem veszi a távirányítót. A tévé több energiát fogyaszt, és OLED-en nyom maradhat.",
-"Élő háttérképek: a hang már nem tűnik el videóváltáskor"
+"Élő háttérképek: a hang már nem tűnik el videóváltáskor",
+"Közepes",
+"Minél szorosabb, annál közelebb vannak az ikonok, és annál több fér egy sorba. A méret alig változik.",
+"Android 14-től a rendszer nem engedi, hogy az indító más alkalmazásokat bezárjon. Ezt a telefonon a TVCleanzer végzi: „Tisztítás” → „Tévé gyorsítása”.",
+"A Google hangalapú keresés ki van kapcsolva",
+"Ezért nem működik a távirányító mikrofonja és a hangalapú keresés az indítóban.",
+"Az alkalmazás frissítése óta nem csatlakozik? Indítsa újra a tévét és a TVCleanzert, Androidon törölje az alkalmazás gyorsítótárát.",
+"A telefonos távirányító gyorsabban reagál",
+"Távolság az alkalmazások között: , Közepes, Szoros"
 ]

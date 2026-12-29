@@ -372,6 +372,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
         Text(error,
           textAlign: TextAlign.center,
           style: TextStyle(color: AppColors.fgMid)),
+        const Gap(12),
+        // 1.3.363: nickbvn on 4PDA lost the TV after an update until he did this
+        Text(tr('Перестало подключаться после обновления приложения? Перезапустите телевизор и TVCleanzer, на Android очистите кэш приложения.'),
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 13, height: 1.4, color: AppColors.fgMuted)),
         const Gap(24),
         FilledButton(
           onPressed: () => ref.read(scanProvider(widget.device).notifier).startScan(),

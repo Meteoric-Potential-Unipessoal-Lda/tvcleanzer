@@ -492,7 +492,6 @@
 "Родной голосовой поиск на этой кнопке перестанет работать": "The TV's own voice search on this button will stop working",
 "Запущенных приложений нет: «Освобождать память по «Домой»» закрывает их при выходе на главный экран.": "No running apps: “Free memory on Home” closes them when you go to the home screen.",
 "Запущенных приложений нет.": "No running apps.",
-"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: История → вернуть.": "Voice from the remote doesn't work because Google voice search is hidden or turned off. Bring it back in TVCleanzer on your phone: History → restore.",
 "не услышала пульт — так бывает, решает шаг 4": "didn't hear the remote — this happens, step 4 decides",
 "Язык": "Language",
 "Этого приложения нет в детском режиме": "This app is not in kids mode",
@@ -618,5 +617,6 @@
 "Ставим картинку…": "Setting the picture…",
 "Картинка поставлена": "Picture set",
 "Выключить изображение": "Turn off the picture",
-"Экран чёрный, звук идёт; любая кнопка — обратно": "Black screen, sound on; any key brings it back"
+"Экран чёрный, звук идёт; любая кнопка — обратно": "Black screen, sound on; any key brings it back",
+"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "Voice from the remote doesn't work because Google voice search is hidden or turned off. Bring it back in TVCleanzer on your phone: Diagnostics → «Bring voice back»."
 }

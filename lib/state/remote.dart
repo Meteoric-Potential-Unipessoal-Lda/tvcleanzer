@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/tv_device.dart';
 import '../services/adb_client.dart';
 import '../services/app_log.dart';
+import '../services/key_link.dart';
 import '../services/no_adb.dart';
 import '../services/wake_on_lan.dart';
 import 'current_tv.dart';
@@ -311,6 +312,73 @@ class RemoteController extends StateNotifier<RemoteState> {
       });
       return;
     }
+    // 1.3.363: over the open link when nothing else waits its turn, see [KeyLink]
+    final f = _fast;
+    if (f != null && f.isOpen && _fastIp == ip && _queued == 0 && !_keysQueued) {
+      if (f.waiting >= 20) return;
+      _fastIdleRestart();
+      f.tap(code).then((ok) {
+        if (ok) return;
+        if (_fast == f) {
+          _dropFast();
+          _fastFails++;
+          AppLog.error('remote keys', 'no answer: the ordinary way');
+        }
+        if (mounted) _slowKey(ip, code);
+      });
+      return;
+    }
+    _slowKey(ip, code);
+  }
+
+  KeyLink? _fast;
+  String? _fastIp;
+  bool _fastOpening = false;
+  int _fastFails = 0;
+  Timer? _fastIdle;
+
+  /// Commands in [_enqueue] that are not done yet: a key must not overtake them.
+  int _queued = 0;
+
+  void _fastIdleRestart() {
+    _fastIdle?.cancel();
+    _fastIdle = Timer(const Duration(seconds: 60), _dropFast);
+  }
+
+  void _dropFast() {
+    _fastIdle?.cancel();
+    _fastIdle = null;
+    final f = _fast;
+    _fast = null;
+    _fastIp = null;
+    f?.close();
+  }
+
+  /// Opened behind the first ordinary press; the next ones go through it.
+  Future<void> _openFast(String ip) async {
+    if (_fastOpening || _fastFails >= 2 || (_fast?.isOpen ?? false) || !mounted) return;
+    _fastOpening = true;
+    try {
+      final i = ip.lastIndexOf(':');
+      final k = i < 0
+          ? await KeyLink.open(ip, null)
+          : await KeyLink.open(ip.substring(0, i), int.parse(ip.substring(i + 1)));
+      if (k == null) {
+        _fastFails = 2; // no launcher 3.24 there: not asked again until another TV is chosen
+      } else if (!mounted || _ip != ip) {
+        k.close();
+      } else {
+        _fast = k;
+        _fastIp = ip;
+        AppLog.error('remote keys', 'open');
+        _fastIdleRestart();
+      }
+    } finally {
+      _fastOpening = false;
+    }
+  }
+
+  void _slowKey(String ip, int code) {
     if (_keys.length >= 20) return; // a stuck TV: don't build an endless queue
     _keys.add(code);
     if (_keysQueued) return;
@@ -322,7 +390,7 @@ class RemoteController extends StateNotifier<RemoteState> {
       _keys.clear();
       sent = batch;
       return batch.isEmpty ? null : 'keyevent ${batch.join(' ')}';
-    }, input: true).catchError((_) async {
+    }, input: true).then((_) => unawaited(_openFast(ip))).catchError((_) async {
       // no ADB: the same presses without it, when that works
       if (await _fallback(ip)) {
         for (final k in sent) {
@@ -501,11 +569,16 @@ class RemoteController extends StateNotifier<RemoteState> {
   /// [cmd] is built when its turn comes, so key presses that arrive meanwhile join it.
   Future<void> _enqueue(String ip, String? Function() cmd,
       {bool input = false, void Function(String out)? onOut}) {
+    _queued++;
     final f = _chain.then((_) async {
-      final c = cmd();
-      if (c != null) {
-        final out = await _run(ip, c, input: input);
-        onOut?.call(out);
+      try {
+        final c = cmd();
+        if (c != null) {
+          final out = await _run(ip, c, input: input);
+          onOut?.call(out);
+        }
+      } finally {
+        _queued--;
       }
     });
     _chain = f.catchError((_) {});
@@ -583,6 +656,7 @@ class RemoteController extends StateNotifier<RemoteState> {
 
   /// Forget the connection (e.g. another TV was selected).
   void reset() {
+    _fastFails = 0;
     _drop();
     _dropAlt();
     _set(const RemoteState(RemoteStatus.idle));
@@ -605,6 +679,7 @@ class RemoteController extends StateNotifier<RemoteState> {
   }
 
   void _drop() {
+    _dropFast();
     _client?.close();
     _client = null;
     _ip = null;

@@ -483,7 +483,6 @@
 "На этом телевизоре службу включает телефон: TVCleanzer ставит её вместе с лаунчером": "Sur ce téléviseur, c'est le téléphone qui active le service : TVCleanzer l'installe avec le launcher",
 "Пульт не передал звук. На этом ТВ микрофон пульта работает только со своей кнопкой — говорите в телефон: TVCleanzer → Пульт → микрофон": "La télécommande n'a transmis aucun son. Sur ce téléviseur, son micro ne fonctionne qu'avec son propre bouton ; parlez dans le téléphone : TVCleanzer → Télécommande → micro",
 "Скажите, что сделать": "Dites quoi faire",
-"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: История → вернуть.": "La voix depuis la télécommande ne fonctionne pas, car la recherche vocale Google est masquée ou désactivée. Rétablissez-la dans TVCleanzer sur le téléphone : Historique → rétablir.",
 "На этом телевизоре нет распознавания речи. Говорите в телефон: TVCleanzer → Голос": "Ce téléviseur n'a pas de reconnaissance vocale. Parlez dans le téléphone : TVCleanzer → Voix",
 "Распознавание речи не запустилось": "La reconnaissance vocale n'a pas démarré",
 "Не понял": "Je n'ai pas compris",
@@ -659,5 +658,6 @@
 "Ставим картинку…": "Mise en place de l’image…",
 "Картинка поставлена": "Image mise en place",
 "Выключить изображение": "Éteindre l’image",
-"Экран чёрный, звук идёт; любая кнопка — обратно": "Écran noir, le son continue ; n’importe quelle touche la rallume"
+"Экран чёрный, звук идёт; любая кнопка — обратно": "Écran noir, le son continue ; n’importe quelle touche la rallume",
+"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "La voix depuis la télécommande ne fonctionne pas, car la recherche vocale Google est masquée ou désactivée. Rétablissez-la dans TVCleanzer sur le téléphone : Diagnostic → «Rétablir la voix»."
 }

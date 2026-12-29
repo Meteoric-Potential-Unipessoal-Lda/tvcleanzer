@@ -567,8 +567,13 @@ final class Prefs {
      *  бар убери — или тумблер, кому надо включит»). */
     boolean appsGlass()      { return sp.getBoolean("appsGlass", true); }
     /** 3.22 «Расстояние между приложениями: Плотное»: the cards stay as large, more in a row. */
-    boolean gridTight()      { return sp.getBoolean("gridTight", false); }
-    void setGridTight(boolean v) { sp.edit().putBoolean("gridTight", v).apply(); }
+    /** 3.24: 0 «Обычное», 1 «Среднее», 2 «Плотное» (DravenHeLL: «слишком близко, либо сделать три
+     *  варианта»). Before 3.24 it was a switch: on means «Плотное», as it was. */
+    int gridGap()            { return Math.max(0, Math.min(2, sp.getInt("gridGap", sp.getBoolean("gridTight", false) ? 2 : 0))); }
+    void setGridGap(int v)   { sp.edit().putInt("gridGap", v).putBoolean("gridTight", v == 2).apply(); }
+    boolean gridTight()      { return gridGap() > 0; }
+    /** Between the cards, in dp: half way from «Плотное» to the ordinary grid. */
+    int gridGapDp()          { return gridGap() == 1 ? 30 : 16; }
     /** 3.22 «Порядок приложений: По использованию» (see [UseOrder]); the owner's own order stays. */
     boolean sortUse()        { return sp.getBoolean("sortUse", false); }
     void setSortUse(boolean v) { sp.edit().putBoolean("sortUse", v).apply(); }
