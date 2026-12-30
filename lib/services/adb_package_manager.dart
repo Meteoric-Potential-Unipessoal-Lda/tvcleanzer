@@ -873,7 +873,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 330;
+  static const bundledLauncherVersion = 331;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -1739,9 +1739,14 @@ class AdbPackageManager {
   /// Yandex and Sber (their apps live there), settings and the system itself.
   static bool _settingsPkg(String p) => '.$p.'.contains('.settings.');
 
+  /// 1.3.370: Fire TV's home holds the stick's whole Settings: switched off, only the side panel is
+  /// left (AFTKRT, Джони, 30.12.2026, a video). Home comes to ours through the Home-key service.
+  static const _fireHome = 'com.amazon.tv.launcher';
+
   static bool _neverOff(String p) => _settingsPkg(p) ||
       p == launcherPkg || p == 'android' || p == 'com.android.systemui' ||
       p == 'com.android.tv.settings' || p == 'com.android.settings' ||
+      p == _fireHome || p == 'com.jmgo.tv' || p == 'com.sparkle.tv' ||
       _googleTvHomes.contains(p) || p.startsWith('com.yandex.') || p.startsWith('ru.sberdevices.') ||
       _operatorHome(p);
 
@@ -1850,6 +1855,12 @@ class AdbPackageManager {
   /// главным ещё раз»), before the TV restarts; Home stays ours through the Home-key service.
   Future<void> _healUnsafePins(AdbClient adb) async {
     try {
+      // 1.3.370: switched off by us up to 1.3.369 (or taken away with the bloat)
+      final fire = await adb.shell('pm list packages -d $_fireHome 2>/dev/null');
+      if (fire.split('\n').any((l) => l.trim() == 'package:$_fireHome')) {
+        final out = await adb.shell('pm enable $_fireHome 2>&1');
+        AppLog.error('heal', 'Fire TV: its home back on, the Settings are in it: ${out.trim()}');
+      }
       final saved = (await adb.shell('cat $_firmwareHomesFile 2>/dev/null'))
           .split(RegExp(r'\s+'))
           .where(_pkgName.hasMatch)

@@ -94,6 +94,7 @@ final class Inputs {
         }
         Intent std = intent(i);
         if (i.open == null) {
+            if (jmgo(c, i)) return true;
             PackageManager pm = c.getPackageManager();
             // 1.86: the TV's own player, not whatever installed app says it views such an address.
             // ES Explorer took the request on a HARPER 75Q850TS (MediaTek, Android 11): its windows
@@ -187,6 +188,41 @@ final class Inputs {
             }
             return false;
         }
+    }
+
+    /** 3.31: JMGO projectors: nobody answers «view an input», their own screen takes the input's name
+     *  (aerial-tv issue 1481, a JMGO H931: com.jmgo.tv/.MainActivity, inputSrc=HDMI2). The other
+     *  half of their firmwares carries com.sparkle.* names (O90A, Grant Manukyan, 30.12.2026). */
+    private static boolean jmgo(Context c, Item i) {
+        if (BootReceiver.hippo(c) == null) return false;
+        String src = jmgoSource(i.label, i.id);
+        if (src == null) return false;
+        for (String p : new String[]{"com.jmgo.tv", "com.sparkle.tv"}) {
+            for (String cls : new String[]{p + ".MainActivity", "com.jmgo.tv.MainActivity"}) {
+                try {
+                    c.startActivity(new Intent().setComponent(new android.content.ComponentName(p, cls))
+                            .putExtra("inputSrc", src).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    HomeKeyService.log("input " + i.id + ": JMGO's own screen, " + p + "/" + cls + " " + src);
+                    return true;
+                } catch (Throwable t) {
+                    HomeKeyService.log("input " + i.id + ": " + p + "/" + cls + " — " + t.getClass().getSimpleName());
+                }
+            }
+        }
+        return false;
+    }
+
+    /** «HDMI2» from the label, else from MediaTek's number (HW5 = HDMI 1); null: not an HDMI. */
+    static String jmgoSource(String label, String id) {
+        if (id == null || !id.toLowerCase(java.util.Locale.ROOT).contains("hdmi")) return null;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?i)hdmi\\s*(\\d)").matcher(label == null ? "" : label);
+        if (m.find()) return "HDMI" + m.group(1);
+        m = java.util.regex.Pattern.compile("/HW(\\d+)$").matcher(id);
+        if (m.find()) {
+            int n = Integer.parseInt(m.group(1)) - 4;
+            if (n >= 1 && n <= 4) return "HDMI" + n;
+        }
+        return null;
     }
 
     /** Players that open an input when asked by name, with the passthrough URI as data. */

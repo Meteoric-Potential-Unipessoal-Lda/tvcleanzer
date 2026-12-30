@@ -135,7 +135,7 @@ public class HomeWatch extends Service {
             for (ResolveInfo r : list) {
                 String p = r.activityInfo.packageName;
                 if (p.equals(c.getPackageName()) || p.equals("android") || p.equals("com.android.settings")
-                        || p.equals("com.android.tv.settings")) continue;
+                        || p.equals("com.android.tv.settings") || HomeKeyService.APP_HOMES.contains(p)) continue;
                 out.add(p);
                 if (classes != null) {
                     classes.add(r.activityInfo.name);

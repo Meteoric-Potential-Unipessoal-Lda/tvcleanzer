@@ -167,7 +167,10 @@ public class HomeKeyService extends AccessibilityService {
             "com.yandex.tv.home", "ru.sberdevices.starlauncher", "com.tcl.waterfall.overseas"));
 
     /** Apps that declare HOME but are opened as apps (a media centre's own shell): never replaced. */
-    static final Set<String> APP_HOMES = new HashSet<>(Arrays.asList("com.dunehd.app"));
+    static final Set<String> APP_HOMES = new HashSet<>(Arrays.asList(
+            // 3.31: JMGO's HDMI player says it is a home too: ours covered the picture
+            "com.jmgo.tv", "com.sparkle.tv",
+            "com.dunehd.app"));
 
     /** Homes that also host the TV's own features (Alice search, Sber assistant, Google TV
      *  search): replaced only right after Home / power-on / wake, never while the owner uses them.
