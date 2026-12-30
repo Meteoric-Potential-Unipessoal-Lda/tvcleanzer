@@ -153,7 +153,8 @@ final class Policy {
                     // 1.86: the filter is on for mapped keys whatever the rule says
                     .append(!k.on && !p.keyMap().isEmpty() ? " (so the filter is on, held volume in steps)" : "")
                     .append("; service ").append(HomeKeyService.running != null)
-                    .append("; watch ").append(HomeWatch.on);
+                    .append("; watch ").append(HomeWatch.on)
+                    .append(CrashGuard.standingAside(c) ? "; standing aside after crashes" : "");
         } catch (Throwable t) {
             b.append(" ! ").append(t);
         }

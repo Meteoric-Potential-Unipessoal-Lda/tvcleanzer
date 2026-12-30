@@ -97,8 +97,11 @@ public class BootReceiver extends BroadcastReceiver {
             ask(c, hippo, false);
             try { Thread.sleep(1500); } catch (InterruptedException ignored) {}
             ask(c, hippo, true);
-            try { Thread.sleep(1500); } catch (InterruptedException ignored) {}
-            if (listed(c)) return;
+            // 3.29: it takes its time (O90A: not there after 1.5 s, there after 10)
+            for (int i = 0; i < 8; i++) {
+                try { Thread.sleep(1000); } catch (InterruptedException ignored) {}
+                if (HomeKeyService.running != null || listed(c)) return;
+            }
             HomeKeyService.log("boot: " + hippo + " did not list us, the usual way");
         }
         final ContentResolver cr = c.getContentResolver();

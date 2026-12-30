@@ -873,7 +873,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 328;
+  static const bundledLauncherVersion = 329;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -3031,8 +3031,12 @@ class AdbPackageManager {
     if (pkg == null) return null;
     await adb.shell('am broadcast -a action.jmgo.request.accessibility.service -p $pkg '
         '--es compontentNameStr $_homeKeyService --ez enabled $on 2>&1');
-    await Future<void>.delayed(const Duration(milliseconds: 1500));
-    final listed = (await adb.shell('settings get secure enabled_accessibility_services')).trim().split(':').any(_isHomeKeyService);
+    // 1.3.368: it takes its time (O90A, 30.12.2026: not listed after 1.5 s, listed after 10)
+    var listed = !on;
+    for (var i = 0; i < 8 && listed != on; i++) {
+      await Future<void>.delayed(const Duration(seconds: 1));
+      listed = (await adb.shell('settings get secure enabled_accessibility_services')).trim().split(':').any(_isHomeKeyService);
+    }
     AppLog.error('home key service', 'asked $pkg: ${on ? 'on' : 'off'}, listed $listed');
     return listed;
   }

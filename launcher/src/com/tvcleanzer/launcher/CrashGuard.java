@@ -115,10 +115,72 @@ final class CrashGuard {
                 }
                 long last = 0;
                 for (long t : burst) last = Math.max(last, t);
-                if (burst.size() >= 2 && now - last < ASIDE_MS) return true;
+                if (burst.size() < 2 || now - last >= ASIDE_MS) continue;
+                if (key.equals("starts") && !reallyCrashed(c, burst)) continue;
+                return true;
             }
         } catch (Throwable ignored) {}
         return false;
+    }
+
+    private static long checkedAt = -10_000, checkedLast;
+    private static boolean checked;
+
+    /**
+     * 3.29: a start that did not live 20 s is not a crash when the firmware stopped us itself. A JMGO
+     * projector (O90A, Grant Manukyan, 30.12.2026) does it three times in a row as it comes on, a
+     * Chinese Xiaomi TV in its sleep: two such starts, and the launcher itself gave the screen to the
+     * TV's own home for five minutes and let the Home key through, as if it had been crashing.
+     * Android 11+ keeps why each process ended: only starts that ended badly count. Older ones do not
+     * say; on the firmwares known to stop us only a written-down exception counts («crashes»).
+     */
+    private static synchronized boolean reallyCrashed(Context c, List<Long> starts) {
+        long now = android.os.SystemClock.elapsedRealtime(), last = starts.get(starts.size() - 1);
+        if (now - checkedAt < 5000 && last == checkedLast) return checked; // HomeWatch asks every 0.4 s
+        boolean r = true;
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                List<Long> ends = new ArrayList<>();
+                List<Integer> why = new ArrayList<>();
+                android.app.ActivityManager am = (android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
+                for (android.app.ApplicationExitInfo e : am.getHistoricalProcessExitReasons(c.getPackageName(), 0, 16)) {
+                    ends.add(e.getTimestamp());
+                    why.add(e.getReason());
+                }
+                r = badEnds(starts, ends, why) >= 2;
+            } else {
+                r = BootReceiver.hippo(c) == null && !Policy.XIAOMI_CN.equals(Policy.platform(c));
+            }
+        } catch (Throwable t) {
+            HomeKeyService.log("guard: " + t);
+        }
+        if (checkedAt < 0 || checked != r || last != checkedLast) {
+            HomeKeyService.log(r ? "guard: the home crashed twice lately, standing aside"
+                    : "guard: the home was stopped by the TV, not a crash, going on");
+        }
+        checked = r;
+        checkedAt = now;
+        checkedLast = last;
+        return r;
+    }
+
+    /** How many of [starts] ended by a fault of ours before they settled: killed by a signal (2), for
+     *  memory (3), a crash (4), a native one (5), «not responding» (6), a failed start (7), too much
+     *  used (9). A force stop (10), an exit of its own (1), a user stopped (11) and the rest are not. */
+    static int badEnds(List<Long> starts, List<Long> ends, List<Integer> why) {
+        int n = 0;
+        for (long s : starts) {
+            int best = -1;
+            for (int i = 0; i < ends.size(); i++) {
+                long d = ends.get(i) - s;
+                // the first end after this start is the one of its process
+                if (d >= 0 && d < SETTLE_MS + 15_000 && (best < 0 || ends.get(i) < ends.get(best))) best = i;
+            }
+            if (best < 0) continue;
+            int w = why.get(best);
+            if (w >= 2 && w <= 7 || w == 9) n++;
+        }
+        return n;
     }
 
     /** Opens the TV's own home (never ours). False when there is none to hand over to. */

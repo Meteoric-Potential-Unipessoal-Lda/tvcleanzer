@@ -1920,7 +1920,10 @@ public class HomeKeyService extends AccessibilityService {
     }
 
     private void openHome() {
-        if (CrashGuard.standingAside(this)) return; // 1.43: the TV's own home for a few minutes
+        if (CrashGuard.standingAside(this)) { // 1.43: the TV's own home for a few minutes
+            log("home: not opened, standing aside after crashes"); // 3.29: it was silent, a report could not say why
+            return;
+        }
         lastRedirect = SystemClock.uptimeMillis();
         lastPkg = getPackageName();
         lastCls = "";
