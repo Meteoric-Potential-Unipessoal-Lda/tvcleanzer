@@ -1943,5 +1943,8 @@
 "Bluetooth",
 "Karta «Launcher» → «Horní lišta»: «Pozdrav», «Velikost», «Datum a počasí», «Paměť». V televizi stejně: ozubené kolo → nastavení launcheru.",
 "Karta «Launcher» → «Hlavní obrazovka» → «Tvar» → «Kulaté». V režimu «Auto» jsou kulaté jen ikony v doku a «Výloha»; aby byly kulaté všude, zvolte v «Vzhled» možnost «Ikony». V televizi: ozubené kolo → nastavení launcheru → «Tvar».",
-"Karta «Launcher» → «Nastavit: oblíbené, dětem, tapety» → «Tapety»: vyberte fotku nebo video z telefonu. Na TV: ozubené kolo → «Tapeta a fotorámeček» — fotky z flash disku nebo paměti TV."
+"Karta «Launcher» → «Nastavit: oblíbené, dětem, tapety» → «Tapety»: vyberte fotku nebo video z telefonu. Na TV: ozubené kolo → «Tapeta a fotorámeček» — fotky z flash disku nebo paměti TV.",
+"Launcher se sám vrátí, pokud ho televize po vypnutí zavřela",
+"Projektory JMGO: tlačítko Domů vždy otevře náš launcher, HDMI se spouští z domovské obrazovky",
+"Fire TV: znovu se otevírá celé menu nastavení"
 ]

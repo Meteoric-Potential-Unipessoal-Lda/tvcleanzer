@@ -1943,5 +1943,8 @@
 "Bluetooth",
 "Fila «Launcher» → «Bara de sus»: «Salut», «Dimensiune», «Data și vremea», «Memorie». La fel pe televizor: rotiță → setările launcherului.",
 "Fila «Launcher» → «Ecran principal» → «Formă» → «Rotunde». În «Auto» devin rotunde doar pictogramele din dock și din «Vitrină»; pentru peste tot, alege «Pictograme» la «Aspect». Pe televizor: rotiță → setările launcherului → «Formă».",
-"Fila «Launcher» → «Configurează: favorite, copii, imagini de fundal» → «Imagini de fundal»: alege o fotografie sau un video de pe telefon. Pe TV: rotiță → «Fundal și ramă foto» — fotografii de pe stick USB sau din memoria TV-ului."
+"Fila «Launcher» → «Configurează: favorite, copii, imagini de fundal» → «Imagini de fundal»: alege o fotografie sau un video de pe telefon. Pe TV: rotiță → «Fundal și ramă foto» — fotografii de pe stick USB sau din memoria TV-ului.",
+"Launcherul revine singur dacă televizorul l-a închis după oprire",
+"Proiectoare JMGO: «Acasă» deschide mereu launcherul nostru, HDMI pornește din ecranul principal",
+"Fire TV: meniul complet de setări se deschide din nou"
 ]

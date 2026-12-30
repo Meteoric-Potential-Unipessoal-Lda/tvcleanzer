@@ -1943,5 +1943,8 @@
 "Bluetooth",
 "Karta «Launcher» → «Górny pasek»: «Powitanie», «Rozmiar», «Data i pogoda», «Pamięć». To samo na telewizorze: koło zębate → ustawienia launchera.",
 "Karta «Launcher» → «Ekran główny» → «Kształt» → «Okrągłe». W «Auto» okrągłe są tylko ikony w doku i «Witryna»; żeby wszędzie — w «Wygląd» wybierz «Ikony». Na telewizorze: koło zębate → ustawienia launchera → «Kształt».",
-"Karta «Launcher» → «Ustaw: ulubione, dla dzieci, tapety» → «Tapety»: wybierz zdjęcie lub wideo z telefonu. Na TV: zębatka → «Tapeta i ramka na zdjęcia» — zdjęcia z pendrive’a lub pamięci TV."
+"Karta «Launcher» → «Ustaw: ulubione, dla dzieci, tapety» → «Tapety»: wybierz zdjęcie lub wideo z telefonu. Na TV: zębatka → «Tapeta i ramka na zdjęcia» — zdjęcia z pendrive’a lub pamięci TV.",
+"Launcher wraca sam, jeśli telewizor zamknął go po wyłączeniu",
+"Projektory JMGO: przycisk Home zawsze otwiera nasz launcher, HDMI uruchamia się z ekranu głównego",
+"Fire TV: znów otwiera się pełne menu ustawień"
 ]

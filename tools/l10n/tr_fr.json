@@ -1943,5 +1943,8 @@
 "Bluetooth",
 "Onglet «Launcher» → «Barre supérieure»: «Salutation», «Taille», «Date et météo», «Mémoire». Pareil sur la TV : roue dentée → réglages du launcher.",
 "Onglet «Launcher» → «Écran d’accueil» → «Forme» → «Rondes». En «Auto», seules les icônes du dock et de la «Vitrine» deviennent rondes ; pour partout, choisissez «Icônes» dans «Apparence». Sur la TV : roue dentée → réglages du launcher → «Forme».",
-"Onglet «Launcher» → «Personnaliser : favoris, enfants, fond» → «Fond d’écran» : choisissez une photo ou une vidéo du téléphone. Sur le TV : engrenage → «Fond d’écran et cadre photo» — photos d’une clé USB ou de la mémoire du TV."
+"Onglet «Launcher» → «Personnaliser : favoris, enfants, fond» → «Fond d’écran» : choisissez une photo ou une vidéo du téléphone. Sur le TV : engrenage → «Fond d’écran et cadre photo» — photos d’une clé USB ou de la mémoire du TV.",
+"Le launcher revient tout seul si le téléviseur l'a fermé après l'extinction",
+"Projecteurs JMGO : « Accueil » ouvre toujours notre launcher, HDMI se lance depuis l'écran d'accueil",
+"Fire TV : le menu complet des réglages s'ouvre à nouveau"
 ]

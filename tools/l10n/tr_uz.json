@@ -1943,5 +1943,8 @@
 "Bluetooth",
 "«Launcher» bo‘limi → «Yuqori panel»: «Salomlashuv», «O‘lcham», «Sana va ob-havo», «Xotira». Televizorda ham xuddi shunday: tishli g‘ildirak → launcher sozlamalari.",
 "«Launcher» bo‘limi → «Asosiy ekran» → «Shakl» → «Dumaloq». «Avto»da faqat dok va «Vitrina»dagi belgilar dumaloq bo‘ladi; hamma joyda bo‘lishi uchun «Ko'rinish»da «Belgilar»ni tanlang. Televizorda: tishli g‘ildirak → launcher sozlamalari → «Shakl».",
-"«Launcher» yorlig‘i → «Sozlash: sevimlilar, bolalar uchun, fon rasmlari» → «Fon rasmlari»: telefondan rasm yoki video tanlang. Televizorda: tishli g‘ildirak → «Fon rasmi va fotoramka» — fleshka yoki TV xotirasidagi rasmlar."
+"«Launcher» yorlig‘i → «Sozlash: sevimlilar, bolalar uchun, fon rasmlari» → «Fon rasmlari»: telefondan rasm yoki video tanlang. Televizorda: tishli g‘ildirak → «Fon rasmi va fotoramka» — fleshka yoki TV xotirasidagi rasmlar.",
+"Televizor o‘chirilgandan keyin launcherni yopsa, u o‘zi qaytadi",
+"JMGO proyektorlari: «Home» doim bizning launcherni ochadi, HDMI asosiy ekrandan ishga tushadi",
+"Fire TV: to‘liq sozlamalar menyusi yana ochiladi"
 ]

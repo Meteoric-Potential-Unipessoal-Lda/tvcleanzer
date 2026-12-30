@@ -1943,5 +1943,8 @@
 "Bluetooth",
 "Separador «Launcher» → «Barra superior»: «Saudação», «Tamanho», «Data e tempo», «Memória». O mesmo na TV: roda dentada → definições do launcher.",
 "Separador «Launcher» → «Ecrã inicial» → «Forma» → «Redondos». Em «Auto» só ficam redondos os ícones da dock e da «Montra»; para todo o lado, escolha «Ícones» em «Aspeto». Na TV: roda dentada → definições do launcher → «Forma».",
-"Separador «Launcher» → «Personalizar: favoritos, crianças, fundo» → «Fundo»: escolha uma foto ou vídeo do telemóvel. Na TV: roda dentada → «Fundo e moldura de fotos» — fotos de uma pen ou da memória da TV."
+"Separador «Launcher» → «Personalizar: favoritos, crianças, fundo» → «Fundo»: escolha uma foto ou vídeo do telemóvel. Na TV: roda dentada → «Fundo e moldura de fotos» — fotos de uma pen ou da memória da TV.",
+"O launcher volta sozinho se a TV o fechou depois de ser desligada",
+"Projetores JMGO: «Início» abre sempre o nosso launcher e o HDMI abre a partir do ecrã inicial",
+"Fire TV: o menu completo de definições volta a abrir"
 ]

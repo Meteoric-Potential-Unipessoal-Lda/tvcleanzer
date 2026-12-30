@@ -328,7 +328,9 @@ final class AppTile extends LinearLayout {
         float z = anim == Prefs.ANIM_OFF ? 0 : Ui.dp(getContext(), anim == Prefs.ANIM_SOFT ? 10 : 20);
         holder.animate().scaleX(s).scaleY(s).setDuration(duration).setInterpolator(EASE).start();
         // «Точка» (1.28): no lift shadow — under the notch it showed as a dark ring round the dot
-        card.animate().translationZ(has && dot == null ? z : 0).setDuration(duration).setInterpolator(EASE).start();
+        // 3.32: nor under a see-through card (round icon, «Без фона»): the shadow of the plate that is not
+        // there showed below the icon as a dark rectangle (GUGA33, Sony, 4PDA)
+        card.animate().translationZ(has && dot == null && card.getElevation() > 0 ? z : 0).setDuration(duration).setInterpolator(EASE).start();
         ringView.setVisibility(has && glow == null ? VISIBLE : INVISIBLE);
         if (dot != null) {
             if (has) card.setLayerType(LAYER_TYPE_HARDWARE, null);

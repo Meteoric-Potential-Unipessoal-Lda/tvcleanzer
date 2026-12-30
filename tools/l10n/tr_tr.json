@@ -1943,5 +1943,8 @@
 "Bluetooth",
 "«Başlatıcı» sekmesi → «Üst çubuk»: «Selamlama», «Boyut», «Tarih ve hava», «Bellek». TV’de de aynı: dişli → başlatıcı ayarları.",
 "«Başlatıcı» sekmesi → «Ana ekran» → «Şekil» → «Yuvarlak». «Otomatik» seçiliyken yalnızca dok ve «Vitrin» simgeleri yuvarlak olur; her yerde yuvarlak için «Görünüm» altında «Simgeler» seçin. TV’de: dişli → başlatıcı ayarları → «Şekil».",
-"«Başlatıcı» sekmesi → «Ayarla: favoriler, çocuklar, duvar kâğıdı» → «Duvar kâğıdı»: telefondan bir fotoğraf veya video seçin. TV’de: dişli → «Duvar kâğıdı ve fotoğraf çerçevesi» — USB bellekten veya TV belleğinden fotoğraflar."
+"«Başlatıcı» sekmesi → «Ayarla: favoriler, çocuklar, duvar kâğıdı» → «Duvar kâğıdı»: telefondan bir fotoğraf veya video seçin. TV’de: dişli → «Duvar kâğıdı ve fotoğraf çerçevesi» — USB bellekten veya TV belleğinden fotoğraflar.",
+"TV kapatıldıktan sonra launcher'ı kapatırsa, launcher kendiliğinden geri gelir",
+"JMGO projektörler: Ana Ekran tuşu her zaman bizim launcher'ı açar, HDMI ana ekrandan başlar",
+"Fire TV: tam ayarlar menüsü yeniden açılıyor"
 ]

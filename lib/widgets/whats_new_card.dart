@@ -37,6 +37,11 @@ class WhatsNewEntry {
 
 /// Newest first. At most three lines an entry: the card must not push the TV search down.
 const whatsNewLog = [
+  WhatsNewEntry(402, '1.3.371', '30.12.2026', [
+    WhatsNewItem(Icons.home_rounded, 'Лаунчер возвращается сам, если телевизор закрыл его после выключения', tab: 1),
+    WhatsNewItem(Icons.videocam_rounded, 'Проекторы JMGO: «Домой» всегда открывает наш лаунчер, HDMI запускается с главного экрана', tab: 1),
+    WhatsNewItem(Icons.settings_rounded, 'Fire TV: снова открывается полное меню настроек', tab: 1),
+  ], launcher: '3.32'),
   WhatsNewEntry(396, '1.3.365', '30.12.2026', [
     WhatsNewItem(Icons.view_agenda_rounded, 'Настройки лаунчера разложены по блокам: заголовки заметнее, названия короче. «Язык» и «Лёгкий режим» теперь в «Системе».', tab: 1),
     WhatsNewItem(Icons.bluetooth_rounded, 'Включить Bluetooth на ТВ', tab: 0),

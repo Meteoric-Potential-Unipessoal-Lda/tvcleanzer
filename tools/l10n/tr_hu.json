@@ -1943,5 +1943,8 @@
 "Bluetooth",
 "«Launcher» lap → «Felső sáv»: «Üdvözlés», «Méret», «Dátum és időjárás», «Memória». A tévén ugyanígy: fogaskerék → launcher beállításai.",
 "«Launcher» lap → «Főképernyő» → «Alak» → «Kerek». «Auto» módban csak a dokk és a «Kirakat» ikonjai lesznek kerekek; ha mindenhol kerek kell, az «Megjelenés» résznél válassza az «Ikonok» lehetőséget. A tévén: fogaskerék → launcher beállításai → «Alak».",
-"«Launcher» lap → «Beállítás: kedvencek, gyerekeknek, háttérképek» → «Háttérképek»: válasszon fotót vagy videót a telefonról. A tévén: fogaskerék → «Háttérkép és képkeret» — fotók pendrive-ról vagy a tévé memóriájából."
+"«Launcher» lap → «Beállítás: kedvencek, gyerekeknek, háttérképek» → «Háttérképek»: válasszon fotót vagy videót a telefonról. A tévén: fogaskerék → «Háttérkép és képkeret» — fotók pendrive-ról vagy a tévé memóriájából.",
+"Az indító magától visszatér, ha a tévé kikapcsolás után bezárta",
+"JMGO projektorok: a Kezdőlap gomb mindig a mi indítónkat nyitja meg, a HDMI a kezdőképernyőről indul",
+"Fire TV: újra megnyílik a teljes beállítások menü"
 ]

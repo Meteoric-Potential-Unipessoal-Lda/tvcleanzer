@@ -1943,5 +1943,8 @@
 "Bluetooth",
 "«Launcher» tab → «Top bar»: «Greeting», «Size», «Date and weather», «Memory». The same on the TV: gear → launcher settings.",
 "«Launcher» tab → «Home screen» → «Shape» → «Round». With «Auto» only the icons in the dock and «Showcase» turn round; for round icons everywhere pick «Icons» in «Look». On the TV: gear → launcher settings → «Shape».",
-"«Launcher» tab → «Customise: favourites, kids, wallpaper» → «Wallpaper»: pick a photo or video on the phone. On the TV: gear → «Wallpaper and photo frame» — photos from a USB stick or the TV’s memory."
+"«Launcher» tab → «Customise: favourites, kids, wallpaper» → «Wallpaper»: pick a photo or video on the phone. On the TV: gear → «Wallpaper and photo frame» — photos from a USB stick or the TV’s memory.",
+"The launcher comes back by itself if the TV closed it after being switched off",
+"JMGO projectors: Home always opens our launcher, HDMI starts from the home screen",
+"Fire TV: the full settings menu opens again"
 ]

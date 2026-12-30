@@ -1943,5 +1943,8 @@
 "Bluetooth",
 "Pestaña «Launcher» → «Barra superior»: «Saludo», «Tamaño», «Fecha y tiempo», «Memoria». Lo mismo en la tele: engranaje → ajustes del launcher.",
 "Pestaña «Launcher» → «Pantalla de inicio» → «Forma» → «Redondos». Con «Auto» solo se redondean los iconos del dock y de «Escaparate»; para que lo sean en todas partes, elige «Iconos» en «Aspecto». En la tele: engranaje → ajustes del launcher → «Forma».",
-"Pestaña «Launcher» → «Personalizar: favoritos, niños, fondo» → «Fondo»: elige una foto o vídeo del teléfono. En el TV: engranaje → «Fondo y marco de fotos» — fotos de un USB o de la memoria del TV."
+"Pestaña «Launcher» → «Personalizar: favoritos, niños, fondo» → «Fondo»: elige una foto o vídeo del teléfono. En el TV: engranaje → «Fondo y marco de fotos» — fotos de un USB o de la memoria del TV.",
+"El launcher vuelve solo si el televisor lo cerró tras apagarse",
+"Proyectores JMGO: «Inicio» siempre abre nuestro launcher y HDMI se abre desde la pantalla de inicio",
+"Fire TV: vuelve a abrirse el menú completo de ajustes"
 ]
