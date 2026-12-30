@@ -58,6 +58,11 @@ final class Skin {
         return new Skin(base.id, f.name, f.top, f.bottom, f.accent, f.tile);
     }
 
+    /** 3.30: [base] with another accent. */
+    static Skin accented(Skin base, int accent) {
+        return new Skin(base.id, base.name, base.bgTop, base.bgBottom, accent, base.tile);
+    }
+
     static int mix(int a, int b, float t) {
         int r = Math.round(((a >> 16) & 0xFF) * (1 - t) + ((b >> 16) & 0xFF) * t);
         int g = Math.round(((a >> 8) & 0xFF) * (1 - t) + ((b >> 8) & 0xFF) * t);

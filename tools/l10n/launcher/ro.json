@@ -659,5 +659,8 @@
 "Картинка поставлена": "Imagine pusă",
 "Выключить изображение": "Oprește imaginea",
 "Экран чёрный, звук идёт; любая кнопка — обратно": "Ecran negru, sunetul merge; orice buton o readuce",
-"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "Vocea de pe telecomandă nu funcționează deoarece căutarea vocală Google este ascunsă sau dezactivată. Readu-o în TVCleanzer pe telefon: Diagnosticare → «Readu vocea»."
+"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "Vocea de pe telecomandă nu funcționează deoarece căutarea vocală Google este ascunsă sau dezactivată. Readu-o în TVCleanzer pe telefon: Diagnosticare → «Readu vocea».",
+"Перезагрузить": "Repornește",
+"Меню питания телевизора": "Meniul de alimentare al televizorului",
+"Входов HDMI и ТВ здесь не найдено, показывать нечего. У приставок их обычно и нет.": "Nu s-au găsit intrări HDMI sau TV, nu este nimic de afișat. TV box-urile de obicei nu au."
 }

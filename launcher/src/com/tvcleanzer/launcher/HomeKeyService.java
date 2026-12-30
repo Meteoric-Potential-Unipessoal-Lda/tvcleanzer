@@ -1329,12 +1329,24 @@ public class HomeKeyService extends AccessibilityService {
             if (code == KeyEvent.KEYCODE_HOME && lastPkg != null && OVERLAY_PANELS.contains(lastPkg)) {
                 log("Home over " + lastPkg + ": a panel over the screen, Back first");
                 try { performGlobalAction(GLOBAL_ACTION_BACK); } catch (Throwable ignored) {}
-                handler.postDelayed(this::openHome, 200);
+                handler.postDelayed(() -> panelBack(1), 250);
                 return true;
             }
             openHome();
         }
         return true; // consume both down and up
+    }
+
+    /** 3.30: the panel has pages of its own: one Back only went a page up and it stayed (hakxer). */
+    private void panelBack(int n) {
+        String front = frontPackage();
+        if (n < 5 && front != null && OVERLAY_PANELS.contains(front)) {
+            try { performGlobalAction(GLOBAL_ACTION_BACK); } catch (Throwable ignored) {}
+            handler.postDelayed(() -> panelBack(n + 1), 250);
+            return;
+        }
+        log("Home over a panel: closed after " + n + " Back");
+        openHome();
     }
 
     /** 2.71: the firmware's own panels drawn over whatever is on screen (not activities). */
@@ -1929,7 +1941,68 @@ public class HomeKeyService extends AccessibilityService {
         lastCls = "";
         Intent i = new Intent(this, HomeActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
-        try { startActivity(i); } catch (Throwable ignored) {}
+        try { startActivity(i); } catch (Throwable t) { log("home: " + t); }
+        // 3.30: looked at again: some firmwares hold a start back for 5 s after Home or drop it. A Fire TV
+        // AFTKRT said «replacing» and Amazon's home stayed (ДМИТРИЙ ТV СОМ, 30.12.2026).
+        final long asked = lastRedirect;
+        for (final long d : new long[]{1800, 5600}) {
+            handler.postDelayed(() -> {
+                if (lastRedirect != asked || lastKeyAt > asked + 400) return; // asked anew, or the owner acts
+                String front = frontPackage();
+                if (front == null || !isStock(front) || front.equals(allowedStockPkg) || inVoice()) return;
+                if (!getPackageName().equals(lastPkg)) return; // another screen came up since: its own rules
+                if (CLASS_STRICT.contains(front) && !coversScreen()) return; // a panel, not its home
+                if (CrashGuard.standingAside(this)) return;
+                log("home: " + front + " still in front after " + d + " ms, once more");
+                try { startActivity(new Intent(i)); } catch (Throwable t) { log("home: " + t); }
+            }, d);
+        }
+    }
+
+    // ── 3.30: power on a TV whose own menu the remote cannot move over (HomeActivity.powerMenu) ──
+
+    /** Off as the power key does it: the TV sleeps. */
+    void sleepNow() {
+        boolean ok = android.os.Build.VERSION.SDK_INT >= 28 && performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN);
+        log("power: off by the service" + (ok ? "" : " refused, the TV's menu"));
+        if (!ok) performGlobalAction(GLOBAL_ACTION_POWER_DIALOG);
+    }
+
+    /** The TV's own power menu, and «Restart» pressed in it by its name in the TV's language. */
+    void restartTv() {
+        if (!performGlobalAction(GLOBAL_ACTION_POWER_DIALOG)) { log("power: no menu"); return; }
+        String name = null;
+        try {
+            android.content.res.Resources r = android.content.res.Resources.getSystem();
+            int id = r.getIdentifier("global_action_restart", "string", "android");
+            if (id != 0) name = r.getString(id);
+        } catch (Throwable ignored) {}
+        final String want = name;
+        if (want == null || want.isEmpty()) { log("power: the TV does not name «restart»"); return; }
+        pressRestart(want, 0);
+    }
+
+    private void pressRestart(final String want, final int n) {
+        if (n > 24) { log("power: «" + want + "» not seen in the TV's menu"); return; }
+        handler.postDelayed(() -> {
+            try {
+                AccessibilityNodeInfo root = getRootInActiveWindow();
+                CharSequence p = root == null ? null : root.getPackageName();
+                if (p != null && !getPackageName().contentEquals(p)) {
+                    for (AccessibilityNodeInfo x : root.findAccessibilityNodeInfosByText(want)) {
+                        AccessibilityNodeInfo c = x;
+                        for (int i = 0; i < 5 && c != null && !c.isClickable(); i++) c = c.getParent();
+                        if (c != null && c.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
+                            log("power: «" + want + "» pressed");
+                            return;
+                        }
+                    }
+                }
+            } catch (Throwable t) {
+                log("power: " + t);
+            }
+            pressRestart(want, n + 1);
+        }, 500);
     }
 
     @Override

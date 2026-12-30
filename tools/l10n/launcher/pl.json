@@ -659,5 +659,8 @@
 "Картинка поставлена": "Obraz ustawiony",
 "Выключить изображение": "Wyłącz obraz",
 "Экран чёрный, звук идёт; любая кнопка — обратно": "Czarny ekran, dźwięk gra; dowolny przycisk przywraca",
-"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "Głos z pilota nie działa, bo wyszukiwanie głosowe Google jest ukryte lub wyłączone. Przywróć je w TVCleanzer na telefonie: Diagnostyka → «Przywróć głos»."
+"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "Głos z pilota nie działa, bo wyszukiwanie głosowe Google jest ukryte lub wyłączone. Przywróć je w TVCleanzer na telefonie: Diagnostyka → «Przywróć głos».",
+"Перезагрузить": "Uruchom ponownie",
+"Меню питания телевизора": "Menu zasilania telewizora",
+"Входов HDMI и ТВ здесь не найдено, показывать нечего. У приставок их обычно и нет.": "Nie znaleziono tu wejść HDMI ani TV, nie ma czego pokazać. Przystawki zwykle ich nie mają."
 }

@@ -62,7 +62,7 @@ final class Healer {
                 }
             }, BURST_MS);
         }
-        soon(c, jmgo || BootReceiver.listed(c) ? 8000 : 1500, "started by the notification listener");
+        soon(c, jmgo ? BURST_MS + 500 : BootReceiver.listed(c) ? 8000 : 1500, "started by the notification listener");
     }
 
     /** 3.27: never a tug of war. The process dies each time, so the count is kept on the disk: after

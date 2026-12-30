@@ -873,7 +873,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 329;
+  static const bundledLauncherVersion = 330;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -3019,7 +3019,7 @@ class AdbPackageManager {
   /// but its own service change the list of accessibility services: a plain write is thrown out
   /// without a word. That service takes requests («compontentNameStr» is spelled so there).
   /// null = no such service on this TV; otherwise whether ours is listed now.
-  Future<bool?> _askHippo(AdbClient adb, bool on) async {
+  Future<bool?> _askHippo(AdbClient adb, bool on, {bool again = false}) async {
     final out = await adb.shell('pm path com.jmgo.hippo 2>/dev/null; echo =; pm path com.sparkle.hippo 2>/dev/null');
     final i = out.indexOf('=');
     if (i < 0) return null;
@@ -3038,6 +3038,17 @@ class AdbPackageManager {
       listed = (await adb.shell('settings get secure enabled_accessibility_services')).trim().split(':').any(_isHomeKeyService);
     }
     AppLog.error('home key service', 'asked $pkg: ${on ? 'on' : 'off'}, listed $listed');
+    // 1.3.369: listed and not started: Android holds it for «crashed» after a force stop and forgets
+    // that only when a listed service is switched off (launcher 3.30, BootReceiver.viaHippo)
+    if (on && listed && !again) {
+      await Future<void>.delayed(const Duration(seconds: 3));
+      final bound = await adb.shell('dumpsys accessibility 2>/dev/null | grep -iE "bound services"');
+      if (bound.toLowerCase().contains('bound services') && !bound.toLowerCase().contains('tvcleanzer')) {
+        await _askHippo(adb, false);
+        await Future<void>.delayed(const Duration(seconds: 1));
+        return _askHippo(adb, true, again: true);
+      }
+    }
     return listed;
   }
 
@@ -3146,7 +3157,7 @@ class AdbPackageManager {
   /// versionCode of the launcher on the TV, 0 if it is not installed.
   /// For «Сообщить о проблеме»: the launcher version and what its Home-key service did last
   /// (launcher 0.65+ logs it as TVCleanzerHome). Empty when the TV does not answer.
-  Future<String> launcherServiceLog(TvDevice device) async {
+  Future<String> launcherServiceLog(TvDevice device, {void Function(String)? partial}) async {
     final adb = AdbClient.open(host: device.ipAddress, port: device.port);
     // 1.3.104: each command gets a few seconds (a slow TCL left the whole block empty); a
     // command that doesn't answer gives an empty line instead
@@ -3163,6 +3174,27 @@ class AdbPackageManager {
           .firstMatch(await sh('dumpsys package $launcherPkg 2>/dev/null | grep -m1 versionName', 12))
           ?.group(1);
       if (v == null) return '--- launcher: not installed ---\n';
+      // 1.3.333: what is switched off on the TV, by anyone (a Haier FF Pro: HDMI and AV opened
+      // nothing, «0 other app(s)» — its input player was off and the report could not say which)
+      final off = (await sh('pm list packages -d 2>/dev/null', 8))
+          .split('\n')
+          .map((l) => l.trim().replaceFirst('package:', ''))
+          .where((l) => l.isNotEmpty)
+          .toList()
+        ..sort();
+      // removed for this user (cleaning does pm uninstall -k --user 0): listed by -u, not without it
+      final have = (await sh('pm list packages 2>/dev/null', 8)).split('\n').map((l) => l.trim()).toSet();
+      final gone = (await sh('pm list packages -u 2>/dev/null', 8))
+          .split('\n')
+          .map((l) => l.trim())
+          .where((l) => l.startsWith('package:') && !have.contains(l))
+          .map((l) => l.replaceFirst('package:', ''))
+          .toList()
+        ..sort();
+      // 1.3.369: first, with the version: what a slow TV has told by the time the report must go
+      final offGone = '${off.isEmpty ? '' : 'switched off (${off.length}): ${off.join(', ')}\n'}'
+          '${gone.isEmpty ? '' : 'removed (${gone.length}): ${gone.join(', ')}\n'}';
+      partial?.call('--- launcher $v (a slow TV, in part) ---\n$offGone');
       // is the Home-key service on and really running, and how long since the TV booted
       final accList = (await sh('settings get secure enabled_accessibility_services')).trim();
       final acc = accList.contains('tvcleanzer');
@@ -3175,6 +3207,13 @@ class AdbPackageManager {
       final bound = (await sh('dumpsys accessibility 2>/dev/null | grep -i "bound services"'))
           .toLowerCase()
           .contains('tvcleanzer');
+      // 1.3.369: listed and never started: Android holds it for «crashed» (O90A after a force stop)
+      final held = (await sh('dumpsys accessibility 2>/dev/null | grep -iE "(crashed|binding) services"'))
+          .split('\n')
+          .where((l) => l.toLowerCase().contains('tvcleanzer'))
+          .map((l) => l.toLowerCase().contains('crashed') ? 'crashed' : 'binding')
+          .toSet()
+          .join(', ');
       final up = double.tryParse((await sh('cat /proc/uptime')).trim().split(' ').first)?.round() ?? 0;
       final grant = (await sh('dumpsys package $launcherPkg 2>/dev/null | grep -c "WRITE_SECURE_SETTINGS: granted=true"')).trim();
       // accessibility as a whole off, or the firmware force-stopping our app at boot (then no
@@ -3187,7 +3226,7 @@ class AdbPackageManager {
       final tail = await sh('logcat -d -s TVCleanzerHome:I 2>/dev/null | grep -v "^-" | tail -12');
       // 1.3.352: how the service came through the boot: the last 12 lines never held it (CHiQ, 27.12.2026)
       final boot = (await sh('logcat -d -s TVCleanzerHome:I 2>/dev/null | '
-              'grep -E "boot: |heal: |updated: |unbound|connected, |keeper job|power-on" | tail -12'))
+              'grep -E "boot: |heal: |updated: |unbound|connected, |keeper job|power-on|last crash" | tail -20'))
           .split('\n')
           .where((l) => l.trim().isNotEmpty && !tail.contains(l.trim()))
           .join('\n');
@@ -3273,23 +3312,6 @@ class AdbPackageManager {
           .split('\n')
           .where((l) => l.trim().isNotEmpty)
           .toList();
-      // 1.3.333: what is switched off on the TV, by anyone (a Haier FF Pro: HDMI and AV opened
-      // nothing, «0 other app(s)» — its input player was off and the report could not say which)
-      final off = (await sh('pm list packages -d 2>/dev/null', 8))
-          .split('\n')
-          .map((l) => l.trim().replaceFirst('package:', ''))
-          .where((l) => l.isNotEmpty)
-          .toList()
-        ..sort();
-      // removed for this user (cleaning does pm uninstall -k --user 0): listed by -u, not without it
-      final have = (await sh('pm list packages 2>/dev/null', 8)).split('\n').map((l) => l.trim()).toSet();
-      final gone = (await sh('pm list packages -u 2>/dev/null', 8))
-          .split('\n')
-          .map((l) => l.trim())
-          .where((l) => l.startsWith('package:') && !have.contains(l))
-          .map((l) => l.replaceFirst('package:', ''))
-          .toList()
-        ..sort();
       // 1.3.354: the TV's clock beside the phone's, and what may cut the network. A clock left
       // behind breaks secure connections: «no internet» with the network in order (MiTV-AFMU0)
       final clock = (await sh('echo "\$(date "+%d.%m.%Y %H:%M %z"); auto \$(settings get global auto_time); '
@@ -3301,7 +3323,7 @@ class AdbPackageManager {
       return '--- launcher $v ---\n'
           'clock: TV $clock; phone ${two(here.day)}.${two(here.month)}.${here.year} ${two(here.hour)}:${two(here.minute)} '
           '(UTC${here.timeZoneOffset.isNegative ? '' : '+'}${here.timeZoneOffset.inMinutes / 60})\n'
-          'service: on $acc, running $running, boot ${up ~/ 60} min ago, keeper ${grant == '0' ? 'no' : 'yes'}, '
+          'service: on $acc, running $running${held.isEmpty ? '' : ' (Android: $held)'}, boot ${up ~/ 60} min ago, keeper ${grant == '0' ? 'no' : 'yes'}, '
           'accessibility $accOn, stopped $stopped\n'
           '${others.isEmpty ? '' : 'other accessibility services: $others\n'}'
           'wall: photo ${st['wallpaper'] ?? '?'}, video ${st['liveWall'] ?? '?'} (on ${st['liveWallOn'] ?? '?'}), '
@@ -3310,8 +3332,7 @@ class AdbPackageManager {
           // 1.3.206: what this TV is and what the launcher decided for it (launcher 1.85+)
           '${st['passport'] == null ? '' : 'passport: ${st['passport']}\n'}'
           '${tvIn.isEmpty ? '' : 'tv inputs:\n  ${tvIn.join('\n  ')}\n'}'
-          '${off.isEmpty ? '' : 'switched off (${off.length}): ${off.join(', ')}\n'}'
-          '${gone.isEmpty ? '' : 'removed (${gone.length}): ${gone.join(', ')}\n'}'
+          '$offGone'
           '${lines.join('\n')}\n'
           '${await _onDrive(adb).catchError((_) => false) ? 'STORAGE: the launcher is on an external drive\n' : ''}'
           '${ends.isEmpty ? '' : '--- ended by ---\n${ends.join('\n')}\n'}'

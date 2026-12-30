@@ -659,5 +659,8 @@
 "Картинка поставлена": "Bilden är satt",
 "Выключить изображение": "Stäng av bilden",
 "Экран чёрный, звук идёт; любая кнопка — обратно": "Svart skärm, ljudet fortsätter; valfri knapp tar tillbaka den",
-"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "Röst från fjärrkontrollen fungerar inte eftersom Googles röstsökning är dold eller avstängd. Ta tillbaka den i TVCleanzer på telefonen: Diagnostik → «Ta tillbaka rösten»."
+"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "Röst från fjärrkontrollen fungerar inte eftersom Googles röstsökning är dold eller avstängd. Ta tillbaka den i TVCleanzer på telefonen: Diagnostik → «Ta tillbaka rösten».",
+"Перезагрузить": "Starta om",
+"Меню питания телевизора": "Tv:ns strömmeny",
+"Входов HDMI и ТВ здесь не найдено, показывать нечего. У приставок их обычно и нет.": "Inga HDMI- eller tv-ingångar hittades här, så det finns inget att visa. Tv-boxar har oftast inga."
 }

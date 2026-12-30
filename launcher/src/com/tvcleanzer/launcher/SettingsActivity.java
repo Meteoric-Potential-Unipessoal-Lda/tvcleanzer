@@ -69,8 +69,13 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onStop() {
         showing = false;
+        stoppedAt = android.os.SystemClock.uptimeMillis();
         super.onStop();
     }
+
+    private static long stoppedAt = -10_000;
+    /** 3.30: on screen now or a moment ago. */
+    static boolean onScreen() { return showing || android.os.SystemClock.uptimeMillis() - stoppedAt < 1500; }
 
     private boolean slideIn = true, leaving;
     private int turn;             // +1 a section was opened, -1 back to the sections
@@ -612,6 +617,10 @@ public class SettingsActivity extends Activity {
             Toast.makeText(this, T.t("Избранное сброшено"), Toast.LENGTH_SHORT).show();
         });
         addHeader(skin, T.t("ТВ и HDMI"));
+        // 3.30: a set-top box has nothing to show, and the row seemed broken (DravenHeLL, MiTV-AFMU0)
+        try {
+            if (Inputs.load(this).isEmpty()) pendingHint = T.t("Входов HDMI и ТВ здесь не найдено, показывать нечего. У приставок их обычно и нет.");
+        } catch (Throwable ignored) {}
         addChoice(skin, T.t("Где показывать источники"), new String[]{T.t("Вверху"), T.t("Внизу"), T.t("Скрыты")},
                 prefs.inputsPos(), prefs::setInputsPos);
         pendingHint = T.t("Например, Кинопоиск вместо эфира. Источник можно и добавить в избранное: удерживайте на нём ОК.");
@@ -956,11 +965,13 @@ public class SettingsActivity extends Activity {
         // 2.71: the same switch under the name of what people look for. Two owners in two days
         // could not find the double Home: it was only a word in the hint of «Громкость при зажатии»
         // (hakxer, TCL 50C725; FoxEye, MiTV-AESP0: «кружок не работает при двойном нажатии»).
-        pendingHint = T.t("Двойное нажатие и удержание «Домой» открывают запущенные приложения. Лаунчер для этого ловит кнопки пульта, и громкость при удержании идёт шагами.");
+        // 3.30: keys of the owner's own keep the catching on, and this switch did nothing without a word
+        pendingHint = !prefs.keyMap().isEmpty() ? T.t("Громкость идёт шагами, потому что на пульте назначены свои кнопки. Чтобы она стала плавной, уберите их в «Кнопки пульта».")
+                : T.t("Двойное нажатие и удержание «Домой» открывают запущенные приложения. Лаунчер для этого ловит кнопки пульта, и громкость при удержании идёт шагами.");
         addToggle(skin, T.t("Двойное «Домой», «Источник» и ⚙"), HomeKeyService.volumeFiltered(this, prefs),
                 T.t("Работают"), T.t("Выключены"), v -> volSmoothChosen(!v));
         // 3.02: what a held Home does, when the launcher catches the keys (a MiTV-AFMU0 owner)
-        if (HomeKeyService.volumeFiltered(this, prefs)) {
+        if (HomeKeyService.volumeFiltered(this, prefs) || !prefs.keyMap().isEmpty()) {
             addChoice(skin, T.t("Удержание «Домой»"), new String[]{T.t("Запущенные приложения"), T.t("Главный экран"), T.t("Ничего")},
                     prefs.homeHold(), prefs::setHomeHold);
         }

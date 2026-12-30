@@ -78,12 +78,20 @@ final class Prefs {
         // использовании оформления не даёт сменить акцентный цвет»: the row changed, the screen not)
         Skin fs = f.skin(s);
         int ac = themeAccent(), bg = themeBg();
+        // 3.30: a ready theme picked while a look is on: its accent stands over the look's («Подсветка:
+        // цвет темы» and «Под цвет темы» did not change with the theme: Alexey Boyko)
+        if (ac < 0 && sp.getBoolean("skinOver", false)) fs = Skin.accented(fs, s.accent);
         if (ac < 0 && bg < 0) return fs;
         return Skin.custom(fs, bg, ac);
     }
     /** 2.75 «Оформление»: "auto" (by the dates), "off", or a look's id. */
     String festChoice()      { return sp.getString("fest", Fest.AUTO); }
-    void setFestChoice(String v) { sp.edit().putString("fest", v == null || v.isEmpty() ? Fest.AUTO : v).apply(); }
+    void setFestChoice(String v) {
+        String n = v == null || v.isEmpty() ? Fest.AUTO : v;
+        SharedPreferences.Editor e = sp.edit().putString("fest", n);
+        if (!n.equals(festChoice())) e.putBoolean("skinOver", false); // a new look: its own colours
+        e.apply();
+    }
     /** The look shown now, null — none. */
     /** 2.81: the looks' sounds (a fire crackling, fireworks banging) — off until the owner wants them. */
     boolean festSound()      { return sp.getBoolean("festSound", false); }
@@ -146,7 +154,12 @@ final class Prefs {
         return v;
     }
     /** A ready theme: its own colours again (the owner's background and accent let go). */
-    void setSkin(Skin s)     { sp.edit().putString(SKIN, s.id).putInt("themeBg", -1).putInt("themeAccent", -1).apply(); }
+    void setSkin(Skin s)     {
+        SharedPreferences.Editor e = sp.edit();
+        // the phone sends the theme with everything else: only another one is a choice
+        if (!s.id.equals(sp.getString(SKIN, "midnight"))) e.putBoolean("skinOver", true);
+        e.putString(SKIN, s.id).putInt("themeBg", -1).putInt("themeAccent", -1).apply();
+    }
     /** 2.06: the owner's background / accent from Skin's palette, -1 = the ready theme's. */
     int themeBg()            { return clamp(sp.getInt("themeBg", -1), -1, Skin.PAL_TOP.length - 1); }
     void setThemeBg(int v)   { sp.edit().putInt("themeBg", clamp(v, -1, Skin.PAL_TOP.length - 1)).apply(); }

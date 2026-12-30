@@ -228,6 +228,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (HomeKeyService.running == null) HomeKeyService.allowedStockPkg = null;
         if (aside) return;
         resumed = true;
+        liveAgain = 0;
         // a start that reached the screen and lived a few seconds is a good one (short: a box that
         // kills the home's process often — be311 — must not count as crashing)
         main.removeCallbacks(settle);
@@ -394,7 +395,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // the stock home did (hakxer, TCL 50C725). Coming back from an app the place is kept:
         // then we were paused long before this. «Just paused» counts as on screen — Home on our
         // own home pauses and resumes us on some TVs (a Philips Google TV, 2.54).
-        boolean onHome = resumed || SystemClock.uptimeMillis() - pausedAt < 1500;
+        // 3.30: Home over our own settings too: the cursor stayed on ⚙ (hakxer)
+        boolean onHome = resumed || SystemClock.uptimeMillis() - pausedAt < 1500 || SettingsActivity.onScreen();
         if (onHome && !intent.getBooleanExtra(EXTRA_INPUTS, false) && scroll != null) {
             scroll.smoothScrollTo(0, 0);
             focusFirst();
@@ -541,6 +543,20 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (now - powerAsked < 12000) return;
         powerAsked = now;
         HomeKeyService s = HomeKeyService.running;
+        // 3.30: on a Sony with Android 9–12 the remote cannot move over the TV's own power menu, only an
+        // air mouse can (ДМИТРИЙ ТV СОМ, 30.12.2026); before Android 13 a service may not press ▲▼ for it.
+        // There the choice is ours: off by the service, restart pressed in the TV's menu by name.
+        if (s != null && sonyPower()) {
+            powerAsked = 0;
+            Ui.menu(this, T.t("Питание"), new String[]{T.t("Выключить"), T.t("Перезагрузить"), T.t("Меню питания телевизора")}, i -> {
+                HomeKeyService k = HomeKeyService.running;
+                if (k == null) return;
+                if (i == 0) k.sleepNow();
+                else if (i == 1) k.restartTv();
+                else k.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_POWER_DIALOG);
+            });
+            return;
+        }
         boolean ok = false;
         try {
             if (s != null) ok = s.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_POWER_DIALOG);
@@ -567,6 +583,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // so we wait for the focus to leave us rather than a fixed delay.
             powerNudge = android.os.Build.VERSION.SDK_INT >= 33;
         }
+    }
+
+    private static boolean sonyPower() {
+        int sdk = android.os.Build.VERSION.SDK_INT;
+        return sdk >= 28 && sdk < 33 && (android.os.Build.MANUFACTURER + " " + android.os.Build.BRAND)
+                .toLowerCase(java.util.Locale.ROOT).contains("sony");
     }
 
     /** When the power menu was last asked for (uptime ms); cleared once it shows. */
@@ -2262,8 +2284,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // 1.63: two more for «Мелкие», one for the others — so the sizes still differ (Alexander:
         // «мелкие и обычные не меняются»)
         final int favExtra = size == Prefs.TILES_COMPACT ? 2 : 1;
-        final int favVisible = favorites.size() > FAV_VISIBLE[size] && favorites.size() <= FAV_VISIBLE[size] + favExtra
+        int fv = favorites.size() > FAV_VISIBLE[size] && favorites.size() <= FAV_VISIBLE[size] + favExtra
                 ? favorites.size() : FAV_VISIBLE[size];
+        // 3.30: the three sizes always differ: with six favourites «Мелкие» and «Обычные» both came to six
+        // in the row, with five «Обычные» and «Крупные» to five (Alexey Boyko, Haier)
+        final int nfv = favorites.size() == FAV_VISIBLE[Prefs.TILES_NORMAL] + 1 ? favorites.size() : FAV_VISIBLE[Prefs.TILES_NORMAL];
+        if (size == Prefs.TILES_COMPACT) fv = Math.max(fv, nfv + 1);
+        else if (size != Prefs.TILES_NORMAL) fv = Math.min(fv, nfv - 1);
+        final int favVisible = fv;
 
         // Own photo as background: decode off the UI thread, then redraw.
         // With "change the home background" on, the photo-frame photos take turns instead.
@@ -2602,7 +2630,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             });
             // 2.33: FavScroll cuts the ends itself; above and below, «Свечение» may leave the glass
             // (Виктор, Haier: the halo was cut by the shelf's edge)
-            final boolean haloOut = prefs.ringGlow();
+            // 3.30: «Увеличение: сильное» too: the tile grows past its own room, and the first one lost its
+            // left edge (Тагир's video, 30.12.2026)
+            final boolean haloOut = prefs.ringGlow() || AppTile.boost > 1f;
             hs.setClipChildren(!haloOut);
             if (haloOut) shelf.setClipChildren(false);
             hs.setClipToPadding(false);
@@ -4229,6 +4259,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** The wallpaper revision whose video could not play here: the photo is shown instead. */
     private long liveFailedRev = -1;
     private long liveFailedAt;
+    /** 3.30: how many times it was tried again since the home came up. */
+    private int liveAgain;
+    private final Runnable liveRetry = () -> {
+        if (!resumed || liveFailedRev == -1) return;
+        HomeKeyService.log("live wallpaper: failed, trying again (" + liveAgain + ")");
+        liveFailedRev = -1;
+        wallKey = "";
+        build();
+    };
     private long liveRev;
 
     private void showLiveWall(boolean on, long rev) {
@@ -4250,6 +4289,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             liveWall.listener = why -> main.post(() -> {
                 liveFailedRev = prefs.wallpaperRev();
                 liveFailedAt = android.os.SystemClock.uptimeMillis();
+                // 3.30: the TV gives its decoder back some seconds after the channels: tried again while
+                // we are on screen, not only on the next way home (hakxer, TCL 50C725, 4PDA)
+                if (LiveWall.everPlayed && resumed && liveAgain < 3) {
+                    liveAgain++;
+                    main.postDelayed(liveRetry, liveAgain * 5000L);
+                }
                 wallKey = ""; // load the photo now
                 build();
             });

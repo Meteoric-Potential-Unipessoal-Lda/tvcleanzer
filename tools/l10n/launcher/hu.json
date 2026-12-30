@@ -659,5 +659,8 @@
 "Картинка поставлена": "Kép beállítva",
 "Выключить изображение": "Kép kikapcsolása",
 "Экран чёрный, звук идёт; любая кнопка — обратно": "Fekete képernyő, a hang szól; bármelyik gomb visszahozza",
-"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "A távirányítós hang nem működik, mert a Google hangalapú keresés el van rejtve vagy ki van kapcsolva. Állítsa vissza a telefonon a TVCleanzerben: Diagnosztika → «Hang visszaállítása»."
+"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "A távirányítós hang nem működik, mert a Google hangalapú keresés el van rejtve vagy ki van kapcsolva. Állítsa vissza a telefonon a TVCleanzerben: Diagnosztika → «Hang visszaállítása».",
+"Перезагрузить": "Újraindítás",
+"Меню питания телевизора": "A tévé kikapcsoló menüje",
+"Входов HDMI и ТВ здесь не найдено, показывать нечего. У приставок их обычно и нет.": "Nem található HDMI- vagy TV-bemenet, nincs mit megjeleníteni. A tévéokosítókon általában nincs ilyen."
 }

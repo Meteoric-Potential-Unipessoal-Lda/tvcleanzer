@@ -659,5 +659,8 @@
 "Картинка поставлена": "Şəkil qoyuldu",
 "Выключить изображение": "Təsviri söndür",
 "Экран чёрный, звук идёт; любая кнопка — обратно": "Ekran qaradır, səs gedir; istənilən düymə — geri",
-"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "Pultdan səs işləmir, çünki Google səsli axtarışı gizlədilib və ya söndürülüb. Onu telefondakı TVCleanzer-də qaytarın: Diaqnostika → «Səsi qaytar»."
+"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "Pultdan səs işləmir, çünki Google səsli axtarışı gizlədilib və ya söndürülüb. Onu telefondakı TVCleanzer-də qaytarın: Diaqnostika → «Səsi qaytar».",
+"Перезагрузить": "Yenidən başlat",
+"Меню питания телевизора": "Televizorun qidalanma menyusu",
+"Входов HDMI и ТВ здесь не найдено, показывать нечего. У приставок их обычно и нет.": "Burada HDMI və TV girişi tapılmadı, göstəriləcək heç nə yoxdur. Pristavkalarda adətən onlar olmur."
 }

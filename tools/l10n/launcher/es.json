@@ -659,5 +659,8 @@
 "Картинка поставлена": "Imagen puesta",
 "Выключить изображение": "Apagar la imagen",
 "Экран чёрный, звук идёт; любая кнопка — обратно": "Pantalla negra, el sonido sigue; cualquier botón la devuelve",
-"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "La voz desde el mando no funciona porque la búsqueda por voz de Google está oculta o desactivada. Recupérala en TVCleanzer en el teléfono: Diagnóstico → «Recuperar la voz»."
+"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "La voz desde el mando no funciona porque la búsqueda por voz de Google está oculta o desactivada. Recupérala en TVCleanzer en el teléfono: Diagnóstico → «Recuperar la voz».",
+"Перезагрузить": "Reiniciar",
+"Меню питания телевизора": "Menú de encendido del televisor",
+"Входов HDMI и ТВ здесь не найдено, показывать нечего. У приставок их обычно и нет.": "No se han encontrado entradas HDMI ni TV, no hay nada que mostrar. Los TV box normalmente no las tienen."
 }

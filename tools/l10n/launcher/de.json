@@ -659,5 +659,8 @@
 "Картинка поставлена": "Bild gesetzt",
 "Выключить изображение": "Bild ausschalten",
 "Экран чёрный, звук идёт; любая кнопка — обратно": "Schwarzer Bildschirm, Ton läuft; jede Taste holt es zurück",
-"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "Die Sprache über die Fernbedienung funktioniert nicht, weil die Google-Sprachsuche ausgeblendet oder deaktiviert ist. In TVCleanzer auf dem Telefon zurückholen: Diagnose → «Sprache zurückholen»."
+"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "Die Sprache über die Fernbedienung funktioniert nicht, weil die Google-Sprachsuche ausgeblendet oder deaktiviert ist. In TVCleanzer auf dem Telefon zurückholen: Diagnose → «Sprache zurückholen».",
+"Перезагрузить": "Neu starten",
+"Меню питания телевизора": "Ein/Aus-Menü des Fernsehers",
+"Входов HDMI и ТВ здесь не найдено, показывать нечего. У приставок их обычно и нет.": "Hier wurden keine HDMI- oder TV-Eingänge gefunden, es gibt nichts anzuzeigen. TV-Boxen haben meist keine."
 }

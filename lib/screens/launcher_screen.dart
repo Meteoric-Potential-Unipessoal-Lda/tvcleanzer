@@ -1020,15 +1020,29 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
   final _appNames = <String, String>{};
 
   /// One app out of all, or none, kept on the TV under [key] (launcher 3.25).
+  bool _picking = false;
+
   Future<void> _pickOne(String key, String title, String none, {required String hint}) async {
     NewMarks.instance.seen(key.toLowerCase());
     final tv = ref.read(currentTvProvider);
     if (tv == null) return;
+    // 1.3.369: the list takes seconds on a slow TV: repeated taps opened it several times (hakxer, 4PDA)
+    if (_picking) return;
+    _picking = true;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(SnackBar(
+      duration: const Duration(seconds: 30),
+      content: LinearProgressIndicator(minHeight: 4, color: AppColors.accent),
+    ));
     final List<LauncherApp> apps;
     try {
       apps = [...(await ref.read(adbServiceProvider).launcherState(tv)).apps.where((a) => !a.pkg.startsWith('tvc.sc.'))]
         ..sort((a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()));
+      _picking = false;
+      messenger.hideCurrentSnackBar();
     } catch (e) {
+      _picking = false;
+      messenger.hideCurrentSnackBar();
       AppLog.error('app picker', e);
       _say(tr('Не получилось: телевизор не отвечает.'));
       return;

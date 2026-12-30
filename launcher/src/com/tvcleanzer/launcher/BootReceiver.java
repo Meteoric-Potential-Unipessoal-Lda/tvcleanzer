@@ -28,10 +28,14 @@ public class BootReceiver extends BroadcastReceiver {
                 + ", listed " + listed(app) + ", wanted " + new Prefs(app).serviceWanted() + ", can write " + canWrite(app));
         KeeperJob.schedule(app);
         final PendingResult r = goAsync();
+        final boolean jmgo = hippo(app) != null;
         // Android binds accessibility services around this moment: give it a few seconds
         new Thread(() -> {
             try {
                 Thread.sleep(8000);
+                // 3.30: asking hippo may take half a minute; a broadcast held that long is an «app not
+                // responding». The notification listener keeps the process alive meanwhile.
+                if (jmgo) r.finish();
                 keep(app);
                 Thread.sleep(6000);
                 if (!replaced) ownHomeAfterBoot(app);
@@ -40,7 +44,7 @@ public class BootReceiver extends BroadcastReceiver {
             } catch (Throwable t) {
                 HomeKeyService.log("boot: " + t);
             } finally {
-                r.finish();
+                if (!jmgo) r.finish();
             }
         }).start();
     }
@@ -92,16 +96,8 @@ public class BootReceiver extends BroadcastReceiver {
         // 3.27: a JMGO projector lets nobody but its own «hippo» change the list, and hippo stops us too
         final String hippo = hippo(c);
         if (hippo != null) {
-            HomeKeyService.log("boot: service down, asking " + hippo);
-            putAt = android.os.SystemClock.elapsedRealtime();
-            ask(c, hippo, false);
-            try { Thread.sleep(1500); } catch (InterruptedException ignored) {}
-            ask(c, hippo, true);
-            // 3.29: it takes its time (O90A: not there after 1.5 s, there after 10)
-            for (int i = 0; i < 8; i++) {
-                try { Thread.sleep(1000); } catch (InterruptedException ignored) {}
-                if (HomeKeyService.running != null || listed(c)) return;
-            }
+            HomeKeyService.log("boot: service down, asking " + hippo + (listed(c) ? " (listed, not started)" : ""));
+            if (viaHippo(c, hippo)) return;
             HomeKeyService.log("boot: " + hippo + " did not list us, the usual way");
         }
         final ContentResolver cr = c.getContentResolver();
@@ -130,6 +126,42 @@ public class BootReceiver extends BroadcastReceiver {
             } catch (Throwable ignored) {}
         }
         return null;
+    }
+
+    /**
+     * 3.30: on, and if Android lists the service without starting it, a real «off» and on again.
+     * A force stop takes us off the list and leaves the service among Android's «crashed» ones, and
+     * Android forgets those only when it sees a listed service switched off. «Off» asked for a
+     * service that is not listed changes nothing, so the «on» after it listed us and never started
+     * us: on an O90A Home went to the TV's own home until a reboot (Grant Manukyan, 30.12.2026).
+     * True when the service runs or was listed; false: hippo did not list us at all.
+     */
+    private static boolean viaHippo(Context c, String hippo) {
+        boolean wasListed = false;
+        for (int round = 1; round <= 3; round++) {
+            if (HomeKeyService.running != null) return true;
+            if (listed(c)) {
+                ask(c, hippo, false);
+                for (int i = 0; i < 10 && listed(c); i++) pause(500);
+                pause(1000); // Android looks at the list a moment later
+            }
+            if (HomeKeyService.running != null) return true;
+            putAt = android.os.SystemClock.elapsedRealtime();
+            ask(c, hippo, true);
+            // it takes its time (O90A: not there after 1.5 s, there after 10)
+            for (int i = 0; i < 16 && HomeKeyService.running == null && !listed(c); i++) pause(500);
+            if (HomeKeyService.running == null && !listed(c)) return wasListed;
+            wasListed = true;
+            for (int i = 0; i < 8 && HomeKeyService.running == null; i++) pause(500);
+            HomeKeyService.log("boot: " + hippo + " listed us, " + (HomeKeyService.running != null ? "started" : "not started")
+                    + " (try " + round + ")");
+        }
+        putAt = android.os.SystemClock.elapsedRealtime();
+        return true;
+    }
+
+    private static void pause(long ms) {
+        try { Thread.sleep(ms); } catch (InterruptedException ignored) {}
     }
 
     /** JMGO's own request («compontentNameStr» is spelled so there). Seen at work on an O90A,

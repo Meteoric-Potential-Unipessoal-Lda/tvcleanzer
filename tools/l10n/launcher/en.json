@@ -618,5 +618,8 @@
 "Картинка поставлена": "Picture set",
 "Выключить изображение": "Turn off the picture",
 "Экран чёрный, звук идёт; любая кнопка — обратно": "Black screen, sound on; any key brings it back",
-"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "Voice from the remote doesn't work because Google voice search is hidden or turned off. Bring it back in TVCleanzer on your phone: Diagnostics → «Bring voice back»."
+"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "Voice from the remote doesn't work because Google voice search is hidden or turned off. Bring it back in TVCleanzer on your phone: Diagnostics → «Bring voice back».",
+"Перезагрузить": "Restart",
+"Меню питания телевизора": "The TV's power menu",
+"Входов HDMI и ТВ здесь не найдено, показывать нечего. У приставок их обычно и нет.": "No HDMI or TV inputs were found here, so there is nothing to show. Set-top boxes usually have none."
 }

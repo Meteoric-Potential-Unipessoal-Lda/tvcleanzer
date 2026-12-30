@@ -49,6 +49,41 @@ final class CrashGuard {
             }
         } catch (Throwable ignored) {}
         Thread.setDefaultUncaughtExceptionHandler(new Recorder(app, cur));
+        if (android.os.Build.VERSION.SDK_INT >= 30) new Thread(() -> lastAnr(app)).start();
+    }
+
+    /** 3.30: what the main thread was doing when Android last called us «not responding» (an O90A,
+     *  30.12.2026: the report had only «reason=6 (ANR)»). Android 11+ keeps the threads of that moment. */
+    private static void lastAnr(Context app) {
+        try {
+            android.app.ActivityManager am = (android.app.ActivityManager) app.getSystemService(Context.ACTIVITY_SERVICE);
+            for (android.app.ApplicationExitInfo e : am.getHistoricalProcessExitReasons(app.getPackageName(), 0, 16)) {
+                if (e.getReason() != 6 || System.currentTimeMillis() - e.getTimestamp() > 24 * 3600_000L) continue;
+                StringBuilder b = new StringBuilder();
+                java.io.InputStream in = e.getTraceInputStream();
+                if (in != null) {
+                    try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(in, "UTF-8"))) {
+                        boolean main = false;
+                        int n = 0;
+                        for (String l; (l = r.readLine()) != null && n < 7; ) {
+                            if (l.startsWith("\"main\"")) { main = true; continue; }
+                            if (!main) continue;
+                            if (l.trim().isEmpty()) break;
+                            String t = l.trim();
+                            if (!t.startsWith("at ") && !t.startsWith("- waiting")) continue;
+                            // the first three lines, then only ours
+                            if (n >= 3 && !t.contains("tvcleanzer")) continue;
+                            b.append(n++ == 0 ? "" : " < ").append(t.replace("at ", "").replace("com.tvcleanzer.launcher.", ""));
+                        }
+                    }
+                }
+                String when = new java.text.SimpleDateFormat("MM-dd HH:mm:ss", java.util.Locale.ROOT).format(new java.util.Date(e.getTimestamp()));
+                HomeKeyService.log("last crash: not responding " + when + ": " + (b.length() == 0 ? "no trace" : b));
+                return;
+            }
+        } catch (Throwable t) {
+            HomeKeyService.log("guard: no trace, " + t);
+        }
     }
 
     private static final class Recorder implements Thread.UncaughtExceptionHandler {

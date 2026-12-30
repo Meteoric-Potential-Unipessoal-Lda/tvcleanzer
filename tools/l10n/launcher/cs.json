@@ -659,5 +659,8 @@
 "Картинка поставлена": "Obrázek nastaven",
 "Выключить изображение": "Vypnout obraz",
 "Экран чёрный, звук идёт; любая кнопка — обратно": "Černá obrazovka, zvuk hraje; jakékoli tlačítko vrátí obraz",
-"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "Hlas z ovladače nefunguje, protože hlasové vyhledávání Google je skryté nebo vypnuté. Vraťte ho v TVCleanzer v telefonu: Diagnostika → «Vrátit hlas»."
+"Голос с пульта не работает, потому что голосовой поиск Google скрыт или выключен. Верните его в TVCleanzer на телефоне: Диагностика → «Вернуть голос».": "Hlas z ovladače nefunguje, protože hlasové vyhledávání Google je skryté nebo vypnuté. Vraťte ho v TVCleanzer v telefonu: Diagnostika → «Vrátit hlas».",
+"Перезагрузить": "Restartovat",
+"Меню питания телевизора": "Nabídka napájení televize",
+"Входов HDMI и ТВ здесь не найдено, показывать нечего. У приставок их обычно и нет.": "Nenašly se zde žádné vstupy HDMI ani TV, není co zobrazit. Set-top boxy je obvykle nemají."
 }

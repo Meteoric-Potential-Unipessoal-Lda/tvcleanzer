@@ -162,15 +162,18 @@ Future<void> reportProblem(BuildContext context, WidgetRef ref) async {
   _reportBusy = true;
   final messenger = ScaffoldMessenger.of(context);
   messenger.showSnackBar(SnackBar(
-      content: Text(tr('Собираем журнал…')), duration: const Duration(seconds: 20)));
+      content: Text(tr('Собираем журнал…')), duration: const Duration(seconds: 45)));
   final tv = ref.read(currentTvProvider);
   var text = AppLog.report(tv: tv);
   if (tv != null) {
     // what the launcher's Home-key service did last (why Home or an input ended where it did)
+    // 1.3.369: a slow TV did not make it in 20 s and the report came empty (three owners on
+    // 30.12.2026): twice the time, and what is known by then goes in anyway
+    var part = '';
     text += await ref
         .read(adbServiceProvider)
-        .launcherServiceLog(tv)
-        .timeout(const Duration(seconds: 20), onTimeout: () => '--- launcher: the TV did not answer in 20 s ---\n');
+        .launcherServiceLog(tv, partial: (s) => part = s)
+        .timeout(const Duration(seconds: 45), onTimeout: () => '$part--- launcher: the TV did not answer in 45 s ---\n');
   }
   await Clipboard.setData(ClipboardData(text: text));
   messenger.hideCurrentSnackBar();
