@@ -247,20 +247,24 @@ public class HomeKeyService extends AccessibilityService {
         schedulePrayer();
         refreshStockHomes();
         if (SystemClock.elapsedRealtime() < BOOT_WINDOW_MS) { arm(90_000); checkFrontSoon(); }
+        if (SystemClock.elapsedRealtime() < BOOT_WINDOW_MS && new Prefs(this).homeAlways()) alwaysHome();
         if (SystemClock.elapsedRealtime() < BOOT_WINDOW_MS) bootAudioWatch();
         else if (Healer.justWoke()) {
             // back a moment after the TV woke up: its own home may be up already
             Prefs wp = new Prefs(this);
             arm(60_000);
+            if (wp.homeAlways()) alwaysHome();
             if (wp.autostart().isEmpty() || wp.kids()) checkFrontSoon();
         }
         screenOn = new BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) {
                 Healer.woke(c);
+                frontTold = "";
                 refreshStockHomes();
                 arm(60_000);
                 Prefs p = new Prefs(HomeKeyService.this);
                 final String auto = p.autostart();
+                if (p.homeAlways()) alwaysHome();
                 if (!auto.isEmpty() && !p.kids()) {
                     // the TV woke up: the app chosen to start with the TV, unless a key comes first
                     // 2.29: the power key that woke the TV (its UP, a WAKEUP after it) is not «a key
@@ -351,6 +355,12 @@ public class HomeKeyService extends AccessibilityService {
                     openHome();
                     return;
                 }
+                if (pkg != null && bootAutostart(pkg)) return;
+                if (pkg != null && tvPlayers.contains(pkg) && !frontTold.equals(pkg)) {
+                    frontTold = pkg;
+                    log("power-on: the TV's own player " + pkg + " is in front, left"
+                            + (SystemClock.elapsedRealtime() < BOOT_WINDOW_MS ? " (boot)" : " (after sleep)"));
+                }
                 if (pkg == null || !isStock(pkg) || pkg.equals(allowedStockPkg)) return;
                 // a home that also plays the inputs (TCL Google TV): only when its home screen is up —
                 // or right after a boot, when it was there before us (TCL 55C745: «после перезагрузки
@@ -381,6 +391,48 @@ public class HomeKeyService extends AccessibilityService {
         if (!tvPlayers.contains(pkg) || pkg.equals(getPackageName())) return false;
         Prefs p = new Prefs(this);
         return p.autostart().isEmpty() && !p.kids();
+    }
+
+    /** 3.33 «Всегда главный экран»: the TV woke up on a channel, HDMI or the app it was left in — our home
+     *  instead (hakxer, TCL; speedracer, POLARLINE: always the last source). Looked at a few times, for
+     *  the player comes up a moment after the screen; what the owner opens meanwhile stays. */
+    private void alwaysHome() {
+        final long from = SystemClock.uptimeMillis();
+        lastActKeyAt = 0;
+        final boolean[] done = {false};
+        for (final long d : new long[]{1500, 3500, 6000, 9500}) {
+            handler.postDelayed(() -> {
+                if (done[0] || lastActKeyAt > from || Memory.openedAt > from) return;
+                String pkg = frontPackage();
+                if (pkg == null) return;
+                if (pkg.equals(getPackageName())) { if (d >= 6000) done[0] = true; return; }
+                if (pkg.equals("android") || pkg.equals("com.android.systemui") || inVoice()) return; // a dialog, not a screen
+                log("power-on: " + pkg + " in front, «always our home»: opening it");
+                openHome();
+            }, d);
+        }
+    }
+
+    private boolean bootAutoDone;
+    private String frontTold = "";
+
+    /** 3.33: the same cold boot into the TV's own player, but with an app or an input chosen in «При
+     *  включении ТВ». Only our home opened that choice, and with the player in front our home never came
+     *  up: the TV stayed on its last source (speedracer, POLARLINE Android 9, 30.12.2026). Opened from
+     *  here, once per boot. An input our home has opened already is that very player: left alone. */
+    private boolean bootAutostart(String pkg) {
+        if (bootAutoDone || bootPlayerDone || SystemClock.elapsedRealtime() >= BOOT_WINDOW_MS) return false;
+        if (!tvPlayers.contains(pkg) || pkg.equals(getPackageName())) return false;
+        final Prefs p = new Prefs(this);
+        final String auto = p.autostart();
+        if (auto.isEmpty() || p.kids() || auto.equals(pkg)) return false;
+        int boot = android.provider.Settings.Global.getInt(getContentResolver(), "boot_count", -1);
+        if (auto.startsWith("input:") && boot >= 0 && boot == p.autostartBoot()) return false;
+        bootAutoDone = true;
+        if (boot >= 0) p.setAutostartBoot(boot);
+        boolean ok = HomeActivity.openAutostart(this, auto);
+        log("power-on after boot: " + pkg + " came up by itself, opening the chosen " + auto + (ok ? "" : " — not opened"));
+        return true;
     }
 
     private long lastKeyAt;

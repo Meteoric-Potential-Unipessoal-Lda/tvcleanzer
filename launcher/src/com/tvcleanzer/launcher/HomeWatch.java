@@ -188,6 +188,19 @@ public class HomeWatch extends Service {
                 Healer.woke(c);
                 Prefs p = new Prefs(HomeWatch.this);
                 final String auto = p.autostart();
+                if (p.homeAlways()) { // 3.33, see HomeKeyService.alwaysHome
+                    final long from = SystemClock.uptimeMillis();
+                    for (final long d : new long[]{2500, 6000}) {
+                        h.postDelayed(() -> {
+                            if (HomeKeyService.running != null || Memory.openedAt > from) return;
+                            String top = HomeActivity.lastForeground(HomeWatch.this);
+                            if (getPackageName().equals(top)) return;
+                            HomeKeyService.log("watch: the TV woke up on " + top + ", «always our home»: opening it");
+                            openOurs();
+                        }, d);
+                    }
+                    return;
+                }
                 if (auto.isEmpty() || p.kids()) return;
                 h.postDelayed(() -> {
                     if (HomeKeyService.running != null && !Healer.justPut()) return;

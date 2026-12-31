@@ -1009,6 +1009,7 @@ public class SettingsActivity extends Activity {
     }
 
     private void rowsPower(Skin skin) {
+        pendingHint = T.t("«Всегда главный экран»: лаунчер откроется, даже если телевизор включился на канале или HDMI.");
         addRow(skin, T.t("При включении ТВ"), autostartName(), this::chooseAutostart);
         addHeader(skin, T.t("Ночной режим"));
         addChoice(skin, T.t("Ночной режим"), new String[]{T.t("Выключен"), T.t("Всегда"), T.t("По расписанию")},
@@ -1261,6 +1262,11 @@ public class SettingsActivity extends Activity {
             if (v) Toast.makeText(this, T.t("По кнопке «Домой» лаунчер закроет фоновые приложения, кроме того, из которого вы вышли. Для телевизоров, где мало памяти"),
                     Toast.LENGTH_LONG).show();
         });
+        // 3.33: without the phone and debugging (RODION)
+        addHeader(skin, T.t("Обновление лаунчера"));
+        addRow(skin, T.t("Проверить"), version(), () -> startActivity(new Intent(this, UpdateActivity.class)));
+        pendingHint = T.t("Раз в сутки проверяет, не вышла ли новая версия лаунчера. Без вашего согласия ничего не ставится.");
+        addToggle(skin, T.t("Сообщать о новых версиях"), prefs.updTell(), T.t("Включено"), T.t("Выключено"), prefs::setUpdTell);
     }
 
     /** 2.39: the kids mode with its time (was two rows in «Память и дети»). */
@@ -1473,6 +1479,7 @@ public class SettingsActivity extends Activity {
 
     private String autostartName() {
         String pkg = prefs.autostart();
+        if (prefs.homeAlways()) return T.t("Всегда главный экран");
         if (pkg.isEmpty()) return T.t("Главный экран");
         if (pkg.startsWith("input:")) {
             String id = pkg.substring(6);
@@ -2084,6 +2091,8 @@ public class SettingsActivity extends Activity {
         final List<String> names = new java.util.ArrayList<>();
         keys.add("");
         names.add(T.t("Главный экран"));
+        keys.add("home"); // 3.33
+        names.add(T.t("Всегда главный экран"));
         // 2.29: the TV's inputs too — HDMI 1, «ТВ»… (Марин Дима: the TV is a screen for a box)
         try {
             for (Inputs.Item in : Inputs.load(this)) {
@@ -2099,17 +2108,13 @@ public class SettingsActivity extends Activity {
             names.add(nameOf(pkg));
         }
         // the current choice set from the phone (an app not in the favourites, «ТВ»): kept in the list
-        String now = prefs.autostart();
+        String now = prefs.powerOn();
         if (!now.isEmpty() && !keys.contains(now)) {
             keys.add(now);
             names.add(nameOf(now));
         }
         int cur = Math.max(0, keys.indexOf(now));
-        if (keys.size() == 1) {
-            Toast.makeText(this, T.t("Сначала добавьте приложения в избранное"), Toast.LENGTH_LONG).show();
-            return;
-        }
-        openPicker(T.t("При включении ТВ"), names.toArray(new String[0]), cur, which -> prefs.setAutostart(keys.get(which)));
+        openPicker(T.t("При включении ТВ"), names.toArray(new String[0]), cur, which -> prefs.setPowerOn(keys.get(which)));
     }
 
     private String nameOf(String pkg) {

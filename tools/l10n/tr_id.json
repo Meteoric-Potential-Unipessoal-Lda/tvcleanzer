@@ -1946,5 +1946,20 @@
 "Tab «Launcher» → «Atur: favorit, anak-anak, wallpaper» → «Wallpaper»: pilih foto atau video dari ponsel. Di TV: roda gigi → «Wallpaper dan bingkai foto» — foto dari flashdisk atau memori TV.",
 "Launcher kembali sendiri jika TV menutupnya setelah dimatikan",
 "Proyektor JMGO: Home selalu membuka launcher kami, HDMI dibuka dari layar utama",
-"Fire TV: menu pengaturan lengkap terbuka lagi"
+"Fire TV: menu pengaturan lengkap terbuka lagi",
+"Selalu layar utama",
+"“Selalu layar utama”: launcher terbuka meskipun TV menyala di saluran atau HDMI.",
+"Pembaruan launcher",
+"Beri tahu versi baru",
+"Memeriksa sekali sehari apakah ada versi baru launcher. Tidak ada yang dipasang tanpa persetujuan Anda.",
+"Anda memakai versi terbaru: {0}",
+"Versi {0} sudah keluar, Anda memakai {1}. Pengaturan tetap tersimpan.",
+"Untuk memperbarui launcher, izinkan pemasangan dari TVCleanzer Launcher. Cukup sekali saja.",
+"Tidak dapat memeriksa. Lihat apakah TV terhubung ke internet dan tanggalnya benar.",
+"Pembaruan tidak terpasang. Coba lagi atau perbarui launcher dari ponsel di TVCleanzer.",
+"Launcher {0} sudah keluar. Perbarui: Pengaturan → Sistem",
+"Versi terpasang: {0}",
+"“Selalu layar utama”: saat dinyalakan yang terbuka launcher, bukan saluran atau HDMI",
+"Launcher bisa diperbarui langsung di TV, tanpa ponsel dan debugging",
+"TV tetap ditemukan saat mendapat internet dari ponsel"
 ]

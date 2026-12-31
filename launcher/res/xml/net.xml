@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3.33: Android 7.0 does not know Let's Encrypt's root (ISRG Root X1): secure sites that use it failed
+     there. It stands beside the TV's own certificates. Plain http stays allowed, as before. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/isrg_root_x1" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

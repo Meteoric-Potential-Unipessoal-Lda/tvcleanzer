@@ -873,7 +873,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 332;
+  static const bundledLauncherVersion = 333;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -3206,6 +3206,10 @@ class AdbPackageManager {
       final offGone = '${off.isEmpty ? '' : 'switched off (${off.length}): ${off.join(', ')}\n'}'
           '${gone.isEmpty ? '' : 'removed (${gone.length}): ${gone.join(', ')}\n'}';
       partial?.call('--- launcher $v (a slow TV, in part) ---\n$offGone');
+      // 1.3.372: the launcher's own words before all the rest. A TV with 794 MB (RODION, Android 7,
+      // 31.12.2026) ran out of the 45 seconds twice right here, and the report held not one line of them
+      final tail = await sh('logcat -d -s TVCleanzerHome:I 2>/dev/null | grep -v "^-" | tail -12', 8);
+      partial?.call('--- launcher $v (a slow TV, in part) ---\n$offGone${tail.trim()}\n');
       // is the Home-key service on and really running, and how long since the TV booted
       final accList = (await sh('settings get secure enabled_accessibility_services')).trim();
       final acc = accList.contains('tvcleanzer');
@@ -3234,7 +3238,6 @@ class AdbPackageManager {
               .firstMatch(await sh('dumpsys package $launcherPkg 2>/dev/null | grep -m1 "stopped="'))
               ?.group(1) ??
           '?';
-      final tail = await sh('logcat -d -s TVCleanzerHome:I 2>/dev/null | grep -v "^-" | tail -12');
       // 1.3.352: how the service came through the boot: the last 12 lines never held it (CHiQ, 27.12.2026)
       final boot = (await sh('logcat -d -s TVCleanzerHome:I 2>/dev/null | '
               'grep -E "boot: |heal: |updated: |unbound|connected, |keeper job|power-on|last crash" | tail -20'))

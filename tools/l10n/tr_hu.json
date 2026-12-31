@@ -1946,5 +1946,20 @@
 "«Launcher» lap → «Beállítás: kedvencek, gyerekeknek, háttérképek» → «Háttérképek»: válasszon fotót vagy videót a telefonról. A tévén: fogaskerék → «Háttérkép és képkeret» — fotók pendrive-ról vagy a tévé memóriájából.",
 "Az indító magától visszatér, ha a tévé kikapcsolás után bezárta",
 "JMGO projektorok: a Kezdőlap gomb mindig a mi indítónkat nyitja meg, a HDMI a kezdőképernyőről indul",
-"Fire TV: újra megnyílik a teljes beállítások menü"
+"Fire TV: újra megnyílik a teljes beállítások menü",
+"Mindig a kezdőképernyő",
+"„Mindig a kezdőképernyő”: az indító akkor is megnyílik, ha a tévé egy csatornán vagy HDMI-n kapcsolt be.",
+"Az indító frissítése",
+"Értesítés az új verziókról",
+"Naponta egyszer ellenőrzi, van-e új verzió az indítóból. A beleegyezése nélkül semmi sem települ.",
+"A legújabb verziója van: {0}",
+"Megjelent a(z) {0} verzió, Önnél {1} van. A beállítások megmaradnak.",
+"Az indító frissítéséhez engedélyezze a telepítést a TVCleanzer Launcherből. Ezt csak egyszer kell.",
+"Az ellenőrzés nem sikerült. Nézze meg, van-e internet és helyes-e a dátum a tévén.",
+"A frissítés nem települt. Próbálja újra, vagy frissítse az indítót a telefonról a TVCleanzerben.",
+"Megjelent az indító {0}. Frissítés: Beállítások → Rendszer",
+"Telepített verzió: {0}",
+"„Mindig a kezdőképernyő”: bekapcsolás után az indító nyílik meg, nem egy csatorna vagy a HDMI",
+"Az indító közvetlenül a tévén frissíthető, telefon és hibakeresés nélkül",
+"A tévé akkor is megtalálható, ha a telefon osztja meg vele az internetet"
 ]

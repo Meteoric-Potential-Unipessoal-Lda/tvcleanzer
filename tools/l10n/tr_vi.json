@@ -1946,5 +1946,20 @@
 "Tab «Launcher» → «Thiết lập: yêu thích, trẻ em, hình nền» → «Hình nền»: chọn ảnh hoặc video trên điện thoại. Trên TV: bánh răng → «Hình nền và khung ảnh» — ảnh từ USB hoặc bộ nhớ TV.",
 "Launcher tự quay lại nếu TV đóng nó sau khi tắt máy",
 "Máy chiếu JMGO: nút Home luôn mở launcher của chúng tôi, HDMI mở được từ màn hình chính",
-"Fire TV: menu cài đặt đầy đủ đã mở lại được"
+"Fire TV: menu cài đặt đầy đủ đã mở lại được",
+"Luôn là màn hình chính",
+"“Luôn là màn hình chính”: launcher vẫn mở dù TV bật lên ở kênh hoặc HDMI.",
+"Cập nhật launcher",
+"Báo khi có phiên bản mới",
+"Mỗi ngày kiểm tra một lần xem có phiên bản launcher mới không. Không cài gì nếu bạn chưa đồng ý.",
+"Bạn đang dùng phiên bản mới nhất: {0}",
+"Đã có phiên bản {0}, bạn đang dùng {1}. Cài đặt sẽ được giữ nguyên.",
+"Để cập nhật launcher, hãy cho phép cài đặt từ TVCleanzer Launcher. Chỉ cần làm một lần.",
+"Không kiểm tra được. Hãy xem TV có internet và đúng ngày không.",
+"Bản cập nhật chưa được cài. Hãy thử lại hoặc cập nhật launcher từ điện thoại trong TVCleanzer.",
+"Đã có launcher {0}. Cập nhật: Cài đặt → Hệ thống",
+"Phiên bản đã cài: {0}",
+"“Luôn là màn hình chính”: khi bật TV, launcher mở ra thay vì kênh hoặc HDMI",
+"Có thể cập nhật launcher ngay trên TV, không cần điện thoại và gỡ lỗi",
+"TV vẫn được tìm thấy khi dùng internet phát từ điện thoại"
 ]

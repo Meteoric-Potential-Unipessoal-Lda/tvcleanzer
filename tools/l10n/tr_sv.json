@@ -1946,5 +1946,20 @@
 "Fliken «Launcher» → «Ställ in: favoriter, barn, bakgrunder» → «Bakgrunder»: välj ett foto eller en video i telefonen. På TV:n: kugghjul → «Bakgrund och fotoram» — foton från USB-minne eller TV:ns minne.",
 "Launchern kommer tillbaka av sig själv om tv:n stängde den efter avstängning",
 "JMGO-projektorer: Hem öppnar alltid vår launcher, HDMI startas från startskärmen",
-"Fire TV: hela inställningsmenyn öppnas igen"
+"Fire TV: hela inställningsmenyn öppnas igen",
+"Alltid startskärmen",
+"”Alltid startskärmen”: launchern öppnas även om tv:n slogs på med en kanal eller HDMI.",
+"Uppdatering av launchern",
+"Meddela om nya versioner",
+"Kontrollerar en gång om dagen om det finns en ny version av launchern. Inget installeras utan ditt godkännande.",
+"Du har den senaste versionen: {0}",
+"Version {0} har kommit, du har {1}. Inställningarna behålls.",
+"Tillåt installation från TVCleanzer Launcher för att uppdatera launchern. Det behövs bara en gång.",
+"Det gick inte att kontrollera. Se om tv:n har internet och rätt datum.",
+"Uppdateringen installerades inte. Försök igen eller uppdatera launchern från telefonen i TVCleanzer.",
+"Launcher {0} har kommit. Uppdatera: Inställningar → System",
+"Installerad version: {0}",
+"”Alltid startskärmen”: när tv:n slås på öppnas launchern, inte en kanal eller HDMI",
+"Launchern kan uppdateras direkt på tv:n, utan telefon och felsökning",
+"Tv:n hittas även när telefonen delar internet till den"
 ]

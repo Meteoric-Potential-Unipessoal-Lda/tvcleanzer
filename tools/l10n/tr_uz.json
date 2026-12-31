@@ -1946,5 +1946,20 @@
 "«Launcher» yorlig‘i → «Sozlash: sevimlilar, bolalar uchun, fon rasmlari» → «Fon rasmlari»: telefondan rasm yoki video tanlang. Televizorda: tishli g‘ildirak → «Fon rasmi va fotoramka» — fleshka yoki TV xotirasidagi rasmlar.",
 "Televizor o‘chirilgandan keyin launcherni yopsa, u o‘zi qaytadi",
 "JMGO proyektorlari: «Home» doim bizning launcherni ochadi, HDMI asosiy ekrandan ishga tushadi",
-"Fire TV: to‘liq sozlamalar menyusi yana ochiladi"
+"Fire TV: to‘liq sozlamalar menyusi yana ochiladi",
+"Doim asosiy ekran",
+"«Doim asosiy ekran»: televizor kanal yoki HDMI’da yoqilgan bo‘lsa ham, launcher ochiladi.",
+"Launcherni yangilash",
+"Yangi versiyalar haqida xabar berish",
+"Launcherning yangi versiyasi chiqqan-chiqmaganini kuniga bir marta tekshiradi. Roziligingizsiz hech narsa o‘rnatilmaydi.",
+"Sizda eng so‘nggi versiya: {0}",
+"{0} versiyasi chiqdi, sizda {1}. Sozlamalar saqlanadi.",
+"Launcherni yangilash uchun TVCleanzer Launcher’dan o‘rnatishga ruxsat bering. Bu bir marta kerak.",
+"Tekshirib bo‘lmadi. Televizorda internet bormi va sana to‘g‘rimi, qarang.",
+"Yangilanish o‘rnatilmadi. Qayta urinib ko‘ring yoki launcherni telefondan TVCleanzer’da yangilang.",
+"{0} launcheri chiqdi. Yangilash: Sozlamalar → Tizim",
+"O‘rnatilgan versiya: {0}",
+"«Doim asosiy ekran»: yoqilgandan keyin kanal yoki HDMI emas, launcher ochiladi",
+"Launcherni telefonsiz va nosozlik tuzatishsiz to‘g‘ridan-to‘g‘ri televizorda yangilash mumkin",
+"Televizorga internetni telefon tarqatganda ham u topiladi"
 ]

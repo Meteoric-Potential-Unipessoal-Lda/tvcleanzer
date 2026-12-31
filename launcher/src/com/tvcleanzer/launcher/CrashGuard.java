@@ -50,6 +50,63 @@ final class CrashGuard {
         } catch (Throwable ignored) {}
         Thread.setDefaultUncaughtExceptionHandler(new Recorder(app, cur));
         if (android.os.Build.VERSION.SDK_INT >= 30) new Thread(() -> lastAnr(app)).start();
+        else watchMain(app);
+    }
+
+    /** 3.33: the same for Android 10 and older, which keep nothing: a TV with 794 MB froze from the start
+     *  and no report could say on what (RODION, Android 7, 30.12.2026). The main thread is asked every
+     *  4 s; silent for 5 more, what it is doing is written to the disk — it may never answer again. */
+    private static void watchMain(final Context app) {
+        try {
+            SharedPreferences p = prefs(app);
+            String was = p.getString("stuck", null);
+            long at = p.getLong("stuckAt", 0);
+            if (was != null && System.currentTimeMillis() - at < 2 * 24 * 3600_000L) {
+                String when = new java.text.SimpleDateFormat("MM-dd HH:mm:ss", java.util.Locale.ROOT).format(new java.util.Date(at));
+                HomeKeyService.log("last crash: not responding " + when + ": " + was);
+            }
+        } catch (Throwable ignored) {}
+        final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+        final Thread main = android.os.Looper.getMainLooper().getThread();
+        final java.util.concurrent.atomic.AtomicInteger beat = new java.util.concurrent.atomic.AtomicInteger();
+        Thread t = new Thread(() -> {
+            long told = -600_000;
+            while (true) {
+                try {
+                    int n = beat.get();
+                    h.post(beat::incrementAndGet);
+                    Thread.sleep(5000);
+                    // uptime stands still in the TV's sleep, and so do both threads: no false word after it
+                    long now = android.os.SystemClock.uptimeMillis();
+                    if (beat.get() == n && now - told > 600_000) {
+                        told = now;
+                        StringBuilder b = new StringBuilder();
+                        int k = 0;
+                        for (StackTraceElement e : main.getStackTrace()) {
+                            boolean ours = e.getClassName().startsWith("com.tvcleanzer");
+                            if (k >= 3 && !ours) continue;
+                            b.append(k++ == 0 ? "" : " < ").append(e.getClassName().replace("com.tvcleanzer.launcher.", ""))
+                                    .append('.').append(e.getMethodName()).append(':').append(e.getLineNumber());
+                            if (k >= 7) break;
+                        }
+                        long[] m = Memory.read(app);
+                        Runtime r = Runtime.getRuntime();
+                        String word = b + "; free " + m[0] / 1048576 + " of " + m[1] / 1048576 + " MB, ours "
+                                + (r.totalMemory() - r.freeMemory()) / 1048576 + " of " + r.maxMemory() / 1048576;
+                        prefs(app).edit().putString("stuck", word).putLong("stuckAt", System.currentTimeMillis()).commit();
+                        HomeKeyService.log("last crash: not responding now: " + word);
+                    }
+                    Thread.sleep(4000);
+                } catch (InterruptedException e) {
+                    return;
+                } catch (Throwable ignored) {
+                    android.os.SystemClock.sleep(10_000);
+                }
+            }
+        }, "tvc-stuck");
+        t.setDaemon(true);
+        t.setPriority(Thread.MIN_PRIORITY + 1);
+        t.start();
     }
 
     /** 3.30: what the main thread was doing when Android last called us «not responding» (an O90A,

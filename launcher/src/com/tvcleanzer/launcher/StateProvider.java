@@ -100,6 +100,7 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"volSmooth", HomeKeyService.volumeFiltered(getContext(), p) ? 0 : 1});
             c.addRow(new Object[]{"keysMapped", p.keyMap().size()});
             c.addRow(new Object[]{"kidsOn", p.kids() ? 1 : 0});
+            c.addRow(new Object[]{"updTell", p.updTell() ? 1 : 0});
             c.addRow(new Object[]{"light", p.lightOn() ? 1 : 0});
             c.addRow(new Object[]{"watchPos", p.watchPos()});
             c.addRow(new Object[]{"watchCompact", p.watchCompact() ? 1 : 0});
@@ -178,7 +179,7 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"lon", p.weatherLon()});
             c.addRow(new Object[]{"weatherErr", p.weatherError().isEmpty() ? "-" : p.weatherError()});
             c.addRow(new Object[]{"weatherAt", p.weatherTs()});
-            c.addRow(new Object[]{"autostart", p.autostart().isEmpty() ? "-" : p.autostart()});
+            c.addRow(new Object[]{"autostart", p.powerOn().isEmpty() ? "-" : p.powerOn()});
             c.addRow(new Object[]{"photos", Photos.count(getContext())});
             c.addRow(new Object[]{"photoSec", p.photoSec()});
             c.addRow(new Object[]{"music", Music.count(getContext())});

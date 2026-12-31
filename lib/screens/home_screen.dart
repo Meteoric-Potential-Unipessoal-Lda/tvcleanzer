@@ -258,8 +258,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   SliverAppBar _buildAppBar() => SliverAppBar(
     pinned: true,
     expandedHeight: 110,
-    flexibleSpace: FlexibleSpaceBar(
-      title: Row(mainAxisSize: MainAxisSize.min, children: [
+    // 1.3.372: on a narrow screen the logo leaves as the header folds: the buttons stand in the same
+    // line then and lay over it (Игорь Ситро, 31.12.2026)
+    flexibleSpace: LayoutBuilder(builder: (c, box) {
+      final folded = kToolbarHeight + MediaQuery.paddingOf(c).top;
+      final open = ((box.maxHeight - folded) / (110 - kToolbarHeight)).clamp(0.0, 1.0);
+      return FlexibleSpaceBar(
+      title: Opacity(opacity: box.maxWidth < 560 ? Curves.easeIn.transform(open) : 1, child: Row(mainAxisSize: MainAxisSize.min, children: [
         Text('TVCleanzer',
           style: AppFonts.logo(
             fontWeight: FontWeight.w800,
@@ -270,9 +275,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
         // 1.3.304: the look's mark beside the logo (holly, a neon tree, a snowflake)
         const LookLogoMark(),
-      ]),
+      ])),
       titlePadding: const EdgeInsetsDirectional.only(start: 16, bottom: 16),
-    ),
+      );
+    }),
     actions: [
       if (_canPair)
         IconButton(

@@ -228,6 +228,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (HomeKeyService.running == null) HomeKeyService.allowedStockPkg = null;
         if (aside) return;
         resumed = true;
+        LauncherUpdate.maybeTell(this); // 3.33
         liveAgain = 0;
         // a start that reached the screen and lived a few seconds is a good one (short: a box that
         // kills the home's process often — be311 — must not count as crashing)
@@ -1634,6 +1635,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private void openInput(Inputs.Item it) {
+        Memory.openedAt = SystemClock.uptimeMillis(); // 3.33: the owner has chosen, see alwaysHome
         HomeKeyService.quiet(15000);
         if (!Inputs.open(this, it)) Toast.makeText(this, T.f("Не удалось открыть {0}", it.label), Toast.LENGTH_SHORT).show();
     }
@@ -1733,7 +1735,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
      *  With «При включении ТВ» set to anything else, or in the kids mode, nothing is done. */
     private void bootTuner() {
         if (bootReopened || bootTouched || HomeKeyService.running != null || !booting()
-                || !prefs.autostart().isEmpty() || prefs.kids()) return;
+                || !prefs.autostart().isEmpty() || prefs.kids()) return; // «Всегда главный экран» too
         final android.content.Context app = getApplicationContext();
         new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
             if (bootReopened || bootTouched || resumed || HomeKeyService.running != null) return;
@@ -1751,7 +1753,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /** The app that came to the front last (usage events), null when not known. */
-    private static String lastForeground(android.content.Context c) {
+    static String lastForeground(android.content.Context c) {
         if (!HomeKeyService.usageAccess(c)) return null;
         String last = null;
         try {

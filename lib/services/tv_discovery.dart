@@ -143,7 +143,7 @@ class TvDiscovery {
       return null;
     }
     const skip = ['lo', 'pdp_ip', 'rmnet', 'ccmni', 'utun', 'ipsec', 'tun',
-                  'bridge', 'vmnet', 'awdl', 'llw', 'ap', 'p2p',
+                  'bridge', 'vmnet', 'awdl', 'llw', 'p2p',
                   // Windows: virtual / VPN adapters
                   'vethernet', 'virtualbox', 'vmware', 'hyper-v', 'bluetooth',
                   'tailscale', 'zerotier', 'radmin', 'hamachi', 'openvpn',
@@ -152,20 +152,28 @@ class TvDiscovery {
     bool preferred(String n) =>
         n.startsWith('en') || n.startsWith('wlan') || n.startsWith('wi-fi') ||
         n.startsWith('wifi') || n.startsWith('ethernet') || n.contains('беспровод');
-    String? best, fallback;
+    // 1.3.372: the phone's own hotspot, where it is the only network the TV is in: «ap0» on many
+    // Androids, «bridge100» on an iPhone. It was skipped, and a box on 192.168.43.x with its debugging
+    // open was never found (Игорь Ситро, X96mini, 31.12.2026). Only without a Wi-Fi of its own.
+    bool shared(String n) =>
+        !Platform.isWindows && n.startsWith('ap') || Platform.isIOS && n.startsWith('bridge');
+    String? best, hotspot, fallback;
     for (final iface in ifaces) {
       final name = iface.name.toLowerCase();
-      if (skip.any(name.startsWith)) continue;
+      final own = shared(name);
+      if (!own && skip.any(name.startsWith)) continue;
       for (final a in iface.addresses) {
         if (!_isPrivate(a.address)) continue;
-        if (preferred(name)) {
+        if (own) {
+          hotspot ??= a.address;
+        } else if (preferred(name)) {
           best ??= a.address;
         } else {
           fallback ??= a.address;
         }
       }
     }
-    final ip = best ?? fallback;
+    final ip = best ?? hotspot ?? fallback;
     if (ip == null) return null;
     final parts = ip.split('.');
     return '${parts[0]}.${parts[1]}.${parts[2]}.';

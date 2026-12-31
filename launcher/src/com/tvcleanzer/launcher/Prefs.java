@@ -387,6 +387,22 @@ final class Prefs {
     /** App opened when the TV is switched on ("" = just this home screen). */
     String autostart()       { return sp.getString(AUTOSTART, ""); }
     void setAutostart(String pkg) { sp.edit().putString(AUTOSTART, pkg == null ? "" : pkg).apply(); }
+    /** 3.33 «Всегда главный экран»: after sleep too, over a channel or HDMI the TV woke up on (hakxer,
+     *  speedracer). Kept beside the autostart: that one is «» then, and older code reads it right. */
+    boolean homeAlways()     { return autostart().isEmpty() && sp.getBoolean("homeAlways", false); }
+    /** The choice in «При включении ТВ» as one word: «home», a package, «input:…» or «». */
+    String powerOn()         { return homeAlways() ? "home" : autostart(); }
+    void setPowerOn(String v) {
+        boolean home = "home".equals(v);
+        sp.edit().putBoolean("homeAlways", home).putString(AUTOSTART, home || v == null ? "" : v).apply();
+    }
+    /** 3.33 «Сообщать о новых версиях»: see LauncherUpdate. */
+    boolean updTell()        { return sp.getBoolean("updTell", false); }
+    void setUpdTell(boolean v) { sp.edit().putBoolean("updTell", v).putLong("updAt", 0).apply(); }
+    long updAt()             { return sp.getLong("updAt", 0); }
+    void setUpdAt(long v)    { sp.edit().putLong("updAt", v).apply(); }
+    int updTold()            { return sp.getInt("updTold", 0); }
+    void setUpdTold(int v)   { sp.edit().putInt("updTold", v).apply(); }
     int autostartBoot()      { return sp.getInt(AUTOSTART_BOOT, -1); }
     void setAutostartBoot(int boot) { sp.edit().putInt(AUTOSTART_BOOT, boot).apply(); }
     /** Own order of the "Apps" grid (packages; the rest follow alphabetically). */

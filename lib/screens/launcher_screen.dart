@@ -69,6 +69,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
   String? _weatherErr;  // launcher 0.8+: why the TV could not get the weather
   Timer? _lookDebounce;
   String? _lookTv;      // id of the TV whose settings the phone now shows (#21)
+  int _retry = 0;
   int _gen = 0;         // bumps on a TV switch: a late answer from the old TV is dropped
   bool _miHome = false;  // Chinese Xiaomi (com.mitv.tvhome present): show «Жёсткое закрепление»
 
@@ -157,9 +158,19 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         }
       }
       _checked = true;
+      _retry = 0;
     } catch (_) {
       if (stale()) return;
-      if (!silent) _error = _offline;
+      // 1.3.372: a slow TV with the link just dropped («на первой страничке подключено, а на второй нет»,
+      // RODION): asked twice more by itself, and only then said out loud, silent or not
+      if (_retry < 2) {
+        _retry++;
+        await Future<void>.delayed(Duration(seconds: 2 * _retry));
+        if (!stale()) return _check(silent: silent);
+        return;
+      }
+      _retry = 0;
+      if (!silent || !_checked) _error = _offline;
     }
     if (mounted && gen == _gen) setState(() => _checking = false);
   }
@@ -1956,7 +1967,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         ], mark: 'horoscope'),
       _prayerGroup(look),
       _group('system', Icons.memory_rounded, tr('Система'),
-          '${tr('Язык')} · ${tr('Лёгкий режим')}: ${lightNow ? tr('Включён') : tr('Выключен')}', mark: 'system', [
+          '${tr('Язык')} · ${tr('Лёгкий режим')}: ${lightNow ? tr('Включён') : tr('Выключен')}', mark: 'updtell', [
         _link(Icons.translate_rounded, tr('Язык'), _langName(), _pickLang, need: 317),
         _block(tr('Скорость и память'), [
         // 1.3.286 «Лёгкий режим» for weak TVs (Андрей): the heavy things off at once, the choices kept
@@ -1968,6 +1979,14 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
                 ? tr('На Android 14 и новее система не даёт лаунчеру выгружать чужие приложения. Это делает TVCleanzer на телефоне: «Очистка» → «Ускорить телевизор».')
                 : tr('Закрывает фоновые приложения, когда вы выходите домой. Для телевизоров с малой памятью.'),
             _tb('freeOnHome', false), (v) => _tvOne('ez', 'freeOnHome', v), need: 253),
+        ]),
+        // launcher 3.33: the check itself is on the TV («Система» → «Проверить»); here it is the update button
+        _block(tr('Обновление лаунчера'), [
+          _sw(tr('Сообщать о новых версиях'),
+              tr('Раз в сутки проверяет, не вышла ли новая версия лаунчера. Без вашего согласия ничего не ставится.'),
+              _tb('updTell', false), (v) {
+            _tvOne('ez', 'updTell', v);
+          }, need: 333),
         ]),
       ]),
       Center(
@@ -2185,7 +2204,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
                             icon: const Icon(Icons.tune_rounded),
                             label: Row(mainAxisSize: MainAxisSize.min, children: [
                               Flexible(child: Text(tr('Настроить: избранное, детям, обои'), textAlign: TextAlign.center)),
-                              const NewDot(mark: 'hiddenapps', or: ['anyart', 'manylive', 'favinput'], size: 10),
+                              const NewDot(mark: 'hiddenapps', or: ['anyart', 'manylive', 'favinput', 'homealways'], size: 10),
                             ]),
                             onPressed: tv == null
                                 ? null

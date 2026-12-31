@@ -1946,5 +1946,20 @@
 "Karta «Launcher» → «Ustaw: ulubione, dla dzieci, tapety» → «Tapety»: wybierz zdjęcie lub wideo z telefonu. Na TV: zębatka → «Tapeta i ramka na zdjęcia» — zdjęcia z pendrive’a lub pamięci TV.",
 "Launcher wraca sam, jeśli telewizor zamknął go po wyłączeniu",
 "Projektory JMGO: przycisk Home zawsze otwiera nasz launcher, HDMI uruchamia się z ekranu głównego",
-"Fire TV: znów otwiera się pełne menu ustawień"
+"Fire TV: znów otwiera się pełne menu ustawień",
+"Zawsze ekran główny",
+"„Zawsze ekran główny”: launcher otworzy się, nawet jeśli telewizor włączył się na kanale lub HDMI.",
+"Aktualizacja launchera",
+"Informuj o nowych wersjach",
+"Raz dziennie sprawdza, czy jest nowa wersja launchera. Bez Twojej zgody nic się nie instaluje.",
+"Masz najnowszą wersję: {0}",
+"Jest wersja {0}, masz {1}. Ustawienia zostaną zachowane.",
+"Aby zaktualizować launcher, zezwól na instalację z TVCleanzer Launcher. Wystarczy raz.",
+"Nie udało się sprawdzić. Zobacz, czy telewizor ma internet i poprawną datę.",
+"Aktualizacja nie została zainstalowana. Spróbuj ponownie lub zaktualizuj launcher z telefonu w TVCleanzer.",
+"Jest launcher {0}. Aktualizacja: Ustawienia → System",
+"Zainstalowana wersja: {0}",
+"„Zawsze ekran główny”: po włączeniu otwiera się launcher, a nie kanał czy HDMI",
+"Launcher można zaktualizować na samym telewizorze, bez telefonu i debugowania",
+"Telewizor jest znajdowany także wtedy, gdy internet udostępnia mu telefon"
 ]

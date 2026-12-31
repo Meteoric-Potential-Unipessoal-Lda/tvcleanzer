@@ -1946,5 +1946,20 @@
 "«Launcher» bölməsi → «Ayarla: seçilmişlər, uşaqlar üçün, divar kağızları» → «Divar kağızları»: telefondan foto və ya video seçin. TV-də: dişli çarx → «Divar kağızı və foto çərçivə» — fleşkadan və ya TV yaddaşından fotolar.",
 "Televizor söndürüldükdən sonra launcheri bağlasa, o özü qayıdır",
 "JMGO proyektorları: «Home» həmişə bizim launcheri açır, HDMI əsas ekrandan işə düşür",
-"Fire TV: tam ayarlar menyusu yenidən açılır"
+"Fire TV: tam ayarlar menyusu yenidən açılır",
+"Həmişə əsas ekran",
+"«Həmişə əsas ekran»: televizor kanalda və ya HDMI-də açılsa belə, launcher açılır.",
+"Launcherin yenilənməsi",
+"Yeni versiyalar barədə xəbər ver",
+"Launcherin yeni versiyasının çıxıb-çıxmadığını gündə bir dəfə yoxlayır. Razılığınız olmadan heç nə quraşdırılmır.",
+"Sizdə ən son versiyadır: {0}",
+"{0} versiyası çıxıb, sizdə {1}. Ayarlar saxlanılır.",
+"Launcheri yeniləmək üçün TVCleanzer Launcher-dən quraşdırmaya icazə verin. Bu yalnız bir dəfə lazımdır.",
+"Yoxlamaq alınmadı. Televizorda internetin olub-olmadığına və tarixin düzgünlüyünə baxın.",
+"Yeniləmə quraşdırılmadı. Yenidən cəhd edin və ya launcheri telefondan TVCleanzer-də yeniləyin.",
+"Launcher {0} çıxıb. Yenilə: Ayarlar → Sistem",
+"Quraşdırılmış versiya: {0}",
+"«Həmişə əsas ekran»: açıldıqdan sonra kanal və ya HDMI deyil, launcher açılır",
+"Launcheri telefonsuz və sazlamasız birbaşa televizorda yeniləmək olar",
+"Televizora interneti telefon paylaşanda da o tapılır"
 ]

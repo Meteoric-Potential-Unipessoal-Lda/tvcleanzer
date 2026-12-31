@@ -1946,5 +1946,20 @@
 "«Başlatıcı» sekmesi → «Ayarla: favoriler, çocuklar, duvar kâğıdı» → «Duvar kâğıdı»: telefondan bir fotoğraf veya video seçin. TV’de: dişli → «Duvar kâğıdı ve fotoğraf çerçevesi» — USB bellekten veya TV belleğinden fotoğraflar.",
 "TV kapatıldıktan sonra launcher'ı kapatırsa, launcher kendiliğinden geri gelir",
 "JMGO projektörler: Ana Ekran tuşu her zaman bizim launcher'ı açar, HDMI ana ekrandan başlar",
-"Fire TV: tam ayarlar menüsü yeniden açılıyor"
+"Fire TV: tam ayarlar menüsü yeniden açılıyor",
+"Her zaman ana ekran",
+"“Her zaman ana ekran”: TV bir kanalda veya HDMI'da açılsa bile launcher açılır.",
+"Launcher güncellemesi",
+"Yeni sürümleri bildir",
+"Günde bir kez yeni launcher sürümü olup olmadığını denetler. Onayınız olmadan hiçbir şey kurulmaz.",
+"En son sürüme sahipsiniz: {0}",
+"{0} sürümü çıktı, sizde {1} var. Ayarlar korunur.",
+"Launcher'ı güncellemek için TVCleanzer Launcher'dan kuruluma izin verin. Bu yalnızca bir kez gerekir.",
+"Denetlenemedi. TV'de internet olduğuna ve tarihin doğru olduğuna bakın.",
+"Güncelleme kurulmadı. Yeniden deneyin veya launcher'ı telefondan TVCleanzer ile güncelleyin.",
+"Launcher {0} çıktı. Güncelle: Ayarlar → Sistem",
+"Yüklü sürüm: {0}",
+"“Her zaman ana ekran”: açılışta kanal veya HDMI yerine launcher açılır",
+"Launcher telefon ve hata ayıklama olmadan doğrudan TV'de güncellenebilir",
+"TV, internetini telefondan aldığında da bulunur"
 ]

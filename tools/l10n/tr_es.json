@@ -1946,5 +1946,20 @@
 "Pestaña «Launcher» → «Personalizar: favoritos, niños, fondo» → «Fondo»: elige una foto o vídeo del teléfono. En el TV: engranaje → «Fondo y marco de fotos» — fotos de un USB o de la memoria del TV.",
 "El launcher vuelve solo si el televisor lo cerró tras apagarse",
 "Proyectores JMGO: «Inicio» siempre abre nuestro launcher y HDMI se abre desde la pantalla de inicio",
-"Fire TV: vuelve a abrirse el menú completo de ajustes"
+"Fire TV: vuelve a abrirse el menú completo de ajustes",
+"Siempre la pantalla de inicio",
+"«Siempre la pantalla de inicio»: el launcher se abre aunque el televisor se encienda en un canal o en HDMI.",
+"Actualización del launcher",
+"Avisar de nuevas versiones",
+"Comprueba una vez al día si hay una nueva versión del launcher. No se instala nada sin tu permiso.",
+"Tienes la última versión: {0}",
+"Ha salido la versión {0}, tienes la {1}. Los ajustes se conservarán.",
+"Para actualizar el launcher, permite la instalación desde TVCleanzer Launcher. Solo hace falta una vez.",
+"No se pudo comprobar. Mira si el televisor tiene internet y la fecha correcta.",
+"La actualización no se instaló. Inténtalo de nuevo o actualiza el launcher desde el teléfono en TVCleanzer.",
+"Ha salido el launcher {0}. Actualizar: Ajustes → Sistema",
+"Versión instalada: {0}",
+"«Siempre la pantalla de inicio»: al encender se abre el launcher, no un canal ni HDMI",
+"El launcher se puede actualizar en el propio televisor, sin teléfono ni depuración",
+"El televisor se encuentra también cuando el teléfono le comparte internet"
 ]

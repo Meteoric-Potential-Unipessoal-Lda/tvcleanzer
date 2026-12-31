@@ -1946,5 +1946,20 @@
 "«Launcher» tab → «Customise: favourites, kids, wallpaper» → «Wallpaper»: pick a photo or video on the phone. On the TV: gear → «Wallpaper and photo frame» — photos from a USB stick or the TV’s memory.",
 "The launcher comes back by itself if the TV closed it after being switched off",
 "JMGO projectors: Home always opens our launcher, HDMI starts from the home screen",
-"Fire TV: the full settings menu opens again"
+"Fire TV: the full settings menu opens again",
+"Always the home screen",
+"“Always the home screen”: the launcher opens even if the TV turned on to a channel or HDMI.",
+"Launcher update",
+"Tell me about new versions",
+"Checks once a day for a new launcher version. Nothing is installed without your consent.",
+"You have the latest version: {0}",
+"Version {0} is out, you have {1}. Your settings will be kept.",
+"To update the launcher, allow installs from TVCleanzer Launcher. You only need to do this once.",
+"Could not check. See whether the TV has internet and the right date.",
+"The update was not installed. Try again or update the launcher from your phone in TVCleanzer.",
+"Launcher {0} is out. To update: Settings → System",
+"Installed version: {0}",
+"“Always the home screen”: the launcher opens after power-on, not a channel or HDMI",
+"The launcher can be updated on the TV itself, without a phone or debugging",
+"The TV is now found even when it gets its internet from your phone"
 ]

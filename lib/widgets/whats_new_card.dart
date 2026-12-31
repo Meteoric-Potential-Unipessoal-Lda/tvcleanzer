@@ -3,6 +3,7 @@ import 'package:gap/gap.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/l10n.dart';
+import '../services/app_log.dart' show appVersion;
 import '../theme/app_theme.dart';
 import 'launcher_update_banner.dart' show rootTabRequest;
 
@@ -37,6 +38,11 @@ class WhatsNewEntry {
 
 /// Newest first. At most three lines an entry: the card must not push the TV search down.
 const whatsNewLog = [
+  WhatsNewEntry(403, '1.3.372', '31.12.2026', [
+    WhatsNewItem(Icons.home_rounded, '«Всегда главный экран»: после включения открывается лаунчер, а не канал или HDMI', tab: 1),
+    WhatsNewItem(Icons.system_update_rounded, 'Лаунчер можно обновить прямо на телевизоре, без телефона и отладки', tab: 1),
+    WhatsNewItem(Icons.wifi_tethering_rounded, 'Телевизор находится и тогда, когда интернет ему раздаёт телефон', tab: 0),
+  ], launcher: '3.33'),
   WhatsNewEntry(402, '1.3.371', '30.12.2026', [
     WhatsNewItem(Icons.home_rounded, 'Лаунчер возвращается сам, если телевизор закрыл его после выключения', tab: 1),
     WhatsNewItem(Icons.videocam_rounded, 'Проекторы JMGO: «Домой» всегда открывает наш лаунчер, HDMI запускается с главного экрана', tab: 1),
@@ -277,8 +283,15 @@ class WhatsNewCard extends StatelessWidget {
           Icon(Icons.auto_awesome_rounded, size: 18, color: AppColors.accent),
           const Gap(8),
           Expanded(
-            child: Text(tr('Что нового в {0}', [entry.version]),
-                style: TextStyle(color: AppColors.fg, fontSize: 15.5, fontWeight: FontWeight.w700)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              // 1.3.372: a version with nothing to tell has no entry, and the last entry's number was taken
+              // for the version installed (RODION: «обновил на 1.3.369, а показывает 1.3.365»)
+              Text(entry.version == appVersion ? tr('Что нового в {0}', [entry.version]) : tr('Что нового'),
+                  style: TextStyle(color: AppColors.fg, fontSize: 15.5, fontWeight: FontWeight.w700)),
+              if (entry.version != appVersion)
+                Text(tr('Установлена версия {0}', [appVersion]),
+                    style: TextStyle(color: AppColors.fgMuted, fontSize: 12)),
+            ]),
           ),
           IconButton(
             visualDensity: VisualDensity.compact,

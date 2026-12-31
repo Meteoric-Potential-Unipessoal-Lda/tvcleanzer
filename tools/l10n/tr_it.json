@@ -1946,5 +1946,20 @@
 "Scheda «Launcher» → «Personalizza: preferiti, bambini, sfondo» → «Sfondo»: scegli una foto o un video dal telefono. Sulla TV: ingranaggio → «Sfondo e cornice foto» — foto da chiavetta USB o dalla memoria della TV.",
 "Il launcher torna da solo se il televisore lo ha chiuso dopo lo spegnimento",
 "Proiettori JMGO: «Home» apre sempre il nostro launcher, HDMI si avvia dalla schermata iniziale",
-"Fire TV: si apre di nuovo il menu completo delle impostazioni"
+"Fire TV: si apre di nuovo il menu completo delle impostazioni",
+"Sempre la schermata iniziale",
+"«Sempre la schermata iniziale»: il launcher si apre anche se il televisore si accende su un canale o su HDMI.",
+"Aggiornamento del launcher",
+"Avvisa delle nuove versioni",
+"Controlla una volta al giorno se è uscita una nuova versione del launcher. Nulla viene installato senza il tuo consenso.",
+"Hai l'ultima versione: {0}",
+"È uscita la versione {0}, hai la {1}. Le impostazioni saranno mantenute.",
+"Per aggiornare il launcher, consenti l'installazione da TVCleanzer Launcher. Serve una sola volta.",
+"Verifica non riuscita. Controlla che il televisore abbia internet e la data giusta.",
+"L'aggiornamento non è stato installato. Riprova o aggiorna il launcher dal telefono in TVCleanzer.",
+"È uscito il launcher {0}. Aggiorna: Impostazioni → Sistema",
+"Versione installata: {0}",
+"«Sempre la schermata iniziale»: all'accensione si apre il launcher, non un canale o HDMI",
+"Il launcher si può aggiornare direttamente sul televisore, senza telefono né debug",
+"Il televisore viene trovato anche quando è il telefono a condividergli internet"
 ]

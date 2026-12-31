@@ -1946,5 +1946,20 @@
 "Tab «Launcher» → «Anpassen: Favoriten, Kinder, Hintergrund» → «Hintergrund»: Foto oder Video vom Handy wählen. Am TV: Zahnrad → «Hintergrund und Fotorahmen» – Fotos vom USB-Stick oder TV-Speicher.",
 "Der Launcher kommt von selbst zurück, wenn der Fernseher ihn nach dem Ausschalten beendet hat",
 "JMGO-Projektoren: «Home» öffnet immer unseren Launcher, HDMI startet vom Startbildschirm",
-"Fire TV: Das vollständige Einstellungsmenü öffnet sich wieder"
+"Fire TV: Das vollständige Einstellungsmenü öffnet sich wieder",
+"Immer Startbildschirm",
+"„Immer Startbildschirm“: Der Launcher öffnet sich, auch wenn der Fernseher auf einem Sender oder HDMI startet.",
+"Launcher-Update",
+"Über neue Versionen informieren",
+"Prüft einmal täglich, ob es eine neue Launcher-Version gibt. Ohne Ihre Zustimmung wird nichts installiert.",
+"Sie haben die neueste Version: {0}",
+"Version {0} ist da, Sie haben {1}. Die Einstellungen bleiben erhalten.",
+"Erlauben Sie die Installation aus TVCleanzer Launcher, um den Launcher zu aktualisieren. Das ist nur einmal nötig.",
+"Prüfung nicht möglich. Hat der Fernseher Internet und stimmt das Datum?",
+"Das Update wurde nicht installiert. Versuchen Sie es erneut oder aktualisieren Sie den Launcher vom Handy in TVCleanzer.",
+"Launcher {0} ist da. Aktualisieren: Einstellungen → System",
+"Installierte Version: {0}",
+"„Immer Startbildschirm“: Nach dem Einschalten öffnet sich der Launcher statt Sender oder HDMI",
+"Der Launcher lässt sich direkt am Fernseher aktualisieren, ohne Handy und Debugging",
+"Der Fernseher wird auch gefunden, wenn er sein Internet vom Handy bekommt"
 ]

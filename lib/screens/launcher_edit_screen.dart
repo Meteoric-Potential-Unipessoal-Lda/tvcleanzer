@@ -303,7 +303,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         DropdownButtonFormField<String>(
-          initialValue: apps.any((a) => a.pkg == _autostart) ||
+          initialValue: _autostart == 'home' || apps.any((a) => a.pkg == _autostart) ||
                   st.inputs.any((i) => 'input:${i.id}' == _autostart)
               ? _autostart
               : '',
@@ -312,9 +312,19 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
           // whole screen, and with no Back key there was nowhere to tap to close it (shkiper:
           // «как покинуть этот раздел, кроме как убить приложение?»)
           menuMaxHeight: MediaQuery.sizeOf(context).height * .5,
-          decoration: InputDecoration(labelText: tr('При включении ТВ открывать'), border: InputBorder.none),
+          onTap: () => NewMarks.instance.seen('homealways'),
+          decoration: InputDecoration(
+            label: Row(mainAxisSize: MainAxisSize.min, children: [
+              Flexible(child: Text(tr('При включении ТВ открывать'), overflow: TextOverflow.ellipsis)),
+              const Gap(6),
+              const NewDot(mark: 'homealways'),
+            ]),
+            border: InputBorder.none,
+          ),
           items: [
             DropdownMenuItem(value: '', child: Text(tr('Главный экран (лаунчер)'))),
+            // launcher 3.33: over the channel or HDMI the TV woke up on, too
+            if (st.version >= 333) DropdownMenuItem(value: 'home', child: Text(tr('Всегда главный экран'), maxLines: 1, overflow: TextOverflow.ellipsis)),
             // launcher 0.31+: an input, e.g. HDMI with a box — the TV works as a plain screen
             for (final i in st.inputs)
               DropdownMenuItem(value: 'input:${i.id}', child: Text(tr('Источник: {0}', [i.label]), maxLines: 1, overflow: TextOverflow.ellipsis)),
@@ -326,14 +336,17 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
               : (v) {
                   final pkg = v ?? '';
                   if (pkg == _autostart) return; // the same value picked: nothing to send
+                  NewMarks.instance.seen('homealways');
                   setState(() => _autostart = pkg);
-                  _run(pkg.isEmpty ? tr('При включении откроется главный экран') : tr('При включении откроется «{0}»', [_label(pkg)]),
+                  _run(pkg.isEmpty || pkg == 'home' ? tr('При включении откроется главный экран') : tr('При включении откроется «{0}»', [_label(pkg)]),
                       () => ref.read(adbServiceProvider).setLauncherAutostart(widget.tv, pkg));
                 },
         ),
         Text(
           newEnough
-              ? tr('Например, YouTube или онлайн-кинотеатр: включили телевизор — и сразу в нём. Кнопка «Домой» по-прежнему ведёт в лаунчер.')
+              ? st.version >= 333 && _autostart == 'home'
+                  ? tr('«Всегда главный экран»: лаунчер откроется, даже если телевизор включился на канале или HDMI.')
+                  : tr('Например, YouTube или онлайн-кинотеатр: включили телевизор — и сразу в нём. Кнопка «Домой» по-прежнему ведёт в лаунчер.')
               : tr('Эта настройка появилась в новой версии лаунчера: обновите его на вкладке «Лаунчер».'),
           style: TextStyle(color: AppColors.fgMuted, fontSize: 12, height: 1.4),
         ),

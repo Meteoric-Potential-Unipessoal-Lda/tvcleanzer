@@ -1946,5 +1946,20 @@
 "Karta «Launcher» → «Nastavit: oblíbené, dětem, tapety» → «Tapety»: vyberte fotku nebo video z telefonu. Na TV: ozubené kolo → «Tapeta a fotorámeček» — fotky z flash disku nebo paměti TV.",
 "Launcher se sám vrátí, pokud ho televize po vypnutí zavřela",
 "Projektory JMGO: tlačítko Domů vždy otevře náš launcher, HDMI se spouští z domovské obrazovky",
-"Fire TV: znovu se otevírá celé menu nastavení"
+"Fire TV: znovu se otevírá celé menu nastavení",
+"Vždy domovská obrazovka",
+"„Vždy domovská obrazovka“: launcher se otevře, i když se televize zapne na kanálu nebo HDMI.",
+"Aktualizace launcheru",
+"Oznamovat nové verze",
+"Jednou denně zjistí, zda vyšla nová verze launcheru. Bez vašeho souhlasu se nic nenainstaluje.",
+"Máte nejnovější verzi: {0}",
+"Vyšla verze {0}, máte {1}. Nastavení zůstane zachováno.",
+"Chcete-li launcher aktualizovat, povolte instalaci z TVCleanzer Launcher. Stačí jednou.",
+"Kontrola se nezdařila. Podívejte se, zda má televize internet a správné datum.",
+"Aktualizace se nenainstalovala. Zkuste to znovu nebo aktualizujte launcher z telefonu v TVCleanzer.",
+"Vyšel launcher {0}. Aktualizovat: Nastavení → Systém",
+"Nainstalovaná verze: {0}",
+"„Vždy domovská obrazovka“: po zapnutí se otevře launcher, ne kanál nebo HDMI",
+"Launcher lze aktualizovat přímo na televizi, bez telefonu a ladění",
+"Televize se najde i tehdy, když jí internet sdílí telefon"
 ]

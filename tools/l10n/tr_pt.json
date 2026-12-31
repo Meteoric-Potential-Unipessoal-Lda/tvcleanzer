@@ -1946,5 +1946,20 @@
 "Separador «Launcher» → «Personalizar: favoritos, crianças, fundo» → «Fundo»: escolha uma foto ou vídeo do telemóvel. Na TV: roda dentada → «Fundo e moldura de fotos» — fotos de uma pen ou da memória da TV.",
 "O launcher volta sozinho se a TV o fechou depois de ser desligada",
 "Projetores JMGO: «Início» abre sempre o nosso launcher e o HDMI abre a partir do ecrã inicial",
-"Fire TV: o menu completo de definições volta a abrir"
+"Fire TV: o menu completo de definições volta a abrir",
+"Sempre o ecrã inicial",
+"«Sempre o ecrã inicial»: o launcher abre mesmo que a TV ligue num canal ou em HDMI.",
+"Atualização do launcher",
+"Avisar sobre novas versões",
+"Verifica uma vez por dia se há uma nova versão do launcher. Nada é instalado sem o seu consentimento.",
+"Tem a versão mais recente: {0}",
+"Saiu a versão {0}, tem a {1}. As definições serão mantidas.",
+"Para atualizar o launcher, permita a instalação a partir do TVCleanzer Launcher. Só é preciso uma vez.",
+"Não foi possível verificar. Veja se a TV tem internet e a data certa.",
+"A atualização não foi instalada. Tente de novo ou atualize o launcher a partir do telemóvel no TVCleanzer.",
+"Saiu o launcher {0}. Atualizar: Definições → Sistema",
+"Versão instalada: {0}",
+"«Sempre o ecrã inicial»: ao ligar abre o launcher, e não um canal ou HDMI",
+"O launcher pode ser atualizado na própria TV, sem telemóvel nem depuração",
+"A TV é encontrada mesmo quando é o telemóvel que lhe partilha a internet"
 ]

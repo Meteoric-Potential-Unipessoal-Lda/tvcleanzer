@@ -34,6 +34,15 @@ foreach ($p in @(@($apk, "TVCleanzer-$Version.apk"), @($launcher, 'TVCleanzer-La
     $a = Invoke-RestMethod -Method Post -Headers $h -Uri "${up}?name=$($p[1])" -ContentType 'application/vnd.android.package-archive' -InFile $p[0] -TimeoutSec 1800
     if ($a.size -ne (Get-Item $p[0]).Length) { Write-Host 'STOP: файл загрузился не целиком, релиз остался черновиком' -ForegroundColor Red; exit 1 }
 }
+# 3.33: лаунчер на телевизоре узнаёт новую версию отсюда (LauncherUpdate.java)
+$mf = [IO.File]::ReadAllText((Join-Path $root 'launcher\AndroidManifest.xml'))
+if ($mf -notmatch 'android:versionCode="(\d+)"') { Write-Host 'STOP: нет версии лаунчера' -ForegroundColor Red; exit 1 }
+$lc = $Matches[1]
+if ($mf -notmatch 'android:versionName="([\d.]+)"') { Write-Host 'STOP: нет версии лаунчера' -ForegroundColor Red; exit 1 }
+$ln = $Matches[1]
+$sha256 = (Get-FileHash $launcher -Algorithm SHA256).Hash.ToLower()
+$lj = '{"code":' + $lc + ',"name":"' + $ln + '","sha256":"' + $sha256 + '"}'
+Invoke-RestMethod -Method Post -Headers $h -Uri "${up}?name=launcher.json" -ContentType 'application/json' -Body ([Text.Encoding]::UTF8.GetBytes($lj)) | Out-Null
 $pub = Invoke-RestMethod -Method Patch -Headers $h -Uri "$api/$($r.id)" -ContentType 'application/json' -Body '{"draft":false,"make_latest":"true"}'
 $token = $null
 Write-Host "Релиз выложен: $($pub.html_url)" -ForegroundColor Green

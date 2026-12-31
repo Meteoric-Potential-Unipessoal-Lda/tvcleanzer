@@ -140,6 +140,7 @@ public class ConfigReceiver extends BroadcastReceiver {
         }
         if (intent.getBooleanExtra("watchClear", false)) WatchHistory.clear(context);
         if (intent.hasExtra("lang")) p.setLang(intent.getStringExtra("lang"));
+        if (intent.hasExtra("updTell")) p.setUpdTell(intent.getBooleanExtra("updTell", false));
         if (intent.hasExtra("light")) p.setLight(intent.getBooleanExtra("light", false));
         if (intent.hasExtra("gearTop")) p.setGearTop(intent.getBooleanExtra("gearTop", true));
         // 3.14: «Часы поверх приложений» set from the phone (the helper's «Сделать за меня» too)
@@ -326,7 +327,7 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (intent.hasExtra("autostart")) {
             String a = intent.getStringExtra("autostart");
             // a package, or a TV input: «input:<TvInputInfo id>» (HDMI…) / «input:tv:<pkg>» (live TV)
-            p.setAutostart(a != null && (a.matches("[A-Za-z0-9_.]+") || a.matches("input:[A-Za-z0-9_.:/$-]+")) ? a : "");
+            p.setPowerOn(a != null && (a.matches("[A-Za-z0-9_.]+") || a.matches("input:[A-Za-z0-9_.:/$-]+")) ? a : "");
         }
 
         String[] fav = intent.getStringArrayExtra("favorites");

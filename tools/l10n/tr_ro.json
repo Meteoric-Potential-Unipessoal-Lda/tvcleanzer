@@ -1946,5 +1946,20 @@
 "Fila «Launcher» → «Configurează: favorite, copii, imagini de fundal» → «Imagini de fundal»: alege o fotografie sau un video de pe telefon. Pe TV: rotiță → «Fundal și ramă foto» — fotografii de pe stick USB sau din memoria TV-ului.",
 "Launcherul revine singur dacă televizorul l-a închis după oprire",
 "Proiectoare JMGO: «Acasă» deschide mereu launcherul nostru, HDMI pornește din ecranul principal",
-"Fire TV: meniul complet de setări se deschide din nou"
+"Fire TV: meniul complet de setări se deschide din nou",
+"Mereu ecranul principal",
+"„Mereu ecranul principal”: launcherul se deschide chiar dacă televizorul a pornit pe un canal sau pe HDMI.",
+"Actualizarea launcherului",
+"Anunță versiunile noi",
+"Verifică o dată pe zi dacă a apărut o versiune nouă a launcherului. Nimic nu se instalează fără acordul dvs.",
+"Aveți cea mai nouă versiune: {0}",
+"A apărut versiunea {0}, aveți {1}. Setările se păstrează.",
+"Pentru a actualiza launcherul, permiteți instalarea din TVCleanzer Launcher. E nevoie o singură dată.",
+"Verificarea nu a reușit. Vedeți dacă televizorul are internet și data corectă.",
+"Actualizarea nu s-a instalat. Încercați din nou sau actualizați launcherul de pe telefon în TVCleanzer.",
+"A apărut launcherul {0}. Actualizare: Setări → Sistem",
+"Versiune instalată: {0}",
+"„Mereu ecranul principal”: la pornire se deschide launcherul, nu un canal sau HDMI",
+"Launcherul poate fi actualizat direct pe televizor, fără telefon și depanare",
+"Televizorul este găsit și când primește internet de la telefon"
 ]

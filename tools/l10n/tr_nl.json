@@ -1946,5 +1946,20 @@
 "Tabblad «Launcher» → «Instellen: favorieten, kinderen, achtergronden» → «Achtergronden»: kies een foto of video op de telefoon. Op de tv: tandwiel → «Achtergrond en fotolijst» — foto’s van een usb-stick of het tv-geheugen.",
 "De launcher komt vanzelf terug als de tv hem na het uitschakelen heeft gesloten",
 "JMGO-projectoren: Home opent altijd onze launcher, HDMI start vanaf het startscherm",
-"Fire TV: het volledige instellingenmenu opent weer"
+"Fire TV: het volledige instellingenmenu opent weer",
+"Altijd het startscherm",
+"‘Altijd het startscherm’: de launcher opent, ook als de tv op een zender of HDMI is aangegaan.",
+"Launcher-update",
+"Nieuwe versies melden",
+"Kijkt één keer per dag of er een nieuwe launcherversie is. Zonder uw toestemming wordt niets geïnstalleerd.",
+"U hebt de nieuwste versie: {0}",
+"Versie {0} is uit, u hebt {1}. De instellingen blijven behouden.",
+"Sta installatie vanuit TVCleanzer Launcher toe om de launcher bij te werken. Dit hoeft maar één keer.",
+"Controleren is niet gelukt. Kijk of de tv internet en de juiste datum heeft.",
+"De update is niet geïnstalleerd. Probeer het opnieuw of werk de launcher bij vanaf de telefoon in TVCleanzer.",
+"Launcher {0} is uit. Bijwerken: Instellingen → Systeem",
+"Geïnstalleerde versie: {0}",
+"‘Altijd het startscherm’: na het aanzetten opent de launcher, geen zender of HDMI",
+"De launcher kan op de tv zelf worden bijgewerkt, zonder telefoon en foutopsporing",
+"De tv wordt ook gevonden als de telefoon er internet mee deelt"
 ]
