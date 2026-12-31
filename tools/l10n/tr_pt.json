@@ -1961,5 +1961,8 @@
 "Versão instalada: {0}",
 "«Sempre o ecrã inicial»: ao ligar abre o launcher, e não um canal ou HDMI",
 "O launcher pode ser atualizado na própria TV, sem telemóvel nem depuração",
-"A TV é encontrada mesmo quando é o telemóvel que lhe partilha a internet"
+"A TV é encontrada mesmo quando é o telemóvel que lhe partilha a internet",
+"O serviço do launcher não está a funcionar na TV. Abra «?» → «Diagnóstico» e toque em «Corrigir tudo».",
+"O botão «Desligar a imagem» já sabe se a imagem da TV está desligada",
+"As apps favoritas já não desaparecem do ecrã inicial"
 ]

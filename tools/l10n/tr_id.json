@@ -1961,5 +1961,8 @@
 "Versi terpasang: {0}",
 "“Selalu layar utama”: saat dinyalakan yang terbuka launcher, bukan saluran atau HDMI",
 "Launcher bisa diperbarui langsung di TV, tanpa ponsel dan debugging",
-"TV tetap ditemukan saat mendapat internet dari ponsel"
+"TV tetap ditemukan saat mendapat internet dari ponsel",
+"Layanan launcher tidak berjalan di TV. Buka “?” → “Diagnostik” lalu ketuk “Perbaiki semua”.",
+"Tombol “Matikan gambar” kini tahu apakah gambar TV sedang mati",
+"Aplikasi favorit tidak lagi hilang dari layar utama"
 ]

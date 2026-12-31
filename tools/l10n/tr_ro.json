@@ -1961,5 +1961,8 @@
 "Versiune instalată: {0}",
 "„Mereu ecranul principal”: la pornire se deschide launcherul, nu un canal sau HDMI",
 "Launcherul poate fi actualizat direct pe televizor, fără telefon și depanare",
-"Televizorul este găsit și când primește internet de la telefon"
+"Televizorul este găsit și când primește internet de la telefon",
+"Serviciul launcherului nu funcționează pe televizor. Deschideți „?” → „Diagnosticare” și atingeți „Repară tot”.",
+"Butonul „Oprește imaginea” știe acum dacă imaginea televizorului este oprită",
+"Aplicațiile favorite nu mai dispar de pe ecranul principal"
 ]

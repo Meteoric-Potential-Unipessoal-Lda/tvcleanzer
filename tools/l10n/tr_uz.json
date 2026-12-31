@@ -1961,5 +1961,8 @@
 "O‘rnatilgan versiya: {0}",
 "«Doim asosiy ekran»: yoqilgandan keyin kanal yoki HDMI emas, launcher ochiladi",
 "Launcherni telefonsiz va nosozlik tuzatishsiz to‘g‘ridan-to‘g‘ri televizorda yangilash mumkin",
-"Televizorga internetni telefon tarqatganda ham u topiladi"
+"Televizorga internetni telefon tarqatganda ham u topiladi",
+"Televizorda launcher xizmati ishlamayapti. “?” → “Diagnostika” ni oching va “Hammasini tuzatish” ni bosing.",
+"“Tasvirni o‘chirish” tugmasi televizor ekrani o‘chiqligini biladi",
+"Sevimli ilovalar endi bosh ekrandan yo‘qolmaydi"
 ]

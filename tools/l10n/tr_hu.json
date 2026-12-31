@@ -1961,5 +1961,8 @@
 "Telepített verzió: {0}",
 "„Mindig a kezdőképernyő”: bekapcsolás után az indító nyílik meg, nem egy csatorna vagy a HDMI",
 "Az indító közvetlenül a tévén frissíthető, telefon és hibakeresés nélkül",
-"A tévé akkor is megtalálható, ha a telefon osztja meg vele az internetet"
+"A tévé akkor is megtalálható, ha a telefon osztja meg vele az internetet",
+"Az indító szolgáltatása nem fut a tévén. Nyissa meg a „?” → „Diagnosztika” részt, és koppintson erre: „Összes javítása”.",
+"A „Kép kikapcsolása” gomb már tudja, hogy ki van-e kapcsolva a tévé képe",
+"A kedvenc alkalmazások többé nem tűnnek el a kezdőképernyőről"
 ]

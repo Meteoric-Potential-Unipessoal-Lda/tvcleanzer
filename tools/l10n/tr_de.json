@@ -1961,5 +1961,8 @@
 "Installierte Version: {0}",
 "„Immer Startbildschirm“: Nach dem Einschalten öffnet sich der Launcher statt Sender oder HDMI",
 "Der Launcher lässt sich direkt am Fernseher aktualisieren, ohne Handy und Debugging",
-"Der Fernseher wird auch gefunden, wenn er sein Internet vom Handy bekommt"
+"Der Fernseher wird auch gefunden, wenn er sein Internet vom Handy bekommt",
+"Der Launcher-Dienst läuft auf dem Fernseher nicht. Öffne „?“ → „Diagnose“ und tippe auf „Alles beheben“.",
+"Die Taste „Bild ausschalten“ erkennt jetzt, ob das TV-Bild aus ist",
+"Favoriten verschwinden nicht mehr vom Startbildschirm"
 ]

@@ -1961,5 +1961,8 @@
 "Geïnstalleerde versie: {0}",
 "‘Altijd het startscherm’: na het aanzetten opent de launcher, geen zender of HDMI",
 "De launcher kan op de tv zelf worden bijgewerkt, zonder telefoon en foutopsporing",
-"De tv wordt ook gevonden als de telefoon er internet mee deelt"
+"De tv wordt ook gevonden als de telefoon er internet mee deelt",
+"De launcherservice werkt niet op de tv. Open ‘?’ → ‘Diagnose’ en tik op ‘Alles oplossen’.",
+"De knop ‘Beeld uitschakelen’ weet nu of het tv-beeld uit is",
+"Favoriete apps verdwijnen niet meer van het startscherm"
 ]

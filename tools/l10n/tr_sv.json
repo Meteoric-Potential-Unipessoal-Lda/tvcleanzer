@@ -1961,5 +1961,8 @@
 "Installerad version: {0}",
 "”Alltid startskärmen”: när tv:n slås på öppnas launchern, inte en kanal eller HDMI",
 "Launchern kan uppdateras direkt på tv:n, utan telefon och felsökning",
-"Tv:n hittas även när telefonen delar internet till den"
+"Tv:n hittas även när telefonen delar internet till den",
+"Launcherns tjänst körs inte på tv:n. Öppna ”?” → ”Diagnostik” och tryck på ”Åtgärda allt”.",
+"Knappen ”Stäng av bilden” vet nu om tv-bilden är av",
+"Favoritappar försvinner inte längre från startskärmen"
 ]

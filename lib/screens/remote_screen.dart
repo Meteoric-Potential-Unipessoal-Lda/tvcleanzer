@@ -854,9 +854,9 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
   bool _blackout = false;
 
   Future<void> _screenOff(TvDevice tv) async {
-    final off = !_blackout;
+    var off = !_blackout;
     try {
-      await ref.read(adbServiceProvider).setBlackout(tv, off);
+      off = await ref.read(adbServiceProvider).setBlackout(tv, off) ?? off;
       if (mounted) setState(() => _blackout = off);
       if (off && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -866,6 +866,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
     } catch (e) {
       AppLog.error('blackout', e);
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Не получилось: телевизор не отвечает.'))));
     }
   }
 

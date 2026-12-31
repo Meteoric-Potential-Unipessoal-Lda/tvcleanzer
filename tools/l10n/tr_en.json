@@ -1961,5 +1961,8 @@
 "Installed version: {0}",
 "“Always the home screen”: the launcher opens after power-on, not a channel or HDMI",
 "The launcher can be updated on the TV itself, without a phone or debugging",
-"The TV is now found even when it gets its internet from your phone"
+"The TV is now found even when it gets its internet from your phone",
+"The launcher service is not running on the TV. Open “?” → “Diagnostics” and tap “Fix all”.",
+"The “Turn off the picture” button now knows whether the TV picture is off",
+"Favorite apps no longer disappear from the home screen"
 ]

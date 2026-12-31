@@ -1961,5 +1961,8 @@
 "Versión instalada: {0}",
 "«Siempre la pantalla de inicio»: al encender se abre el launcher, no un canal ni HDMI",
 "El launcher se puede actualizar en el propio televisor, sin teléfono ni depuración",
-"El televisor se encuentra también cuando el teléfono le comparte internet"
+"El televisor se encuentra también cuando el teléfono le comparte internet",
+"El servicio del launcher no funciona en la TV. Abre «?» → «Diagnóstico» y toca «Arreglar todo».",
+"El botón «Apagar la imagen» ya sabe si la imagen de la TV está apagada",
+"Las apps favoritas ya no desaparecen de la pantalla de inicio"
 ]

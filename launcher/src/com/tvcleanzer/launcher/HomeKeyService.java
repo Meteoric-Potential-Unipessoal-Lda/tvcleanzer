@@ -908,6 +908,7 @@ public class HomeKeyService extends AccessibilityService {
     }
 
     private Runnable volRepeat;
+    private boolean volRanOut, volNoUp;
 
     private void stopVolRepeat() {
         if (volRepeat != null) handler.removeCallbacks(volRepeat);
@@ -935,6 +936,7 @@ public class HomeKeyService extends AccessibilityService {
         }
         if (e.getAction() == KeyEvent.ACTION_UP) {
             stopVolRepeat();
+            volRanOut = false;
             // 1.01: what a held Volume did (a Haier: one step only, and nothing in the report)
             long held = e.getEventTime() - e.getDownTime();
             if (held > 500) log("volume key held " + held + " ms: " + volRepeats + " repeats from the remote, "
@@ -948,6 +950,14 @@ public class HomeKeyService extends AccessibilityService {
             return volTwice == 1;
         }
         if (e.getAction() != KeyEvent.ACTION_DOWN) return false;
+        if (e.getRepeatCount() == 0 && volRanOut) {
+            // 3.34: our stepping ran to its end and no UP ever came: this remote loses releases, and one
+            // short press of «тише» went all the way down to silence. Never step by ourselves here again
+            // (Виталий Нарин, MiTV-MZTU1, 31.12.2026: one press and the sound is off; a guess, the log says).
+            volRanOut = false;
+            volNoUp = true;
+            log("volume: the release of the last press never came, no more steps of our own on this TV");
+        }
         if (e.getRepeatCount() == 0) { volRepeats = 0; volSteps = 0; volTaps++; handler.removeCallbacks(volSettle); }
         if (e.getRepeatCount() > 0) {
             volRepeats++;
@@ -960,13 +970,14 @@ public class HomeKeyService extends AccessibilityService {
             return true;
         }
         stopVolRepeat();
+        if (volNoUp) return volTwice == 1 || volTwice == 3;
         volRepeat = new Runnable() {
             int steps;
             @Override public void run() {
                 // the UP got lost: don't run away. 1.66: 25 steps (~3 s), not 100 — Ilnur's volume
                 // kept rising long after the key was let go (#118)
                 // 1.76: half the scale at least — a TCL (0–100) stopped at 26 while still held (Serg)
-                if (++steps > volCap()) { stopVolRepeat(); return; }
+                if (++steps > volCap()) { stopVolRepeat(); volRanOut = true; return; }
                 if (steps == 1) android.util.Log.i("TVCleanzerVol", "no repeats from the remote: stepping");
                 volumeStep(dir);
                 handler.postDelayed(this, VOL_GAP);

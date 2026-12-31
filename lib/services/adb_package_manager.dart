@@ -873,7 +873,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 333;
+  static const bundledLauncherVersion = 334;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -2266,14 +2266,26 @@ class AdbPackageManager {
   }
 
   /// Launcher 3.12 «Выключить изображение»: a black screen over everything, the sound on.
-  Future<void> setBlackout(TvDevice device, bool off) async {
+  /// Answers what is on now: true — the picture is off, false — it is on, null — an older launcher (as asked).
+  Future<bool?> setBlackout(TvDevice device, bool off) async {
     final adb = AdbClient.open(host: device.ipAddress, port: device.port);
     try {
       await adb.connect();
       final v = (await adb.shell("dumpsys package $launcherPkg 2>/dev/null | grep -m1 versionCode")).trim();
       final code = int.tryParse(RegExp(r'versionCode=(\d+)').firstMatch(v)?.group(1) ?? '') ?? 0;
       if (code > 0 && code < 312) throw AdbException(tr('Эта настройка появилась в новой версии лаунчера: обновите его на вкладке «Лаунчер».'));
+      // 1.3.373 (launcher 3.34): the TV turns it over by what it really shows and says the result
+      if (code >= 334) {
+        final r = await adb.shell('am broadcast -n $launcherPkg/.ConfigReceiver -a com.tvcleanzer.launcher.APPLY --es screen toggle');
+        if (r.contains('screen:none')) {
+          throw AdbException(tr('На телевизоре не работает служба лаунчера. Откройте «?» → «Диагностика» и нажмите «Исправить всё».'));
+        }
+        if (r.contains('screen:off')) return true;
+        if (r.contains('screen:on')) return false;
+        return null;
+      }
       await adb.shell('am broadcast -n $launcherPkg/.ConfigReceiver -a com.tvcleanzer.launcher.APPLY --es screen ${off ? 'off' : 'on'}');
+      return null;
     } finally {
       adb.close();
     }
@@ -4388,9 +4400,13 @@ class AdbPackageManager {
       await adb.shell('[ -f $_sleepPid ] && kill \$(cat $_sleepPid) 2>/dev/null; rm -f $_sleepPid');
       if (minutes <= 0) return;
       // its own session: survives the end of this ADB connection
-      final job = "echo \$\$ > $_sleepPid; sleep ${minutes * 60}; rm -f $_sleepPid; input keyevent 223";
+      final job = "echo \$\$ > $_sleepPid; sleep ${minutes * 60}; rm -f $_sleepPid; input keyevent 223; "
+          // 1.3.373: some boxes stay awake after Sleep (Shield, Руслан Кербала): then Power, once
+          "sleep 6; dumpsys power | grep -q 'mWakefulness=Awake' && input keyevent 26";
       await adb.shell('if command -v setsid >/dev/null 2>&1; then setsid sh -c ${_sq(job)} '
           '>/dev/null 2>&1 < /dev/null & else nohup sh -c ${_sq(job)} >/dev/null 2>&1 < /dev/null & fi');
+      final up = await adb.shell('sleep 1; [ -f $_sleepPid ] && kill -0 \$(cat $_sleepPid) 2>&1 && echo runs');
+      if (!up.contains('runs')) AppLog.error('sleep timer', 'not running on the TV: ${up.trim()}');
     } finally {
       adb.close();
     }

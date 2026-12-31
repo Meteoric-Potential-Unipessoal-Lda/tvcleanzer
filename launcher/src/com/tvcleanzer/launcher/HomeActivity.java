@@ -2219,6 +2219,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void saveFavorites(List<AppEntry> list) {
         List<String> keys = new ArrayList<>();
         for (AppEntry a : list) keys.add(a.pkg);
+        // 3.34: a favourite the TV did not list at this moment (an app being updated, the list not read
+        // whole after a start) is kept, not lost for good: «избранное само уменьшилось до одного
+        // приложения» (Евгений, Mi TV P1, 30.12.2026). Only what is on the screen can be taken away.
+        java.util.Set<String> listed = new java.util.HashSet<>();
+        for (AppEntry a : apps) listed.add(a.pkg);
+        java.util.Set<String> hidden = prefs.hidden();
+        if (prefs.hasFavorites()) {
+            for (String k : prefs.favorites()) {
+                if (!keys.contains(k) && (!listed.contains(k) || hidden.contains(k))) keys.add(k);
+            }
+        }
         prefs.setFavorites(keys);
     }
 

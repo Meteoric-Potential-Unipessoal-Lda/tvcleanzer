@@ -1961,5 +1961,8 @@
 "Versione installata: {0}",
 "«Sempre la schermata iniziale»: all'accensione si apre il launcher, non un canale o HDMI",
 "Il launcher si può aggiornare direttamente sul televisore, senza telefono né debug",
-"Il televisore viene trovato anche quando è il telefono a condividergli internet"
+"Il televisore viene trovato anche quando è il telefono a condividergli internet",
+"Il servizio del launcher non è attivo sulla TV. Apri “?” → “Diagnostica” e tocca “Correggi tutto”.",
+"Il pulsante “Spegni l’immagine” ora sa se l’immagine della TV è spenta",
+"Le app preferite non spariscono più dalla schermata principale"
 ]

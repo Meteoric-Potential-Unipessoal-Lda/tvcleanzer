@@ -1961,5 +1961,8 @@
 "Nainstalovaná verze: {0}",
 "„Vždy domovská obrazovka“: po zapnutí se otevře launcher, ne kanál nebo HDMI",
 "Launcher lze aktualizovat přímo na televizi, bez telefonu a ladění",
-"Televize se najde i tehdy, když jí internet sdílí telefon"
+"Televize se najde i tehdy, když jí internet sdílí telefon",
+"Služba launcheru na televizi neběží. Otevřete „?“ → „Diagnostika“ a klepněte na „Opravit vše“.",
+"Tlačítko „Vypnout obraz“ už ví, zda je obraz televize vypnutý",
+"Oblíbené aplikace už nemizí z domovské obrazovky"
 ]

@@ -1961,5 +1961,8 @@
 "Version installée : {0}",
 "« Toujours l'écran d'accueil » : à l'allumage, le launcher s'ouvre à la place d'une chaîne ou de HDMI",
 "Le launcher se met à jour directement sur le téléviseur, sans téléphone ni débogage",
-"Le téléviseur est trouvé même quand c'est le téléphone qui lui partage Internet"
+"Le téléviseur est trouvé même quand c'est le téléphone qui lui partage Internet",
+"Le service du lanceur ne fonctionne pas sur la TV. Ouvrez « ? » → « Diagnostic » et touchez « Tout corriger ».",
+"Le bouton « Éteindre l’image » sait maintenant si l’image de la TV est coupée",
+"Les applis favorites ne disparaissent plus de l’écran d’accueil"
 ]

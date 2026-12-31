@@ -91,6 +91,7 @@ class DiscoveryNotifier extends StateNotifier<DiscoveryState> {
       error: state.error,
     );
     await ManualTvs.forget(d.ipAddress);
+    await TvDiscovery.hideIfOwn(d.ipAddress);
     if (_ref.read(currentTvProvider)?.id == d.id) await _ref.read(currentTvProvider.notifier).forget();
   }
 

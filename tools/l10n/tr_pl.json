@@ -1961,5 +1961,8 @@
 "Zainstalowana wersja: {0}",
 "„Zawsze ekran główny”: po włączeniu otwiera się launcher, a nie kanał czy HDMI",
 "Launcher można zaktualizować na samym telewizorze, bez telefonu i debugowania",
-"Telewizor jest znajdowany także wtedy, gdy internet udostępnia mu telefon"
+"Telewizor jest znajdowany także wtedy, gdy internet udostępnia mu telefon",
+"Usługa launchera nie działa na telewizorze. Otwórz „?” → „Diagnostyka” i dotknij „Napraw wszystko”.",
+"Przycisk „Wyłącz obraz” wie teraz, czy obraz telewizora jest wyłączony",
+"Ulubione aplikacje nie znikają już z ekranu głównego"
 ]

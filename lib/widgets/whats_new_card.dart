@@ -38,6 +38,10 @@ class WhatsNewEntry {
 
 /// Newest first. At most three lines an entry: the card must not push the TV search down.
 const whatsNewLog = [
+  WhatsNewEntry(404, '1.3.373', '31.12.2026', [
+    WhatsNewItem(Icons.tv_off_rounded, 'Кнопка «Выключить изображение» видит, погашен ли экран телевизора', tab: 3),
+    WhatsNewItem(Icons.star_rounded, 'Избранные приложения больше не пропадают с главного экрана', tab: 1),
+  ], launcher: '3.34'),
   WhatsNewEntry(403, '1.3.372', '31.12.2026', [
     WhatsNewItem(Icons.home_rounded, '«Всегда главный экран»: после включения открывается лаунчер, а не канал или HDMI', tab: 1),
     WhatsNewItem(Icons.system_update_rounded, 'Лаунчер можно обновить прямо на телевизоре, без телефона и отладки', tab: 1),

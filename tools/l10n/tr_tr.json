@@ -1961,5 +1961,8 @@
 "Yüklü sürüm: {0}",
 "“Her zaman ana ekran”: açılışta kanal veya HDMI yerine launcher açılır",
 "Launcher telefon ve hata ayıklama olmadan doğrudan TV'de güncellenebilir",
-"TV, internetini telefondan aldığında da bulunur"
+"TV, internetini telefondan aldığında da bulunur",
+"Launcher hizmeti TV’de çalışmıyor. “?” → “Tanılama” bölümünü açıp “Tümünü düzelt” düğmesine dokunun.",
+"“Görüntüyü kapat” düğmesi artık TV görüntüsünün kapalı olup olmadığını biliyor",
+"Favori uygulamalar artık ana ekrandan kaybolmuyor"
 ]

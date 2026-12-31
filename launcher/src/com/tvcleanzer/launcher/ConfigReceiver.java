@@ -344,6 +344,14 @@ public class ConfigReceiver extends BroadcastReceiver {
         String scr0 = intent.getStringExtra("screen");
         if ("off".equals(scr0)) Blackout.show(HomeKeyService.running, false);
         if ("on".equals(scr0)) Blackout.off();
+        // 3.34: turned over by what the TV really shows, and said back: the phone kept its own idea of it,
+        // and after the picture came back by the remote the button did nothing (Moartea, 31.12.2026)
+        if ("toggle".equals(scr0)) {
+            boolean was = Blackout.on();
+            boolean can = HomeKeyService.running != null && android.os.Build.VERSION.SDK_INT >= 22;
+            if (was) Blackout.off(); else if (can) Blackout.show(HomeKeyService.running, false);
+            setResultData("screen:" + (was ? "on" : can ? "off" : "none"));
+        }
         // 3.12: a shortcut removed from the phone (the TV has «Удалить ярлык» in the tile's menu)
         String scr = intent.getStringExtra("shortcutRemove");
         if (Shortcuts.isKey(scr)) Shortcuts.remove(context, scr);

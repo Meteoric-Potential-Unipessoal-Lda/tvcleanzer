@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/tv_device.dart';
 import 'adb_package_manager.dart';
 import 'app_log.dart';
@@ -35,6 +37,7 @@ class TvDiscovery {
     for (final m in await ManualTvs.load()) {
       if (!cands.contains(m)) cands.add(m);
     }
+    await _withoutOwn(cands);
     if (cands.isEmpty) return;
 
     // ── Phase 1: parallel port check ────────────────────────────────────────
@@ -65,6 +68,7 @@ class TvDiscovery {
     for (final m in await ManualTvs.load()) {
       if (!cands.contains(m)) cands.add(m);
     }
+    await _withoutOwn(cands);
     return cands;
   }
 
@@ -133,6 +137,38 @@ class TvDiscovery {
   /// Base of the phone's (or PC's) Wi-Fi /24 subnet, e.g. "192.168.1.".
   /// Uses dart:io directly (no plugin): prefers Wi-Fi interfaces
   /// (en*/wlan*) and skips cellular, VPN and virtual ones.
+  static const _ownKey = 'hide_own_device';
+
+  /// Addresses of this very device.
+  static Future<Set<String>> ownIps() async {
+    try {
+      return {
+        for (final i in await NetworkInterface.list(type: InternetAddressType.IPv4))
+          for (final a in i.addresses) a.address,
+      };
+    } catch (_) {
+      return const {};
+    }
+  }
+
+  /// 1.3.373: a phone with network debugging on finds itself; «Убрать из списка» held only until the
+  /// next search (TheKniaz, 30.12.2026). Once removed it stays away. Not hidden by itself: the app also
+  /// runs on boxes and cleans the one it is on.
+  static Future<void> hideIfOwn(String ip) async {
+    if (!(await ownIps()).contains(ip)) return;
+    try {
+      await (await SharedPreferences.getInstance()).setBool(_ownKey, true);
+    } catch (_) {}
+  }
+
+  static Future<void> _withoutOwn(List<(String, int)> cands) async {
+    try {
+      if ((await SharedPreferences.getInstance()).getBool(_ownKey) != true) return;
+      final own = await ownIps();
+      cands.removeWhere((c) => own.contains(c.$1));
+    } catch (_) {}
+  }
+
   Future<String?> _subnetBase() => subnetBase();
 
   static Future<String?> subnetBase() async {

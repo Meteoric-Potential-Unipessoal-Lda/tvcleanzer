@@ -1961,5 +1961,8 @@
 "Quraşdırılmış versiya: {0}",
 "«Həmişə əsas ekran»: açıldıqdan sonra kanal və ya HDMI deyil, launcher açılır",
 "Launcheri telefonsuz və sazlamasız birbaşa televizorda yeniləmək olar",
-"Televizora interneti telefon paylaşanda da o tapılır"
+"Televizora interneti telefon paylaşanda da o tapılır",
+"Televizorda launcher xidməti işləmir. “?” → “Diaqnostika” bölməsini açın və “Hamısını düzəlt” düyməsinə toxunun.",
+"“Təsviri söndür” düyməsi televizor ekranının sönülü olub-olmadığını bilir",
+"Seçilmiş tətbiqlər artıq əsas ekrandan itmir"
 ]
