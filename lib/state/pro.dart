@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/tv_device.dart';
 import '../pro/pro_license.dart';
 import '../services/pro_access.dart';
 
@@ -27,6 +28,10 @@ class Pro {
   static const _kStore = 'pro_store', _kToken = 'pro_license_token';
 
   static bool get fromStore => _store;
+
+  /// The demo TV shows everything before the purchase; the stores' reviewers, who buy nothing,
+  /// see the paid screens there too.
+  static bool openFor(TvDevice? tv) => unlocked.value || (kIsProBuild && (tv?.isDemo ?? false));
   static void _sum() => unlocked.value = _store || _account || _key;
 
   static Future<void> load() async {

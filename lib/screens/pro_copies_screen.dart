@@ -36,7 +36,7 @@ class _ProCopiesScreenState extends ConsumerState<ProCopiesScreen> {
   }
 
   bool _unlocked() {
-    if (Pro.unlocked.value) return true;
+    if (Pro.openFor(ref.read(currentTvProvider))) return true;
     Navigator.push(context, MaterialPageRoute(builder: (_) => const ProUnlockScreen()));
     return false;
   }

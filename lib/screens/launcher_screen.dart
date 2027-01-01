@@ -771,10 +771,12 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
                 return _SkinChip(
                   skin: s,
                   selected: s.id == skin.id,
-                  locked: s.supporter && Supporter.instance.level <= 0 && !Pro.unlocked.value,
+                  locked: s.supporter && Supporter.instance.level <= 0 && !Pro.openFor(ref.read(currentTvProvider)),
                   // a supporter's theme: the way to get it, not a dead tile
-                  onTap: () => s.supporter && Supporter.instance.level <= 0 && !Pro.unlocked.value
-                      ? showSupportSheet(context)
+                  onTap: () => s.supporter && Supporter.instance.level <= 0 && !Pro.openFor(ref.read(currentTvProvider))
+                      ? (kIsProBuild
+                          ? Navigator.push(context, MaterialPageRoute(builder: (_) => const ProUnlockScreen()))
+                          : showSupportSheet(context))
                       : _selectSkin(s),
                 ).animate(delay: (i * 50).ms).fadeIn().slideX(begin: .2, end: 0);
               },
@@ -2042,7 +2044,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
 
   /// Pro (v0.2b): apply the premium «Витрина» preset in one tap, keeping the owner's weather.
   Future<void> _applyProLook(LauncherLook look) async {
-    if (!Pro.unlocked.value) {
+    if (!Pro.openFor(ref.read(currentTvProvider))) {
       await Navigator.push(context, MaterialPageRoute(builder: (_) => const ProUnlockScreen()));
       return;
     }

@@ -83,7 +83,7 @@ Author: Andriy Zherdyev
 **Категория:** Инструменты. **Реклама:** нет. **Аудитория:** 18+. **Рейтинг:** без насилия, общения и азартных игр; есть цифровые покупки.
 
 **Доступ к приложению:** часть функций платная. Инструкция проверяющему (EN):
-On the first screen tap “No TV nearby? Try the demo”. A built-in demo TV opens, no hardware needed. Paid features are in the “Launcher” tab: first tap “Install on the TV”, then “Copies and scenes” or “Apply the premium look”. To unlock them, use a license tester account with the product tvcleanzer_pro. Sign-in with Telegram is optional and only restores existing access.
+On the first screen tap “No TV nearby? Try the demo”. A built-in demo TV opens, no hardware needed. Paid features are in the “Launcher” tab: first tap “Install on the TV”, then “Copies and scenes” or “Apply the premium look”. On the demo TV every paid feature is open without a purchase; on a real TV it needs the one-time product tvcleanzer_pro. No account is needed. Sign-in with Telegram is optional and only restores existing access.
 
 **Безопасность данных:** собираются, не передаются третьим лицам, шифруются при передаче, удаление в приложении.
 - Имя: необязательно, функциональность приложения, управление аккаунтом
@@ -115,7 +115,7 @@ TVCleanzer Pro is a separate product for a different use: saving, switching and 
 **Заметка проверяющему (EN):**
 TVCleanzer Pro is a companion app for TVs with Android TV. It talks to the TV over the local network with Android's standard ADB protocol. Nothing is downloaded or executed on the iPhone: the launcher file is sent to the TV.
 NO TV NEEDED: on the first screen tap “No TV nearby? Try the demo”. Then open the “Launcher” tab and tap “Install on the TV”.
-PAID FEATURES: “Launcher” → “Copies and scenes” and “Apply the premium look”. Both lead to the in-app purchase tvcleanzer_pro and work on the demo TV after it. “Restore purchase” is on the same screen.
+PAID FEATURES: “Launcher” → “Copies and scenes” and “Apply the premium look”. On the demo TV both are open without a purchase. On a real TV they need the in-app purchase tvcleanzer_pro: first tab → “TVCleanzer Pro” card, “Restore purchase” is on the same screen.
 SIGN-IN: “Sign in with Telegram” is optional. It restores access a person already has on another platform (3.1.3(b)); the same access is sold in the app as an in-app purchase. The account can be deleted on the same screen.
 RELATION TO TVCLEANZER: our free app cleans up a TV. TVCleanzer Pro is built around saving, switching and moving complete TV setups and has its own home-screen design; the free app has neither.
 

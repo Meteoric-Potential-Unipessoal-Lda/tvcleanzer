@@ -11,7 +11,7 @@ import '../state/pro.dart';
 import '../theme/app_theme.dart';
 import '../l10n/l10n.dart';
 
-const _price = '4,99 €';
+const _price = '5 €';
 
 /// What Pro is, buying it (the store's purchase in store builds, the bot elsewhere) and the sign-in
 /// through Telegram for those who bought it in the bot.
