@@ -12,6 +12,8 @@ import '../services/demo_tv.dart';
 import '../services/manual_tvs.dart';
 import '../services/tv_discovery.dart';
 import '../state/current_tv.dart';
+import '../state/pro.dart';
+import 'pro_unlock_screen.dart';
 import '../widgets/look_decor.dart';
 import '../theme/app_theme.dart';
 import '../widgets/whats_new_card.dart';
@@ -192,6 +194,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             sliver: SliverList(delegate: SliverChildListDelegate([
               const Gap(8),
+              _proEntry(context),
               if (_update != null) ...[_buildUpdate(_update!), const Gap(12)],
               // 1.3.307: «Что нового» after an update, until closed (the owner's idea)
               ValueListenableBuilder<WhatsNewEntry?>(
@@ -300,6 +303,44 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   );
 
   /// «Вышла TVCleanzer 1.3.X»: the browser downloads the APK, Android installs it over this one.
+  Widget _proEntry(BuildContext context) => ValueListenableBuilder<bool>(
+    valueListenable: Pro.unlocked,
+    builder: (c, pro, _) => Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ProUnlockScreen())),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: pro ? AppColors.ok.withValues(alpha: .4) : const Color(0x55ffc85a)),
+            gradient: LinearGradient(
+              colors: pro
+                  ? [AppColors.ok.withValues(alpha: .14), AppColors.ok.withValues(alpha: .05)]
+                  : [const Color(0x26ffb020), const Color(0x168a5cff)],
+            ),
+          ),
+          child: Row(children: [
+            Container(width: 42, height: 42, decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              gradient: LinearGradient(colors: pro ? [AppColors.ok, AppColors.ok] : [const Color(0xffffd479), const Color(0xffffb020)]),
+            ), child: Icon(pro ? Icons.verified_rounded : Icons.workspace_premium_rounded, color: Colors.black87, size: 24)),
+            const Gap(12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(pro ? tr('TVCleanzer Pro активен') : tr('TVCleanzer Pro'),
+                  style: TextStyle(color: AppColors.fg, fontWeight: FontWeight.w800, fontSize: 15.5)),
+              const Gap(2),
+              Text(pro ? tr('Премиум-оформление включено') : tr('Чистый премиум-лаунчер без лишнего'),
+                  style: TextStyle(color: AppColors.fgMid, fontSize: 12.5)),
+            ])),
+            Icon(Icons.chevron_right_rounded, color: AppColors.fgMuted),
+          ]),
+        ),
+      ),
+    ),
+  );
+
   Widget _buildUpdate((String, String) u) => Container(
     padding: const EdgeInsets.fromLTRB(16, 14, 8, 10),
     decoration: BoxDecoration(

@@ -1,4 +1,5 @@
 import 'widgets/whats_new_card.dart';
+import 'state/pro.dart';
 import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
@@ -44,6 +45,7 @@ Future<void> main() async {
       );
   await WhatsNew.init(); // 1.3.307: first, while a new install still has no settings
   initLanguage();
+  await Pro.load();
   await TvNames.load();
 
   // 1.3.166: Android 15+ draws the app under the navigation bar (edge to edge, forced for our

@@ -38,6 +38,9 @@ class WhatsNewEntry {
 
 /// Newest first. At most three lines an entry: the card must not push the TV search down.
 const whatsNewLog = [
+  WhatsNewEntry(406, '1.3.375', '01.01.2027', [
+    WhatsNewItem(Icons.workspace_premium_rounded, 'Экран TVCleanzer Pro: разблокировка ключом (бета)', tab: 0),
+  ]),
   WhatsNewEntry(405, '1.3.374', '01.01.2027', [
     WhatsNewItem(Icons.bedtime_rounded, 'Таймер сна показывает, сколько минут осталось до выключения', tab: 3),
   ]),
