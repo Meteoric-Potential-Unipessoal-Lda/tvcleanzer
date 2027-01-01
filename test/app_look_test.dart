@@ -50,7 +50,7 @@ void main() {
   });
 
   test('text can be read in every look (contrast)', () {
-    for (final l in AppLooks.all) {
+    for (final l in [...AppLooks.all, AppLooks.pro]) {
       final c = l.colors;
       for (final ground in [c.bg, c.bgCard]) {
         expect(contrast(c.fg, ground), greaterThan(7), reason: '${l.id}: text');

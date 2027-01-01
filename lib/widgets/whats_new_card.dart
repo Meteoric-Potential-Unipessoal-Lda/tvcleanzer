@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../state/pro.dart' show kIsProBuild;
 import '../l10n/l10n.dart';
 import '../services/app_log.dart' show appVersion;
 import '../theme/app_theme.dart';
@@ -37,10 +38,11 @@ class WhatsNewEntry {
 }
 
 /// Newest first. At most three lines an entry: the card must not push the TV search down.
-const whatsNewLog = [
-  WhatsNewEntry(406, '1.3.375', '01.01.2027', [
-    WhatsNewItem(Icons.workspace_premium_rounded, 'Экран TVCleanzer Pro: разблокировка ключом (бета)', tab: 0),
-  ]),
+const whatsNewLog = kIsProBuild ? <WhatsNewEntry>[] : [
+  WhatsNewEntry(409, '1.3.378', '01.01.2027', [
+    WhatsNewItem(Icons.push_pin_rounded, 'Надёжное закрепление лаунчера на китайских Xiaomi (PatchWall)', tab: 1),
+    WhatsNewItem(Icons.bedtime_rounded, 'Таймер сна показывает, сколько осталось', tab: 3),
+  ], launcher: '3.37'),
   WhatsNewEntry(405, '1.3.374', '01.01.2027', [
     WhatsNewItem(Icons.bedtime_rounded, 'Таймер сна показывает, сколько минут осталось до выключения', tab: 3),
   ]),

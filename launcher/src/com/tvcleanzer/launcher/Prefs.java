@@ -85,6 +85,15 @@ final class Prefs {
         return Skin.custom(fs, bg, ac);
     }
     /** 2.75 «Оформление»: "auto" (by the dates), "off", or a look's id. */
+    /** 3.35 «Чистый режим» (TVCleanzer Pro): no prayer times, holidays, horoscope, live wallpapers or
+     *  festive looks, on the screen or in the settings. What the owner had chosen is kept, only hidden. */
+    boolean clean()          { return sp.getBoolean("clean", false); }
+    void setClean(boolean v) { sp.edit().putBoolean("clean", v).apply(); }
+    /** 3.36 (TVCleanzer Pro): the selected app's picture large over «Витрина»; the tile tilts as it is chosen. */
+    boolean cinema()         { return sp.getBoolean("cinema", false); }
+    void setCinema(boolean v) { sp.edit().putBoolean("cinema", v).apply(); }
+    boolean tilt()           { return sp.getBoolean("tilt", false); }
+    void setTilt(boolean v)  { sp.edit().putBoolean("tilt", v).apply(); }
     String festChoice()      { return sp.getString("fest", Fest.AUTO); }
     void setFestChoice(String v) {
         String n = v == null || v.isEmpty() ? Fest.AUTO : v;
@@ -113,7 +122,7 @@ final class Prefs {
      *  the season's snow and garland still go over the plain theme or the wallpaper, without the
      *  look's picture and colours (january73: «гирлянда и снег не появляются ни на стандартной
      *  теме, ни на своей картинке»). */
-    boolean festDecor()      { return sp.getBoolean("festDecor", false); }
+    boolean festDecor()      { return !clean() && sp.getBoolean("festDecor", false); }
     void setFestDecor(boolean v) { sp.edit().putBoolean("festDecor", v).apply(); }
     /** 2.85: parts of a look switched off one by one («отключать снег… или летучих мышек»): "look:part|…". */
     boolean festHidden(String look, String part) { return ("|" + sp.getString("festOff", "") + "|").contains("|" + look + ":" + part + "|"); }
@@ -126,6 +135,7 @@ final class Prefs {
     /** What the home screen is redrawn for when it changes. */
     String festKey()         { return festOwn() + "/" + (festOwn() && ownBackground()) + "/" + sp.getString("festOff", ""); }
     Fest fest() {
+        if (clean()) return null;
         try {
             String ch = festChoice();
             // 2.83: «Авто» never covers what the owner put there himself — a look is a photograph over
@@ -167,14 +177,14 @@ final class Prefs {
     void setThemeAccent(int v) { sp.edit().putInt("themeAccent", clamp(v, -1, Skin.PAL_ACCENT.length - 1)).apply(); }
     /** 2.06: the colour under the cursor: 0 white, 1 the accent, 2 light yellow, 3 light blue. */
     // 2.08: «Время намаза»
-    boolean prayerOn()       { return sp.getBoolean("prayerOn", false); }
+    boolean prayerOn()       { return !clean() && sp.getBoolean("prayerOn", false); }
     /** 3.10: «Религии» — the Christian (Orthodox) and the Catholic holidays over the clock. */
-    boolean holOrth()        { return sp.getBoolean("holOrth", false); }
+    boolean holOrth()        { return !clean() && sp.getBoolean("holOrth", false); }
     void setHolOrth(boolean v) { sp.edit().putBoolean("holOrth", v).apply(); }
     /** 3.14: «Экадаши», see {@link Ekadashi}. */
-    boolean holEk()          { return sp.getBoolean("holEk", false); }
+    boolean holEk()          { return !clean() && sp.getBoolean("holEk", false); }
     void setHolEk(boolean v) { sp.edit().putBoolean("holEk", v).apply(); }
-    boolean holCath()        { return sp.getBoolean("holCath", false); }
+    boolean holCath()        { return !clean() && sp.getBoolean("holCath", false); }
     void setHolCath(boolean v) { sp.edit().putBoolean("holCath", v).apply(); }
     void setPrayerOn(boolean v) { sp.edit().putBoolean("prayerOn", v).apply(); }
     int prayerMethod()       { return clamp(sp.getInt("prayerMethod", 0), 0, Prayer.METHODS.length - 1); }
@@ -528,10 +538,10 @@ final class Prefs {
     /** Music in the photo frame (when there are tracks); on unless the owner turned it off. */
     boolean frameMusic()     { return sp.getBoolean(FRAME_MUSIC, true); }
     /** 2.23: the screensaver plays the live wallpaper (off until the owner turns it on). */
-    boolean frameLive()      { return sp.getBoolean(FRAME_LIVE, false); }
+    boolean frameLive()      { return !clean() && sp.getBoolean(FRAME_LIVE, false); }
     void setFrameLive(boolean v) { sp.edit().putBoolean(FRAME_LIVE, v).apply(); }
     /** «Живые обои» (0.61+): the phone's video behind the home screen, when there is one. */
-    boolean liveWallOn()     { return !light() && sp.getBoolean("liveWallOn", true); }
+    boolean liveWallOn()     { return !clean() && !light() && sp.getBoolean("liveWallOn", true); }
     void setLiveWallOn(boolean v) { sp.edit().putBoolean("liveWallOn", v).apply(); }
     /** 1.05: the clip's own sound on the home screen (an owner: a fireplace without its crackle). */
     /** 2.98: several live wallpapers take turns (off by default: only who wants it). */

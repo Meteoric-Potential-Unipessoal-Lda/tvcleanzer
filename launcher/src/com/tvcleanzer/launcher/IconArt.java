@@ -382,6 +382,28 @@ final class IconArt {
      *  stretched back in steps (bilinear), so only its colours stay — no letters or tile shapes.
      *  Never bright: a white icon (video, store apps) made the whole screen white and the clock
      *  unreadable (an owner's video), so every pixel is held below ~40 % brightness. */
+    /** 3.36: a TV banner for the large picture of «Витрина», clear on the left and at the bottom. */
+    static Bitmap cinema(Drawable d) {
+        try {
+            final int w = 640, h = 360;
+            Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(b);
+            d.setBounds(0, 0, w, h);
+            d.draw(c);
+            android.graphics.Paint p = new android.graphics.Paint();
+            p.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_IN));
+            p.setShader(new android.graphics.LinearGradient(0, 0, w * 0.34f, 0,
+                    new int[]{0x00000000, 0x66000000, 0xE6000000}, new float[]{0f, 0.5f, 1f}, android.graphics.Shader.TileMode.CLAMP));
+            c.drawRect(0, 0, w, h, p);
+            p.setShader(new android.graphics.LinearGradient(0, h * 0.66f, 0, h,
+                    new int[]{0xFF000000, 0x80000000, 0x00000000}, new float[]{0f, 0.55f, 1f}, android.graphics.Shader.TileMode.CLAMP));
+            c.drawRect(0, 0, w, h, p);
+            return b;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     static Bitmap wash(Drawable d) {
         if (d == null) return null;
         try {

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
+import '../state/pro.dart' show kIsProBuild;
 import '../models/tv_device.dart';
 import '../services/adb_package_manager.dart';
 import '../services/app_log.dart';
@@ -265,7 +266,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       border: Border.all(color: AppColors.accent.withValues(alpha: .25)),
     ),
     child: Row(children: [
-      const Text('🧹', style: TextStyle(fontSize: 32)),
+      if (kIsProBuild) Icon(Icons.cleaning_services_rounded, size: 28, color: AppColors.accent) else const Text('🧹', style: TextStyle(fontSize: 32)),
       const Gap(14),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(remove > 0 ? tr('Лишних приложений: {0}', [remove]) : tr('Явного мусора нет'),

@@ -11,7 +11,7 @@
          the TV's sound in mirroring is optional, the app works without a mic. -->
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <application
-        android:label="TVCleanzer"
+        android:label="${appLabel}"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

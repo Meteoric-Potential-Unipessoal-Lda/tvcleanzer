@@ -2,9 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart'; // pubspec: cryptography: ^2.7.0
 
-/// Офлайн-проверка лицензии TVCleanzer Pro.
-/// Ключ выдаёт бот (pro_license.py issue ...), приложение проверяет его ВСТРОЕННЫМ
-/// публичным ключом — без запроса на сервер. Приватный ключ в приложение не кладётся.
+/// A tester's key (PRO_TESTKEY builds only). What is sold goes through ProStore and ProAccess.
 class ProLicense {
   static const _prefix = 'TVCLZ1';
 

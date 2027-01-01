@@ -9,6 +9,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app_log.dart';
 import 'support.dart';
 
+import '../state/pro.dart' show kIsProBuild;
+
 /// «VPN для телевизора» — LokaVPN's Partner TV API (1.3.216). The phone opens a session, the
 /// owner confirms a 4-digit code in LokaVPN's Telegram bot, and the subscription comes back as
 /// a link that TVCleanzer hands to Happ on the TV over ADB.
@@ -22,7 +24,7 @@ class PartnerVpn {
   static const client = 'tvcleanzer';
 
   /// Every build since the owner's decision of 03.12.2026 (first written for the Telegram one).
-  static bool get supported => true;
+  static bool get supported => !kIsProBuild; // no partner offers in the paid app
 
   /// Prices and the trial are shown outside the stores only: there the screen sets the TV up
   /// and sells nothing — the terms are the partner's, in the partner's bot.

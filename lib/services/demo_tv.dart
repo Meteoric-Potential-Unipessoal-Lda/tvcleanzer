@@ -121,6 +121,7 @@ class _DemoState {
   bool pin = false;
   bool wallpaper = false;
   int tmpFile = -1; // size of the upload in /data/local/tmp
+  String restoreTag = '-';
   int photos = 0;    // photo-frame photos on the launcher
   int music = 0;     // photo-frame tracks
   final sideloaded = <String>{}; // APKs installed from the Apps tab
@@ -409,6 +410,22 @@ class DemoAdbClient extends AdbClient {
       _applyBroadcast(c);
       return 'Broadcast completed: result=0\n';
     }
+    // «Копии и сцены»: the demo keeps its look the same way (also for the stores' reviewers)
+    if (c.startsWith('content query') && c.contains('launcher.state/backup')) {
+      final d = base64Url.encode(utf8.encode(jsonEncode({for (final e in s.look.entries) e.key: '${e.value}'}))).replaceAll('=', '');
+      return 'Row: 0 data=$d, tag=${s.restoreTag}\n';
+    }
+    if (c.startsWith('content insert') && c.contains('launcher.state/restore')) {
+      final d = RegExp(r'data:s:([A-Za-z0-9_-]+)').firstMatch(c)?.group(1), t = RegExp(r'tag:s:(\d+)').firstMatch(c)?.group(1);
+      try {
+        final j = jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(d ?? '')))) as Map<String, dynamic>;
+        s.look
+          ..clear()
+          ..addAll({for (final e in j.entries) e.key: '${e.value}'});
+        s.restoreTag = t ?? '-';
+      } catch (_) {}
+      return '';
+    }
     if (c.startsWith('content query') && c.contains('/inputs')) {
       return 'Row: 0 id=tv:com.android.tv, label=ТВ\n'
           'Row: 1 id=com.demo.tvinput/.HdmiService/HW1, label=HDMI 1\n'
@@ -476,6 +493,9 @@ class DemoAdbClient extends AdbClient {
       if (m == null) return const [];
       final v = m.group(1)!;
       return v == '""' ? [] : v.split(',');
+    }
+    for (final m in RegExp(r'--ez (clean|cinema|tilt) (true|false)').allMatches(c)) {
+      _s.look[m.group(1)!] = m.group(2) == 'true' ? '1' : '0';
     }
     if (c.contains('--esa favorites ')) _s.favorites = list('favorites');
     if (c.contains('--esa hidden ')) _s.hidden = list('hidden').toSet();

@@ -3,6 +3,8 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 
+import '../state/pro.dart' show kIsProBuild;
+import '../widgets/pro_badge.dart';
 import '../services/adb_client.dart';
 import '../services/adb_package_manager.dart';
 import '../services/package_db.dart';
@@ -96,7 +98,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(28),
-              child: Image.asset('assets/icon/icon.png', width: 112, height: 112),
+              child: Image.asset(kIsProBuild ? 'assets/icon/icon_pro.png' : 'assets/icon/icon.png', width: 112, height: 112),
             )
                 .animate()
                 .scale(
@@ -108,12 +110,15 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                 .then(delay: 200.ms)
                 .shimmer(duration: 1200.ms, color: Colors.white24),
             const Gap(24),
-            Text('TVCleanzer',
-                    style: AppFonts.logo(
-                        fontSize: 30,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.fg,
-                        letterSpacing: -.5))
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              Text('TVCleanzer',
+                  style: AppFonts.logo(
+                      fontSize: 30,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.fg,
+                      letterSpacing: -.5)),
+              if (kIsProBuild) const Padding(padding: EdgeInsets.only(left: 10), child: ProBadge(size: 13)),
+            ])
                 .animate()
                 .fadeIn(delay: 250.ms, duration: 400.ms)
                 .slideY(begin: .3, end: 0, curve: Curves.easeOutCubic),

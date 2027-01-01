@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
+import '../state/pro.dart' show kIsProBuild;
 import 'app_log.dart';
 import 'support.dart';
 import 'supporter.dart';
@@ -27,7 +28,7 @@ class TipJar extends ChangeNotifier {
   int thanks = 0;
   StreamSubscription<List<PurchaseDetails>>? _sub;
 
-  static bool get supported => Support.storeBuild && (Platform.isIOS || Platform.isAndroid);
+  static bool get supported => !kIsProBuild && Support.storeBuild && (Platform.isIOS || Platform.isAndroid);
 
   static int levelOf(String productId) => levels[productId] ?? 0;
 

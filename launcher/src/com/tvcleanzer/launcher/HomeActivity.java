@@ -1283,6 +1283,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         heroFront = 0;
         heroPkg = null;
+        // 3.36: the focused app's own picture, large, melting into the colours on the left and below
+        cinemaView = null;
+        AppTile.tilt = prefs.tilt();
+        if (prefs.cinema() && prefs.heroGlow() > 0) {
+            cinemaView = new android.widget.ImageView(this);
+            cinemaView.setScaleType(android.widget.ImageView.ScaleType.FIT_XY);
+            cinemaView.setAlpha(0f);
+            int cw = Math.round(screenW * 0.5f);
+            root.addView(cinemaView, new FrameLayout.LayoutParams(cw, cw * 9 / 16, Gravity.TOP | Gravity.RIGHT));
+        }
         // shades: dark at the bottom (the tiles), a little at the top (clock) and on the left (title)
         View down = new View(this);
         down.setBackground(new android.graphics.drawable.GradientDrawable(
@@ -1476,6 +1486,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (heroTitle == null) return;
         heroTitle.setText(t.app.label);
         heroPkg = t.app.pkg;
+        if (cinemaView != null && !heroPkg.equals(cinemaPkg)) cinemaView.animate().alpha(0f).setDuration(prefs.anim() == Prefs.ANIM_OFF ? 0 : 160).start();
         main.removeCallbacks(heroUpdate);
         main.postDelayed(heroUpdate, heroCache.containsKey(t.app.pkg) ? 60 : 160);
     }
@@ -1483,6 +1494,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void updateHero() {
         final String pkg = heroPkg;
         if (pkg == null || heroViews[0] == null) return;
+        updateCinema(pkg);
         android.graphics.Bitmap b = heroCache.get(pkg);
         if (b != null) { showHero(b); return; }
         AppEntry found = null;
@@ -1498,6 +1510,36 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 if (heroCache.size() > 24) heroCache.clear();
                 heroCache.put(pkg, w);
                 if (pkg.equals(heroPkg)) showHero(w);
+            });
+        });
+    }
+
+    private android.widget.ImageView cinemaView;
+    private String cinemaPkg;
+
+    private void updateCinema(final String pkg) {
+        final android.widget.ImageView v = cinemaView;
+        if (v == null) return;
+        AppEntry found = null;
+        for (AppEntry a : apps) if (a.pkg.equals(pkg)) { found = a; break; }
+        if (found == null) return;
+        final AppEntry app = found;
+        io.execute(() -> {
+            Drawable d = app.loadBanner(pm);
+            // an icon alone would be a blurred square this large: the colours are enough there
+            final android.graphics.Bitmap b = d == null ? null : IconArt.cinema(d);
+            main.post(() -> {
+                if (v != cinemaView || !pkg.equals(heroPkg)) return;
+                v.animate().cancel();
+                cinemaPkg = b == null ? null : pkg;
+                v.setImageBitmap(b);
+                // the banner carries the app's name itself: not twice
+                if (heroTitle != null) heroTitle.setAlpha(b == null ? 1f : 0f);
+                if (b == null) { v.setAlpha(0f); return; }
+                if (prefs.anim() == Prefs.ANIM_OFF) { v.setAlpha(1f); return; }
+                v.setAlpha(0f);
+                v.setTranslationX(Ui.dp(this, 24));
+                v.animate().alpha(1f).translationX(0f).setDuration(420).start();
             });
         });
     }
@@ -1774,6 +1816,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sp, String key) {
+        if (Backup.restoring) return; // 3.36: one redraw after all of them
         // Fresh weather or the once-per-boot marker: no need to redraw the whole screen.
         if (key != null && (key.equals(Prefs.W_TEMP) || key.equals(Prefs.W_CODE) || key.equals(Prefs.W_TS)
                 || key.equals(Prefs.W_ERR)

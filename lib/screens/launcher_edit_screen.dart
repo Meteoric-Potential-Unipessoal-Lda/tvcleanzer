@@ -9,6 +9,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../state/pro.dart' show kIsProBuild;
 import '../models/launcher_look.dart';
 import '../models/tv_device.dart';
 import '../services/adb_client.dart';
@@ -814,8 +815,10 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
         ),
       ],
       const Gap(28),
-      ..._liveWallBlock(st),
-      const Gap(28),
+      if (!kIsProBuild && st.settings['clean'] != '1') ...[
+        ..._liveWallBlock(st),
+        const Gap(28),
+      ],
       ..._photoFrame(st),
     ]);
   }

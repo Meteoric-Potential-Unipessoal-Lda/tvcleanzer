@@ -395,6 +395,29 @@ class LauncherLook {
         'topLevel': topLevel,
       };
 
+  /// TVCleanzer Pro premium preset (v0.2b): the "Витрина" showcase home from the Pro prototype —
+  /// large hero banner, TV-art cards, dark glass, soft focus glow, clean top bar; namaz/holidays off.
+  /// Applied in one tap from the Pro build ("Применить премиум-вид"). The owner can still change any
+  /// of these afterwards; "Вернуть вид по умолчанию" returns to the plain look.
+  static const LauncherLook proPremium = LauncherLook(
+    style: 2, // Витрина (showcase)
+    heroTitle: true,
+    icons: 2, // TV banners where an app has one
+    tiles: 2, // large cards
+    shelf: 2, // dark glass
+    clockGlass: true,
+    cleanBar: true,
+    barStyle: 2, // small corner icons
+    ringOff: true, // no hard frame
+    ringGlow: true, // soft halo on the focused app
+    ambient: true,
+    greeting: true,
+    watchRow: true, // «Продолжить просмотр»
+    prayerOn: false,
+    holOrth: false,
+    holCath: false,
+  );
+
   /// The six per-prayer minutes from «f,s,d,a,m,i» (anything odd → 0).
   static List<int> adjOf(Object? v) {
     final s = (v ?? '').toString().split(',');

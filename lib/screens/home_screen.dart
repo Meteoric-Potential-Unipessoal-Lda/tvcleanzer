@@ -15,6 +15,7 @@ import '../state/current_tv.dart';
 import '../state/pro.dart';
 import 'pro_unlock_screen.dart';
 import '../widgets/look_decor.dart';
+import '../widgets/pro_badge.dart';
 import '../theme/app_theme.dart';
 import '../widgets/whats_new_card.dart';
 import '../widgets/launcher_update_banner.dart';
@@ -279,6 +280,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
         // 1.3.304: the look's mark beside the logo (holly, a neon tree, a snowflake)
         const LookLogoMark(),
+        if (kIsProBuild) const Padding(padding: EdgeInsets.only(left: 8), child: ProBadge()),
       ])),
       titlePadding: const EdgeInsetsDirectional.only(start: 16, bottom: 16),
       );
@@ -303,7 +305,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   );
 
   /// «Вышла TVCleanzer 1.3.X»: the browser downloads the APK, Android installs it over this one.
-  Widget _proEntry(BuildContext context) => ValueListenableBuilder<bool>(
+  Widget _proEntry(BuildContext context) => !kShowProEntry ? const SizedBox.shrink() : ValueListenableBuilder<bool>(
     valueListenable: Pro.unlocked,
     builder: (c, pro, _) => Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -331,7 +333,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               Text(pro ? tr('TVCleanzer Pro активен') : tr('TVCleanzer Pro'),
                   style: TextStyle(color: AppColors.fg, fontWeight: FontWeight.w800, fontSize: 15.5)),
               const Gap(2),
-              Text(pro ? tr('Премиум-оформление включено') : tr('Чистый премиум-лаунчер без лишнего'),
+              Text(pro ? tr('Премиум-вид для ТВ: вкладка «Лаунчер»') : tr('Чистый премиум-лаунчер без лишнего'),
                   style: TextStyle(color: AppColors.fgMid, fontSize: 12.5)),
             ])),
             Icon(Icons.chevron_right_rounded, color: AppColors.fgMuted),

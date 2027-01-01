@@ -1,3 +1,4 @@
+import '../state/pro.dart' show kIsProBuild;
 import '../widgets/update_dialog.dart';
 import '../widgets/whats_new_card.dart';
 import 'package:flutter/material.dart';
@@ -305,7 +306,7 @@ Future<void> showHelpSheet(BuildContext context, WidgetRef ref) {
             },
           ),
           // 1.3.304: the app's looks — seasonal, festive, and whatever comes next
-          ListTile(
+          if (!kIsProBuild) ListTile(
             leading: Icon(Icons.palette_rounded, color: AppColors.accent),
             title: Text(tr('Оформление')),
             subtitle: Text(tr(AppLookController.instance.choice == AppLookController.auto

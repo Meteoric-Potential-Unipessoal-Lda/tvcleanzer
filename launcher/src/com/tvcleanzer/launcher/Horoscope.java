@@ -43,7 +43,7 @@ final class Horoscope {
     /** Where the QR code may lead: a changed file on the server must not send people anywhere else. */
     private static final String[] LINKS = {"astrolegenda.ru", "t.me", "telegram.me", "instagram.com", "vk.com", "vk.ru", "youtube.com", "youtu.be", "taplink.cc", "dzen.ru"};
 
-    static boolean available(Prefs p) { return "ru".equals(T.lang()); }
+    static boolean available(Prefs p) { return !p.clean() && "ru".equals(T.lang()); }
 
     static boolean shown(Prefs p) { return available(p) && p.horoOn() && !p.kids(); }
 

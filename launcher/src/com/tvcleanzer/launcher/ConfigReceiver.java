@@ -93,6 +93,12 @@ public class ConfigReceiver extends BroadcastReceiver {
         Prefs p = new Prefs(context);
         String skin = intent.getStringExtra("skin");
         if (skin != null) p.setSkin(Skin.byId(skin));
+        if (intent.hasExtra("clean")) { // 3.35
+            p.setClean(intent.getBooleanExtra("clean", false));
+            p.bumpWallpaper(); // a live wallpaper leaves or comes back at once
+        }
+        if (intent.hasExtra("cinema")) p.setCinema(intent.getBooleanExtra("cinema", false)); // 3.36
+        if (intent.hasExtra("tilt")) p.setTilt(intent.getBooleanExtra("tilt", false));
         if (intent.hasExtra("clock24")) p.setClock24(intent.getBooleanExtra("clock24", true));
         if (intent.hasExtra("labels")) p.setLabelsAlways(intent.getBooleanExtra("labels", false));
         if (intent.getBooleanExtra("resetFavorites", false)) p.resetFavorites();

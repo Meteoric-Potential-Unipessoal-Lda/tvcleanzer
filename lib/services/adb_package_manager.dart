@@ -880,7 +880,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 334;
+  static const bundledLauncherVersion = 337;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -2161,6 +2161,42 @@ class AdbPackageManager {
   }
 
   /// Apps, favourites, hidden and kids lists from the installed launcher.
+  static const backupLauncher = 336;
+
+  /// Every setting of the launcher as one text (launcher 3.36+, see Backup.java).
+  Future<String> launcherBackup(TvDevice device) async {
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    try {
+      await adb.connect();
+      final out = await adb.shell('content query --uri content://com.tvcleanzer.launcher.state/backup');
+      final m = RegExp(r'data=([A-Za-z0-9_-]{20,}), tag=').firstMatch(out);
+      if (m == null) throw AdbException(tr('Лаунчер не ответил. Обновите его на ТВ кнопкой «Обновить лаунчер».'));
+      return m.group(1)!;
+    } finally {
+      adb.close();
+    }
+  }
+
+  /// Puts a copy back; true only when the TV says it has it. [other]: made on another TV.
+  Future<bool> launcherRestore(TvDevice device, String data, {bool other = false}) async {
+    if (!RegExp(r'^[A-Za-z0-9_-]{20,90000}$').hasMatch(data)) return false;
+    final tag = '${DateTime.now().millisecondsSinceEpoch}';
+    final adb = AdbClient.open(host: device.ipAddress, port: device.port);
+    try {
+      await adb.connect();
+      await adb.shell('content insert --uri content://com.tvcleanzer.launcher.state/restore '
+          '--bind data:s:$data --bind tag:s:$tag${other ? ' --bind other:i:1' : ''}');
+      for (var i = 0; i < 5; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+        final out = await adb.shell('content query --uri content://com.tvcleanzer.launcher.state/backup --projection tag');
+        if (out.contains('tag=$tag')) return true;
+      }
+      return false;
+    } finally {
+      adb.close();
+    }
+  }
+
   Future<LauncherState> launcherState(TvDevice device) async {
     final adb = AdbClient.open(host: device.ipAddress, port: device.port);
     try {

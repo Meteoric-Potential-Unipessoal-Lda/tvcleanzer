@@ -11,6 +11,10 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../models/launcher_look.dart';
+import '../state/pro.dart';
+import 'pro_copies_screen.dart';
+import '../state/pro_copies.dart';
+import 'pro_unlock_screen.dart';
 import '../models/launcher_skin.dart';
 import '../models/tv_device.dart';
 import '../services/adb_client.dart';
@@ -508,6 +512,10 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     return v == null ? def : v == '1' || v == 'true';
   }
 
+  /// TVCleanzer Pro, or a TV in the clean mode (launcher 3.35+): no religions, horoscope, live
+  /// wallpapers or festive looks.
+  bool get _clean => kIsProBuild || _tb('clean', false);
+
   Future<void> _tvOne(String type, String key, Object value) async {
     final tv = ref.read(currentTvProvider);
     if (tv == null || _installed != true) return;
@@ -763,9 +771,9 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
                 return _SkinChip(
                   skin: s,
                   selected: s.id == skin.id,
-                  locked: s.supporter && Supporter.instance.level <= 0,
+                  locked: s.supporter && Supporter.instance.level <= 0 && !Pro.unlocked.value,
                   // a supporter's theme: the way to get it, not a dead tile
-                  onTap: () => s.supporter && Supporter.instance.level <= 0
+                  onTap: () => s.supporter && Supporter.instance.level <= 0 && !Pro.unlocked.value
                       ? showSupportSheet(context)
                       : _selectSkin(s),
                 ).animate(delay: (i * 50).ms).fadeIn().slideX(begin: .2, end: 0);
@@ -1529,7 +1537,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     // small icons are always round; TV banners have no shape
     final showShape = look.icons == 0 || look.icons == 1;
     // 1.3.358: the blue dot of «Гороскоп» only where the group is shown (it never appeared before)
-    if (_tb('horoAvail', false)) NewMarks.instance.offer('horoscope');
+    if (!_clean && _tb('horoAvail', false)) NewMarks.instance.offer('horoscope');
 
     final lightNow = _tb('light', false);
     final festNow = (_tv['festNow'] ?? '-') != '-' && (_tv['festNow'] ?? '').isNotEmpty;
@@ -1540,6 +1548,29 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     // в приложении они различаются, а чего-то и вовсе может не быть»). A new setting goes into the
     // section it has in SettingsActivity, under the same name.
     return [
+      if (kShowProEntry) ...[
+        const Gap(4),
+        Center(
+          child: FilledButton.icon(
+            icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+            label: Text(tr('Применить премиум-вид')),
+            onPressed: () => _applyProLook(look),
+          ),
+        ),
+        const Gap(8),
+        Center(
+          child: OutlinedButton.icon(
+            icon: const Icon(Icons.layers_rounded, size: 18),
+            label: Text(tr('Копии и сцены')),
+            style: OutlinedButton.styleFrom(foregroundColor: AppColors.fg, side: BorderSide(color: AppColors.cardBd)),
+            onPressed: () async {
+              await Navigator.push(context, MaterialPageRoute(builder: (_) => const ProCopiesScreen()));
+              if (mounted) _check(silent: true);
+            },
+          ),
+        ),
+        const Gap(4),
+      ],
       _part(tr('Как выглядит')),
       _group('look', Icons.palette_rounded, tr('Внешний вид'),
           join([
@@ -1553,8 +1584,14 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             icons: const [Icons.grid_view_rounded, Icons.schedule_rounded, Icons.view_carousel_rounded]),
         _pills(tr('Менять тему автоматически'), autoL, look.skinAuto, (v) => _setLook(look.copyWith(skinAuto: v)), need: 48),
         ]),
-        _block(tr('Оформление'), [
+        if (!_clean) _block(tr('Оформление'), [
         ..._festRow(),
+        ]),
+        if (kIsProBuild && _tb('clean', false)) _block('Pro', [
+          if (look.style == 2)
+            _sw(tr('Большая картинка'), tr('Картинка выбранного приложения на полэкрана. Только у приложений с баннером для ТВ.'),
+                _tb('cinema', false), (v) => _tvOne('ez', 'cinema', v), need: 336),
+          _sw(tr('Наклон плитки'), offByLight, _tb('tilt', false), (v) => _tvOne('ez', 'tilt', v), need: 336),
         ]),
         _block(tr('Выбранная плитка'), [
         _pills(
@@ -1826,7 +1863,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             '${tr('Обои')}: ${_tv['wallpaper'] == '1' ? tr('Своё фото') : tr('Тема')}',
             if (look.weatherFx) tr('Погода на обоях'),
           ]), [
-        _link(Icons.photo_library_rounded, '${tr('Обои')} · ${tr('Живые обои')} · ${tr('Фоторамка')}', null, () => _openEdit(2)),
+        _link(Icons.photo_library_rounded, _clean ? '${tr('Обои')} · ${tr('Фоторамка')}' : '${tr('Обои')} · ${tr('Живые обои')} · ${tr('Фоторамка')}', null, () => _openEdit(2)),
         _sw(tr('Погода на обоях'),
             look.weatherFx && festNow
                 ? tr('Сейчас не видно: включено «Оформление».')
@@ -1959,7 +1996,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       ]),
       _part(tr('Дополнительно')),
       // 1.3.355 (launcher 3.19): only where the launcher offers it: a TV in Russian
-      if (_tb('horoAvail', false))
+      if (!_clean && _tb('horoAvail', false))
         _group('horo', Icons.nights_stay_rounded, 'Гороскоп', HoroscopeSettings.summary(_tv), [
           HoroscopeSettings(tv: _tv, send: (t, k, v) {
             // a new place starts with no small steps, as on the TV
@@ -1967,7 +2004,7 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
             _tvOne(t, k, v);
           }),
         ], mark: 'horoscope'),
-      _prayerGroup(look),
+      if (!_clean) _prayerGroup(look),
       _group('system', Icons.memory_rounded, tr('Система'),
           '${tr('Язык')} · ${tr('Лёгкий режим')}: ${lightNow ? tr('Включён') : tr('Выключен')}', mark: 'updtell', [
         _link(Icons.translate_rounded, tr('Язык'), _langName(), _pickLang, need: 317),
@@ -2003,6 +2040,54 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     ];
   }
 
+  /// Pro (v0.2b): apply the premium «Витрина» preset in one tap, keeping the owner's weather.
+  Future<void> _applyProLook(LauncherLook look) async {
+    if (!Pro.unlocked.value) {
+      await Navigator.push(context, MaterialPageRoute(builder: (_) => const ProUnlockScreen()));
+      return;
+    }
+    // the clean mode and the copies are in launcher 3.36: an older one would keep the festive picture over the look
+    if (_installed != true || (_version ?? 0) < AdbPackageManager.backupLauncher) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Сначала установите или обновите лаунчер на телевизоре.'))));
+      return;
+    }
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(tr('Применить премиум-вид?')),
+        content: Text(tr('Домашний экран станет в стиле «Витрина»: большая картинка приложения, тёмное стекло, плитка с наклоном. Нынешние настройки сохранятся в «Копиях и сценах». Праздничные картинки, живые обои, гороскоп и религии скроются. Включится ряд «Продолжить просмотр»: для него лаунчер получит доступ к уведомлениям плееров. Любую настройку потом можно поменять, а «Вернуть вид по умолчанию» всё сбросит.')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Отмена'))),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Применить'))),
+        ],
+      ),
+    );
+    if (yes == true && mounted) {
+      // what was there first, so that the owner's own setup is one tap away
+      final tv = ref.read(currentTvProvider);
+      if (tv == null) return;
+      try {
+        final data = await ref.read(adbServiceProvider).launcherBackup(tv);
+        await ProCopies.add(tr('До премиум-вида'), tv.shortName, tv.id, data);
+      } catch (e) {
+        AppLog.error('pro copy', e);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Не получилось: телевизор не отвечает.'))));
+        }
+        return;
+      }
+      if (!mounted) return;
+      await _tvOne('ez', 'clean', true);
+      if (!mounted) return;
+      await _tvOne('ez', 'cinema', true);
+      if (!mounted) return;
+      await _tvOne('ez', 'tilt', true);
+      if (!mounted) return;
+      _setLook(LauncherLook.proPremium
+          .copyWith(weatherCity: look.weatherCity, lat: look.lat, lon: look.lon, wallDim: look.wallDim));
+    }
+  }
+
   Future<void> _resetLook(LauncherLook look) async {
     final yes = await showDialog<bool>(
       context: context,
@@ -2033,6 +2118,9 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
         if (now == v) continue;
         await _tvOne(v is bool ? 'ez' : 'ei', e.key, v);
       }
+      if (_tb('cinema', false)) await _tvOne('ez', 'cinema', false);
+      if (_tb('tilt', false)) await _tvOne('ez', 'tilt', false);
+      if (!kIsProBuild && _tb('clean', false)) await _tvOne('ez', 'clean', false);
       if (_tv.containsKey('fest') && (_tv['fest'] ?? 'auto') != 'auto') await _tvOne('es', 'fest', 'auto');
     }
   }

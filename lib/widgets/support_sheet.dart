@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:gap/gap.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../state/pro.dart' show kIsProBuild;
 import '../l10n/l10n.dart';
 import '../services/support.dart';
 import '../services/supporter.dart';
@@ -15,7 +16,7 @@ import 'sheet_scroll.dart';
 /// Is there a way to support the author in this build? Store builds: only once the
 /// store's products are there — the Telegram sign-in is shown only next to them (the same
 /// levels must be sold in the app, App Store 3.1.3(b)).
-bool get canSupport => Support.storeBuild ? TipJar.instance.products.isNotEmpty : true;
+bool get canSupport => !kIsProBuild && (Support.storeBuild ? TipJar.instance.products.isNotEmpty : true);
 
 /// The supporter's level as a small pill: «♥ Друг проекта». Nothing at level 0.
 class SupporterBadge extends StatelessWidget {

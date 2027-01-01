@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/l10n.dart';
+import '../state/pro.dart' show kIsProBuild;
 
 /// The colours of one look. Every screen takes its colours from [AppColors], which reads
 /// the look that is on now — a new look is a new [AppPalette], no screen is touched.
@@ -194,6 +195,32 @@ class AppLooks {
     ),
   );
 
+  /// TVCleanzer Pro: near-black graphite, light buttons, champagne accents, no decorations. The only
+  /// look of the Pro app, so it is not in [all] (the free app's list).
+  static const pro = AppLook(
+    id: 'pro',
+    name: 'Pro',
+    about: '',
+    buttonRadius: 14,
+    colors: AppPalette(
+      bg: Color(0xFF08090C),
+      bgCard: Color(0xFF13151B),
+      bgLight: Color(0xFFF4F2EE),
+      accent: Color(0xFFE3C48D),
+      accentDim: Color(0x1FE3C48D),
+      fg: Color(0xFFF4F2EE),
+      fgMid: Color(0xFFABAEB8),
+      fgMuted: Color(0xFF8A8E9A),
+      danger: Color(0xFFF2777A),
+      warn: Color(0xFFEFAE5B),
+      ok: Color(0xFF6CCB9A),
+      cardBd: Color(0x17FFFFFF),
+      button: Color(0xFFF4F2EE),
+      onButton: Color(0xFF0C0D11),
+      feature: Color(0xFF9C7F4E),
+    ),
+  );
+
   /// Every look, in the order of the «Оформление» list. [base] stays first.
   static const all = <AppLook>[base, cozy, neon, minimal];
 
@@ -213,10 +240,11 @@ class AppLookController extends ChangeNotifier {
   static const _key = 'appLook';
 
   String choice = auto;
-  AppLook current = AppLooks.base;
+  AppLook current = kIsProBuild ? AppLooks.pro : AppLooks.base;
 
+  /// Pro: no garlands, snow or festive looks.
   static AppLook resolve(String choice, DateTime now) =>
-      choice == auto ? AppLooks.forDate(now) : AppLooks.byId(choice);
+      kIsProBuild ? AppLooks.pro : choice == auto ? AppLooks.forDate(now) : AppLooks.byId(choice);
 
   /// Before the first frame: what the owner picked, or today's seasonal look.
   Future<void> init() async {

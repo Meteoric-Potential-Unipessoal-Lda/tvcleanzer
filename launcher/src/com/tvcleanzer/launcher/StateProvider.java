@@ -133,7 +133,10 @@ public class StateProvider extends ContentProvider {
             }
             StringBuilder fl = new StringBuilder();
             for (Fest f : Fest.all(getContext())) fl.append(fl.length() > 0 ? "|" : "").append(f.id).append('=').append(f.name.replace('|', ' ').replace(',', ' '));
-            c.addRow(new Object[]{"fests", fl.toString()});
+            c.addRow(new Object[]{"fests", p.clean() ? "" : fl.toString()});
+            c.addRow(new Object[]{"clean", p.clean() ? 1 : 0}); // 3.35
+            c.addRow(new Object[]{"cinema", p.cinema() ? 1 : 0}); // 3.36
+            c.addRow(new Object[]{"tilt", p.tilt() ? 1 : 0});
             c.addRow(new Object[]{"themeBg", p.themeBg()});
             c.addRow(new Object[]{"themeAccent", p.themeAccent()});
             c.addRow(new Object[]{"themeSel", p.themeSel()});
@@ -210,6 +213,11 @@ public class StateProvider extends ContentProvider {
             c.addRow(new Object[]{"detCase", p.sp.getString(Detector.CASE, "").isEmpty() ? "-" : p.sp.getString(Detector.CASE, "")});
             c.addRow(new Object[]{"glassDigits", p.glassDigits() ? 1 : 0});
             c.addRow(new Object[]{"prevDream", p.prevDream().isEmpty() ? "-" : p.prevDream()});
+            return c;
+        }
+        if ("backup".equals(path)) {
+            MatrixCursor c = new MatrixCursor(new String[]{"data", "tag"}); // 3.36
+            c.addRow(new Object[]{Backup.export(p), p.sp.getString(Backup.TAG, "-")});
             return c;
         }
         if ("tileart".equals(path)) {
@@ -307,7 +315,14 @@ public class StateProvider extends ContentProvider {
     }
 
     @Override public String getType(Uri uri) { return null; }
-    @Override public Uri insert(Uri uri, ContentValues values) { return null; }
+    /** 3.36: content insert --uri …/restore --bind data:s:<text> --bind tag:s:<n> [--bind other:i:1] */
+    @Override public Uri insert(Uri uri, ContentValues v) {
+        if (getContext() == null || v == null || !"restore".equals(uri.getLastPathSegment())) return null;
+        Integer other = v.getAsInteger("other");
+        String data = v.getAsString("data"), tag = v.getAsString("tag");
+        if (data == null || tag == null) return null;
+        return Backup.restore(getContext(), data, other != null && other == 1, tag) ? uri : null;
+    }
     @Override public int delete(Uri uri, String s, String[] a) { return 0; }
     @Override public int update(Uri uri, ContentValues v, String s, String[] a) { return 0; }
 }

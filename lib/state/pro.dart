@@ -2,57 +2,64 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../pro/pro_license.dart';
+import '../services/pro_access.dart';
 
-/// Whether TVCleanzer Pro is unlocked on this phone, and the stored licence.
-/// Unlock comes from a Google Play purchase or a key from the Telegram bot
-/// (@dayava_bot / Lava.top); the key is verified offline (see [ProLicense]).
+/// Testers see the Pro entry in the free app with --dart-define=PRO_PREVIEW=true.
+const bool kProPreview = bool.fromEnvironment('PRO_PREVIEW');
+
+/// Testers' builds only: a test key unlocks Pro. Never in a build that is sold.
+const bool kProTestKey = bool.fromEnvironment('PRO_TESTKEY');
+
+/// True in the separate paid build (--dart-define=PRO=true), packaged as com.tvcleanzer.pro
+/// with the label "TVCleanzer Pro". The free TVCleanzer build leaves this false.
+const bool kIsProBuild = bool.fromEnvironment('PRO');
+
+/// Whether the "Разблокировать Pro" entry is shown: always in the Pro build, and in any build
+/// run with --dart-define=PRO_PREVIEW=true (testers). Never in the public free build.
+const bool kShowProEntry = kIsProBuild || kProPreview;
+
+/// Whether TVCleanzer Pro is unlocked on this phone: bought in the store ([ProStore]), bought in
+/// @dayava_bot and signed in ([ProAccess]), or a tester's key. Any one is enough.
 class Pro {
   Pro._();
   static final ValueNotifier<bool> unlocked = ValueNotifier(false);
-  static Map<String, dynamic>? payload; // p/id/iss/exp of the active licence
+  static bool _store = false, _account = false, _key = false;
+  static const _kStore = 'pro_store', _kToken = 'pro_license_token';
 
-  static const _kToken = 'pro_license_token';
+  static bool get fromStore => _store;
+  static void _sum() => unlocked.value = _store || _account || _key;
 
-  /// Load and re-verify the saved licence at start-up.
   static Future<void> load() async {
     try {
       final sp = await SharedPreferences.getInstance();
-      final t = sp.getString(_kToken);
-      if (t == null || t.isEmpty) return;
-      if (t == 'play') { // Google Play ownership (re-checked by Billing in v0.3)
-        payload = {'p': 'pro', 'id': 'play', 'iss': 0, 'exp': 0}; unlocked.value = true; return;
+      _store = sp.getBool(_kStore) ?? false;
+      if (kProTestKey) {
+        final t = sp.getString(_kToken);
+        _key = t != null && await ProLicense.check(t) != null;
       }
-      final p = await ProLicense.check(t);
-      if (p != null) { payload = p; unlocked.value = true; }
-      else { await sp.remove(_kToken); } // expired/invalid → drop
+      _sum();
+      if (kShowProEntry) await ProAccess.instance.load();
     } catch (_) {}
   }
 
-  /// Verify a pasted key; on success store it and switch Pro on. Returns true if accepted.
+  /// A tester's key; true if accepted.
   static Future<bool> activate(String token) async {
-    final p = await ProLicense.check(token);
-    if (p == null) return false;
-    try {
-      final sp = await SharedPreferences.getInstance();
-      await sp.setString(_kToken, token.trim());
-    } catch (_) {}
-    payload = p;
-    unlocked.value = true;
+    if (!kProTestKey || await ProLicense.check(token) == null) return false;
+    _key = true;
+    _sum();
+    (await SharedPreferences.getInstance()).setString(_kToken, token.trim());
     return true;
   }
 
-  /// Used by the Google Play purchase path once a purchase is confirmed.
-  static Future<void> setFromPlay() async {
-    payload = {'p': 'pro', 'id': 'play', 'iss': DateTime.now().millisecondsSinceEpoch ~/ 1000, 'exp': 0};
-    unlocked.value = true;
-    try {
-      final sp = await SharedPreferences.getInstance();
-      await sp.setString(_kToken, 'play'); // placeholder; real Play path re-checks the purchase
-    } catch (_) {}
+  static void setFromAccount(bool v) {
+    _account = v;
+    _sum();
   }
 
-  static Future<void> clear() async {
-    unlocked.value = false; payload = null;
-    try { (await SharedPreferences.getInstance()).remove(_kToken); } catch (_) {}
+  /// The store said «purchased» or «restored».
+  static Future<void> setFromPlay() async {
+    _store = true;
+    _sum();
+    (await SharedPreferences.getInstance()).setBool(_kStore, true);
   }
 }

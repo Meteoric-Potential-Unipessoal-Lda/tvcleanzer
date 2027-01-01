@@ -10,6 +10,8 @@ val dartDefineList: List<String> = (project.findProperty("dart-defines") as Stri
     }
     ?: emptyList<String>()
 val storeBuild: Boolean = dartDefineList.contains("STORE=true")
+// 1.3.376: the paid "TVCleanzer Pro" build (--dart-define=PRO=true) — a separate package/listing, same code
+val proBuild: Boolean = dartDefineList.contains("PRO=true")
 
 // Release signing: android/key.properties (not in git), made by tools/make_release_key.sh.
 // Without it, release builds fall back to the debug key.
@@ -35,7 +37,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.tvcleanzer.app"
+        applicationId = if (proBuild) "com.tvcleanzer.pro" else "com.tvcleanzer.app"
+        manifestPlaceholders["appLabel"] = if (proBuild) "TVCleanzer Pro" else "TVCleanzer"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -65,6 +68,11 @@ android {
     // it only with a declaration, and the stores update the app themselves.
     if (!storeBuild) {
         sourceSets.getByName("release").manifest.srcFile("src/side/AndroidManifest.xml")
+    }
+
+    // TVCleanzer Pro: its own icon and start screen (src/pro/res over src/main/res)
+    if (proBuild) {
+        sourceSets.getByName("release").res.srcDir("src/pro/res")
     }
 
     buildTypes {

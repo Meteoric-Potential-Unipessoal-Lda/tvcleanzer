@@ -214,6 +214,7 @@ public class SettingsActivity extends Activity {
                 if ("look".equals(id)) addHeader(skin, T.t("Как выглядит"));
                 if ("watch".equals(id)) addHeader(skin, T.t("Как работает"));
                 if ("horo".equals(id)) addHeader(skin, T.t("Дополнительно"));
+                if ("prayer".equals(id) && prefs.clean()) continue; // 3.35
                 if (!"horo".equals(id) || Horoscope.available(prefs)) addSection(skin, id);
             }
         } else {
@@ -425,9 +426,9 @@ public class SettingsActivity extends Activity {
         });
         addChoice(skin, T.t("Менять тему автоматически"), new String[]{T.t("Нет"), T.t("Каждый час"), T.t("Каждый день")},
                 prefs.skinAuto(), prefs::setSkinAuto);
-        addHeader(skin, T.t("Оформление"));
+        if (!prefs.clean()) addHeader(skin, T.t("Оформление"));
         // 2.75 «Оформление»: festive and themed looks — colours and moving decorations
-        {
+        if (!prefs.clean()) {
             final Fest[] fs = Fest.all(this);
             final String[] names = new String[fs.length + 2];
             names[0] = T.t("Авто");
@@ -466,6 +467,12 @@ public class SettingsActivity extends Activity {
                 addChoice(skin, T.t("Громкость звука"), new String[]{"25%", "50%", "100%", "150%", "200%"},
                         indexOf(vols, prefs.festVol()) < 0 ? 2 : indexOf(vols, prefs.festVol()), i -> prefs.setFestVol(vols[i]));
             }
+        }
+        if (prefs.clean()) { // 3.36: TVCleanzer Pro
+            addHeader(skin, "Pro");
+            if (prefs.style() == Prefs.STYLE_SHOWCASE)
+                addToggle(skin, T.t("Большая картинка"), prefs.cinema(), T.t("Включено"), T.t("Выключено"), prefs::setCinema);
+            addToggle(skin, T.t("Наклон плитки"), prefs.tilt(), T.t("Включено"), T.t("Выключено"), prefs::setTilt);
         }
         addHeader(skin, T.t("Выбранная плитка"));
         addChoice(skin, T.t("Рамка"),
@@ -787,14 +794,14 @@ public class SettingsActivity extends Activity {
                 Toast.makeText(this, T.t("Обои убраны"), Toast.LENGTH_SHORT).show();
             });
         }
-        addHeader(skin, T.t("Живые обои"));
-        if (!LiveWall.exists(this)) {
+        if (!prefs.clean()) addHeader(skin, T.t("Живые обои"));
+        if (!prefs.clean() && !LiveWall.exists(this)) {
             // 2.71: the row is there before the first video too, or nobody learns it exists
             pendingHint = T.t("Видео вместо фона. Отправьте его с телефона: TVCleanzer → «Лаунчер» → «Обои».");
             addRow(skin, T.t("Живые обои"), T.t("Нет видео"), () ->
                     Toast.makeText(this, T.t("Видео вместо фона. Отправьте его с телефона: TVCleanzer → «Лаунчер» → «Обои»."), Toast.LENGTH_LONG).show());
         }
-        if (LiveWall.exists(this)) {
+        if (!prefs.clean() && LiveWall.exists(this)) {
             // «Живые обои» come from the phone (TVCleanzer → Лаунчер → Обои)
             pendingHint = T.t("Видео вместо фона. На слабых телевизорах может тормозить.");
             addToggle(skin, T.t("Живые обои"), prefs.liveWallOn(), T.t("Включены"), T.t("Выключены"), v -> {

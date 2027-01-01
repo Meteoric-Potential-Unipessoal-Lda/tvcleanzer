@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app_log.dart';
 import 'support.dart';
+import '../state/pro.dart' show kIsProBuild;
 
 /// «Обновление из самого приложения» (1.3.188, Sergey: «устал с двух телефонов перекидывать APK»).
 /// Telegram / GitHub builds for Android only: Google Play forbids an app updating itself, and the
@@ -18,7 +19,8 @@ class AppUpdate {
   static const _api =
       'https://api.github.com/repos/Meteoric-Potential-Unipessoal-Lda/tvcleanzer/releases/latest';
 
-  static bool get supported => !Support.storeBuild && Platform.isAndroid;
+  /// Never in Pro: the release on GitHub is the free app, another package.
+  static bool get supported => !kIsProBuild && !Support.storeBuild && Platform.isAndroid;
 
   /// The newer APK on GitHub as (version, download url), or null (none, offline, a store build).
   static Future<(String, String)?> check() async {

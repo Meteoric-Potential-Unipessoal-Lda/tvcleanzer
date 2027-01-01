@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../state/pro.dart' show kIsProBuild;
 import '../l10n/l10n.dart';
 import '../screens/faq_screen.dart';
 import 'helper_kb.dart';
@@ -106,7 +107,11 @@ class Assistant {
 
   late final List<FaqItem> _items = [
         // 1.3.358: the horoscope exists in Russian alone
-        ...helperItems.where((i) => appLanguage == 'ru' || i.id != 'horoscope'), for (final s in faqSections()) ...s.items];
+        ...helperItems.where((i) => (appLanguage == 'ru' || i.id != 'horoscope') && !(kIsProBuild && _notInPro.contains(i.id))),
+        for (final s in faqSections()) ...s.items];
+
+  /// What TVCleanzer Pro does not have: religions, the horoscope, live wallpapers, festive looks.
+  static const _notInPro = {'apptheme', 'fest', 'festsound', 'livesound', 'liverotate', 'horoscope', 'orth', 'cath', 'prayer', 'prayermethod', 'azansound'};
 
   void _build() {
     final docs = <_Doc>[];

@@ -316,7 +316,38 @@ final class AppTile extends LinearLayout {
         }
     }
 
+    /** 3.36 «Наклон»: the chosen tile swings in from the side the cursor came from and settles. */
+    static boolean tilt;
+    private static final int[] lastAt = new int[2];
+    private static long lastWhen;
+    private android.animation.AnimatorSet swing;
+
+    private void swing(boolean has) {
+        if (swing != null) { swing.cancel(); swing = null; }
+        if (!tilt || anim == Prefs.ANIM_OFF || !has) { holder.setRotationX(0f); holder.setRotationY(0f); return; }
+        int[] at = new int[2];
+        getLocationOnScreen(at);
+        long now = android.os.SystemClock.uptimeMillis();
+        int dx = at[0] - lastAt[0], dy = at[1] - lastAt[1];
+        boolean known = lastWhen > 0;
+        lastAt[0] = at[0]; lastAt[1] = at[1]; lastWhen = now;
+        if (!known) return;
+        boolean side = Math.abs(dx) >= Math.abs(dy);
+        float k = anim == Prefs.ANIM_SOFT ? 7f : 13f;
+        float ry = side ? (dx > 0 ? k : -k) : 0f, rx = side ? 0f : (dy > 0 ? -k : k);
+        holder.setCameraDistance(getResources().getDisplayMetrics().density * 1600f * Math.max(1f, w / 300f));
+        android.animation.ObjectAnimator a = android.animation.ObjectAnimator.ofFloat(holder, "rotationY", ry, -ry * 0.28f, 0f);
+        android.animation.ObjectAnimator b = android.animation.ObjectAnimator.ofFloat(holder, "rotationX", rx, -rx * 0.28f, 0f);
+        android.animation.ObjectAnimator g = android.animation.ObjectAnimator.ofFloat(gloss, "translationX", -ry * w * 0.03f, 0f);
+        swing = new android.animation.AnimatorSet();
+        swing.playTogether(a, b, g);
+        swing.setDuration(520);
+        swing.setInterpolator(EASE);
+        swing.start();
+    }
+
     private void onFocus(boolean has) {
+        swing(has);
         // a zoomed tile must be drawn over the next row / the shelf edge
         android.view.ViewParent parent = getParent();
         if (parent instanceof android.view.View) ((android.view.View) parent).setTranslationZ(has ? 2f : 0f);

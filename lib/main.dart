@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'l10n/l10n.dart';
 import 'services/app_log.dart';
 import 'services/supporter.dart';
+import 'services/pro_store.dart';
 import 'services/tip_jar.dart';
 import 'services/tv_names.dart';
 import 'screens/splash_screen.dart';
@@ -72,6 +73,7 @@ Future<void> main() async {
 
   // Store builds: listen for tip purchases from the start (the store may finish one later).
   TipJar.instance.init();
+  ProStore.instance.init();
   // 1.3.303: the supporter level kept on the phone; asks the server when it is time
   Supporter.instance.init();
 
@@ -90,7 +92,7 @@ class TvCleanzerApp extends StatelessWidget {
   Widget build(BuildContext context) {
     // 1.3.304: a change of the look («Оформление») rebuilds every screen in place
     return RebuildOnLook(builder: (context) => MaterialApp(
-      title: 'TVCleanzer',
+      title: kIsProBuild ? 'TVCleanzer Pro' : 'TVCleanzer',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.buildTheme(),
       home: const SplashScreen(),
