@@ -23,6 +23,7 @@ import '../services/demo_tv.dart';
 import '../services/mirror.dart';
 import '../services/new_marks.dart';
 import '../services/no_adb.dart';
+import '../services/sleep_clock.dart';
 import '../state/current_tv.dart';
 import '../state/remote.dart';
 import 'gamepad_screen.dart';
@@ -54,8 +55,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
   String? _favsFor;
   double? _bright; // 1–255, null until the TV says it has a brightness setting
   List<LauncherApp> _favs = const [];
-  int _sleepMin = 0;
-  DateTime? _sleepAt;
+  Timer? _sleepTick;
   String? _busy; // what is being sent to the TV right now
   StreamSubscription<String?>? _mirrorEnded;
   StreamSubscription<String>? _notices;
@@ -67,6 +67,9 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
     _notices = ref.read(remoteProvider.notifier).notices.listen(_snack);
     RemoteLayout.current.addListener(_onLayout);
     RemoteLayout.ensureLoaded();
+    SleepClock.at.addListener(_onSleepClock);
+    SleepClock.load();
+    _onSleepClock();
     Mirror.sync();
     _mirrorEnded = Mirror.ended.listen((reason) {
       // 'connect|<system error>': the detail helps when someone sends a screenshot
@@ -144,6 +147,8 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
   @override
   void dispose() {
     RemoteLayout.current.removeListener(_onLayout);
+    SleepClock.at.removeListener(_onSleepClock);
+    _sleepTick?.cancel();
     _closeMouse();
     _notices?.cancel();
     _mirrorEnded?.cancel();
@@ -615,6 +620,17 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
     }
   }
 
+  /// The minutes on «Таймер сна» go down while a timer runs.
+  void _onSleepClock() {
+    _sleepTick?.cancel();
+    _sleepTick = SleepClock.at.value.isEmpty
+        ? null
+        : Timer.periodic(const Duration(seconds: 10), (_) {
+            if (mounted) setState(() {});
+          });
+    if (mounted) setState(() {});
+  }
+
   Future<void> _sleep(TvDevice tv) async {
     final options = [15, 30, 60, 90, 120];
     final pick = await showModalBottomSheet<int>(
@@ -634,7 +650,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
               title: Text(tr('Выключить через {0} мин', ['$m']), style: TextStyle(color: AppColors.fg)),
               onTap: () => Navigator.pop(ctx, m),
             ),
-          if (_sleepAt != null)
+          if (SleepClock.left(tv.id) != null)
             ListTile(
               leading: Icon(Icons.close_rounded, color: AppColors.warn),
               title: Text(tr('Отменить таймер'), style: TextStyle(color: AppColors.fg)),
@@ -647,10 +663,6 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
     if (pick == null) return;
     await _run(tr('Ставим таймер…'), () async {
       await ref.read(adbServiceProvider).sleepTimer(tv, pick);
-      setState(() {
-        _sleepMin = pick;
-        _sleepAt = pick == 0 ? null : DateTime.now().add(Duration(minutes: pick));
-      });
       _snack(pick == 0 ? tr('Таймер сна отменён.') : tr('Телевизор выключится через {0} мин.', ['$pick']));
     });
   }
@@ -827,7 +839,8 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
         'next' => _RoundButton(icon: Icons.skip_next_rounded, label: '', onTap: () => _key(tv, Keys.next), small: true),
         'sleep' => _RoundButton(
             icon: Icons.bedtime_rounded,
-            label: _sleepAt == null ? tr('Таймер сна') : tr('{0} мин', ['$_sleepMin']),
+            label: SleepClock.left(tv.id) == null ? tr('Таймер сна') : tr('{0} мин', ['${SleepClock.left(tv.id)}']),
+            color: SleepClock.left(tv.id) == null ? null : AppColors.accent,
             onTap: () => _sleep(tv)),
         'shot' => _RoundButton(icon: Icons.screenshot_monitor_rounded, label: tr('Снимок'), onTap: () => _screenshot(tv)),
         'voice' => _RoundButton(icon: Icons.mic_rounded, label: tr('Голос'), onTap: _openVoice),

@@ -11,6 +11,7 @@ import '../models/launcher_look.dart';
 import '../models/tv_device.dart';
 import 'adb_client.dart';
 import 'app_log.dart';
+import 'sleep_clock.dart';
 import 'package_db.dart';
 import 'protection.dart';
 
@@ -869,6 +870,12 @@ class AdbPackageManager {
 
   static const launcherPkg = 'com.tvcleanzer.launcher';
   static const launcherHome = '$launcherPkg/.HomeActivity';
+  /// Chinese-Xiaomi HOME shim (see [_hardXiaomiOnce]): a whitelisted package name that the MIUI TV
+  /// firmware accepts as HOME. It only opens our real launcher, which keeps its own package.
+  static const shimPkg = 'com.bytv.launcher';
+  static const shimHome = '$shimPkg/$shimPkg.HomeActivity';
+  /// Backup of PatchWall's APK, taken before it is removed on Android 6 so it can always be put back.
+  static const _tvhomeBackup = '/data/local/tmp/tvcleanzer_tvhome_backup.apk';
   /// versionCode of the launcher APK bundled in this app (launcher/AndroidManifest.xml).
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
@@ -1030,6 +1037,16 @@ class AdbPackageManager {
   static Future<Uint8List?> bundledLauncherApk() async {
     try {
       final data = await rootBundle.load('assets/launcher/tvcleanzer-launcher.apk');
+      return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// The Chinese-Xiaomi HOME shim APK bundled with this app, or null in a build without it.
+  static Future<Uint8List?> bundledShimApk() async {
+    try {
+      final data = await rootBundle.load('assets/launcher/bytv-launcher.apk');
       return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
     } catch (_) {
       return null;
@@ -1252,7 +1269,6 @@ class AdbPackageManager {
   /// give their rights back. A launcher reinstall or update does NOT read this file, so the hard
   /// pinning survives an update (unlike the stock homes in [_firmwareHomesFile]).
   static const _xiaomiHardFile = '/data/local/tmp/tvcleanzer_xiaomi_hard';
-  static const _xiaomiHardTargets = ['com.mitv.tvhome', 'com.xiaomi.setupwizard'];
 
   /// Is «Жёсткое закрепление (китайский Xiaomi)» shown? 1.3.363: only on the model it was made
   /// for (Xiaomi S Pro 2025, MiTV-MFFU0, «finch») until its owner confirms that the launcher
@@ -1261,8 +1277,9 @@ class AdbPackageManager {
     final adb = AdbClient.open(host: device.ipAddress, port: device.port);
     try {
       await adb.connect();
-      return (await adb.shell('getprop ro.product.device; pm path com.mitv.tvhome 2>/dev/null'))
-          .contains(RegExp(r'^finch\s[\s\S]*package:'));
+      // Any Chinese Xiaomi with PatchWall: the shim path ([_hardXiaomiOnce]) handles the HOME
+      // whitelist, so it is no longer limited to one model.
+      return (await adb.shell('pm path com.mitv.tvhome 2>/dev/null')).contains('package:');
     } catch (_) {
       return false;
     } finally {
@@ -1294,65 +1311,95 @@ class AdbPackageManager {
     if (!(await adb.shell('pm path com.mitv.tvhome 2>/dev/null')).contains('package:')) {
       return _bind(adb, sdk, onStep: onStep); // not a Chinese Xiaomi: the ordinary pinning
     }
-    // 1. The ordinary strong bind first: HOME role, permissions, key filter, Home-key service,
-    //    mi standby. On a Chinese Xiaomi this never takes com.mitv.tvhome off ([_xiaomiOwn]).
+    // 1. The ordinary strong bind first: key filter, Home-key service, permissions. Harmless here,
+    //    and helps the Home key where the firmware passes it on.
     await _bindOnce(adb, sdk, onStep: onStep);
-    // 2. Our launcher must be installed to fall back to once com.mitv.tvhome is off. We do NOT
-    //    require it to be frontmost first: on these firmwares com.mitv.tvhome holds HOME and keeps
-    //    «replacing» ours, so ours can only take over AFTER tvhome is off (Денис, MFFU0, 1.3.361:
-    //    the frontmost check could never pass). The guard and the post-switch check below are the
-    //    safety net — if ours does not come up, everything is put back at once.
+    // 2. Our real launcher must be installed: the phone configures it, and the shim opens it.
     if (!(await adb.shell('pm path $launcherPkg 2>/dev/null')).contains('package:')) {
-      AppLog.error('xiaomi hard', 'our launcher is not installed: nothing switched off');
+      AppLog.error('xiaomi shim', 'our launcher is not installed');
       return LauncherBind.failed;
     }
-    // 3. com.mitv.tvhome runs as uid 1000 on the MFFU0 too, so that alone says nothing (1.3.361
-    //    and 1.3.362 refused there before trying). It is tried, and the firmware's own answer
-    //    counts: an Android 6 MiTV4A refuses with a SecurityException, and nothing has changed.
-    final installed = _parsePackageList(await adb.shell('pm list packages')).toSet();
-    final targets = _xiaomiHardTargets.where(installed.contains).toList();
-    if (targets.isEmpty) return LauncherBind.failed;
+    // 3. Chinese Xiaomi (MIUI TV) lets only a whitelisted package name be HOME
+    //    (PackageManagerService.chooseBestActivity / isThirdpartyHomeAllowed). Our own name is not
+    //    on the list, com.bytv.launcher is — so we install a tiny no-UI shim under that name that
+    //    just opens our real launcher. Our launcher keeps its own name and all its features.
+    final shim = await bundledShimApk();
+    if (shim == null) {
+      AppLog.error('xiaomi shim', 'no shim apk bundled');
+      return LauncherBind.failed;
+    }
+    onStep?.call(tr('Ставим модуль закрепления…'));
+    var ri = await _installOne(adb, shim, const Duration(seconds: 90), flags: '-r');
+    if (!ri.contains('Success') && needsCleanReinstall(ri)) {
+      await adb.shell('pm uninstall --user 0 $shimPkg 2>&1; pm uninstall $shimPkg 2>&1');
+      ri = await _installOne(adb, shim, const Duration(seconds: 90), flags: '-r');
+    }
+    if (!ri.contains('Success')) throw AdbException(_installError(ri, launcher: true));
+
+    // 4. Android 7+: the whitelist lets the shim become HOME without touching PatchWall. Try that
+    //    first — it is the reversible, low-risk path (no uninstall).
+    if (sdk >= 24) {
+      onStep?.call(tr('Закрепляем лаунчер…'));
+      await adb.shell('cmd package set-home-activity --user 0 $shimHome 2>&1');
+      if (await _resolvedHome(adb) == shimPkg && await _homeOpensOurs(adb) && await _networkUp(adb)) {
+        await _ensureHomeKeyService(adb);
+        await _miStandby(adb, true);
+        AppLog.error('xiaomi shim', 'set as home via whitelist, PatchWall kept');
+        return LauncherBind.role;
+      }
+      AppLog.error('xiaomi shim', 'set-home did not stick; taking PatchWall off');
+    }
+
+    // 5. Android 6, or the firmware ignored set-home: take PatchWall (and the store that reinstalls
+    //    it) off so the shim is the only whitelisted HOME left. Back PatchWall's APK up first:
+    //    `uninstall --user 0` keeps a system app in /system, but `install-existing` is Android 7+
+    //    only, so on Android 6 the backup is the only way back.
     onStep?.call(tr('Закрепляем лаунчер…'));
-    // 4. The TV's own safety net: it switches them back on in 150 s unless the check below passes.
-    final token = await _armGuard(adb, targets);
-    // 5. Switch them off.
-    //    The home first: refused, the setup wizard is not touched either.
+    final installed = _parsePackageList(await adb.shell('pm list packages')).toSet();
+    final present = const ['com.mitv.tvhome', 'com.xiaomi.mitv.appstore'].where(installed.contains).toList();
+    await adb.shell('p=\$(pm path com.mitv.tvhome 2>/dev/null | sed -n "s/^package://p" | head -1); '
+        'if [ -n "\$p" ]; then cp "\$p" $_tvhomeBackup 2>/dev/null; fi');
+    // 6. The TV's own safety net: it puts PatchWall back (from the backup on Android 6) in 180 s
+    //    unless the check below passes, so a lost phone never leaves a black screen for good.
+    final token = await _armShimGuard(adb, present);
     final off = <String>[];
-    for (final p in targets) {
-      AppLog.error('xiaomi hard', 'switching off $p');
-      final out = await adb.shell('pm disable-user --user 0 $p 2>&1');
+    for (final p in present) {
+      AppLog.error('xiaomi shim', 'switching off $p');
+      var out = await adb.shell('pm disable-user --user 0 $p 2>&1');
       if (out.contains('new state: disabled')) {
         off.add(p);
+        continue;
+      }
+      // Android 6: disable is refused (uid 1000). Uninstall for user 0 instead.
+      out = await adb.shell('pm uninstall --user 0 $p 2>&1');
+      if (out.contains('Success') ||
+          !(await adb.shell('pm path $p 2>/dev/null')).contains('package:')) {
+        off.add(p);
       } else {
-        AppLog.error('xiaomi hard $p', out.trim());
+        AppLog.error('xiaomi shim $p', out.trim());
         if (p == 'com.mitv.tvhome') break;
       }
     }
     if (!off.contains('com.mitv.tvhome')) {
-      AppLog.error('xiaomi hard', 'the firmware does not let its home be switched off: nothing changed');
+      AppLog.error('xiaomi shim', 'PatchWall could not be switched off or removed: nothing kept');
+      await _restoreXiaomiHard(adb, off);
       await _keepGuard(adb, token);
-      throw AdbException(tr('На этой прошивке родной экран Xiaomi — системное приложение, его нельзя отключить. Жёсткое закрепление здесь не поможет, телевизор не тронут.'));
+      throw AdbException(tr('На этой прошивке родной экран Xiaomi нельзя ни отключить, ни удалить. Закрепление здесь не помогло, телевизор не тронут.'));
     }
-    // 6. Re-assert our launcher as the home and the Home-key service.
-    if (sdk >= 29) {
-      await adb.shell('cmd role add-role-holder android.app.role.HOME $launcherPkg');
-    } else {
-      await adb.shell('cmd package set-home-activity $launcherHome');
-    }
+    if (sdk >= 24) await adb.shell('cmd package set-home-activity --user 0 $shimHome 2>&1');
     await _ensureHomeKeyService(adb);
     await _miStandby(adb, true);
-    // 7. Keep it only if Home opens ours AND the network survived; otherwise roll everything back.
+    // 7. Keep it only if Home opens our launcher (through the shim) AND the network survived;
+    //    otherwise put everything back at once.
     if (await _homeOpensOurs(adb) && await _networkUp(adb)) {
       await adb.shell("printf '%s\\n' ${off.map((p) => "'$p'").join(' ')} > $_xiaomiHardFile");
-      // Only now take away what the native home revives itself with: the guard on the TV switches
-      // apps on again but gives no rights back ([_restoreXiaomiHard] does, from the file above).
       await _revokeXiaomiRevival(adb);
       await _keepGuard(adb, token);
       await _syncStockOff(adb);
-      AppLog.error('xiaomi hard', 'done: ${off.join(', ')} off');
+      AppLog.error('xiaomi shim', 'done via shim: ${off.join(', ')} off');
       return LauncherBind.hard;
     }
-    AppLog.error('xiaomi hard', 'Home does not open ours or no network: rolling back');
+    AppLog.error('xiaomi shim', 'home does not open ours or no network: rolling back');
     await _restoreXiaomiHard(adb, off);
     await _keepGuard(adb, token);
     return LauncherBind.failed;
@@ -1377,20 +1424,22 @@ class AdbPackageManager {
   /// Switches the Chinese Xiaomi home and setup wizard back on and gives their rights back.
   /// [known] on a rollback; otherwise the list this TV remembers in [_xiaomiHardFile].
   Future<void> _restoreXiaomiHard(AdbClient adb, [List<String>? known]) async {
+    const restorable = ['com.mitv.tvhome', 'com.xiaomi.setupwizard', 'com.xiaomi.mitv.appstore'];
     final list = known ??
         (await adb.shell('cat $_xiaomiHardFile 2>/dev/null'))
             .split(RegExp(r'\s+'))
-            .where(_xiaomiHardTargets.contains)
+            .where(restorable.contains)
             .toList();
-    if (list.isEmpty) {
-      if (known == null) await adb.shell('rm -f $_xiaomiHardFile 2>/dev/null');
-      return;
-    }
+    // Put the native home back first (from /system, or the backup on Android 6 where install-existing
+    // does not exist), so a home screen exists before the shim goes.
+    const home = 'com.mitv.tvhome';
     for (final p in list) {
       AppLog.error('xiaomi hard', 'restoring $p');
       await adb.shell('pm install-existing $p 2>/dev/null; pm enable $p 2>&1');
+      if (p == home && !(await adb.shell('pm path $home 2>/dev/null')).contains('package:')) {
+        await adb.shell('[ -f $_tvhomeBackup ] && pm install -r $_tvhomeBackup 2>&1');
+      }
     }
-    const home = 'com.mitv.tvhome';
     if (list.contains(home)) {
       await adb.shell(
           'pm grant $home android.permission.WRITE_SECURE_SETTINGS 2>/dev/null; '
@@ -1400,7 +1449,13 @@ class AdbPackageManager {
         await adb.shell('cmd appops set $home $op default 2>/dev/null');
       }
     }
-    await adb.shell('rm -f $_xiaomiHardFile 2>/dev/null');
+    // Hand HOME back to PatchWall (if it is there) and take the shim off — always, even when nothing
+    // was switched off (the Android 7+ path keeps PatchWall but still installs the shim as home).
+    if ((await adb.shell('pm path $home 2>/dev/null')).contains('package:')) {
+      await adb.shell('cmd package set-home-activity --user 0 $home/.MainActivityUserMode 2>/dev/null');
+    }
+    await adb.shell('pm uninstall --user 0 $shimPkg 2>&1; pm uninstall $shimPkg 2>&1');
+    await adb.shell('rm -f $_xiaomiHardFile $_tvhomeBackup 2>/dev/null');
   }
 
   /// For «?» reports: what the TV did with Home and whether our Home-key service runs.
@@ -1977,6 +2032,45 @@ class AdbPackageManager {
       'if [ ! -f $ok ]; then',
       '  for p in $list; do pm install-existing \$p >/dev/null 2>&1; pm enable \$p >/dev/null 2>&1; done',
       '  echo "\$(date) put back: $list" >> $_guardLog',
+      'fi',
+      'rm -f $ok $_guardDir/tvcleanzer_guard_$token.sh',
+    ].join('\n');
+  }
+
+  /// Like [_armGuard], but for the shim path, where PatchWall may have been uninstalled (Android 6)
+  /// rather than disabled: if the phone is lost before the check passes, the TV puts the native home
+  /// back from /system or the backup APK and hands HOME to it, so a black screen is never left.
+  Future<String?> _armShimGuard(AdbClient adb, List<String> pkgs, {int seconds = 180}) async {
+    if (pkgs.isEmpty || !pkgs.every(_pkgName.hasMatch)) return null;
+    final token = '${DateTime.now().millisecondsSinceEpoch}';
+    try {
+      await adb.shell("printf '%s' '${shimGuardScript(pkgs, seconds, token)}' > $_guardDir/tvcleanzer_guard_$token.sh; "
+          '( nohup sh $_guardDir/tvcleanzer_guard_$token.sh 2>/dev/null || sh $_guardDir/tvcleanzer_guard_$token.sh ) '
+          '</dev/null >/dev/null 2>&1 &',
+          timeout: const Duration(seconds: 10));
+      return token;
+    } catch (e) {
+      AppLog.error('guard', e);
+      try {
+        final f = '$_guardDir/tvcleanzer_guard_$token.sh';
+        if ((await adb.shell('[ -f $f ] && echo yes')).contains('yes')) return token;
+      } catch (_) {}
+      return null;
+    }
+  }
+
+  /// The script [_armShimGuard] leaves on the TV (no single quotes: it is passed inside them).
+  static String shimGuardScript(List<String> pkgs, int seconds, String token) {
+    final ok = '$_guardDir/tvcleanzer_ok_$token';
+    final list = pkgs.join(' ');
+    return [
+      'trap "" HUP',
+      'sleep $seconds',
+      'if [ ! -f $ok ]; then',
+      '  for p in $list; do pm install-existing \$p >/dev/null 2>&1; pm enable \$p >/dev/null 2>&1; done',
+      '  if ! pm path com.mitv.tvhome >/dev/null 2>&1; then [ -f $_tvhomeBackup ] && pm install -r $_tvhomeBackup >/dev/null 2>&1; fi',
+      '  pm path com.mitv.tvhome >/dev/null 2>&1 && cmd package set-home-activity --user 0 com.mitv.tvhome/.MainActivityUserMode >/dev/null 2>&1',
+      '  echo "\$(date) shim guard put back: $list" >> $_guardLog',
       'fi',
       'rm -f $ok $_guardDir/tvcleanzer_guard_$token.sh',
     ].join('\n');
@@ -4398,15 +4492,24 @@ class AdbPackageManager {
     try {
       await adb.connect();
       await adb.shell('[ -f $_sleepPid ] && kill \$(cat $_sleepPid) 2>/dev/null; rm -f $_sleepPid');
-      if (minutes <= 0) return;
+      if (minutes <= 0) {
+        await SleepClock.set(device.id, 0);
+        return;
+      }
       // its own session: survives the end of this ADB connection
       final job = "echo \$\$ > $_sleepPid; sleep ${minutes * 60}; rm -f $_sleepPid; input keyevent 223; "
           // 1.3.373: some boxes stay awake after Sleep (Shield, Руслан Кербала): then Power, once
           "sleep 6; dumpsys power | grep -q 'mWakefulness=Awake' && input keyevent 26";
       await adb.shell('if command -v setsid >/dev/null 2>&1; then setsid sh -c ${_sq(job)} '
           '>/dev/null 2>&1 < /dev/null & else nohup sh -c ${_sq(job)} >/dev/null 2>&1 < /dev/null & fi');
-      final up = await adb.shell('sleep 1; [ -f $_sleepPid ] && kill -0 \$(cat $_sleepPid) 2>&1 && echo runs');
-      if (!up.contains('runs')) AppLog.error('sleep timer', 'not running on the TV: ${up.trim()}');
+      final up = await adb.shell('for i in 1 2 3 4 5; do sleep 1; [ -f $_sleepPid ] && kill -0 \$(cat $_sleepPid) 2>/dev/null && echo runs && break; done');
+      if (!up.contains('runs')) {
+        // 1.3.374: no countdown for a timer that is not there
+        AppLog.error('sleep timer', 'not running on the TV: ${up.trim()}');
+        await SleepClock.set(device.id, 0);
+        throw AdbException(tr('Не получилось. Пришлите отчёт через «Помощь».'));
+      }
+      await SleepClock.set(device.id, minutes);
     } finally {
       adb.close();
     }

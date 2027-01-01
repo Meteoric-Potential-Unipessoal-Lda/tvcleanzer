@@ -319,9 +319,9 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
       builder: (c) => AlertDialog(
         title: Text(tr('Жёсткое закрепление лаунчера?')),
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(tr('Только для китайских Xiaomi, где лаунчер слетает после режима ожидания или выключения. TVCleanzer отключит родной экран Xiaomi (PatchWall) и мастер настройки, чтобы они больше не возвращались.')),
+          Text(tr('Для китайских Xiaomi, где кнопку «Домой» держит родной экран (PatchWall). TVCleanzer поставит небольшой модуль, который перехватывает «Домой» и открывает наш лаунчер. На новых прошивках родной экран останется, на старых (Android 6) его придётся убрать.')),
           const SizedBox(height: 12),
-          Text(tr('Важно: вернуть родной экран можно только кнопкой «Вернуть стандартный лаунчер». Не удаляйте наш лаунчер в настройках телевизора — останется чёрный экран. Если закрепить не удастся, всё вернётся как было, телевизор не пострадает.'),
+          Text(tr('Важно: вернуть всё как было можно только кнопкой «Вернуть стандартный лаунчер». Не удаляйте наш лаунчер в настройках телевизора — может остаться чёрный экран. Если закрепить не удастся, всё вернётся как было, телевизор не пострадает.'),
               style: const TextStyle(fontWeight: FontWeight.w600)),
         ])),
         actions: [
@@ -335,10 +335,12 @@ class _LauncherScreenState extends ConsumerState<LauncherScreen> {
     try {
       final b = await ref.read(adbServiceProvider).hardPinXiaomi(tv,
           onStep: (s) { if (mounted) setState(() => _step = s); });
-      _bindOk = b == LauncherBind.hard;
-      _bindMsg = b == LauncherBind.hard
-          ? tr('Готово: родной экран Xiaomi отключён, кнопка «Домой» теперь всегда открывает TVCleanzer Launcher. Вернуть родной экран — кнопкой «Вернуть стандартный лаунчер». Не удаляйте наш лаунчер в настройках телевизора.')
-          : tr('Не получилось надёжно закрепить — всё возвращено как было, телевизор не тронут. Пришлите отчёт через «?».');
+      _bindOk = b == LauncherBind.hard || b == LauncherBind.role;
+      _bindMsg = switch (b) {
+        LauncherBind.hard => tr('Готово: родной экран Xiaomi убран, кнопка «Домой» теперь всегда открывает TVCleanzer Launcher. Вернуть родной экран — кнопкой «Вернуть стандартный лаунчер». Не удаляйте наш лаунчер в настройках телевизора.'),
+        LauncherBind.role => tr('Готово: кнопка «Домой» теперь открывает TVCleanzer Launcher, родной экран Xiaomi оставлен. Отменить — кнопкой «Вернуть стандартный лаунчер».'),
+        _ => tr('Не получилось надёжно закрепить — всё возвращено как было, телевизор не тронут. Пришлите отчёт через «?».'),
+      };
     } on AdbException catch (e) {
       _bindOk = false;
       _bindMsg = _plain(e.message);

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HOME shim for Chinese Xiaomi (MIUI TV). Its firmware only lets whitelisted package names be
+     HOME (PackageManagerService.chooseBestActivity / isThirdpartyHomeAllowed); com.bytv.launcher is
+     on that list. This tiny app does nothing but forward the Home button to the real TVCleanzer
+     Launcher (com.tvcleanzer.launcher), which the phone keeps talking to unchanged. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.bytv.launcher"
+    android:versionCode="334"
+    android:versionName="3.34">
+
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
+
+    <application
+        android:label="TVCleanzer"
+        android:allowBackup="false">
+        <activity
+            android:name="com.bytv.launcher.HomeActivity"
+            android:exported="true"
+            android:launchMode="singleInstance"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

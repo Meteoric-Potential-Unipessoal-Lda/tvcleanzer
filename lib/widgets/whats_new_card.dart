@@ -38,6 +38,9 @@ class WhatsNewEntry {
 
 /// Newest first. At most three lines an entry: the card must not push the TV search down.
 const whatsNewLog = [
+  WhatsNewEntry(405, '1.3.374', '01.01.2027', [
+    WhatsNewItem(Icons.bedtime_rounded, 'Таймер сна показывает, сколько минут осталось до выключения', tab: 3),
+  ]),
   WhatsNewEntry(404, '1.3.373', '31.12.2026', [
     WhatsNewItem(Icons.tv_off_rounded, 'Кнопка «Выключить изображение» видит, погашен ли экран телевизора', tab: 3),
     WhatsNewItem(Icons.star_rounded, 'Избранные приложения больше не пропадают с главного экрана', tab: 1),

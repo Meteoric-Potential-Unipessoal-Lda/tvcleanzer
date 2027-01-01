@@ -121,6 +121,7 @@ class _LauncherEditScreenState extends ConsumerState<LauncherEditScreen> {
       AppLog.error('launcher state', e);
       if (mounted) setState(() => _error = e.message);
     } catch (e) {
+      if (!mounted) return; // 1.3.374: the screen was closed while the TV answered: nothing went wrong
       AppLog.error('launcher state', e);
       if (mounted) setState(() => _error = tr('Телевизор не отвечает. Проверьте, что он включён и в той же Wi-Fi сети.'));
     }

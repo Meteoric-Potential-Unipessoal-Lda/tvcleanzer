@@ -79,3 +79,24 @@ Copy-Item build\tvcleanzer-launcher.apk ..\assets\launcher\tvcleanzer-launcher.a
 $ver = (Select-String -Path AndroidManifest.xml -Pattern 'versionName="([^"]+)"').Matches[0].Groups[1].Value
 $kb = [math]::Round((Get-Item build\tvcleanzer-launcher.apk).Length / 1KB)
 Write-Host "OK: launcher $ver, $kb KB, release key -> assets\launcher\tvcleanzer-launcher.apk" -ForegroundColor Green
+
+# ── Chinese-Xiaomi HOME shim (com.bytv.launcher) ──────────────────────────────
+# MIUI TV only lets whitelisted package names be HOME (PackageManagerService.chooseBestActivity /
+# isThirdpartyHomeAllowed). com.bytv.launcher is on that list; this tiny no-UI app just forwards the
+# Home button to the real launcher. Same signing key, no resources (label is a manifest literal).
+if (Test-Path shim) {
+  New-Item -ItemType Directory build\shim-classes, build\shim-dex -Force | Out-Null
+  Run "$bt\aapt2.exe" link -o build\unsigned-shim.apk -I $androidJar --manifest shim\AndroidManifest.xml --auto-add-overlay
+  $ssrc = Get-ChildItem shim\src -Recurse -Filter *.java | ForEach-Object { '"' + ($_.FullName -replace '\\', '/') + '"' }
+  [IO.File]::WriteAllLines("$PWD\build\shim-sources.txt", $ssrc, (New-Object Text.UTF8Encoding($false)))
+  Run $javac --release 8 '-Xlint:-options' -encoding UTF-8 -classpath $androidJar -d build\shim-classes '@build\shim-sources.txt'
+  Run $jar cf build\shim-classes.jar -C build\shim-classes .
+  Run "$bt\d8.bat" --min-api 21 --release --lib $androidJar --output build\shim-dex build\shim-classes.jar
+  Push-Location build\shim-dex
+  try { Run "$bt\aapt.exe" add ..\unsigned-shim.apk classes.dex | Out-Null } finally { Pop-Location }
+  Run "$bt\zipalign.exe" -p -f 4 build\unsigned-shim.apk build\aligned-shim.apk
+  Run "$bt\apksigner.bat" sign --ks $ks --ks-pass "pass:$ksPass" --key-pass "pass:$ksPass" --out build\bytv-launcher.apk build\aligned-shim.apk
+  Copy-Item build\bytv-launcher.apk ..\assets\launcher\bytv-launcher.apk -Force
+  $skb = [math]::Round((Get-Item build\bytv-launcher.apk).Length / 1KB)
+  Write-Host "OK: shim com.bytv.launcher, $skb KB -> assets\launcher\bytv-launcher.apk" -ForegroundColor Green
+}
