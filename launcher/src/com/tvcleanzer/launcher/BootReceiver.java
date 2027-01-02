@@ -18,6 +18,8 @@ public class BootReceiver extends BroadcastReceiver {
     static final String SERVICE = "com.tvcleanzer.launcher/com.tvcleanzer.launcher.HomeKeyService";
     private static final String KEY = "enabled_accessibility_services";
 
+    private static volatile boolean busy;
+
     @Override
     public void onReceive(Context c, Intent i) {
         final Context app = c.getApplicationContext();
@@ -27,16 +29,27 @@ public class BootReceiver extends BroadcastReceiver {
         HomeKeyService.log((replaced ? "updated" : "boot") + ": service " + (HomeKeyService.running != null ? "running" : "not running")
                 + ", listed " + listed(app) + ", wanted " + new Prefs(app).serviceWanted() + ", can write " + canWrite(app));
         KeeperJob.schedule(app);
+        // 3.38: one check at a time. After an update a SHIELD sent us four of these in a row, each was
+        // held for 14 s, and the phone's own APPLY waited behind them for a minute («am broadcast»
+        // timed out in the owner's report, 02.01.2027).
+        if (busy) return;
+        busy = true;
         final PendingResult r = goAsync();
         final boolean jmgo = hippo(app) != null;
         // Android binds accessibility services around this moment: give it a few seconds
         new Thread(() -> {
+            boolean done = false;
             try {
+                // up already: nothing to hold the broadcast for
+                if (!jmgo && HomeKeyService.running != null) { done = true; r.finish(); }
                 Thread.sleep(8000);
                 // 3.30: asking hippo may take half a minute; a broadcast held that long is an «app not
                 // responding». The notification listener keeps the process alive meanwhile.
                 if (jmgo) r.finish();
                 keep(app);
+                // the service answers for the process from here: let the next broadcasts through
+                final boolean up = !jmgo && !done && HomeKeyService.running != null;
+                if (up) { done = true; r.finish(); }
                 Thread.sleep(6000);
                 if (!replaced) ownHomeAfterBoot(app);
                 LanRemote.ensure(app); // 1.40
@@ -44,7 +57,8 @@ public class BootReceiver extends BroadcastReceiver {
             } catch (Throwable t) {
                 HomeKeyService.log("boot: " + t);
             } finally {
-                if (!jmgo) r.finish();
+                busy = false;
+                if (!jmgo && !done) r.finish();
             }
         }).start();
     }

@@ -2033,6 +2033,8 @@ const Map<String, Map<String, String>> translations = {
     'На этой прошивке родной экран Xiaomi нельзя ни отключить, ни удалить. Закрепление здесь не помогло, телевизор не тронут.': 'On this firmware Xiaomi’s own screen can be neither disabled nor removed. Pinning did not help here, the TV is untouched.',
     'Не получилось надёжно закрепить — всё возвращено как было, телевизор не тронут. Пришлите отчёт через «?».': 'Could not pin firmly: everything is back as it was, the TV is untouched. Please send a report through “?”.',
     'Надёжное закрепление лаунчера на китайских Xiaomi (PatchWall)': 'Firm launcher pinning on Chinese Xiaomi TVs (PatchWall)',
+    'Таймер сна: исправлен запуск, в том числе на NVIDIA Shield': 'Sleep timer: starting fixed, including on NVIDIA Shield',
+    'После обновления лаунчер быстрее принимает настройки с телефона': 'After an update the launcher takes settings from the phone faster',
     'Таймер сна показывает, сколько осталось': 'The sleep timer shows the time left',
     'Таймер сна показывает, сколько минут осталось до выключения': 'The sleep timer shows the minutes left before the TV turns off',
   },

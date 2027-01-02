@@ -880,7 +880,7 @@ class AdbPackageManager {
   /// test/launcher_version_test.dart fails when the two differ: 1.3.62–1.3.63 shipped 0.56/0.57 with
   /// 55 here, so phones never auto-updated a 0.55 TV and showed no «new version» — held Volume
   /// stayed one step on Xiaomi for everyone who didn't press «Обновить лаунчер» by hand.
-  static const bundledLauncherVersion = 337;
+  static const bundledLauncherVersion = 338;
   static const _homeKeyService = '$launcherPkg/$launcherPkg.HomeKeyService';
 
   /// 1.3.123: the TV's own settings write it short («…/.HomeKeyService»). Left in the list, our
@@ -2005,6 +2005,7 @@ class AdbPackageManager {
     final token = '${DateTime.now().millisecondsSinceEpoch}';
     try {
       await adb.shell("printf '%s' '${guardScript(pkgs, seconds, token)}' > $_guardDir/tvcleanzer_guard_$token.sh; "
+          "trap '' HUP; "
           '( nohup sh $_guardDir/tvcleanzer_guard_$token.sh 2>/dev/null || sh $_guardDir/tvcleanzer_guard_$token.sh ) '
           '</dev/null >/dev/null 2>&1 &',
           timeout: const Duration(seconds: 10));
@@ -2045,6 +2046,7 @@ class AdbPackageManager {
     final token = '${DateTime.now().millisecondsSinceEpoch}';
     try {
       await adb.shell("printf '%s' '${shimGuardScript(pkgs, seconds, token)}' > $_guardDir/tvcleanzer_guard_$token.sh; "
+          "trap '' HUP; "
           '( nohup sh $_guardDir/tvcleanzer_guard_$token.sh 2>/dev/null || sh $_guardDir/tvcleanzer_guard_$token.sh ) '
           '</dev/null >/dev/null 2>&1 &',
           timeout: const Duration(seconds: 10));
@@ -4521,6 +4523,14 @@ class AdbPackageManager {
 
   static const _sleepPid = '/data/local/tmp/tvcleanzer_sleep';
 
+  /// Starts [job] apart from this connection and answers «runs» once it is up; otherwise what the
+  /// TV says about it, for the report.
+  static String sleepStart(String job) => "trap '' HUP; "
+      'if command -v setsid >/dev/null 2>&1; then setsid sh -c ${_sq(job)} '
+      '>/dev/null 2>&1 < /dev/null & else nohup sh -c ${_sq(job)} >/dev/null 2>&1 < /dev/null & fi; '
+      'for i in 1 2 3 4 5; do sleep 1; [ -f $_sleepPid ] && kill -0 \$(cat $_sleepPid) 2>/dev/null && echo runs && exit 0; done; '
+      'echo no; ls -l $_sleepPid 2>&1; ls -ld /data/local/tmp 2>&1; id 2>&1; command -v setsid nohup 2>&1';
+
   /// Puts the TV to sleep in [minutes] (a shell timer on the TV itself: works with the phone
   /// away). 0 cancels.
   Future<void> sleepTimer(TvDevice device, int minutes) async {
@@ -4536,12 +4546,14 @@ class AdbPackageManager {
       final job = "echo \$\$ > $_sleepPid; sleep ${minutes * 60}; rm -f $_sleepPid; input keyevent 223; "
           // 1.3.373: some boxes stay awake after Sleep (Shield, Руслан Кербала): then Power, once
           "sleep 6; dumpsys power | grep -q 'mWakefulness=Awake' && input keyevent 26";
-      await adb.shell('if command -v setsid >/dev/null 2>&1; then setsid sh -c ${_sq(job)} '
-          '>/dev/null 2>&1 < /dev/null & else nohup sh -c ${_sq(job)} >/dev/null 2>&1 < /dev/null & fi');
-      final up = await adb.shell('for i in 1 2 3 4 5; do sleep 1; [ -f $_sleepPid ] && kill -0 \$(cat $_sleepPid) 2>/dev/null && echo runs && break; done');
+      // 1.3.380: HUP ignored from the first line, and the shell stays until the timer is up. The
+      // shell used to end at once, and where it runs in a terminal (PTY) its end hung up the child
+      // before setsid took hold: no timer, silently (Shield, 02.01.2027; in a test 0 of 40 starts).
+      // The same command typed in a terminal app worked, because that shell stays open.
+      final up = await adb.shell(sleepStart(job), timeout: const Duration(seconds: 20));
       if (!up.contains('runs')) {
         // 1.3.374: no countdown for a timer that is not there
-        AppLog.error('sleep timer', 'not running on the TV: ${up.trim()}');
+        AppLog.error('sleep timer', 'not running on the TV: ${up.trim().replaceAll(RegExp(r'\s+'), ' ')}');
         await SleepClock.set(device.id, 0);
         throw AdbException(tr('Не получилось. Пришлите отчёт через «Помощь».'));
       }
@@ -4756,7 +4768,8 @@ class AdbPackageManager {
       const kick = '(svc wifi disable || cmd wifi set-wifi-enabled disabled) >/dev/null 2>&1; sleep 3; '
           '(svc wifi enable || cmd wifi set-wifi-enabled enabled) >/dev/null 2>&1';
       const log = '/data/local/tmp/tvcleanzer_wifiguard.log';
-      final out = await adb.shell('if $up; then '
+      final out = await adb.shell("trap '' HUP; "
+          'if $up; then '
           'nohup sh -c \'i=0; while [ \$i -lt 12 ]; do sleep 10; i=\$((i+1)); $up && continue; sleep 15; '
           '$up && continue; $kick; echo "\$(date) wifi lost during an install, switched off and on" >> $log; exit; done\' '
           '>/dev/null 2>&1 & echo TVC_GUARD; fi');

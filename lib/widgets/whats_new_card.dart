@@ -39,6 +39,10 @@ class WhatsNewEntry {
 
 /// Newest first. At most three lines an entry: the card must not push the TV search down.
 const whatsNewLog = kIsProBuild ? <WhatsNewEntry>[] : [
+  WhatsNewEntry(411, '1.3.380', '02.01.2027', [
+    WhatsNewItem(Icons.bedtime_rounded, 'Таймер сна: исправлен запуск, в том числе на NVIDIA Shield', tab: 3),
+    WhatsNewItem(Icons.bolt_rounded, 'После обновления лаунчер быстрее принимает настройки с телефона', tab: 1),
+  ], launcher: '3.38'),
   WhatsNewEntry(409, '1.3.378', '01.01.2027', [
     WhatsNewItem(Icons.push_pin_rounded, 'Надёжное закрепление лаунчера на китайских Xiaomi (PatchWall)', tab: 1),
     WhatsNewItem(Icons.bedtime_rounded, 'Таймер сна показывает, сколько осталось', tab: 3),

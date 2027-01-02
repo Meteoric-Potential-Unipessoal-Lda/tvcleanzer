@@ -418,7 +418,8 @@ class RemoteController extends StateNotifier<RemoteState> {
         'if $on; then input keyevent $p; sleep 2; $on && input keyevent 177; fi;; '
         '*) input keyevent 224; sleep 1; '
         'dumpsys power 2>/dev/null | grep -q "mWakefulness=Awake" || input keyevent $p;; esac';
-    return "if command -v setsid >/dev/null 2>&1; then setsid sh -c '$job' >/dev/null 2>&1 < /dev/null & "
+    // 1.3.380: HUP ignored, see AdbPackageManager.sleepStart
+    return "trap '' HUP; if command -v setsid >/dev/null 2>&1; then setsid sh -c '$job' >/dev/null 2>&1 < /dev/null & "
         "else nohup sh -c '$job' >/dev/null 2>&1 < /dev/null & fi";
   }
 
